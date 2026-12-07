@@ -256,6 +256,12 @@ function Test-HasTodo([string]$Path) {
     return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8)).Contains($TodoMarker)
 }
 
+function Set-FreshTimestamp([string]$Path) {
+    # Copy-Item behåller källans ändringstid. Är den äldre än klassen i target\ tror Maven att filen
+    # redan är kompilerad och kör den gamla versionen av testet. Sätt därför tiden till nu.
+    (Get-Item -LiteralPath $Path).LastWriteTime = Get-Date
+}
+
 function Copy-Blocks($Task) {
     # Lägger in byggstenar (skelett) för taskens filer och de givna testerna från blocks\.
     $n = 0
@@ -265,14 +271,14 @@ function Copy-Blocks($Task) {
         if (-not (Test-Path $src)) { continue }
         if ((Test-Path $dst) -and ((Get-Item $dst).Length -gt 0)) { continue }
         New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
-        Copy-Item -Force $src $dst; $n++
+        Copy-Item -Force $src $dst; Set-FreshTimestamp $dst; $n++
     }
     foreach ($g in $Task.Given) {
         $src = Join-Path $BlocksDir $g
         $dst = Join-Path $Root $g
         if (-not (Test-Path $src)) { throw "Givet test saknas i blocks\: $g" }
         New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
-        Copy-Item -Force $src $dst; $n++
+        Copy-Item -Force $src $dst; Set-FreshTimestamp $dst; $n++
     }
     if ($n -gt 0) { Write-Log "Lade in $n byggstenar/givna tester" }
 }
@@ -283,7 +289,7 @@ function Restore-GivenTests($Task) {
         $src = Join-Path $BlocksDir $g
         $dst = Join-Path $Root $g
         $same = (Test-Path $dst) -and ([IO.File]::ReadAllText($src) -eq [IO.File]::ReadAllText($dst))
-        if (-not $same) { Copy-Item -Force $src $dst; Write-Log "Återställde givet test $g (modellen hade ändrat det)" }
+        if (-not $same) { Copy-Item -Force $src $dst; Set-FreshTimestamp $dst; Write-Log "Återställde givet test $g (modellen hade ändrat det)" }
     }
 }
 
@@ -591,11 +597,16 @@ try {
 
             $histStart = Get-HistoryLineCount
             if ($attempt -eq 1 -and -not $needsWork) {
-                Write-Log 'Byggstenarna är kompletta, inget för modellen att fylla i. Kör bygget direkt.'
-                $aiderCode = 0
-            } else {
-                $aiderCode = Invoke-Timed $aiderExe $aiderArgs $AiderTimeoutMinutes 'aider'
+                # Inget TODO(loop) att fylla i. Det kan betyda att byggstenarna redan är kompletta,
+                # men också att tasken ändrar befintlig kod. Bygget avgör: bara grönt hoppar över modellen.
+                Write-Log 'Inget TODO(loop) att fylla i. Provar bygget innan modellen anropas ...'
+                if ((Invoke-VerifyWithInfraRetry) -eq 'ok' -and $null -eq (Test-TestsRan $task)) {
+                    Write-Log 'Bygget grönt utan ändringar, modellen behövs inte.'
+                    $ok = $true; break
+                }
+                Write-Log 'Bygget rött, modellen får göra tasken.'
             }
+            $aiderCode = Invoke-Timed $aiderExe $aiderArgs $AiderTimeoutMinutes 'aider'
             if ($aiderCode -eq -1) {
                 Save-Failure "The previous attempt took too long and was stopped. Write smaller, simpler code."
                 $keepCode = $false
