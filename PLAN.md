@@ -35,7 +35,7 @@ SPEC: section 2.1 (ProjectStatus, ProjectDetails)
 - null description becomes `""`; description of 5001 chars: field `description`
 - null techStack becomes empty list; 11 items, a blank item or a 31 char item: field `techStack`
 - techStack items are trimmed and the list is unmodifiable
-- repoUrl `http://github.com/x`: field `repoUrl`; demoUrl `http://kson.nu`: field `demoUrl`; https urls and null urls are accepted
+- repoUrl `http://github.com/x`: field `repoUrl`; demoUrl `http://kson.nu`: field `demoUrl`; `https://github.com/nollable/x` and null are accepted. Do not write tests for a missing host and do not use `URI.create("https://")`
 - null status: field `status`; sortOrder -1: field `sortOrder`
 
 ---

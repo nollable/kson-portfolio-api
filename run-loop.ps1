@@ -115,6 +115,25 @@ function Get-ChangedFiles {
     return $files
 }
 
+function Repair-MisplacedFiles($Task) {
+    # Flyttar nya filer som hamnat på fel sökväg (t.ex. bara filnamnet i roten) till rätt plats.
+    $allowed = @($Task.Files | ForEach-Object { $_.Replace('\', '/') })
+    foreach ($c in @(Get-ChangedFiles)) {
+        $cn = $c.Replace('\', '/')
+        if ($allowed -contains $cn) { continue }
+        if (Test-NativeQuiet { git ls-files --error-unmatch $cn }) { continue }
+        $leaf = Split-Path $cn -Leaf
+        $target = $allowed | Where-Object { (Split-Path $_ -Leaf) -eq $leaf } | Select-Object -First 1
+        if ($null -eq $target) { continue }
+        $src = Join-Path $Root $cn
+        $dst = Join-Path $Root $target
+        if (-not (Test-Path $src -PathType Leaf)) { continue }
+        if ((Test-Path $dst) -and (Get-Item $dst).Length -gt 0) { continue }
+        Move-Item -Force -Path $src -Destination $dst
+        Write-Log "Flyttade felplacerad fil $cn till $target"
+    }
+}
+
 function Test-TaskGuard($Task) {
     # Returnerar $null om allt är ok, annars en felbeskrivning.
     $allowed = $Task.Files | ForEach-Object { $_.Replace('\', '/') }
@@ -188,39 +207,47 @@ while ($done -lt $MaxTasks) {
     }
 
     $ok = $false
+    $keepCode = $false
+    $pathList = $task.Files -join ', '
     for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
-        Write-Log "$($task.Id) försök $attempt av $MaxAttempts"
+        Write-Log "$($task.Id) försök $attempt av $MaxAttempts$(if ($keepCode) { ' (rättar föregående försök)' })"
         $attemptStart = Get-Date
+        if (-not $keepCode) { Reset-ToHead }
 
         $aiderArgs = @('--read', '.loop/current-task.md')
         foreach ($r in $task.Reads) { $aiderArgs += @('--read', $r) }
         foreach ($f in $task.Files) { $aiderArgs += @('--file', $f) }
-        $message = "Implement the task in .loop/current-task.md. Follow AGENTS.md and SPEC.md strictly. Only create or edit the files listed under Files. Write the tests for every listed behaviour and the production code. All tests must pass with mvnw.cmd -B -q verify."
-        if ($attempt -gt 1) {
-            $aiderArgs += @('--read', '.loop/last-failure.txt')
-            $message += " A previous attempt failed: read .loop/last-failure.txt and avoid the same mistake."
+        if ($attempt -gt 1) { $aiderArgs += @('--read', '.loop/last-failure.txt') }
+        # Obs: nämn inga andra filnamn i meddelandet, då vill aider lägga till dem som redigerbara.
+        if ($keepCode) {
+            $message = "The code from the previous attempt fails the build. The failure details are in the read-only failure file you were given. Fix the code so the build and all tests pass. Edit only these files, using exactly these full paths: $pathList."
+        } else {
+            $message = "Implement the task described in the read-only task file. Follow the read-only agent rules and spec strictly. Create or edit ONLY these files, using exactly these full paths from the repository root: $pathList. Write the tests for every listed behaviour and the production code. Make the build and all tests pass."
+            if ($attempt -gt 1) { $message += " An earlier attempt failed. The reason is in the read-only failure file you were given: avoid the same mistake." }
         }
         $aiderArgs += @('--message', $message)
 
         & aider @aiderArgs
         # aiders exitkod ignoreras: vi kontrollerar själva nedan.
 
+        Repair-MisplacedFiles $task
         $guardError = Test-TaskGuard $task
         if ($null -ne $guardError) {
             Write-Log "Vakten stoppade försöket: $guardError"
             if (Test-Path $VerifyLog) { Remove-Item $VerifyLog }
             Save-Failure $guardError
-            Reset-ToHead
+            $keepCode = $false
             continue
         }
 
         Write-Log 'Kör mvnw verify ...'
         if (Invoke-Verify) { $ok = $true; break }
         Write-Log "Försök $attempt tog $(Format-Duration ((Get-Date) - $attemptStart))"
-
-        Write-Log "Bygget rött. Detaljer i $VerifyLog"
+        Copy-Item $VerifyLog (Join-Path $LoopDir "$($task.Id)-attempt$attempt-verify.log") -Force
+        Write-Log "Bygget rött. Detaljer i .loop\$($task.Id)-attempt$attempt-verify.log"
         Save-Failure 'The build or tests failed.'
-        Reset-ToHead
+        # Första röda försöket: låt nästa försök rätta samma kod. Andra: börja om från ren start.
+        $keepCode = -not $keepCode
     }
 
     if (-not $ok) {
