@@ -160,6 +160,7 @@ SPEC: section 2.3
 - `src/test/java/nu/kson/portfolio/TestcontainersConfiguration.java`
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
 
+`ProjectEntityMapper` has STATIC methods: call `ProjectEntityMapper.toEntity(...)` and `ProjectEntityMapper.toDomain(...)` directly. Do NOT inject the mapper; the adapter constructor takes only `ProjectJpaRepository`.
 Test class: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`. Autowire `ProjectRepository` (the port) and `ProjectJpaRepository`; call `projectJpaRepository.deleteAll()` in `@BeforeEach`. Use whole-second Instants (Postgres stores microseconds).
 **Behaviours (one test each):**
 - save then findBySlug returns an equal Project
@@ -226,6 +227,8 @@ Use simple fake readers written inside the test class that count calls and can b
 - an IllegalStateException from a reader also counts as failure
 - second call within 29 seconds returns the cached summary and readers are called once
 - call after 30 seconds calls the readers again
+
+Facit for the cache tests: clock starts at `2026-01-01T10:00:00Z`. Call 1 at 10:00:00 calls each reader once. Advance 29 s, call 2 returns the SAME object (`isSameAs`), each reader still called once. Advance 1 s more (10:00:30, age exactly 30 s), call 3 calls each reader again (twice in total).
 - a failed (OFFLINE) result is also cached for 30 seconds
 
 ---
@@ -243,6 +246,7 @@ SPEC: section 3.2 (rule "both fail and an earlier ONLINE/DEGRADED summary exists
 Do not break the T12 tests.
 **Behaviours (one test each):**
 - success, then 31 seconds later both fail: returns previous sensors and cluster, status OFFLINE, stale true, fetchedAt from the successful fetch
+  Facit: success at `2026-01-01T10:00:00Z` (fetchedAt 10:00:00). Advance 31 s, make both readers throw, call: OFFLINE, stale true, fetchedAt still 10:00:00, same sensors and cluster as before.
 - the stale result is cached for 30 seconds
 - after the sources recover (31 more seconds): ONLINE, stale false, new fetchedAt
 - a DEGRADED summary also counts as earlier success
@@ -284,6 +288,7 @@ Test setup like T14. Stub with `get(urlPathEqualTo("/api/v1/query")).withQueryPa
 - a query containing braces and quotes, `count(up{job="node"})`, is sent correctly
 - empty result list gives 0 for that value
 - cpu 130 is clamped to 100; nodesReady larger than nodesTotal is clamped to nodesTotal
+  Facit: cpu value `"130"` gives `cpuUsagePercent` 100.0. nodesReady `"3"` with nodesTotal `"2"` gives nodesReady 2 and nodesTotal 2.
 - `"status":"error"` throws SourceUnavailableException
 - HTTP 503 throws SourceUnavailableException
 - response delayed 2000 ms throws SourceUnavailableException

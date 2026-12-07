@@ -1,5 +1,5 @@
 - name: ollama_chat/qwen3-coder:30b
-  edit_format: diff
+  edit_format: whole
   use_repo_map: true
   extra_params:
     num_ctx: 32768
