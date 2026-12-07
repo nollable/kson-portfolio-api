@@ -45,6 +45,15 @@ public class InMemoryProjectRepositoryTest {
     }
     
     @Test
+    public void saveReturnsTheSavedProjectForNewAndUpdatedProjects() {
+        InMemoryProjectRepository repository = new InMemoryProjectRepository();
+        Project project = createSampleProject();
+
+        assertThat(repository.save(project)).isSameAs(project);
+        assertThat(repository.save(project)).isSameAs(project);
+    }
+
+    @Test
     public void findBySlugOnUnknownSlugReturnsEmpty() {
         // Given
         InMemoryProjectRepository repository = new InMemoryProjectRepository();

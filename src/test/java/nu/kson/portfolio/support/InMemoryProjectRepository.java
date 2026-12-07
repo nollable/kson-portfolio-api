@@ -30,7 +30,8 @@ public class InMemoryProjectRepository implements ProjectRepository {
 
     @Override
     public Project save(Project project) {
-        return projects.put(project.slug().value(), project);
+        projects.put(project.slug().value(), project);
+        return project;
     }
 
     @Override

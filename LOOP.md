@@ -31,6 +31,8 @@ Efter 3 misslyckanden stannar loopen, eftersom senare tasks bygger på tidigare.
 **Problem:** Qwen skriver ofta bara `ProjectStatus.java` i stället för hela sökvägen, så aider skapar filen i rotmappen.
 **Skydd:** efter varje aider-körning flyttas sådana filer till sökvägen som tasken anger.
 Dessutom tas alla `.java`/`.sql`-filer i rotmappen bort ur git vid start och före varje task, om de skulle ha råkat committas.
+Flyttade filer plockas också bort ur gits staging-yta (aider lägger dit nya filer direkt). Skriver modellen ett filnamn som inte matchar
+något, t.ex. `java` från kodblockets språk, gissar loopen rätt fil via klassnamnet i innehållet. Går det inte tas skräpfilen bort.
 
 ### Smutsig arbetsyta
 **Problem:** Ctrl+C, krasch eller ett stopp mitt i en task lämnar halvfärdiga filer. Aider lägger dessutom nya filer i gits staging-yta,

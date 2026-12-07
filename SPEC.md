@@ -46,7 +46,7 @@ Port out `port/out/ProjectRepository`:
 Optional<Project> findBySlug(Slug slug);
 List<Project> findAll();
 boolean existsBySlug(Slug slug);
-Project save(Project project);   // insert or update by id
+Project save(Project project);   // insert or update by id, returns the saved project
 void deleteBySlug(Slug slug);
 ```
 Port in `port/in/ProjectQueryUseCase`:

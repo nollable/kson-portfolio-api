@@ -70,6 +70,7 @@ SPEC: section 2.2
 **Behaviours (one test each):**
 - InMemoryProjectRepository implements ProjectRepository with a `LinkedHashMap<String, Project>` keyed by slug value
 - save then findBySlug returns the project; findBySlug on unknown slug returns empty
+- save returns the project that was passed in, both for a new and an existing slug (do NOT return the result of `Map.put`)
 - existsBySlug is true after save and false after deleteBySlug
 - saving a project with the same slug again replaces it (findAll size stays 1)
 - ProjectNotFoundException message is `Project not found: kson-rental` and getSlug returns the slug

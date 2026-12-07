@@ -196,17 +196,34 @@ function Repair-MisplacedFiles($Task) {
         $cn = $c.Replace('\', '/')
         if ($allowed -contains $cn) { continue }
         $leaf = [IO.Path]::GetFileName($cn)
+        $src = Join-Path $Root ($cn.Replace('/', '\'))
+        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { continue }
         $target = $null
         foreach ($al in $allowed) { if ([IO.Path]::GetFileName($al) -eq $leaf) { $target = $al; break } }
-        if ($null -eq $target) { Write-Log "Ingen matchande taskfil för $cn"; continue }
-        $src = Join-Path $Root ($cn.Replace('/', '\'))
+        if ($null -eq $target) {
+            # Filnamnet matchar inget (t.ex. "java" från kodblockets språk). Gissa via klassnamnet i innehållet.
+            $content = [IO.File]::ReadAllText($src, [Text.Encoding]::UTF8)
+            $cm = [regex]::Match($content, '(?m)^\s*(?:public\s+)?(?:final\s+|abstract\s+)*(?:class|interface|enum|record)\s+(\w+)')
+            if ($cm.Success) {
+                foreach ($al in $allowed) { if ([IO.Path]::GetFileNameWithoutExtension($al) -eq $cm.Groups[1].Value) { $target = $al; break } }
+            }
+        }
+        if ($null -eq $target) {
+            if ([IO.Path]::GetExtension($cn) -eq '' -and $cn -notmatch '/') {
+                Remove-Item -Force -LiteralPath $src
+                Test-NativeQuiet { git rm -q --cached --ignore-unmatch -- $cn } | Out-Null
+                Write-Log "Tog bort skräpfil $cn (inget filnamn modellen kunde menat)"
+            } else { Write-Log "Ingen matchande taskfil för $cn" }
+            continue
+        }
         $dst = Join-Path $Root ($target.Replace('/', '\'))
-        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { continue }
         if ((Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -gt 0)) {
             Write-Log "Flyttar inte $cn, $target har redan innehåll"; continue
         }
         Copy-Item -Force -LiteralPath $src -Destination $dst
         Remove-Item -Force -LiteralPath $src
+        # aider har ofta redan lagt filen i gits staging-yta: plocka bort den därifrån också.
+        Test-NativeQuiet { git rm -q --cached --ignore-unmatch -- $cn } | Out-Null
         Write-Log "Flyttade felplacerad fil $cn till $target"
     }
 }
@@ -298,7 +315,7 @@ function Invoke-Verify {
     if ($code -eq 0) { return 'ok' }
     if ($code -eq -1) { return 'timeout' }
     $log = if (Test-Path $VerifyLog) { [IO.File]::ReadAllText($VerifyLog) } else { '' }
-    if ($log -match 'Could not find a valid Docker environment|Cannot connect to the Docker daemon|DockerClientProviderStrategy') { return 'infra' }
+    if ($log -match 'Could not find a valid Docker environment|Cannot connect to the Docker daemon|Previous attempts to find a Docker environment failed') { return 'infra' }
     return 'fail'
 }
 
