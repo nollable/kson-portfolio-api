@@ -1,53 +1,20 @@
 package nu.kson.portfolio.application.homelab;
 
-import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
-import nu.kson.portfolio.application.homelab.port.out.SensorReader;
 import nu.kson.portfolio.application.homelab.port.out.SourceUnavailableException;
-import nu.kson.portfolio.domain.homelab.ClusterStatus;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
-import nu.kson.portfolio.domain.homelab.SensorReading;
+import nu.kson.portfolio.support.FakeClusterReader;
+import nu.kson.portfolio.support.FakeSensorReader;
 import nu.kson.portfolio.support.MutableClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class HomelabSummaryServiceFallbackTest {
-
-    static final class FakeSensorReader implements SensorReader {
-        int calls;
-        RuntimeException failure;
-        List<SensorReading> readings = List.of(new SensorReading("sensor.office_temperature", "Kontor", "21.5", "C"));
-
-        @Override
-        public List<SensorReading> readSensors() {
-            calls++;
-            if (failure != null) {
-                throw failure;
-            }
-            return readings;
-        }
-    }
-
-    static final class FakeClusterReader implements ClusterStatusReader {
-        int calls;
-        RuntimeException failure;
-        ClusterStatus status = new ClusterStatus(2, 2, 17, 23.4);
-
-        @Override
-        public ClusterStatus readClusterStatus() {
-            calls++;
-            if (failure != null) {
-                throw failure;
-            }
-            return status;
-        }
-    }
 
     private static final Instant START = Instant.parse("2026-01-01T10:00:00Z");
 

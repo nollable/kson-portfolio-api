@@ -580,3 +580,167 @@ The test class is given (see **Given tests:**). Do not create or change it.
 - GET /actuator/health returns 200 with `$.status` = `UP`
 - GET /actuator/env returns 404
 - GET /api/homelab/summary returns 200 with `$.status` = `OFFLINE` (sources unreachable)
+
+---
+
+# Review fixes (from REVIEW.md)
+
+From here on the code already exists. Every task changes existing code to make the **Given tests** pass.
+Do not write new tests: the given tests are complete. Change only what the behaviours describe.
+
+---
+
+### [ ] T23: Reject NaN and Infinity from Prometheus
+REVIEW: 1+15, 7
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReaderTest.java`
+- `src/test/java/nu/kson/portfolio/domain/homelab/HomelabDomainTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+
+**Behaviours:**
+- `PrometheusClusterStatusReader.query`: after `Double.parseDouble`, if `!Double.isFinite(value)` throw `new SourceUnavailableException("Invalid Prometheus value for: " + promQl, null)`. Keep the existing try/catch for parse errors.
+- `ClusterStatus`: change the cpu check to `if (!Double.isFinite(cpuUsagePercent) || cpuUsagePercent < 0 || cpuUsagePercent > 100)`, same exception and message as today.
+- `ClusterStatus`: remove the unused import `java.util.Objects`.
+
+---
+
+### [ ] T24: ProjectDetails techStack validation without peek
+REVIEW: 2, 3, 7
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/project/ProjectDetails.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/domain/project/ProjectDetailsTest.java`
+
+**Behaviours:**
+- Replace the whole block from `var trimmedTechStack = techStack.stream()` to `techStack = List.copyOf(trimmedTechStack);` with a plain for loop:
+  ```java
+  List<String> trimmedTechStack = new ArrayList<>();
+  for (String item : techStack) {
+      if (item == null || item.isBlank()) {
+          throw new DomainValidationException("techStack", "Tech stack items must not be blank");
+      }
+      String trimmed = item.trim();
+      if (trimmed.length() > 30) {
+          throw new DomainValidationException("techStack", "Tech stack items must not exceed 30 characters");
+      }
+      trimmedTechStack.add(trimmed);
+  }
+  techStack = List.copyOf(trimmedTechStack);
+  ```
+- Add `import java.util.ArrayList;` and remove the import `java.util.Objects` if it is no longer used.
+- `techStack == null` still becomes `List.of()`, and the size check (max 10) stays before the loop.
+
+---
+
+### [ ] T25: Case-insensitive title order and Slug cleanup
+REVIEW: 4, 7
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/project/Project.java`
+- `src/main/java/nu/kson/portfolio/domain/project/Slug.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/domain/project/ProjectTest.java`
+
+**Behaviours:**
+- `Project.DISPLAY_ORDER`: replace `.thenComparing(Project::title, Comparator.nullsLast(Comparator.naturalOrder()))` with `.thenComparing(Project::title, String.CASE_INSENSITIVE_ORDER)`.
+- `Project`: remove the unused import `java.util.List`.
+- `Slug`: remove the `if (value.isEmpty())` block. The length check already rejects `""`. Keep the null check.
+
+---
+
+### [ ] T26: Optional handling in ProjectService
+REVIEW: 13
+**Files:**
+- `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
+
+**Behaviours:**
+- `getPublicProject` becomes:
+  `return repository.findBySlug(slug).filter(Project::isPubliclyVisible).orElseThrow(() -> new ProjectNotFoundException(slug));`
+- `updateProject`: `Project existing = repository.findBySlug(slug).orElseThrow(() -> new ProjectNotFoundException(slug));` then update and save as today.
+- `deleteProject`: `if (!repository.existsBySlug(slug)) { throw new ProjectNotFoundException(slug); }` then `repository.deleteBySlug(slug);`
+- Remove the import `java.util.Optional` when it is no longer used. Do not change `getProject`, `createProject` or the list methods.
+
+---
+
+### [ ] T27: Home Assistant edge cases
+REVIEW: 19, 20
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReaderTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HaStateResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantProperties.java`
+
+**Behaviours:**
+- Add a field `private final boolean hasToken;` set to `properties.token() != null && !properties.token().isBlank()` in the constructor.
+- Add `private static final Logger log = LoggerFactory.getLogger(HomeAssistantSensorReader.class);` (`org.slf4j.Logger`, `org.slf4j.LoggerFactory`). In the constructor, if `!hasToken`, call `log.warn("Home Assistant token is not configured; sensors will be reported as unavailable")`.
+- Only add the `Authorization` default header when `hasToken` is true.
+- `readSensors`: if `!hasToken`, throw `new SourceUnavailableException("Home Assistant token is not configured", null)` as the first statement, before any request.
+- `readSensors`: if `response == null`, throw `new SourceUnavailableException("Empty response for sensor " + sensor.entityId(), null)`.
+- `readSensors`: if `response.state()` is `"unavailable"` or `"unknown"`, skip that sensor (do not add it to the result).
+
+---
+
+### [ ] T28: Homelab web layer: configured max-age and a mapper
+REVIEW: 24, 28
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabController.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabSummaryResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabWebMapper.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabControllerTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
+
+**Behaviours:**
+- Create `HomelabWebMapper`: `public final class`, a private no-arg constructor, and `public static HomelabSummaryResponse toResponse(HomelabSummary summary)` whose body is the body of today's `HomelabSummaryResponse.from`.
+- `HomelabSummaryResponse`: remove the `from` method and the import of `HomelabSummary`. Keep the records `Sensor` and `Cluster`.
+- `HomelabController`: constructor `public HomelabController(GetHomelabSummaryUseCase summaries, @Value("${homelab.cache-ttl:30s}") Duration cacheTtl)` (`org.springframework.beans.factory.annotation.Value`), store `cacheTtl` in a field, use `CacheControl.maxAge(cacheTtl).cachePublic()` and `HomelabWebMapper.toResponse(...)`.
+
+---
+
+### [ ] T29: Catch-all error handler
+REVIEW: 27
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandlerTest.java`
+
+**Behaviours:**
+- `ApiExceptionHandler` extends `org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler`. That base class turns Spring's own errors (malformed JSON, wrong HTTP method) into the right 4xx `ProblemDetail`. Keep `@RestControllerAdvice` and the three existing handlers unchanged.
+- Add `private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);` (`org.slf4j`). Do not name it `logger`: the base class already has a field with that name.
+- Add:
+  ```java
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
+      log.error("Unexpected error", ex);
+      ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
+  }
+  ```
+  Never put `ex.getMessage()` in the response.
+
+---
+
+### [ ] T30: Persistence cleanup
+REVIEW: 23
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectJpaRepository.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
+
+**Behaviours:**
+- `ProjectJpaRepository`: remove `@Repository` and its import. Spring Data finds the interface without it.
+- `ProjectEntityMapper`: add `private ProjectEntityMapper() {}` as the first member. Change nothing else.

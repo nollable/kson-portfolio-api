@@ -154,12 +154,22 @@ class ProjectTest {
         
         projects.sort(Project.DISPLAY_ORDER);
         
-        // Featured projects first (project3 and project1)
-        // Then sort by sortOrder (project3 before project1 since it has sortOrder 0 vs 1)
-        // Then sort by title (project2 before project4 since A comes before D)
-        assertThat(projects.get(0)).isSameAs(project3); // featured projects come first
-        assertThat(projects.get(1)).isSameAs(project1); // featured projects come first
-        assertThat(projects.get(2)).isSameAs(project2); // project2 has lower sortOrder
-        assertThat(projects.get(3)).isSameAs(project4); // project4 has lower sortOrder
+        // Featured first: project3 and project1, ordered by sortOrder (0 before 1).
+        // Then the non-featured: project2 and project4, also ordered by sortOrder (0 before 1).
+        // Title never decides here; see displayOrderUsesTitleWhenFeaturedAndSortOrderAreEqual.
+        assertThat(projects).containsExactly(project3, project1, project2, project4);
+    }
+
+    @Test
+    void displayOrderUsesTitleWhenFeaturedAndSortOrderAreEqual() {
+        Project beta = Project.create(UUID.randomUUID(), Slug.of("beta"),
+                new ProjectDetails("Beta", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 3), NOW);
+        Project alpha = Project.create(UUID.randomUUID(), Slug.of("alpha"),
+                new ProjectDetails("Alpha", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 3), NOW);
+
+        List<Project> projects = new ArrayList<>(List.of(beta, alpha));
+        projects.sort(Project.DISPLAY_ORDER);
+
+        assertThat(projects).containsExactly(alpha, beta);
     }
 }

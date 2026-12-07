@@ -61,8 +61,24 @@ class AdminProjectControllerTest {
     void postCreatesProjectWithLocation() throws Exception {
         mockMvc.perform(post("/api/admin/projects").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/projects/kson-rental"))
+                .andExpect(header().string("Location", "/api/admin/projects/kson-rental"))
                 .andExpect(jsonPath("$.slug").value("kson-rental"));
+    }
+
+    @Test
+    void getReturnsArchivedProject() throws Exception {
+        givenProject("old", "Old", ProjectStatus.ARCHIVED, false, 0);
+
+        mockMvc.perform(get("/api/admin/projects/old"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slug").value("old"))
+                .andExpect(jsonPath("$.status").value("ARCHIVED"));
+    }
+
+    @Test
+    void getUnknownSlugReturns404() throws Exception {
+        mockMvc.perform(get("/api/admin/projects/unknown-slug"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

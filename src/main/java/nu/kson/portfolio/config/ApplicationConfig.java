@@ -27,6 +27,6 @@ public class ApplicationConfig {
     @Bean
     public HomelabSummaryService homelabSummaryService(SensorReader sensors, ClusterStatusReader cluster,
                                                        Clock clock, HomelabProperties properties) {
-        return new HomelabSummaryService(sensors, cluster, clock, properties.cacheTtl());
+        return new HomelabSummaryService(sensors, cluster, clock, properties.cacheTtl(), properties.fetchTimeout());
     }
 }

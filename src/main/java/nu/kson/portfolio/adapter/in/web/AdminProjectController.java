@@ -31,11 +31,17 @@ public class AdminProjectController {
         return projects.listAllProjects().stream().map(ProjectWebMapper::toResponse).toList();
     }
 
+    @GetMapping("/{slug}")
+    public ProjectResponse get(@PathVariable("slug") String slug) {
+        return ProjectWebMapper.toResponse(projects.getProject(ProjectWebMapper.toSlug(slug)));
+    }
+
+    /** Location points to the admin URL, which also answers for ARCHIVED projects. */
     @PostMapping
     public ResponseEntity<ProjectResponse> create(@RequestBody ProjectRequest request) {
         Slug slug = ProjectWebMapper.toSlug(request.slug());
         ProjectResponse response = ProjectWebMapper.toResponse(projects.createProject(slug, ProjectWebMapper.toDetails(request)));
-        return ResponseEntity.created(URI.create("/api/projects/" + slug.value())).body(response);
+        return ResponseEntity.created(URI.create("/api/admin/projects/" + slug.value())).body(response);
     }
 
     @PutMapping("/{slug}")

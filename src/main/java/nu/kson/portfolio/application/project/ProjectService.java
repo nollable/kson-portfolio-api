@@ -53,6 +53,11 @@ public class ProjectService implements ProjectQueryUseCase, ProjectAdminUseCase 
     }
 
     @Override
+    public Project getProject(Slug slug) {
+        return repository.findBySlug(slug).orElseThrow(() -> new ProjectNotFoundException(slug));
+    }
+
+    @Override
     public Project createProject(Slug slug, ProjectDetails details) {
         if (repository.existsBySlug(slug)) {
             throw new SlugAlreadyExistsException(slug);

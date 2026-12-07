@@ -43,40 +43,139 @@ class HomeAssistantSensorReaderTest {
         wireMock.stubFor(get(urlPathEqualTo("/api/states/" + entityId)).willReturn(okJson(json)));
     }
 
+
     // Example JSON: {"entity_id":"sensor.temp","state":"21.5","attributes":{"unit_of_measurement":"C","friendly_name":"Temp"}}
 
     @Test
     void mapsStateAndUnitWithLabelFromConfig() {
-        // TODO(loop): stub sensor.temp, reader(new HomeAssistantProperties.Sensor("sensor.temp", "Kontor")): one reading with label "Kontor", value "21.5", unit "C"
+        stubState("sensor.temp", """
+                {"entity_id":"sensor.temp","state":"21.5","attributes":{"unit_of_measurement":"C","friendly_name":"Temp"}}
+                """);
+        
+        List<SensorReading> result = reader(new HomeAssistantProperties.Sensor("sensor.temp", "Kontor")).readSensors();
+        
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).entityId()).isEqualTo("sensor.temp");
+        assertThat(result.get(0).label()).isEqualTo("Kontor");
+        assertThat(result.get(0).value()).isEqualTo("21.5");
+        assertThat(result.get(0).unit()).isEqualTo("C");
     }
 
     @Test
     void sendsBearerToken() {
-        // TODO(loop): after readSensors: wireMock.verify(getRequestedFor(urlPathEqualTo("/api/states/sensor.temp")).withHeader("Authorization", equalTo("Bearer test-token")))
+        stubState("sensor.temp", """
+                {"entity_id":"sensor.temp","state":"21.5","attributes":{"unit_of_measurement":"C"}}
+                """);
+        
+        reader(new HomeAssistantProperties.Sensor("sensor.temp", "Kontor")).readSensors();
+        
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/api/states/sensor.temp"))
+                .withHeader("Authorization", equalTo("Bearer test-token")));
     }
 
     @Test
     void missingUnitGivesEmptyUnit() {
-        // TODO(loop): attributes without unit_of_measurement: unit is ""
+        stubState("sensor.temp", """
+                {"entity_id":"sensor.temp","state":"21.5","attributes":{}}
+                """);
+        
+        List<SensorReading> result = reader(new HomeAssistantProperties.Sensor("sensor.temp", "Kontor")).readSensors();
+        
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).unit()).isEqualTo("");
     }
 
     @Test
     void notFoundSensorIsSkipped() {
-        // TODO(loop): sensor.a returns 404 (aResponse().withStatus(404)), sensor.b ok: only sensor.b is returned
+        wireMock.stubFor(get(urlPathEqualTo("/api/states/sensor.a")).willReturn(notFound()));
+        stubState("sensor.b", """
+                {"entity_id":"sensor.b","state":"25.0","attributes":{"unit_of_measurement":"C"}}
+                """);
+        
+        List<SensorReading> result = reader(
+                new HomeAssistantProperties.Sensor("sensor.a", "Sensor A"),
+                new HomeAssistantProperties.Sensor("sensor.b", "Sensor B")
+        ).readSensors();
+        
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).entityId()).isEqualTo("sensor.b");
     }
 
     @Test
     void serverErrorThrowsSourceUnavailable() {
-        // TODO(loop): status 500: assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class)
+        wireMock.stubFor(get(urlPathEqualTo("/api/states/sensor.temp"))
+                .willReturn(aResponse().withStatus(500).withBody("")));
+        
+        assertThatThrownBy(() -> reader(new HomeAssistantProperties.Sensor("sensor.temp", "Temp")).readSensors())
+                .isInstanceOf(SourceUnavailableException.class);
     }
 
     @Test
     void slowResponseThrowsSourceUnavailable() {
-        // TODO(loop): okJson(...).stub with .willReturn(okJson(...).withFixedDelay(2000)) (the delay goes on the RESPONSE, not on get(...)): SourceUnavailableException
+        wireMock.stubFor(get(urlPathEqualTo("/api/states/sensor.temp"))
+                .willReturn(aResponse().withStatus(200).withBody("""
+                        {"entity_id":"sensor.temp","state":"21.5","attributes":{"unit_of_measurement":"C"}}
+                        """).withFixedDelay(2000)));
+        
+        assertThatThrownBy(() -> reader(new HomeAssistantProperties.Sensor("sensor.temp", "Temp")).readSensors())
+                .isInstanceOf(SourceUnavailableException.class);
     }
 
     @Test
     void noSensorsGivesEmptyListWithoutRequests() {
-        // TODO(loop): reader() with no sensors: empty list and wireMock.getAllServeEvents() is empty
+        List<SensorReading> result = reader().readSensors();
+        
+        assertThat(result).isEmpty();
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
+    }
+
+    @Test
+    void emptyResponseBodyThrowsSourceUnavailable() {
+        wireMock.stubFor(get(urlPathEqualTo("/api/states/sensor.temp"))
+                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")));
+
+        assertThatThrownBy(() -> reader(new HomeAssistantProperties.Sensor("sensor.temp", "Temp")).readSensors())
+                .isInstanceOf(SourceUnavailableException.class);
+    }
+
+    @Test
+    void unavailableAndUnknownSensorsAreSkipped() {
+        stubState("sensor.a", """
+                {"entity_id":"sensor.a","state":"unavailable","attributes":{}}
+                """);
+        stubState("sensor.b", """
+                {"entity_id":"sensor.b","state":"unknown","attributes":{}}
+                """);
+        stubState("sensor.c", """
+                {"entity_id":"sensor.c","state":"21.5","attributes":{"unit_of_measurement":"C"}}
+                """);
+
+        List<SensorReading> result = reader(
+                new HomeAssistantProperties.Sensor("sensor.a", "Sensor A"),
+                new HomeAssistantProperties.Sensor("sensor.b", "Sensor B"),
+                new HomeAssistantProperties.Sensor("sensor.c", "Sensor C")
+        ).readSensors();
+
+        assertThat(result).extracting(SensorReading::entityId).containsExactly("sensor.c");
+    }
+
+    @Test
+    void blankTokenThrowsSourceUnavailableWithoutRequests() {
+        HomeAssistantProperties.Sensor sensor = new HomeAssistantProperties.Sensor("sensor.temp", "Temp");
+        HomeAssistantSensorReader reader = new HomeAssistantSensorReader(
+                new HomeAssistantProperties(baseUrl(), " ", Duration.ofMillis(500), List.of(sensor)));
+
+        assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class);
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
+    }
+
+    @Test
+    void nullTokenThrowsSourceUnavailableWithoutRequests() {
+        HomeAssistantProperties.Sensor sensor = new HomeAssistantProperties.Sensor("sensor.temp", "Temp");
+        HomeAssistantSensorReader reader = new HomeAssistantSensorReader(
+                new HomeAssistantProperties(baseUrl(), null, Duration.ofMillis(500), List.of(sensor)));
+
+        assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class);
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
     }
 }

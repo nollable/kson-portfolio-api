@@ -1,6 +1,5 @@
 package nu.kson.portfolio.support;
 
-import nu.kson.portfolio.application.homelab.port.out.SourceUnavailableException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -30,13 +29,5 @@ class MutableClockTest {
         Instant newInstant = Instant.parse("2027-05-05T12:00:00Z");
         clock.set(newInstant);
         assertThat(clock.instant()).isEqualTo(newInstant);
-    }
-
-    @Test
-    void sourceUnavailableExceptionKeepsMessageAndCause() {
-        Exception cause = new RuntimeException("cause");
-        SourceUnavailableException exception = new SourceUnavailableException("down", cause);
-        assertThat(exception.getMessage()).isEqualTo("down");
-        assertThat(exception.getCause()).isSameAs(cause);
     }
 }

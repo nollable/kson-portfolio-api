@@ -172,7 +172,8 @@ erDiagram
 | Metod | Route | Beskrivning |
 |---|---|---|
 | `GET` | `/api/admin/projects` | Alla projekt, även arkiverade |
-| `POST` | `/api/admin/projects` | Skapa ett projekt. Svarar `201` med `Location: /api/projects/{slug}` |
+| `GET` | `/api/admin/projects/{slug}` | Ett projekt, även arkiverat |
+| `POST` | `/api/admin/projects` | Skapa ett projekt. Svarar `201` med `Location: /api/admin/projects/{slug}` |
 | `PUT` | `/api/admin/projects/{slug}` | Ändra ett projekt. En `slug` i kroppen ignoreras |
 | `DELETE` | `/api/admin/projects/{slug}` | Ta bort ett projekt. Svarar `204` |
 

@@ -191,7 +191,8 @@ url null or blank = null, else `URI.create`, `IllegalArgumentException` becomes 
 | GET | `/api/projects` | 200, list of public projects | |
 | GET | `/api/projects/{slug}` | 200 | 400 invalid slug, 404 missing/archived |
 | GET | `/api/admin/projects` | 200, all projects | |
-| POST | `/api/admin/projects` | 201, `Location: /api/projects/{slug}`, body | 400, 409 |
+| GET | `/api/admin/projects/{slug}` | 200, the project (any status) | 404 |
+| POST | `/api/admin/projects` | 201, `Location: /api/admin/projects/{slug}`, body | 400, 409 |
 | PUT | `/api/admin/projects/{slug}` | 200, body (slug in body ignored) | 400, 404 |
 | DELETE | `/api/admin/projects/{slug}` | 204 | 404 |
 | GET | `/api/homelab/summary` | 200, `Cache-Control: max-age=30, public` | never fails |
