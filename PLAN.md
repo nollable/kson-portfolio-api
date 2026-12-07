@@ -610,7 +610,7 @@ REVIEW: 1+15, 7
 
 ---
 
-### [ ] T24: ProjectDetails techStack validation without peek
+### [x] T24: ProjectDetails techStack validation without peek
 REVIEW: 2, 3, 7
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/ProjectDetails.java`
