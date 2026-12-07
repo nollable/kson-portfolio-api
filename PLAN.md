@@ -639,7 +639,7 @@ REVIEW: 2, 3, 7
 
 ---
 
-### [x] T25: Case-insensitive title order and Slug cleanup
+### [ ] T25: Case-insensitive title order and Slug cleanup
 REVIEW: 4, 7
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/Project.java`
