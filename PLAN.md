@@ -216,7 +216,7 @@ SPEC: section 3.1
 
 ---
 
-### [ ] T11: Homelab ports and MutableClock test helper
+### [x] T11: Homelab ports and MutableClock test helper
 SPEC: section 3.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
