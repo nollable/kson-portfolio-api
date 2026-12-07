@@ -7,7 +7,7 @@ auto-commits: false
 dirty-commits: false
 yes-always: true
 auto-test: true
-test-cmd: .\mvnw.cmd -B -q verify -Dsurefire.redirectTestOutputToFile=true -Dsurefire.trimStackTrace=true
+test-cmd: '.\mvnw.cmd -B -q verify "-Dsurefire.redirectTestOutputToFile=true" "-Dsurefire.trimStackTrace=true"'
 gitignore: false
 check-update: false
 show-model-warnings: false

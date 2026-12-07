@@ -269,6 +269,13 @@ function Repair-MisplacedFiles($Task) {
                 foreach ($al in $allowed) { if ([IO.Path]::GetFileNameWithoutExtension($al) -eq $cm.Groups[1].Value) { $target = $al; break } }
             }
         }
+        if ($null -eq $target -and $cn -like '*.java' -and $cn -notlike 'src/*') {
+            # En Java-fil utanför src/ som inte hör till tasken: modellen har hittat på en egen kopia av en befintlig klass.
+            Remove-Item -Force -LiteralPath $src
+            Test-NativeQuiet { git rm -q --cached --ignore-unmatch -- $cn } | Out-Null
+            Write-Log "Tog bort påhittad fil utanför src/: $cn"
+            continue
+        }
         if ($null -eq $target) {
             if ([IO.Path]::GetExtension($cn) -eq '' -and $cn -notmatch '/') {
                 Remove-Item -Force -LiteralPath $src
