@@ -116,7 +116,7 @@ ProjectService now implements BOTH ProjectQueryUseCase and ProjectAdminUseCase. 
 - updateProject on unknown slug throws ProjectNotFoundException
 - deleteProject removes the project
 - deleteProject on unknown slug throws ProjectNotFoundException
-- listAllProjects includes ARCHIVED projects and is sorted by DISPLAY_ORDER
+- listAllProjects includes ARCHIVED projects and is sorted by DISPLAY_ORDER. Use exactly this data: `alpha` (ACTIVE, featured false, sortOrder 2), `beta` (ARCHIVED, featured false, sortOrder 0), `gamma` (ACTIVE, featured true, sortOrder 9). Expected order: `gamma`, `beta`, `alpha` (featured first, then lower sortOrder; status does not affect order)
 
 ---
 
