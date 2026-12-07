@@ -98,7 +98,7 @@ ProjectService implements ONLY ProjectQueryUseCase in this task. Constructor `(P
 
 ---
 
-### [ ] T06: ProjectService admin operations
+### [x] T06: ProjectService admin operations
 SPEC: section 2.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
