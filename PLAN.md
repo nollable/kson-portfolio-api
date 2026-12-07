@@ -40,7 +40,7 @@ SPEC: section 2.1 (ProjectStatus, ProjectDetails)
 
 ---
 
-### [ ] T03: Project aggregate
+### [x] T03: Project aggregate
 SPEC: section 2.1 (Project)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/Project.java`
