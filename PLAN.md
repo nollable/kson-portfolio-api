@@ -358,7 +358,7 @@ Stub with `wireMock.stubFor(...)` and verify with `wireMock.verify(...)` (use th
 
 ---
 
-### [ ] T15: Prometheus adapter
+### [x] T15: Prometheus adapter
 SPEC: section 3.4
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusProperties.java`
@@ -423,7 +423,7 @@ Example body:
 
 ---
 
-### [ ] T16: Spring wiring
+### [x] T16: Spring wiring
 SPEC: section 3.5
 **Files:**
 - `src/main/java/nu/kson/portfolio/config/HomelabProperties.java`
@@ -445,7 +445,7 @@ The test class is given (see **Given tests:**). Do not create or change it.
 
 ---
 
-### [ ] T17: Web DTOs and mapper
+### [x] T17: Web DTOs and mapper
 SPEC: section 4 (DTOs)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectResponse.java`
@@ -470,7 +470,7 @@ SPEC: section 4 (DTOs)
 
 ---
 
-### [ ] T18: Exception handler and public project controller
+### [x] T18: Exception handler and public project controller
 SPEC: section 4 (errors, endpoints)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
@@ -494,7 +494,7 @@ ProjectController depends on `ProjectQueryUseCase`. Test: real ProjectService wi
 
 ---
 
-### [ ] T19: Admin project controller
+### [x] T19: Admin project controller
 SPEC: section 4 (endpoints)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/AdminProjectController.java`
@@ -522,7 +522,7 @@ AdminProjectController depends on `ProjectAdminUseCase`. Same test setup as T18.
 
 ---
 
-### [ ] T20: Homelab endpoint
+### [x] T20: Homelab endpoint
 SPEC: section 4 (HomelabSummaryResponse)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabSummaryResponse.java`
@@ -545,7 +545,7 @@ Test: standalone MockMvc, the use case is a lambda returning a fixed HomelabSumm
 
 ---
 
-### [ ] T21: CORS
+### [x] T21: CORS
 SPEC: section 4 (CORS)
 **Files:**
 - `src/main/java/nu/kson/portfolio/config/CorsProperties.java`
@@ -564,7 +564,7 @@ The test class is given (see **Given tests:**). Do not create or change it.
 
 ---
 
-### [ ] T22: End-to-end test
+### [x] T22: End-to-end test
 SPEC: sections 4 and 5
 **Given tests:**
 - `src/test/java/nu/kson/portfolio/EndToEndTest.java`
