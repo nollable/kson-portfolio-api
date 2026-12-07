@@ -128,4 +128,54 @@ class HomeAssistantSensorReaderTest {
         assertThat(result).isEmpty();
         assertThat(wireMock.getAllServeEvents()).isEmpty();
     }
+
+    @Test
+    void emptyResponseBodyThrowsSourceUnavailable() {
+        wireMock.stubFor(get(urlPathEqualTo("/api/states/sensor.temp"))
+                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")));
+
+        assertThatThrownBy(() -> reader(new HomeAssistantProperties.Sensor("sensor.temp", "Temp")).readSensors())
+                .isInstanceOf(SourceUnavailableException.class);
+    }
+
+    @Test
+    void unavailableAndUnknownSensorsAreSkipped() {
+        stubState("sensor.a", """
+                {"entity_id":"sensor.a","state":"unavailable","attributes":{}}
+                """);
+        stubState("sensor.b", """
+                {"entity_id":"sensor.b","state":"unknown","attributes":{}}
+                """);
+        stubState("sensor.c", """
+                {"entity_id":"sensor.c","state":"21.5","attributes":{"unit_of_measurement":"C"}}
+                """);
+
+        List<SensorReading> result = reader(
+                new HomeAssistantProperties.Sensor("sensor.a", "Sensor A"),
+                new HomeAssistantProperties.Sensor("sensor.b", "Sensor B"),
+                new HomeAssistantProperties.Sensor("sensor.c", "Sensor C")
+        ).readSensors();
+
+        assertThat(result).extracting(SensorReading::entityId).containsExactly("sensor.c");
+    }
+
+    @Test
+    void blankTokenThrowsSourceUnavailableWithoutRequests() {
+        HomeAssistantProperties.Sensor sensor = new HomeAssistantProperties.Sensor("sensor.temp", "Temp");
+        HomeAssistantSensorReader reader = new HomeAssistantSensorReader(
+                new HomeAssistantProperties(baseUrl(), " ", Duration.ofMillis(500), List.of(sensor)));
+
+        assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class);
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
+    }
+
+    @Test
+    void nullTokenThrowsSourceUnavailableWithoutRequests() {
+        HomeAssistantProperties.Sensor sensor = new HomeAssistantProperties.Sensor("sensor.temp", "Temp");
+        HomeAssistantSensorReader reader = new HomeAssistantSensorReader(
+                new HomeAssistantProperties(baseUrl(), null, Duration.ofMillis(500), List.of(sensor)));
+
+        assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class);
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
+    }
 }

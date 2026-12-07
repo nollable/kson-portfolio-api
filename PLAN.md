@@ -669,7 +669,7 @@ REVIEW: 13
 
 ---
 
-### [ ] T27: Home Assistant edge cases
+### [x] T27: Home Assistant edge cases
 REVIEW: 19, 20
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
