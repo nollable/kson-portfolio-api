@@ -655,7 +655,7 @@ REVIEW: 4, 7
 
 ---
 
-### [x] T26: Optional handling in ProjectService
+### [ ] T26: Optional handling in ProjectService
 REVIEW: 13
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
