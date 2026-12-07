@@ -120,7 +120,7 @@ ProjectService now implements BOTH ProjectQueryUseCase and ProjectAdminUseCase. 
 
 ---
 
-### [ ] T07: Flyway migration, JPA entity and Spring Data repository
+### [x] T07: Flyway migration, JPA entity and Spring Data repository
 SPEC: section 2.3
 **Files:**
 - `src/main/resources/db/migration/V1__create_project_table.sql`
