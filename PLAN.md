@@ -296,7 +296,7 @@ Do not break the T12 tests.
 
 ---
 
-### [ ] T14: Home Assistant adapter
+### [x] T14: Home Assistant adapter
 SPEC: section 3.3
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantProperties.java`
