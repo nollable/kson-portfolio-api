@@ -1,0 +1,16 @@
+# aider config for the agent loop (committed to the repo)
+model: ollama_chat/qwen3-coder:30b
+edit-format: diff
+auto-commits: false
+dirty-commits: false
+yes-always: true
+auto-test: true
+test-cmd: mvnw.cmd -B -q verify
+gitignore: false
+check-update: false
+show-model-warnings: false
+analytics-disable: true
+map-tokens: 1024
+read:
+  - AGENTS.md
+  - SPEC.md
