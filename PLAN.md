@@ -150,7 +150,7 @@ SPEC: section 2.3
 
 ---
 
-### [ ] T09: Persistence adapter with Testcontainers
+### [x] T09: Persistence adapter with Testcontainers
 SPEC: section 2.3
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectPersistenceAdapter.java`
