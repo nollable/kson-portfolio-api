@@ -1,20 +1,32 @@
 ﻿<#
-  run-loop.ps1: kör PLAN.md task för task med aider + lokal modell.
+  run-loop.ps1: kör PLAN.md task för task med aider + lokal modell (Ollama).
 
   Användning (från repots rot, på en arbetsbranch, t.ex. agent/v1):
-    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1                 # kör alla tasks
-    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1 -MaxTasks 1     # pilot: en task
-    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1 -NoPush         # pusha inte
+    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1                      # kör alla tasks
+    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1 -MaxTasks 1          # bara en task
+    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1 -NoPush              # pusha inte
+    powershell -ExecutionPolicy Bypass -File .\run-loop.ps1 -NtfyTopic mitt-ämne # pushnotiser till mobilen
 
   Paus:      New-Item PAUSE   (loopen stannar efter pågående task)
   Fortsätt:  Remove-Item PAUSE; kör skriptet igen
-  Ctrl+C:    vid nästa start erbjuds återställning till senaste gröna commit
+  Ctrl+C:    går bra. Nästa start sparar eventuella ändringar i .loop\ och städar automatiskt.
+
+  Självläkning och skydd (se LOOP.md för förklaringar):
+    - flyttar filer som modellen skrivit på fel sökväg, tar bort felplacerade filer ur git
+    - sparar och städar smutsig arbetsyta automatiskt
+    - tidsgräns för aider och Maven, så att inget kan hänga för evigt
+    - väntar in Docker och Ollama om de försvinner, utan att bränna försök
+    - kontrollerar att testerna faktiskt kördes och att det finns tillräckligt många
+    - håller datorn vaken, skriver statistik, kan skicka notiser
 #>
 param(
     [int]$MaxTasks = 100,
     [int]$MaxAttempts = 3,
-    [switch]$NoPush,
-    [switch]$AutoReset
+    [int]$AiderTimeoutMinutes = 30,
+    [int]$VerifyTimeoutMinutes = 15,
+    [int]$InfraWaitMinutes = 15,
+    [string]$NtfyTopic = '',
+    [switch]$NoPush
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,12 +42,30 @@ $TaskFile = Join-Path $LoopDir 'current-task.md'
 $FailureFile = Join-Path $LoopDir 'last-failure.txt'
 $VerifyLog = Join-Path $LoopDir 'verify.log'
 $RunLog = Join-Path $LoopDir 'run.log'
+$StatsFile = Join-Path $LoopDir 'stats.csv'
 New-Item -ItemType Directory -Force -Path $LoopDir | Out-Null
+
+# ======================================================================
+# Grundfunktioner
+# ======================================================================
 
 function Write-Log([string]$Message) {
     $line = '[{0}] {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
     Write-Host $line -ForegroundColor Cyan
     [IO.File]::AppendAllText($RunLog, $line + "`r`n", $Utf8NoBom)
+}
+
+function Format-Duration([TimeSpan]$t) {
+    '{0:00}:{1:00}:{2:00}' -f [int][math]::Floor($t.TotalHours), $t.Minutes, $t.Seconds
+}
+
+function Send-Notify([string]$Message) {
+    # Pushnotis via ntfy.sh om -NtfyTopic är satt. Fel här får aldrig stoppa loopen.
+    if ([string]::IsNullOrWhiteSpace($NtfyTopic)) { return }
+    try {
+        Invoke-RestMethod -Method Post -Uri "https://ntfy.sh/$NtfyTopic" `
+            -Body ([Text.Encoding]::UTF8.GetBytes("kson-loop: $Message")) -TimeoutSec 10 | Out-Null
+    } catch { Write-Log "Kunde inte skicka notis: $($_.Exception.Message)" }
 }
 
 function Invoke-Git {
@@ -60,48 +90,68 @@ function Test-NativeQuiet([scriptblock]$Block) {
     return ($LASTEXITCODE -eq 0)
 }
 
-function Reset-ToHead {
-    Invoke-Git reset --hard HEAD -q
-    Invoke-Git clean -fdq
+function Invoke-Timed([string]$Exe, [string[]]$ArgList, [int]$TimeoutMinutes, [string]$What) {
+    # Startar en process i samma fönster med tidsgräns. Returnerar exitkod, eller -1 vid timeout.
+    $quoted = foreach ($a in $ArgList) {
+        if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
+    }
+    $p = Start-Process -FilePath $Exe -ArgumentList ($quoted -join ' ') -NoNewWindow -PassThru -WorkingDirectory $Root
+    $null = $p.Handle   # krävs för att ExitCode ska bli korrekt i PowerShell 5.1
+    if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) {
+        Test-NativeQuiet { taskkill /PID $p.Id /T /F } | Out-Null
+        Write-Log "$What tog längre än $TimeoutMinutes min och avbröts."
+        return -1
+    }
+    $p.WaitForExit()
+    return $p.ExitCode
 }
 
-function Invoke-Verify {
-    # Kör via cmd så att Maven-output hamnar i loggfilen utan PowerShell-stderr-problem.
-    & cmd /c "mvnw.cmd -B verify > .loop\verify.log 2>&1"
-    return ($LASTEXITCODE -eq 0)
+# ======================================================================
+# Infrastruktur: Docker, Ollama, vaken dator
+# ======================================================================
+
+function Test-Docker { Test-NativeQuiet { docker info } }
+
+function Test-Ollama {
+    try { Invoke-WebRequest -Uri 'http://127.0.0.1:11434/api/tags' -UseBasicParsing -TimeoutSec 5 | Out-Null; return $true }
+    catch { return $false }
 }
 
-function Get-NextTask {
-    $plan = [IO.File]::ReadAllText($PlanPath, [Text.Encoding]::UTF8)
-    $heads = [regex]::Matches($plan, '(?m)^### \[ \] (T\d+): (.+?)\r?$')
-    if ($heads.Count -eq 0) { return $null }
-    $m = $heads[0]
-    $next = [regex]::Match($plan.Substring($m.Index + $m.Length), '(?m)^### ')
-    $end = if ($next.Success) { $m.Index + $m.Length + $next.Index } else { $plan.Length }
-    $block = $plan.Substring($m.Index, $end - $m.Index).TrimEnd("`r", "`n", '-', ' ')
-
-    $files = @()
-    $fm = [regex]::Match($block, '\*\*Files:\*\*\r?\n((?:- `[^`]+`\r?\n?)+)')
-    if ($fm.Success) { $files = @([regex]::Matches($fm.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value }) }
-    $reads = @()
-    $rm = [regex]::Match($block, '\*\*Read:\*\*\r?\n((?:- `[^`]+`\r?\n?)+)')
-    if ($rm.Success) { $reads = @([regex]::Matches($rm.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value }) }
-
-    if ($files.Count -eq 0) { throw "Task $($m.Groups[1].Value) saknar **Files:**-lista i PLAN.md" }
-    return [pscustomobject]@{
-        Id    = $m.Groups[1].Value
-        Title = $m.Groups[2].Value.Trim()
-        Block = $block
-        Files = $files
-        Reads = $reads
+function Wait-Infra {
+    # Väntar in Docker och Ollama i upp till $InfraWaitMinutes. Kastar fel om de inte kommer tillbaka.
+    $deadline = (Get-Date).AddMinutes($InfraWaitMinutes)
+    $warned = $false
+    while ($true) {
+        $docker = Test-Docker
+        $ollama = Test-Ollama
+        if ($docker -and $ollama) {
+            if ($warned) { Write-Log 'Docker och Ollama svarar igen. Fortsätter.' }
+            return
+        }
+        if (-not $warned) {
+            $missing = @(); if (-not $docker) { $missing += 'Docker' }; if (-not $ollama) { $missing += 'Ollama' }
+            Write-Log "$($missing -join ' och ') svarar inte. Väntar upp till $InfraWaitMinutes min ..."
+            Send-Notify "$($missing -join ' och ') svarar inte, loopen väntar."
+            $warned = $true
+        }
+        if ((Get-Date) -gt $deadline) { throw 'Docker eller Ollama kom inte tillbaka. Starta dem och kör skriptet igen.' }
+        Start-Sleep -Seconds 30
     }
 }
 
-function Set-TaskDone([string]$Id) {
-    $plan = [IO.File]::ReadAllText($PlanPath, [Text.Encoding]::UTF8)
-    $plan = ([regex]"(?m)^### \[ \] ${Id}:").Replace($plan, "### [x] ${Id}:", 1)
-    [IO.File]::WriteAllText($PlanPath, $plan, $Utf8NoBom)
+Add-Type -Namespace KsonLoop -Name Power -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("kernel32.dll")]
+public static extern uint SetThreadExecutionState(uint esFlags);
+'@
+function Set-KeepAwake([bool]$On) {
+    # ES_CONTINUOUS | ES_SYSTEM_REQUIRED: datorn somnar inte medan loopen kör (skärmen får släckas).
+    if ($On) { [KsonLoop.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null }
+    else { [KsonLoop.Power]::SetThreadExecutionState([uint32]2147483648) | Out-Null }
 }
+
+# ======================================================================
+# Git-städning och självläkning
+# ======================================================================
 
 function Get-ChangedFiles {
     $lines = Get-GitOutput status --porcelain --untracked-files=all
@@ -110,9 +160,31 @@ function Get-ChangedFiles {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         $path = $line.Substring(3)
         if ($path -match ' -> ') { $path = ($path -split ' -> ')[1] }
-        $files += $path.Trim('"')
+        $files += $path.Trim().Trim('"')
     }
     return $files
+}
+
+function Reset-ToHead {
+    Invoke-Git reset --hard HEAD -q
+    Invoke-Git clean -fdq
+}
+
+function Save-Backup([string]$Name) {
+    # Sparar alla ändringar (även nya filer) som en diff innan städning, så att inget går förlorat.
+    Invoke-Git add -A
+    & cmd /c "git diff --cached HEAD > .loop\$Name.diff"
+    Write-Log "Sparade ändringarna i .loop\$Name.diff"
+}
+
+function Remove-StrayFiles {
+    # Källfiler direkt i rotmappen är alltid fel (modellen skrev bara filnamnet). Ta bort dem ur git.
+    $stray = @(Get-GitOutput ls-files | Where-Object { $_ -notmatch '/' -and $_ -match '\.(java|sql)$' })
+    if ($stray.Count -gt 0) {
+        Invoke-Git rm -q -- @stray
+        Invoke-Git commit -q -m "Loop: remove stray files"
+        Write-Log "Tog bort felplacerade filer ur git: $($stray -join ', ')"
+    }
 }
 
 function Repair-MisplacedFiles($Task) {
@@ -129,146 +201,271 @@ function Repair-MisplacedFiles($Task) {
         if ($null -eq $target) { Write-Log "Ingen matchande taskfil för $cn"; continue }
         $src = Join-Path $Root ($cn.Replace('/', '\'))
         $dst = Join-Path $Root ($target.Replace('/', '\'))
-        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { Write-Log "Hittar inte $src"; continue }
-        if ((Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -gt 0)) { Write-Log "Flyttar inte $cn, $target har redan innehåll"; continue }
+        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { continue }
+        if ((Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -gt 0)) {
+            Write-Log "Flyttar inte $cn, $target har redan innehåll"; continue
+        }
         Copy-Item -Force -LiteralPath $src -Destination $dst
         Remove-Item -Force -LiteralPath $src
         Write-Log "Flyttade felplacerad fil $cn till $target"
     }
 }
 
-function Test-TaskGuard($Task) {
-    # Returnerar $null om allt är ok, annars en felbeskrivning.
-    $allowed = $Task.Files | ForEach-Object { $_.Replace('\', '/') }
-    $changed = Get-ChangedFiles
-    $outside = @($changed | Where-Object { $allowed -notcontains $_.Replace('\', '/') })
-    if ($outside.Count -gt 0) {
-        return "You changed files that are NOT listed for this task: $($outside -join ', '). Only edit the files under **Files**."
+# ======================================================================
+# Plan och kontroller
+# ======================================================================
+
+function Get-NextTask {
+    $plan = [IO.File]::ReadAllText($PlanPath, [Text.Encoding]::UTF8)
+    $heads = [regex]::Matches($plan, '(?m)^### \[ \] (T\d+): (.+?)\r?$')
+    if ($heads.Count -eq 0) { return $null }
+    $m = $heads[0]
+    $next = [regex]::Match($plan.Substring($m.Index + $m.Length), '(?m)^### ')
+    $end = if ($next.Success) { $m.Index + $m.Length + $next.Index } else { $plan.Length }
+    $block = $plan.Substring($m.Index, $end - $m.Index).TrimEnd("`r", "`n", '-', ' ')
+
+    $files = @()
+    $fm = [regex]::Match($block, '\*\*Files:\*\*\r?\n((?:- `[^`]+`\r?\n?)+)')
+    if ($fm.Success) { $files = @([regex]::Matches($fm.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value }) }
+    $reads = @()
+    $rm = [regex]::Match($block, '\*\*Read:\*\*\r?\n((?:- `[^`]+`\r?\n?)+)')
+    if ($rm.Success) { $reads = @([regex]::Matches($rm.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value }) }
+    $behaviours = 0
+    $bm = [regex]::Match($block, '\*\*Behaviours[^\n]*\n((?:- [^\n]*\n?)+)')
+    if ($bm.Success) { $behaviours = [regex]::Matches($bm.Groups[1].Value, '(?m)^- ').Count }
+
+    if ($files.Count -eq 0) { throw "Task $($m.Groups[1].Value) saknar **Files:**-lista i PLAN.md" }
+    return [pscustomobject]@{
+        Id         = $m.Groups[1].Value
+        Title      = $m.Groups[2].Value.Trim()
+        Block      = $block
+        Files      = $files
+        Reads      = $reads
+        Behaviours = $behaviours
+        TestFiles  = @($files | Where-Object { $_ -like 'src/test/java/*Test.java' })
     }
+}
+
+function Set-TaskDone([string]$Id) {
+    $plan = [IO.File]::ReadAllText($PlanPath, [Text.Encoding]::UTF8)
+    $plan = ([regex]"(?m)^### \[ \] ${Id}:").Replace($plan, "### [x] ${Id}:", 1)
+    [IO.File]::WriteAllText($PlanPath, $plan, $Utf8NoBom)
+}
+
+function Test-TaskGuard($Task) {
+    # Körs före bygget. Returnerar $null om allt är ok, annars en felbeskrivning till modellen.
+    $allowed = $Task.Files | ForEach-Object { $_.Replace('\', '/') }
+    $outside = @(Get-ChangedFiles | Where-Object { $allowed -notcontains $_.Replace('\', '/') })
+    if ($outside.Count -gt 0) {
+        return "You changed files that are NOT listed for this task: $($outside -join ', '). Only edit the files listed for the task, using their full paths."
+    }
+    $testCount = 0
     foreach ($f in $Task.Files) {
         $full = Join-Path $Root $f
         if (-not (Test-Path $full)) { return "Required file was not created: $f" }
         if ((Get-Item $full).Length -eq 0) { return "Required file is empty: $f" }
-        if ($f -like 'src/test/*Test.java') {
+        if ($Task.TestFiles -contains $f) {
             $content = [IO.File]::ReadAllText($full, [Text.Encoding]::UTF8)
-            if ($content -notmatch '@Test') { return "Test file has no @Test methods: $f" }
             if ($content -match '@Disabled') { return "Test file uses @Disabled, which is forbidden: $f" }
+            $testCount += [regex]::Matches($content, '@Test\b').Count
         }
     }
+    if ($Task.TestFiles.Count -gt 0 -and $testCount -lt $Task.Behaviours) {
+        return "Too few tests: the task lists $($Task.Behaviours) behaviours but the test files contain only $testCount @Test methods. Write one test per listed behaviour."
+    }
     return $null
+}
+
+function Test-TestsRan($Task) {
+    # Körs efter grönt bygge. Kontrollerar i Surefire-rapporterna att varje testklass faktiskt kördes.
+    foreach ($f in $Task.TestFiles) {
+        $fqcn = $f.Substring('src/test/java/'.Length).Replace('.java', '').Replace('/', '.')
+        $report = Join-Path $Root "target\surefire-reports\TEST-$fqcn.xml"
+        if (-not (Test-Path $report)) { return "Test class $fqcn did not run. Check the package declaration and that the class has @Test methods." }
+        [xml]$xml = Get-Content $report -Raw -Encoding UTF8
+        $suite = $xml.DocumentElement
+        $tests = 0; [int]::TryParse($suite.GetAttribute('tests'), [ref]$tests) | Out-Null
+        $skipped = 0; [int]::TryParse($suite.GetAttribute('skipped'), [ref]$skipped) | Out-Null
+        if ($tests -eq 0) { return "Test class $fqcn ran zero tests." }
+        if ($skipped -gt 0) { return "Test class $fqcn has skipped tests, which is not allowed." }
+    }
+    return $null
+}
+
+function Invoke-Verify {
+    # Kör hela bygget med tidsgräns. Returnerar 'ok', 'fail', 'timeout' eller 'infra'.
+    $code = Invoke-Timed 'cmd.exe' @('/c', 'mvnw.cmd -B verify > .loop\verify.log 2>&1') $VerifyTimeoutMinutes 'Maven-bygget'
+    if ($code -eq 0) { return 'ok' }
+    if ($code -eq -1) { return 'timeout' }
+    $log = if (Test-Path $VerifyLog) { [IO.File]::ReadAllText($VerifyLog) } else { '' }
+    if ($log -match 'Could not find a valid Docker environment|Cannot connect to the Docker daemon|DockerClientProviderStrategy') { return 'infra' }
+    return 'fail'
+}
+
+function Invoke-VerifyWithInfraRetry {
+    # Om bygget faller på grund av Docker väntar vi in Docker och kör igen, utan att räkna det som modellens fel.
+    for ($i = 0; $i -lt 3; $i++) {
+        $r = Invoke-Verify
+        if ($r -ne 'infra') { return $r }
+        Write-Log 'Bygget föll på grund av Docker, inte koden. Väntar in Docker och kör igen.'
+        Wait-Infra
+    }
+    throw 'Docker-fel tre gånger i rad. Kontrollera Docker Desktop.'
 }
 
 function Save-Failure([string]$Reason) {
     $text = "Previous attempt failed.`r`nReason: $Reason`r`n"
     if (Test-Path $VerifyLog) {
         $log = Get-Content $VerifyLog -Encoding UTF8
-        $errors = @($log | Where-Object { $_ -match '\[ERROR\]|FAIL|Exception|expected|but was' } | Select-Object -First 60)
-        $text += "`r`nRelevant build output:`r`n" + ($errors -join "`r`n")
+        $errors = @($log | Where-Object { $_ -match '\[ERROR\]|FAIL|Exception|expected|but was|at nu\.kson' } | Select-Object -First 80)
+        if ($errors.Count -gt 0) { $text += "`r`nRelevant build output:`r`n" + ($errors -join "`r`n") }
     }
     [IO.File]::WriteAllText($FailureFile, $text, $Utf8NoBom)
 }
 
-# ---------- Förkontroller ----------
+function Write-Stats($Task, [string]$Result, [int]$Attempts, [TimeSpan]$Duration) {
+    if (-not (Test-Path $StatsFile)) { [IO.File]::WriteAllText($StatsFile, "Task;Title;Result;Attempts;Minutes;Finished`r`n", $Utf8NoBom) }
+    $row = '{0};{1};{2};{3};{4:0.0};{5}' -f $Task.Id, $Task.Title, $Result, $Attempts, $Duration.TotalMinutes, (Get-Date -Format 'yyyy-MM-dd HH:mm')
+    [IO.File]::AppendAllText($StatsFile, $row + "`r`n", $Utf8NoBom)
+}
+
+# ======================================================================
+# Start
+# ======================================================================
+
 $branch = (Get-GitOutput rev-parse --abbrev-ref HEAD).Trim()
 if ($branch -in @('main', 'master')) { throw "Du står på '$branch'. Byt till en arbetsbranch först: git switch -c agent/v1" }
 
-if (-not (Test-NativeQuiet { docker info })) { throw 'Docker svarar inte. Starta Docker Desktop (behövs för Testcontainers).' }
+$aiderCmd = Get-Command aider -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($null -eq $aiderCmd) { throw 'aider hittades inte i PATH.' }
+$aiderExe = $aiderCmd.Source
 
-try { Invoke-WebRequest -Uri 'http://127.0.0.1:11434/api/tags' -UseBasicParsing -TimeoutSec 5 | Out-Null }
-catch { throw 'Ollama svarar inte på 127.0.0.1:11434. Starta Ollama.' }
+Wait-Infra
 
 if (@(Get-ChangedFiles).Count -gt 0) {
-    Write-Log 'Ocommittade ändringar hittades (troligen en avbruten task).'
-    $answer = if ($AutoReset) { 'j' } else { Read-Host 'Återställa till senaste gröna commit? Ändringarna försvinner. (j/n)' }
-    if ($answer -ne 'j') { throw 'Avbrutet. Committa eller ta bort ändringarna själv och kör igen.' }
+    Write-Log 'Ocommittade ändringar hittades (troligen en avbruten task). Sparar och städar automatiskt.'
+    Save-Backup ("backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     Reset-ToHead
 }
+Remove-StrayFiles
 
-Write-Log "Kontrollerar att bygget är grönt innan start ..."
-if (-not (Invoke-Verify)) { throw "Bygget är rött innan loopen startar. Se $VerifyLog" }
+Write-Log 'Kontrollerar att bygget är grönt innan start ...'
+if ((Invoke-VerifyWithInfraRetry) -ne 'ok') { throw "Bygget är rött innan loopen startar. Se $VerifyLog" }
 
 $hasRemote = Test-NativeQuiet { git remote get-url origin }
-
-# ---------- Huvudloop ----------
 $done = 0
 $runStart = Get-Date
-function Format-Duration([TimeSpan]$t) { '{0:00}:{1:00}:{2:00}' -f [int][math]::Floor($t.TotalHours), $t.Minutes, $t.Seconds }
-while ($done -lt $MaxTasks) {
-    if (Test-Path (Join-Path $Root 'PAUSE')) { Write-Log 'PAUSE-fil hittad. Stoppar. Ta bort den och kör igen för att fortsätta.'; break }
+Set-KeepAwake $true
 
-    $task = Get-NextTask
-    if ($null -eq $task) { Write-Log 'Alla tasks i PLAN.md är klara!'; break }
+try {
+    while ($done -lt $MaxTasks) {
+        if (Test-Path (Join-Path $Root 'PAUSE')) { Write-Log 'PAUSE-fil hittad. Stoppar. Ta bort den och kör igen för att fortsätta.'; break }
 
-    Write-Log "=== $($task.Id): $($task.Title) ==="
-    $taskStart = Get-Date
-    [IO.File]::WriteAllText($TaskFile, $task.Block, $Utf8NoBom)
-    if (Test-Path $FailureFile) { Remove-Item $FailureFile }
-
-    foreach ($f in $task.Files) {
-        $dir = Split-Path (Join-Path $Root $f) -Parent
-        New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    }
-
-    $ok = $false
-    $keepCode = $false
-    $pathList = $task.Files -join ', '
-    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
-        Write-Log "$($task.Id) försök $attempt av $MaxAttempts$(if ($keepCode) { ' (rättar föregående försök)' })"
-        $attemptStart = Get-Date
-        if (-not $keepCode) { Reset-ToHead }
-
-        # --read på kommandoraden ersätter listan i .aider.conf.yml, så alla läsfiler anges här.
-        $aiderArgs = @('--read', 'AGENTS.md', '--read', 'SPEC.md', '--read', '.loop/current-task.md')
-        foreach ($r in $task.Reads) { $aiderArgs += @('--read', $r) }
-        foreach ($f in $task.Files) { $aiderArgs += @('--file', $f) }
-        if ($attempt -gt 1) { $aiderArgs += @('--read', '.loop/last-failure.txt') }
-        # Obs: nämn inga andra filnamn i meddelandet, då vill aider lägga till dem som redigerbara.
-        if ($keepCode) {
-            $message = "The code from the previous attempt fails the build. The failure details are in the read-only failure file you were given. Fix the code so the build and all tests pass. Edit only these files, using exactly these full paths: $pathList."
-        } else {
-            $message = "Implement the task described in the read-only task file. Follow the read-only agent rules and spec strictly. Create or edit ONLY these files, using exactly these full paths from the repository root: $pathList. Write the tests for every listed behaviour and the production code. Make the build and all tests pass."
-            if ($attempt -gt 1) { $message += " An earlier attempt failed. The reason is in the read-only failure file you were given: avoid the same mistake." }
-        }
-        $aiderArgs += @('--message', $message)
-
-        & aider @aiderArgs
-        # aiders exitkod ignoreras: vi kontrollerar själva nedan.
-
-        Repair-MisplacedFiles $task
-        $guardError = Test-TaskGuard $task
-        if ($null -ne $guardError) {
-            Write-Log "Vakten stoppade försöket: $guardError"
-            if (Test-Path $VerifyLog) { Remove-Item $VerifyLog }
-            Save-Failure $guardError
-            $keepCode = $false
-            continue
+        Remove-StrayFiles
+        $task = Get-NextTask
+        if ($null -eq $task) {
+            Write-Log 'Alla tasks i PLAN.md är klara!'
+            Send-Notify 'Alla tasks är klara!'
+            break
         }
 
-        Write-Log 'Kör mvnw verify ...'
-        if (Invoke-Verify) { $ok = $true; break }
-        Write-Log "Försök $attempt tog $(Format-Duration ((Get-Date) - $attemptStart))"
-        Copy-Item $VerifyLog (Join-Path $LoopDir "$($task.Id)-attempt$attempt-verify.log") -Force
-        Write-Log "Bygget rött. Detaljer i .loop\$($task.Id)-attempt$attempt-verify.log"
-        Save-Failure 'The build or tests failed.'
-        # Första röda försöket: låt nästa försök rätta samma kod. Andra: börja om från ren start.
-        $keepCode = -not $keepCode
-    }
+        Write-Log "=== $($task.Id): $($task.Title) ==="
+        $taskStart = Get-Date
+        [IO.File]::WriteAllText($TaskFile, $task.Block, $Utf8NoBom)
+        if (Test-Path $FailureFile) { Remove-Item $FailureFile }
+        foreach ($f in $task.Files) {
+            New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $Root $f) -Parent) | Out-Null
+        }
 
-    if (-not $ok) {
-        Write-Log "$($task.Id) misslyckades efter $MaxAttempts försök ($(Format-Duration ((Get-Date) - $taskStart))). Stoppar. Se .loop\last-failure.txt och .loop\verify.log"
-        exit 1
-    }
+        $ok = $false
+        $keepCode = $false
+        $pathList = $task.Files -join ', '
+        for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+            Wait-Infra
+            Write-Log "$($task.Id) försök $attempt av $MaxAttempts$(if ($keepCode) { ' (rättar föregående försök)' })"
+            $attemptStart = Get-Date
+            if (-not $keepCode) { Reset-ToHead }
 
-    Set-TaskDone $task.Id
-    Invoke-Git add -A
-    Invoke-Git commit -q -m "$($task.Id): $($task.Title)"
-    Write-Log "$($task.Id) klar och committad på $(Format-Duration ((Get-Date) - $taskStart)) (försök $attempt). Total tid: $(Format-Duration ((Get-Date) - $runStart))"
+            # --read på kommandoraden ersätter listan i .aider.conf.yml, så alla läsfiler anges här.
+            $aiderArgs = @('--read', 'AGENTS.md', '--read', 'SPEC.md', '--read', '.loop/current-task.md')
+            foreach ($r in $task.Reads) { $aiderArgs += @('--read', $r) }
+            foreach ($f in $task.Files) { $aiderArgs += @('--file', $f) }
+            if ($attempt -gt 1) { $aiderArgs += @('--read', '.loop/last-failure.txt') }
+            # Nämn inga andra filnamn i meddelandet: då vill aider lägga till dem som redigerbara.
+            if ($keepCode) {
+                $message = "The code from the previous attempt fails. The failure details are in the read-only failure file you were given. Fix the code so the build and all tests pass. Edit only these files, using exactly these full paths: $pathList."
+            } else {
+                $message = "Implement the task described in the read-only task file. Follow the read-only agent rules and spec strictly. Create or edit ONLY these files, using exactly these full paths from the repository root: $pathList. Write one test per listed behaviour and the production code. Make the build and all tests pass."
+                if ($attempt -gt 1) { $message += " An earlier attempt failed. The reason is in the read-only failure file you were given: avoid the same mistake." }
+            }
+            $aiderArgs += @('--message', $message)
 
-    if ($hasRemote -and -not $NoPush) {
-        & git push -q -u origin $branch
-        if ($LASTEXITCODE -ne 0) { Write-Log 'Push misslyckades (fortsätter lokalt).' }
+            $aiderCode = Invoke-Timed $aiderExe $aiderArgs $AiderTimeoutMinutes 'aider'
+            if ($aiderCode -eq -1) {
+                Save-Failure "The previous attempt took too long and was stopped. Write smaller, simpler code."
+                $keepCode = $false
+                continue
+            }
+
+            Repair-MisplacedFiles $task
+            $guardError = Test-TaskGuard $task
+            if ($null -ne $guardError) {
+                Write-Log "Vakten stoppade försöket: $guardError"
+                if (Test-Path $VerifyLog) { Remove-Item $VerifyLog }
+                Save-Failure $guardError
+                $keepCode = $false
+                continue
+            }
+
+            Write-Log 'Kör mvnw verify ...'
+            $result = Invoke-VerifyWithInfraRetry
+            if ($result -eq 'ok') {
+                $ranError = Test-TestsRan $task
+                if ($null -eq $ranError) { $ok = $true; break }
+                Write-Log "Bygget grönt men testerna godkändes inte: $ranError"
+                Save-Failure $ranError
+                $keepCode = $true
+                continue
+            }
+
+            Write-Log "Försök $attempt tog $(Format-Duration ((Get-Date) - $attemptStart))"
+            $attemptLog = Join-Path $LoopDir "$($task.Id)-attempt$attempt-verify.log"
+            if (Test-Path $VerifyLog) { Copy-Item $VerifyLog $attemptLog -Force }
+            if ($result -eq 'timeout') {
+                Write-Log 'Bygget tog för lång tid (kanske en test som hänger).'
+                Save-Failure 'The build timed out. A test probably hangs (for example waiting on a network call without timeout). Fix it.'
+            } else {
+                Write-Log "Bygget rött. Detaljer i .loop\$($task.Id)-attempt$attempt-verify.log"
+                Save-Failure 'The build or tests failed.'
+            }
+            # Första röda försöket: låt nästa försök rätta samma kod. Andra: börja om från ren start.
+            $keepCode = -not $keepCode
+        }
+
+        $duration = (Get-Date) - $taskStart
+        if (-not $ok) {
+            Save-Backup "$($task.Id)-failed"
+            Reset-ToHead
+            Write-Stats $task 'failed' $MaxAttempts $duration
+            Write-Log "$($task.Id) misslyckades efter $MaxAttempts försök ($(Format-Duration $duration)). Stoppar. Se .loop\last-failure.txt och .loop\$($task.Id)-failed.diff"
+            Send-Notify "$($task.Id) misslyckades efter $MaxAttempts försök. Loopen har stannat."
+            exit 1
+        }
+
+        Set-TaskDone $task.Id
+        Invoke-Git add -A
+        Invoke-Git commit -q -m "$($task.Id): $($task.Title)"
+        Write-Stats $task 'ok' $attempt $duration
+        Write-Log "$($task.Id) klar och committad på $(Format-Duration $duration) (försök $attempt). Total tid: $(Format-Duration ((Get-Date) - $runStart))"
+
+        if ($hasRemote -and -not $NoPush) {
+            if (-not (Test-NativeQuiet { git push -q -u origin $branch })) { Write-Log 'Push misslyckades (fortsätter lokalt).' }
+        }
+        $done++
     }
-    $done++
+}
+finally {
+    Set-KeepAwake $false
 }
 
 Write-Log "Klart för den här körningen. Tasks avklarade: $done. Total tid: $(Format-Duration ((Get-Date) - $runStart))"
