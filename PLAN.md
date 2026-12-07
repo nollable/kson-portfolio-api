@@ -197,7 +197,7 @@ Then add a `@BeforeEach` method that calls `projectJpaRepository.deleteAll()`. U
 
 ---
 
-### [ ] T10: Homelab domain
+### [x] T10: Homelab domain
 SPEC: section 3.1
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
