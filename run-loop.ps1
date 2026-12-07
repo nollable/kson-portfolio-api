@@ -169,6 +169,8 @@ $hasRemote = Test-NativeQuiet { git remote get-url origin }
 
 # ---------- Huvudloop ----------
 $done = 0
+$runStart = Get-Date
+function Format-Duration([TimeSpan]$t) { '{0:00}:{1:00}:{2:00}' -f [int][math]::Floor($t.TotalHours), $t.Minutes, $t.Seconds }
 while ($done -lt $MaxTasks) {
     if (Test-Path (Join-Path $Root 'PAUSE')) { Write-Log 'PAUSE-fil hittad. Stoppar. Ta bort den och kör igen för att fortsätta.'; break }
 
@@ -176,6 +178,7 @@ while ($done -lt $MaxTasks) {
     if ($null -eq $task) { Write-Log 'Alla tasks i PLAN.md är klara!'; break }
 
     Write-Log "=== $($task.Id): $($task.Title) ==="
+    $taskStart = Get-Date
     [IO.File]::WriteAllText($TaskFile, $task.Block, $Utf8NoBom)
     if (Test-Path $FailureFile) { Remove-Item $FailureFile }
 
@@ -187,6 +190,7 @@ while ($done -lt $MaxTasks) {
     $ok = $false
     for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
         Write-Log "$($task.Id) försök $attempt av $MaxAttempts"
+        $attemptStart = Get-Date
 
         $aiderArgs = @('--read', '.loop/current-task.md')
         foreach ($r in $task.Reads) { $aiderArgs += @('--read', $r) }
@@ -212,6 +216,7 @@ while ($done -lt $MaxTasks) {
 
         Write-Log 'Kör mvnw verify ...'
         if (Invoke-Verify) { $ok = $true; break }
+        Write-Log "Försök $attempt tog $(Format-Duration ((Get-Date) - $attemptStart))"
 
         Write-Log "Bygget rött. Detaljer i $VerifyLog"
         Save-Failure 'The build or tests failed.'
@@ -219,14 +224,14 @@ while ($done -lt $MaxTasks) {
     }
 
     if (-not $ok) {
-        Write-Log "$($task.Id) misslyckades efter $MaxAttempts försök. Stoppar. Se .loop\last-failure.txt och .loop\verify.log"
+        Write-Log "$($task.Id) misslyckades efter $MaxAttempts försök ($(Format-Duration ((Get-Date) - $taskStart))). Stoppar. Se .loop\last-failure.txt och .loop\verify.log"
         exit 1
     }
 
     Set-TaskDone $task.Id
     Invoke-Git add -A
     Invoke-Git commit -q -m "$($task.Id): $($task.Title)"
-    Write-Log "$($task.Id) klar och committad."
+    Write-Log "$($task.Id) klar och committad på $(Format-Duration ((Get-Date) - $taskStart)) (försök $attempt). Total tid: $(Format-Duration ((Get-Date) - $runStart))"
 
     if ($hasRemote -and -not $NoPush) {
         & git push -q -u origin $branch
@@ -235,4 +240,4 @@ while ($done -lt $MaxTasks) {
     $done++
 }
 
-Write-Log "Klart för den här körningen. Tasks avklarade: $done"
+Write-Log "Klart för den här körningen. Tasks avklarade: $done. Total tid: $(Format-Duration ((Get-Date) - $runStart))"
