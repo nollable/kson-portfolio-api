@@ -271,7 +271,7 @@ Facit for the cache tests: clock starts at `2026-01-01T10:00:00Z`. Call 1 at 10:
 
 ---
 
-### [ ] T13: HomelabSummaryService, stale fallback
+### [x] T13: HomelabSummaryService, stale fallback
 SPEC: section 3.2 (rule "both fail and an earlier ONLINE/DEGRADED summary exists")
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/HomelabSummaryService.java`
