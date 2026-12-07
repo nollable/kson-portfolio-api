@@ -72,7 +72,7 @@ class HomeAssistantSensorReaderTest {
 
     @Test
     void slowResponseThrowsSourceUnavailable() {
-        // TODO(loop): okJson(...).withFixedDelay(2000): SourceUnavailableException
+        // TODO(loop): okJson(...).stub with .willReturn(okJson(...).withFixedDelay(2000)) (the delay goes on the RESPONSE, not on get(...)): SourceUnavailableException
     }
 
     @Test

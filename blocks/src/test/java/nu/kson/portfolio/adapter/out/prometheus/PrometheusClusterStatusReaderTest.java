@@ -82,6 +82,6 @@ class PrometheusClusterStatusReaderTest {
 
     @Test
     void slowResponseThrowsSourceUnavailable() {
-        // TODO(loop): withFixedDelay(2000): SourceUnavailableException
+        // TODO(loop): stub with .willReturn(okJson(...).withFixedDelay(2000)) (the delay goes on the RESPONSE, not on get(...)): SourceUnavailableException
     }
 }

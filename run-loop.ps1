@@ -444,12 +444,47 @@ function Test-TestsRan($Task) {
 
 function Invoke-Verify {
     # Kör hela bygget med tidsgräns. Returnerar 'ok', 'fail', 'timeout' eller 'infra'.
-    $code = Invoke-Timed 'cmd.exe' @('/c', 'mvnw.cmd -B verify -Dsurefire.redirectTestOutputToFile=true > .loop\verify.log 2>&1') $VerifyTimeoutMinutes 'Maven-bygget'
+    $code = Invoke-Timed 'cmd.exe' @('/c', 'mvnw.cmd -B verify > .loop\verify.log 2>&1') $VerifyTimeoutMinutes 'Maven-bygget'
     if ($code -eq 0) { return 'ok' }
     if ($code -eq -1) { return 'timeout' }
     $log = if (Test-Path $VerifyLog) { [IO.File]::ReadAllText($VerifyLog) } else { '' }
     if ($log -match 'Could not find a valid Docker environment|Cannot connect to the Docker daemon|Previous attempts to find a Docker environment failed') { return 'infra' }
     return 'fail'
+}
+
+$KnownImports = @{
+    'List' = 'java.util.List'; 'Map' = 'java.util.Map'; 'Set' = 'java.util.Set'; 'ArrayList' = 'java.util.ArrayList'
+    'HashMap' = 'java.util.HashMap'; 'LinkedHashMap' = 'java.util.LinkedHashMap'; 'Optional' = 'java.util.Optional'
+    'UUID' = 'java.util.UUID'; 'Objects' = 'java.util.Objects'; 'Collectors' = 'java.util.stream.Collectors'
+    'Duration' = 'java.time.Duration'; 'Instant' = 'java.time.Instant'; 'Clock' = 'java.time.Clock'
+    'ZoneOffset' = 'java.time.ZoneOffset'; 'ZoneId' = 'java.time.ZoneId'; 'URI' = 'java.net.URI'
+    'Comparator' = 'java.util.Comparator'; 'Supplier' = 'java.util.function.Supplier'
+}
+
+function Repair-MissingImports($Task) {
+    # Mekaniskt fel som modellen är dålig på: lägg själv till saknade standardimporter. Returnerar $true om något lades till.
+    if (-not (Test-Path $VerifyLog)) { return $false }
+    $lines = Get-Content $VerifyLog -Encoding UTF8
+    $fixed = $false
+    for ($i = 0; $i -lt $lines.Count - 1; $i++) {
+        $m = [regex]::Match($lines[$i], '\[ERROR\] /?([A-Za-z]:/.+?\.java):\[\d+,\d+\] cannot find symbol')
+        if (-not $m.Success) { continue }
+        $s = [regex]::Match($lines[$i + 1], 'symbol:\s+(?:class|variable) (\w+)')
+        if (-not $s.Success -or -not $KnownImports.ContainsKey($s.Groups[1].Value)) { continue }
+        $path = $m.Groups[1].Value.Replace('/', '\')
+        $rel = $path.Substring($Root.Length).TrimStart('\').Replace('\', '/')
+        if (@(@($Task.Files) | Where-Object { $_ -eq $rel }).Count -eq 0) { continue }
+        $import = "import $($KnownImports[$s.Groups[1].Value]);"
+        $content = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8)
+        if ($content.Contains($import)) { continue }
+        $pm = [regex]::Match($content, '(?m)^package [^\r\n]+;\r?\n')
+        if (-not $pm.Success) { continue }
+        $content = $content.Insert($pm.Index + $pm.Length, "`n$import`n")
+        [IO.File]::WriteAllText($path, $content, $Utf8NoBom)
+        Write-Log "La till saknad import i ${rel}: $import"
+        $fixed = $true
+    }
+    return $fixed
 }
 
 function Invoke-VerifyWithInfraRetry {
@@ -582,6 +617,10 @@ try {
 
             Write-Log 'Kör mvnw verify ...'
             $result = Invoke-VerifyWithInfraRetry
+            for ($fix = 0; $result -eq 'fail' -and $fix -lt 3 -and (Repair-MissingImports $task); $fix++) {
+                Write-Log 'Kör mvnw verify igen efter import-rättning ...'
+                $result = Invoke-VerifyWithInfraRetry
+            }
             if ($result -eq 'ok') {
                 $ranError = Test-TestsRan $task
                 if ($null -eq $ranError) { $ok = $true; break }
