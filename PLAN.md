@@ -21,7 +21,7 @@ SPEC: sections 1 and 2.1 (Slug)
 
 ---
 
-### [ ] T02: ProjectStatus and ProjectDetails
+### [x] T02: ProjectStatus and ProjectDetails
 SPEC: section 2.1 (ProjectStatus, ProjectDetails)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/ProjectStatus.java`
