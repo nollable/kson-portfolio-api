@@ -21,7 +21,7 @@
 #>
 param(
     [int]$MaxTasks = 100,
-    [int]$MaxAttempts = 3,
+    [int]$MaxAttempts = 5,
     [int]$AiderTimeoutMinutes = 30,
     [int]$VerifyTimeoutMinutes = 15,
     [int]$InfraWaitMinutes = 15,
@@ -44,6 +44,8 @@ $VerifyLog = Join-Path $LoopDir 'verify.log'
 $RunLog = Join-Path $LoopDir 'run.log'
 $StatsFile = Join-Path $LoopDir 'stats.csv'
 $HistFile = Join-Path $Root '.aider.chat.history.md'
+$BlocksDir = Join-Path $Root 'blocks'
+$TodoMarker = 'TODO(loop)'
 New-Item -ItemType Directory -Force -Path $LoopDir | Out-Null
 
 # ======================================================================
@@ -201,7 +203,7 @@ function Restore-FromHistory($Task, [int]$FromLine) {
     if ($FromLine -ge $lines.Length) { return }
     foreach ($f in $Task.Files) {
         $full = Join-Path $Root $f
-        if ((Test-Path $full) -and ((Get-Item $full).Length -gt 0)) { continue }
+        if ((Test-Path $full) -and ((Get-Item $full).Length -gt 0) -and -not (Test-HasTodo $full)) { continue }
         $names = @($f, $f.Replace('/', '\'), [IO.Path]::GetFileName($f))
         $found = $null
         for ($i = $FromLine; $i -lt $lines.Length - 1; $i++) {
@@ -221,7 +223,8 @@ function Restore-FromHistory($Task, [int]$FromLine) {
             if (-not $m.Success) { continue }
             $text = $m.Groups[1].Value
         }
-        if ($f -like '*.java' -and $text -notmatch '\b(class|interface|enum|record)\b') { continue }
+        if ($f -like '*.java' -and ($text -notmatch '\b(class|interface|enum|record)\b' -or $text -notmatch '(?m)^\s*package\s')) { continue }
+        if ($text.Contains($TodoMarker)) { continue }
         [IO.File]::WriteAllText($full, $text.TrimEnd() + "`n", $Utf8NoBom)
         Write-Log "Räddade $f från aiders svar (modellen skrev bara filnamnet)"
     }
@@ -246,6 +249,59 @@ function Clear-JavaFiles($Task) {
         [IO.File]::WriteAllText($full, (($clean -join "`n") + "`n"), $Utf8NoBom)
         Write-Log "Tvättade bort markdown-rester i $f"
     }
+}
+
+function Test-HasTodo([string]$Path) {
+    if (-not (Test-Path $Path)) { return $false }
+    return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8)).Contains($TodoMarker)
+}
+
+function Copy-Blocks($Task) {
+    # Lägger in byggstenar (skelett) för taskens filer och de givna testerna från blocks\.
+    $n = 0
+    foreach ($f in $Task.Files) {
+        $src = Join-Path $BlocksDir $f
+        $dst = Join-Path $Root $f
+        if (-not (Test-Path $src)) { continue }
+        if ((Test-Path $dst) -and ((Get-Item $dst).Length -gt 0)) { continue }
+        New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
+        Copy-Item -Force $src $dst; $n++
+    }
+    foreach ($g in $Task.Given) {
+        $src = Join-Path $BlocksDir $g
+        $dst = Join-Path $Root $g
+        if (-not (Test-Path $src)) { throw "Givet test saknas i blocks\: $g" }
+        New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
+        Copy-Item -Force $src $dst; $n++
+    }
+    if ($n -gt 0) { Write-Log "Lade in $n byggstenar/givna tester" }
+}
+
+function Restore-GivenTests($Task) {
+    # Givna tester får aldrig ändras av modellen: återställ dem om de ändrats.
+    foreach ($g in $Task.Given) {
+        $src = Join-Path $BlocksDir $g
+        $dst = Join-Path $Root $g
+        $same = (Test-Path $dst) -and ([IO.File]::ReadAllText($src) -eq [IO.File]::ReadAllText($dst))
+        if (-not $same) { Copy-Item -Force $src $dst; Write-Log "Återställde givet test $g (modellen hade ändrat det)" }
+    }
+}
+
+function Write-Help($Task, [string]$Reason) {
+    # Kort sammanfattning när loopen ger upp, så att felsökning går snabbt.
+    $runLines = @(Get-Content $RunLog -Encoding UTF8 | Where-Object { $_ -match [regex]::Escape($Task.Id) } | Select-Object -Last 25)
+    $failure = if (Test-Path $FailureFile) { [IO.File]::ReadAllText($FailureFile) } else { '' }
+    $fence = '```'
+    $nlw = "`r`n"
+    $files = (@($Task.Files) + @($Task.Given) | ForEach-Object { "- $_" }) -join $nlw
+    $text = "# HELP: $($Task.Id) $($Task.Title)$nlw$nlw" +
+            "Loopen gav upp efter $MaxAttempts försök.$nlw$nlw" +
+            "## Senaste felet$nlw$Reason$nlw$fence$nlw$failure$nlw$fence$nlw$nlw" +
+            "## Taskens filer$nlw$files$nlw$nlw" +
+            "## Loggrader för tasken$nlw$fence$nlw$($runLines -join $nlw)$nlw$fence$nlw$nlw" +
+            "Försöken finns sparade i .loop\$($Task.Id)-failed.diff och .loop\$($Task.Id)-attempt*-verify.log$nlw"
+    [IO.File]::WriteAllText((Join-Path $LoopDir 'HELP.md'), $text, $Utf8NoBom)
+    Write-Log 'Skrev .loop\HELP.md med en sammanfattning av problemet.'
 }
 
 function Repair-MisplacedFiles($Task) {
@@ -285,7 +341,7 @@ function Repair-MisplacedFiles($Task) {
             continue
         }
         $dst = Join-Path $Root ($target.Replace('/', '\'))
-        if ((Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -gt 0)) {
+        if ((Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -gt 0) -and -not (Test-HasTodo $dst)) {
             Write-Log "Flyttar inte $cn, $target har redan innehåll"; continue
         }
         Copy-Item -Force -LiteralPath $src -Destination $dst
@@ -315,11 +371,14 @@ function Get-NextTask {
     $reads = @()
     $rm = [regex]::Match($block, '\*\*Read:\*\*\r?\n((?:- `[^`]+`\r?\n?)+)')
     if ($rm.Success) { $reads = @([regex]::Matches($rm.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value }) }
+    $given = @()
+    $gm = [regex]::Match($block, '\*\*Given tests:\*\*\r?\n((?:- `[^`]+`\r?\n?)+)')
+    if ($gm.Success) { $given = @([regex]::Matches($gm.Groups[1].Value, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value }) }
     $behaviours = 0
     $bm = [regex]::Match($block, '\*\*Behaviours[^\n]*\n((?:- [^\n]*\n?)+)')
     if ($bm.Success) { $behaviours = [regex]::Matches($bm.Groups[1].Value, '(?m)^- ').Count }
 
-    if ($files.Count -eq 0) { throw "Task $($m.Groups[1].Value) saknar **Files:**-lista i PLAN.md" }
+    if ($files.Count -eq 0 -and $given.Count -eq 0) { throw "Task $($m.Groups[1].Value) saknar **Files:**-lista i PLAN.md" }
     return [pscustomobject]@{
         Id         = $m.Groups[1].Value
         Title      = $m.Groups[2].Value.Trim()
@@ -327,7 +386,8 @@ function Get-NextTask {
         Files      = $files
         Reads      = $reads
         Behaviours = $behaviours
-        TestFiles  = @($files | Where-Object { $_ -like 'src/test/java/*Test.java' })
+        Given      = $given
+        TestFiles  = @(@($files) + @($given) | Where-Object { $_ -like 'src/test/java/*Test.java' })
     }
 }
 
@@ -339,20 +399,25 @@ function Set-TaskDone([string]$Id) {
 
 function Test-TaskGuard($Task) {
     # Körs före bygget. Returnerar $null om allt är ok, annars en felbeskrivning till modellen.
-    $allowed = $Task.Files | ForEach-Object { $_.Replace('\', '/') }
+    $allowed = @(@($Task.Files) + @($Task.Given) | ForEach-Object { $_.Replace('\', '/') })
     $outside = @(Get-ChangedFiles | Where-Object { $allowed -notcontains $_.Replace('\', '/') })
     if ($outside.Count -gt 0) {
         return "You changed files that are NOT listed for this task: $($outside -join ', '). Only edit the files listed for the task, using their full paths."
     }
     $testCount = 0
+    foreach ($g in $Task.Given) { $testCount += [regex]::Matches([IO.File]::ReadAllText((Join-Path $Root $g)), '@Test\b').Count }
     foreach ($f in $Task.Files) {
         $full = Join-Path $Root $f
         if (-not (Test-Path $full)) { return "Required file was not created: $f" }
         if ((Get-Item $full).Length -eq 0) { return "Required file is empty: $f" }
+        if (Test-HasTodo $full) { return "The file $f still contains $TodoMarker. Replace every $TodoMarker with working code and keep the existing signatures." }
         if ($Task.TestFiles -contains $f) {
             $content = [IO.File]::ReadAllText($full, [Text.Encoding]::UTF8)
             if ($content -match '@Disabled') { return "Test file uses @Disabled, which is forbidden: $f" }
-            $testCount += [regex]::Matches($content, '@Test\b').Count
+            $tests = [regex]::Matches($content, '@Test\b').Count
+            $asserts = [regex]::Matches($content, 'assertThat|assertThatThrownBy|assertThrows|andExpect|\.verify\(').Count
+            if ($asserts -lt $tests) { return "Some tests in $f have no assertions. Every @Test method must assert something." }
+            $testCount += $tests
         }
     }
     if ($Task.TestFiles.Count -gt 0 -and $testCount -lt $Task.Behaviours) {
@@ -470,6 +535,8 @@ try {
             Write-Log "$($task.Id) försök $attempt av $MaxAttempts$(if ($keepCode) { ' (rättar föregående försök)' })"
             $attemptStart = Get-Date
             if (-not $keepCode) { Reset-ToHead }
+            Copy-Blocks $task
+            $needsWork = @($task.Files | Where-Object { -not (Test-Path (Join-Path $Root $_)) -or (Test-HasTodo (Join-Path $Root $_)) }).Count -gt 0
 
             # --read på kommandoraden ersätter listan i .aider.conf.yml, så alla läsfiler anges här.
             $aiderArgs = @('--read', 'AGENTS.md', '--read', 'SPEC.md', '--read', '.loop/current-task.md')
@@ -480,13 +547,20 @@ try {
             if ($keepCode) {
                 $message = "The code from the previous attempt fails. The failure details are in the read-only failure file you were given. Fix the code so the build and all tests pass. Edit only these files, using exactly these full paths: $pathList."
             } else {
-                $message = "Implement the task described in the read-only task file. Follow the read-only agent rules and spec strictly. Create or edit ONLY these files, using exactly these full paths from the repository root: $pathList. Write one test per listed behaviour and the production code. Make the build and all tests pass."
+                $message = "Implement the task described in the read-only task file. Follow the read-only agent rules and spec strictly. Create or edit ONLY these files, using exactly these full paths from the repository root: $pathList. Some files are pre-filled skeletons: keep the package, imports, annotations and signatures, and replace every $TodoMarker with working code. Make the build and all tests pass."
                 if ($attempt -gt 1) { $message += " An earlier attempt failed. The reason is in the read-only failure file you were given: avoid the same mistake." }
             }
+            if ($attempt -ge 4) { $message += " Several attempts have failed. Make the smallest possible change that makes the tests pass and keep everything that already works." }
+            foreach ($g in $task.Given) { $aiderArgs += @('--read', $g) }
             $aiderArgs += @('--message', $message)
 
             $histStart = Get-HistoryLineCount
-            $aiderCode = Invoke-Timed $aiderExe $aiderArgs $AiderTimeoutMinutes 'aider'
+            if ($attempt -eq 1 -and -not $needsWork) {
+                Write-Log 'Byggstenarna är kompletta, inget för modellen att fylla i. Kör bygget direkt.'
+                $aiderCode = 0
+            } else {
+                $aiderCode = Invoke-Timed $aiderExe $aiderArgs $AiderTimeoutMinutes 'aider'
+            }
             if ($aiderCode -eq -1) {
                 Save-Failure "The previous attempt took too long and was stopped. Write smaller, simpler code."
                 $keepCode = $false
@@ -496,6 +570,7 @@ try {
             Repair-MisplacedFiles $task
             Restore-FromHistory $task $histStart
             Clear-JavaFiles $task
+            Restore-GivenTests $task
             $guardError = Test-TaskGuard $task
             if ($null -ne $guardError) {
                 Write-Log "Vakten stoppade försöket: $guardError"
@@ -532,11 +607,12 @@ try {
 
         $duration = (Get-Date) - $taskStart
         if (-not $ok) {
+            Write-Help $task 'Se senaste felet nedan.'
             Save-Backup "$($task.Id)-failed"
             Reset-ToHead
             Write-Stats $task 'failed' $MaxAttempts $duration
             Write-Log "$($task.Id) misslyckades efter $MaxAttempts försök ($(Format-Duration $duration)). Stoppar. Se .loop\last-failure.txt och .loop\$($task.Id)-failed.diff"
-            Send-Notify "$($task.Id) misslyckades efter $MaxAttempts försök. Loopen har stannat."
+            Send-Notify "$($task.Id) misslyckades efter $MaxAttempts försök. Loopen har stannat. Se .loop\HELP.md"
             exit 1
         }
 

@@ -3,6 +3,7 @@
 The loop script picks the first unchecked task (`### [ ]`), and checks it off when the build is green.
 Every task: write the tests for the listed behaviours AND the production code. Done when `mvnw.cmd -B -q verify` passes.
 Never edit files not listed under **Files**.
+From T11 on, files may start as skeletons from `blocks/` (replace every TODO(loop)). Files under **Given tests:** are complete, read-only tests written in advance.
 
 ---
 
@@ -225,6 +226,11 @@ SPEC: section 3.2
 - `src/test/java/nu/kson/portfolio/support/MutableClock.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClockTest.java`
 
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+
 `MutableClock extends java.time.Clock`: constructor `(Instant start)`, zone UTC, methods `advance(Duration)` and `set(Instant)`, implements `instant()`, `getZone()`, `withZone(ZoneId)`.
 **Behaviours (one test each):**
 - instant() returns the start instant
@@ -241,6 +247,13 @@ SPEC: section 3.2
 - `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/in/GetHomelabSummaryUseCase.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClock.java`
 
 Use simple fake readers written inside the test class that count calls and can be switched to throw. cacheTtl = 30 seconds.
@@ -265,6 +278,11 @@ SPEC: section 3.2 (rule "both fail and an earlier ONLINE/DEGRADED summary exists
 - `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceFallbackTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClock.java`
 - `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceTest.java`
 
@@ -285,6 +303,11 @@ SPEC: section 3.3
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HaStateResponse.java`
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
 - `src/test/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReaderTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
 
 Test: plain JUnit (no Spring). Properties: baseUrl `baseUrl()`, token `test-token`, timeout 500 ms.
 Start the test class EXACTLY like this (copy it, then add the test methods):
@@ -343,6 +366,11 @@ SPEC: section 3.4
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
 - `src/test/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReaderTest.java`
 
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+
 Plain JUnit (no Spring). Stub with `get(urlPathEqualTo("/api/v1/query")).withQueryParam("query", equalTo(...))` and `okJson(...)`.
 Start the test class EXACTLY like this (copy it, then add the test methods):
 ```java
@@ -400,35 +428,15 @@ SPEC: section 3.5
 **Files:**
 - `src/main/java/nu/kson/portfolio/config/HomelabProperties.java`
 - `src/main/java/nu/kson/portfolio/config/ApplicationConfig.java`
+
+**Given tests:**
 - `src/test/java/nu/kson/portfolio/config/ApplicationConfigTest.java`
 
 **Read:**
 - `src/test/java/nu/kson/portfolio/TestcontainersConfiguration.java`
 
 `@ConfigurationPropertiesScan` is already on PortfolioApiApplication (added during setup).
-Start the test class EXACTLY like this (copy it, then add the test methods):
-```java
-package nu.kson.portfolio.config;
-
-import nu.kson.portfolio.TestcontainersConfiguration;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Import;
-
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-class ApplicationConfigTest {
-
-    private final ApplicationContext context;
-
-    @Autowired
-    ApplicationConfigTest(ApplicationContext context) {
-        this.context = context;
-    }
-```
-Get beans with `context.getBean(SomeType.class)`.
+The test class is given (see **Given tests:**). Do not create or change it.
 **Behaviours (one test each):**
 - a ProjectQueryUseCase bean and a ProjectAdminUseCase bean exist
 - a GetHomelabSummaryUseCase bean exists
@@ -444,6 +452,13 @@ SPEC: section 4 (DTOs)
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectRequest.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapperTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/project/Project.java`
+- `src/main/java/nu/kson/portfolio/domain/project/ProjectDetails.java`
+- `src/main/java/nu/kson/portfolio/domain/project/ProjectStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/project/Slug.java`
+- `src/main/java/nu/kson/portfolio/domain/DomainValidationException.java`
 
 **Behaviours (one test each, plain unit tests):**
 - toResponse copies all fields, urls as strings, status as name, no id
@@ -463,6 +478,9 @@ SPEC: section 4 (errors, endpoints)
 - `src/test/java/nu/kson/portfolio/adapter/in/web/ProjectControllerTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/project/port/in/ProjectQueryUseCase.java`
+- `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectResponse.java`
 - `src/test/java/nu/kson/portfolio/support/InMemoryProjectRepository.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
 
@@ -483,6 +501,12 @@ SPEC: section 4 (endpoints)
 - `src/test/java/nu/kson/portfolio/adapter/in/web/AdminProjectControllerTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/project/port/in/ProjectAdminUseCase.java`
+- `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectRequest.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
+- `src/test/java/nu/kson/portfolio/support/InMemoryProjectRepository.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/ProjectControllerTest.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
 
@@ -505,6 +529,13 @@ SPEC: section 4 (HomelabSummaryResponse)
 - `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabController.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabControllerTest.java`
 
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/in/GetHomelabSummaryUseCase.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabStatus.java`
+
 Test: standalone MockMvc, the use case is a lambda returning a fixed HomelabSummary.
 **Behaviours (one test each):**
 - GET /api/homelab/summary returns 200 with status, stale, sensors[0].label, value, unit and cluster.nodesReady
@@ -519,36 +550,14 @@ SPEC: section 4 (CORS)
 **Files:**
 - `src/main/java/nu/kson/portfolio/config/CorsProperties.java`
 - `src/main/java/nu/kson/portfolio/config/WebConfig.java`
+
+**Given tests:**
 - `src/test/java/nu/kson/portfolio/config/WebConfigTest.java`
 
 **Read:**
 - `src/test/java/nu/kson/portfolio/config/ApplicationConfigTest.java`
 
-Start the test class EXACTLY like this (copy it, then add the test methods):
-```java
-package nu.kson.portfolio.config;
-
-import nu.kson.portfolio.TestcontainersConfiguration;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
-
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-class WebConfigTest {
-
-    private final WebApplicationContext context;
-
-    @Autowired
-    WebConfigTest(WebApplicationContext context) {
-        this.context = context;
-    }
-```
-Build MockMvc with `MockMvcBuilders.webAppContextSetup(context).build()`. Origin `http://localhost:5173` is configured in application.yaml.
+The test class is given (see **Given tests:**). Do not create or change it.
 **Behaviours (one test each):**
 - preflight OPTIONS /api/projects from `http://localhost:5173` with `Access-Control-Request-Method: GET` returns 200 and `Access-Control-Allow-Origin: http://localhost:5173`
 - preflight from `http://evil.example` returns 403
@@ -557,38 +566,13 @@ Build MockMvc with `MockMvcBuilders.webAppContextSetup(context).build()`. Origin
 
 ### [ ] T22: End-to-end test
 SPEC: sections 4 and 5
-**Files:**
+**Given tests:**
 - `src/test/java/nu/kson/portfolio/EndToEndTest.java`
 
 **Read:**
 - `src/test/java/nu/kson/portfolio/config/WebConfigTest.java`
 
-Start the test class EXACTLY like this (copy it, then add the test methods):
-```java
-package nu.kson.portfolio;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
-
-@SpringBootTest(properties = {
-        "homelab.home-assistant.base-url=http://localhost:1",
-        "homelab.prometheus.base-url=http://localhost:1"})
-@Import(TestcontainersConfiguration.class)
-class EndToEndTest {
-
-    private final WebApplicationContext context;
-
-    @Autowired
-    EndToEndTest(WebApplicationContext context) {
-        this.context = context;
-    }
-```
-Build MockMvc with `MockMvcBuilders.webAppContextSetup(context).build()`. Delete all projects through the admin API or JPA repository in `@BeforeEach`.
+The test class is given (see **Given tests:**). Do not create or change it.
 **Behaviours (one test each):**
 - create via POST, then GET /api/projects contains it, GET /api/projects/{slug} returns it
 - update via PUT, then GET shows the new title

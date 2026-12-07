@@ -12,6 +12,8 @@ The current task is in `.loop/current-task.md`. Domain details are in `SPEC.md`.
 5. Constructor injection only. No field injection, no `@Autowired` on fields. When the task gives a test class header, copy it exactly.
 6. Code, comments and identifiers in English.
 7. Implement exactly the behaviours listed in the task. Do not add extra features.
+9. Some files start as skeletons containing `TODO(loop)`. Keep the package, imports, annotations, fields and signatures, and replace every `TODO(loop)` comment and `throw new UnsupportedOperationException("TODO(loop)")` with working code.
+10. Files listed under **Given tests** are finished tests. Never change them; make the production code pass them.
 8. Always write a file using its full path from the repository root, exactly as listed (e.g. `src/main/java/nu/kson/portfolio/domain/project/Slug.java`). Never use a bare file name.
 
 ## Architecture (enforced by `ArchitectureTest`, the build fails if you break it)
