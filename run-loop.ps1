@@ -43,6 +43,7 @@ $FailureFile = Join-Path $LoopDir 'last-failure.txt'
 $VerifyLog = Join-Path $LoopDir 'verify.log'
 $RunLog = Join-Path $LoopDir 'run.log'
 $StatsFile = Join-Path $LoopDir 'stats.csv'
+$HistFile = Join-Path $Root '.aider.chat.history.md'
 New-Item -ItemType Directory -Force -Path $LoopDir | Out-Null
 
 # ======================================================================
@@ -184,6 +185,45 @@ function Remove-StrayFiles {
         Invoke-Git rm -q -- @stray
         Invoke-Git commit -q -m "Loop: remove stray files"
         Write-Log "Tog bort felplacerade filer ur git: $($stray -join ', ')"
+    }
+}
+
+function Get-HistoryLineCount {
+    if (Test-Path $HistFile) { return [IO.File]::ReadAllLines($HistFile, [Text.Encoding]::UTF8).Length }
+    return 0
+}
+
+function Restore-FromHistory($Task, [int]$FromLine) {
+    # Om en taskfil är tom efter aider: leta upp kodblocket för filen i aiders svar och skriv in det.
+    # Behövs när modellen bara skriver filnamnet och aider därför inte tillämpar koden.
+    if (-not (Test-Path $HistFile)) { return }
+    $lines = [IO.File]::ReadAllLines($HistFile, [Text.Encoding]::UTF8)
+    if ($FromLine -ge $lines.Length) { return }
+    foreach ($f in $Task.Files) {
+        $full = Join-Path $Root $f
+        if ((Test-Path $full) -and ((Get-Item $full).Length -gt 0)) { continue }
+        $names = @($f, $f.Replace('/', '\'), [IO.Path]::GetFileName($f))
+        $found = $null
+        for ($i = $FromLine; $i -lt $lines.Length - 1; $i++) {
+            $name = $lines[$i].Trim().Trim('`', '*', ':').Trim()
+            if ($names -notcontains $name) { continue }
+            if ($lines[$i + 1] -notmatch '^\s*`{3,}') { continue }
+            $buf = New-Object System.Collections.Generic.List[string]
+            $j = $i + 2
+            while ($j -lt $lines.Length -and $lines[$j] -notmatch '^\s*`{3,}\s*$') { $buf.Add($lines[$j]); $j++ }
+            $found = $buf
+            $i = $j
+        }
+        if ($null -eq $found -or $found.Count -eq 0) { continue }
+        $text = $found -join "`n"
+        if ($text -match '<<<<<<< SEARCH') {
+            $m = [regex]::Match($text, '(?s)=======\r?\n(.*?)(?:\r?\n>>>>>>> REPLACE|$)')
+            if (-not $m.Success) { continue }
+            $text = $m.Groups[1].Value
+        }
+        if ($f -like '*.java' -and $text -notmatch '\b(class|interface|enum|record)\b') { continue }
+        [IO.File]::WriteAllText($full, $text.TrimEnd() + "`n", $Utf8NoBom)
+        Write-Log "Räddade $f från aiders svar (modellen skrev bara filnamnet)"
     }
 }
 
@@ -417,6 +457,7 @@ try {
             }
             $aiderArgs += @('--message', $message)
 
+            $histStart = Get-HistoryLineCount
             $aiderCode = Invoke-Timed $aiderExe $aiderArgs $AiderTimeoutMinutes 'aider'
             if ($aiderCode -eq -1) {
                 Save-Failure "The previous attempt took too long and was stopped. Write smaller, simpler code."
@@ -425,6 +466,7 @@ try {
             }
 
             Repair-MisplacedFiles $task
+            Restore-FromHistory $task $histStart
             $guardError = Test-TaskGuard $task
             if ($null -ne $guardError) {
                 Write-Log "Vakten stoppade försöket: $guardError"
