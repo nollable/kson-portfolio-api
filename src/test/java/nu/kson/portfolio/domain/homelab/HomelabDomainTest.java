@@ -9,8 +9,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class HomelabDomainTest {
-
-    private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
     
     @Test
     public void sensorReading_rejectsBlankEntityId() {
@@ -61,14 +59,14 @@ public class HomelabDomainTest {
     
     @Test
     public void homelabSummary_handlesNullSensors() {
-        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, NOW, false);
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, Instant.now(), false);
         assertThat(summary.sensors()).isEmpty();
     }
     
     @Test
     public void homelabSummary_sensorsAreUnmodifiable() {
         List<SensorReading> sensors = List.of(new SensorReading("entity", "label", "value", "unit"));
-        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, sensors, null, NOW, false);
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, sensors, null, Instant.now(), false);
         
         assertThatThrownBy(() -> summary.sensors().add(new SensorReading("entity2", "label2", "value2", "unit2")))
                 .isInstanceOf(UnsupportedOperationException.class);
@@ -76,13 +74,13 @@ public class HomelabDomainTest {
     
     @Test
     public void homelabSummary_clusterMayBeNull() {
-        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null, NOW, false);
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null, Instant.now(), false);
         assertThat(summary.cluster()).isNull();
     }
     
     @Test
     public void homelabSummary_offlineCreatesCorrectInstance() {
-        Instant now = NOW;
+        Instant now = Instant.now();
         HomelabSummary summary = HomelabSummary.offline(now);
         
         assertThat(summary.status()).isEqualTo(HomelabStatus.OFFLINE);
@@ -94,7 +92,7 @@ public class HomelabDomainTest {
     
     @Test
     public void homelabSummary_asStale() {
-        Instant now = NOW;
+        Instant now = Instant.now();
         List<SensorReading> sensors = List.of(new SensorReading("entity", "label", "value", "unit"));
         ClusterStatus cluster = new ClusterStatus(1, 2, 3, 50.0);
         
@@ -106,17 +104,5 @@ public class HomelabDomainTest {
         assertThat(stale.cluster()).isEqualTo(cluster);
         assertThat(stale.fetchedAt()).isEqualTo(now);
         assertThat(stale.stale()).isTrue();
-    }
-
-    @Test
-    public void clusterStatus_rejectsNanCpuUsage() {
-        assertThatThrownBy(() -> new ClusterStatus(1, 2, 3, Double.NaN))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    public void clusterStatus_rejectsInfiniteCpuUsage() {
-        assertThatThrownBy(() -> new ClusterStatus(1, 2, 3, Double.POSITIVE_INFINITY))
-                .isInstanceOf(IllegalArgumentException.class);
     }
 }

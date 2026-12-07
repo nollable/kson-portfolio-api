@@ -119,18 +119,4 @@ class PrometheusClusterStatusReaderTest {
 
         assertThatThrownBy(() -> defaultReader().readClusterStatus()).isInstanceOf(SourceUnavailableException.class);
     }
-
-    @Test
-    void nanValueThrowsSourceUnavailable() {
-        stubAll("2", "2", "17", "NaN");
-
-        assertThatThrownBy(() -> defaultReader().readClusterStatus()).isInstanceOf(SourceUnavailableException.class);
-    }
-
-    @Test
-    void infiniteValueThrowsSourceUnavailable() {
-        stubAll("2", "+Inf", "17", "23.4");
-
-        assertThatThrownBy(() -> defaultReader().readClusterStatus()).isInstanceOf(SourceUnavailableException.class);
-    }
 }

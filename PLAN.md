@@ -590,7 +590,7 @@ Do not write new tests: the given tests are complete. Change only what the behav
 
 ---
 
-### [x] T23: Reject NaN and Infinity from Prometheus
+### [ ] T23: Reject NaN and Infinity from Prometheus
 REVIEW: 1+15, 7
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
