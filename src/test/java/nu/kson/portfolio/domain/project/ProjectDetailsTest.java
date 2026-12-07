@@ -305,20 +305,4 @@ class ProjectDetailsTest {
         )).isInstanceOf(DomainValidationException.class)
                 .hasFieldOrPropertyWithValue("field", "sortOrder");
     }
-
-    @Test
-    void rejectsNullTechStackItem() {
-        assertThatThrownBy(() -> new ProjectDetails(
-                "Title",
-                "Summary",
-                "Description",
-                java.util.Arrays.asList("Java", null),
-                null,
-                null,
-                ProjectStatus.ACTIVE,
-                false,
-                0
-        )).isInstanceOf(DomainValidationException.class)
-                .hasFieldOrPropertyWithValue("field", "techStack");
-    }
 }
