@@ -56,7 +56,7 @@ SPEC: section 2.1 (Project)
 
 ---
 
-### [ ] T04: Project ports, exceptions and in-memory test repository
+### [x] T04: Project ports, exceptions and in-memory test repository
 SPEC: section 2.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/port/out/ProjectRepository.java`
