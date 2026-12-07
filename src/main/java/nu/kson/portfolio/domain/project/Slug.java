@@ -14,10 +14,6 @@ public record Slug(String value) {
             throw new DomainValidationException("slug", "Slug must not be null");
         }
         
-        if (value.isEmpty()) {
-            throw new DomainValidationException("slug", "Slug must not be empty");
-        }
-        
         if (value.length() < MIN_LENGTH || value.length() > MAX_LENGTH) {
             throw new DomainValidationException("slug", "Slug must be between " + MIN_LENGTH + " and " + MAX_LENGTH + " characters long");
         }

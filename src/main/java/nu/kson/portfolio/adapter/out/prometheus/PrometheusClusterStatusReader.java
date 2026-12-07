@@ -55,10 +55,16 @@ public class PrometheusClusterStatusReader implements ClusterStatusReader {
             return 0;
         }
         List<Object> value = response.data().result().get(0).value();
+        double parsed;
         try {
-            return Double.parseDouble(String.valueOf(value.get(1)));
+            parsed = Double.parseDouble(String.valueOf(value.get(1)));
         } catch (RuntimeException e) {
             throw new SourceUnavailableException("Invalid Prometheus value for: " + promQl, e);
         }
+        // Prometheus can answer "NaN" or "+Inf", which parseDouble accepts and Math.min/max let through.
+        if (!Double.isFinite(parsed)) {
+            throw new SourceUnavailableException("Invalid Prometheus value for: " + promQl, null);
+        }
+        return parsed;
     }
 }

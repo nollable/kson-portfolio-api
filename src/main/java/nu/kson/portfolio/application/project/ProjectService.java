@@ -10,7 +10,6 @@ import nu.kson.portfolio.domain.project.Slug;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -35,14 +34,9 @@ public class ProjectService implements ProjectQueryUseCase, ProjectAdminUseCase 
 
     @Override
     public Project getPublicProject(Slug slug) {
-        Optional<Project> project = repository.findBySlug(slug);
-        if (project.isEmpty()) {
-            throw new ProjectNotFoundException(slug);
-        }
-        if (!project.get().isPubliclyVisible()) {
-            throw new ProjectNotFoundException(slug);
-        }
-        return project.get();
+        return repository.findBySlug(slug)
+                .filter(Project::isPubliclyVisible)
+                .orElseThrow(() -> new ProjectNotFoundException(slug));
     }
 
     @Override
@@ -71,23 +65,15 @@ public class ProjectService implements ProjectQueryUseCase, ProjectAdminUseCase 
 
     @Override
     public Project updateProject(Slug slug, ProjectDetails details) {
-        Optional<Project> existingProject = repository.findBySlug(slug);
-        if (existingProject.isEmpty()) {
-            throw new ProjectNotFoundException(slug);
-        }
-        
-        Instant now = clock.instant();
-        Project updatedProject = existingProject.get().update(details, now);
-        return repository.save(updatedProject);
+        Project existing = repository.findBySlug(slug).orElseThrow(() -> new ProjectNotFoundException(slug));
+        return repository.save(existing.update(details, clock.instant()));
     }
 
     @Override
     public void deleteProject(Slug slug) {
-        Optional<Project> project = repository.findBySlug(slug);
-        if (project.isEmpty()) {
+        if (!repository.existsBySlug(slug)) {
             throw new ProjectNotFoundException(slug);
         }
-        
         repository.deleteBySlug(slug);
     }
 }

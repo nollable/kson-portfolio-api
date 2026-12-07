@@ -1,7 +1,5 @@
 package nu.kson.portfolio.domain.homelab;
 
-import java.util.Objects;
-
 public record ClusterStatus(int nodesReady, int nodesTotal, int podsRunning, double cpuUsagePercent) {
     
     public ClusterStatus {
@@ -11,7 +9,7 @@ public record ClusterStatus(int nodesReady, int nodesTotal, int podsRunning, dou
         if (nodesReady > nodesTotal) {
             throw new IllegalArgumentException("nodesReady cannot exceed nodesTotal");
         }
-        if (cpuUsagePercent < 0 || cpuUsagePercent > 100) {
+        if (!Double.isFinite(cpuUsagePercent) || cpuUsagePercent < 0 || cpuUsagePercent > 100) {
             throw new IllegalArgumentException("cpuUsagePercent must be between 0 and 100");
         }
     }

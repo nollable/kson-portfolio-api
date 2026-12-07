@@ -3,8 +3,8 @@ package nu.kson.portfolio.domain.project;
 import nu.kson.portfolio.domain.DomainValidationException;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public record ProjectDetails(
         String title,
@@ -51,18 +51,17 @@ public record ProjectDetails(
         if (techStack.size() > 10) {
             throw new DomainValidationException("techStack", "Tech stack must not exceed 10 items");
         }
-        var trimmedTechStack = techStack.stream()
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .peek(s -> {
-                    if (s.isEmpty()) {
-                        throw new DomainValidationException("techStack", "Tech stack items must not be blank");
-                    }
-                    if (s.length() > 30) {
-                        throw new DomainValidationException("techStack", "Tech stack items must not exceed 30 characters");
-                    }
-                })
-                .toList();
+        List<String> trimmedTechStack = new ArrayList<>();
+        for (String item : techStack) {
+            if (item == null || item.isBlank()) {
+                throw new DomainValidationException("techStack", "Tech stack items must not be blank");
+            }
+            String trimmed = item.trim();
+            if (trimmed.length() > 30) {
+                throw new DomainValidationException("techStack", "Tech stack items must not exceed 30 characters");
+            }
+            trimmedTechStack.add(trimmed);
+        }
         techStack = List.copyOf(trimmedTechStack);
 
         // Validate URLs

@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 public final class ProjectEntityMapper {
+
+    private ProjectEntityMapper() {
+    }
     
     public static ProjectJpaEntity toEntity(Project project) {
         return new ProjectJpaEntity(

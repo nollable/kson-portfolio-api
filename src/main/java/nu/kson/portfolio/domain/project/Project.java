@@ -4,7 +4,6 @@ import nu.kson.portfolio.domain.DomainValidationException;
 
 import java.time.Instant;
 import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
 
 public record Project(UUID id, Slug slug, ProjectDetails details, Instant createdAt, Instant updatedAt) {
@@ -45,7 +44,7 @@ public record Project(UUID id, Slug slug, ProjectDetails details, Instant create
     public static final Comparator<Project> DISPLAY_ORDER = Comparator
             .comparing(Project::isFeatured, Comparator.reverseOrder())
             .thenComparing(Project::sortOrder)
-            .thenComparing(Project::title, Comparator.nullsLast(Comparator.naturalOrder()));
+            .thenComparing(Project::title, String.CASE_INSENSITIVE_ORDER);
     
     private boolean isFeatured() {
         return details.featured();

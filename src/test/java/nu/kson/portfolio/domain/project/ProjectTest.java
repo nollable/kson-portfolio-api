@@ -172,4 +172,17 @@ class ProjectTest {
 
         assertThat(projects).containsExactly(alpha, beta);
     }
+
+    @Test
+    void displayOrderComparesTitlesIgnoringCase() {
+        Project zebra = Project.create(UUID.randomUUID(), Slug.of("zebra"),
+                new ProjectDetails("Zebra", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 0), NOW);
+        Project kson = Project.create(UUID.randomUUID(), Slug.of("kson"),
+                new ProjectDetails("kson", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 0), NOW);
+
+        List<Project> projects = new ArrayList<>(List.of(zebra, kson));
+        projects.sort(Project.DISPLAY_ORDER);
+
+        assertThat(projects).containsExactly(kson, zebra);
+    }
 }

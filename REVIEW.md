@@ -2,7 +2,7 @@
 
 Granskad 2026-12-07 på branch `agent/v1` (commit `d8bd3df`). `mvnw verify` är grönt.
 
-**Status:** Claudes prio 1-punkter är rättade: 8+18, 10+16, 11, 31, 33, 37 och 38. Med dem försvann också 12 och 34 (`HomelabSummaryService` skrevs om) och 32 (testet fick constructor injection). Claudes prio 2-punkter är också klara: 26 (beslut: `GET /api/admin/projects/{slug}`, och `Location` pekar dit) och 36 (`support/FakeSensorReader`, `FakeClusterReader` och `TestProjects`). 35 och 30 gjordes också av Claude (30 ingår i det givna testet för T23). Resten är tasks T23–T30 i PLAN.md. `HaStateResponse` i punkt 23 behålls med snake_case: namnen speglar Home Assistants JSON, och AGENTS.md förbjuder Jackson-annoteringar för modellen.
+**Status (7 dec kväll):** Alla punkter i prio 1 och 2 är rättade. Modellen klarade inte T23–T30 (små ändringar i befintlig kod), så Claude gjorde dem direkt. Kvar är bara prio 3, som hör till senare faser. `HaStateResponse` i punkt 23 behålls med snake_case, eftersom namnen speglar Home Assistants JSON.
 
 Bakgrund: T01–T14 skrevs av den lokala modellen (qwen3-coder:30b via aider). T15–T22 skrevs av Claude. Kolumnen **Skrev** anger vem som skrev koden, och kolumnen **Fixas av** anger vem som bör rätta den (se avsnittet om ansvarsfördelning sist).
 

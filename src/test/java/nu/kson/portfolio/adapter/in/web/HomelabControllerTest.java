@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -21,7 +22,7 @@ class HomelabControllerTest {
     private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
 
     private static MockMvc mockMvcReturning(HomelabSummary summary) {
-        return MockMvcBuilders.standaloneSetup(new HomelabController(() -> summary)).build();
+        return MockMvcBuilders.standaloneSetup(new HomelabController(() -> summary, Duration.ofSeconds(30))).build();
     }
 
     private static HomelabSummary online() {
@@ -60,5 +61,13 @@ class HomelabControllerTest {
     void setsCacheControlHeader() throws Exception {
         mockMvcReturning(online()).perform(get("/api/homelab/summary"))
                 .andExpect(header().string("Cache-Control", containsString("max-age=30")));
+    }
+
+    @Test
+    void cacheControlMaxAgeFollowsTheConfiguredTtl() throws Exception {
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new HomelabController(() -> online(), Duration.ofSeconds(45))).build();
+
+        mockMvc.perform(get("/api/homelab/summary"))
+                .andExpect(header().string("Cache-Control", containsString("max-age=45")));
     }
 }

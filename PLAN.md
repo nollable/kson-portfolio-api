@@ -585,12 +585,13 @@ The test class is given (see **Given tests:**). Do not create or change it.
 
 # Review fixes (from REVIEW.md)
 
+T23–T30 were finally done by Claude directly: the local model could not make these small edits to existing code reliably.
 From here on the code already exists. Every task changes existing code to make the **Given tests** pass.
 Do not write new tests: the given tests are complete. Change only what the behaviours describe.
 
 ---
 
-### [ ] T23: Reject NaN and Infinity from Prometheus
+### [x] T23: Reject NaN and Infinity from Prometheus
 REVIEW: 1+15, 7
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
@@ -610,7 +611,7 @@ REVIEW: 1+15, 7
 
 ---
 
-### [ ] T24: ProjectDetails techStack validation without peek
+### [x] T24: ProjectDetails techStack validation without peek
 REVIEW: 2, 3, 7
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/ProjectDetails.java`
@@ -639,7 +640,7 @@ REVIEW: 2, 3, 7
 
 ---
 
-### [ ] T25: Case-insensitive title order and Slug cleanup
+### [x] T25: Case-insensitive title order and Slug cleanup
 REVIEW: 4, 7
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/Project.java`
@@ -655,7 +656,7 @@ REVIEW: 4, 7
 
 ---
 
-### [ ] T26: Optional handling in ProjectService
+### [x] T26: Optional handling in ProjectService
 REVIEW: 13
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
@@ -669,7 +670,7 @@ REVIEW: 13
 
 ---
 
-### [ ] T27: Home Assistant edge cases
+### [x] T27: Home Assistant edge cases
 REVIEW: 19, 20
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
@@ -691,7 +692,7 @@ REVIEW: 19, 20
 
 ---
 
-### [ ] T28: Homelab web layer: configured max-age and a mapper
+### [x] T28: Homelab web layer: configured max-age and a mapper
 REVIEW: 24, 28
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabController.java`
@@ -711,7 +712,7 @@ REVIEW: 24, 28
 
 ---
 
-### [ ] T29: Catch-all error handler
+### [x] T29: Catch-all error handler
 REVIEW: 27
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
@@ -735,7 +736,7 @@ REVIEW: 27
 
 ---
 
-### [ ] T30: Persistence cleanup
+### [x] T30: Persistence cleanup
 REVIEW: 23
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectJpaRepository.java`
