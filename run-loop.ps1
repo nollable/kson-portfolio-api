@@ -116,20 +116,22 @@ function Get-ChangedFiles {
 }
 
 function Repair-MisplacedFiles($Task) {
-    # Flyttar nya filer som hamnat på fel sökväg (t.ex. bara filnamnet i roten) till rätt plats.
+    # Flyttar NYA (untracked) filer som hamnat på fel sökväg, t.ex. bara filnamnet i roten,
+    # till den sökväg tasken anger, om den filen saknas eller är tom.
     $allowed = @($Task.Files | ForEach-Object { $_.Replace('\', '/') })
-    foreach ($c in @(Get-ChangedFiles)) {
-        $cn = $c.Replace('\', '/')
+    $lines = @(Get-GitOutput status --porcelain --untracked-files=all)
+    foreach ($line in $lines) {
+        if ([string]::IsNullOrWhiteSpace($line) -or -not $line.StartsWith('?? ')) { continue }
+        $cn = $line.Substring(3).Trim().Trim('"').Replace('\', '/')
         if ($allowed -contains $cn) { continue }
-        if (Test-NativeQuiet { git ls-files --error-unmatch $cn }) { continue }
-        $leaf = Split-Path $cn -Leaf
-        $target = $allowed | Where-Object { (Split-Path $_ -Leaf) -eq $leaf } | Select-Object -First 1
-        if ($null -eq $target) { continue }
-        $src = Join-Path $Root $cn
-        $dst = Join-Path $Root $target
-        if (-not (Test-Path $src -PathType Leaf)) { continue }
-        if ((Test-Path $dst) -and (Get-Item $dst).Length -gt 0) { continue }
-        Move-Item -Force -Path $src -Destination $dst
+        $leaf = [IO.Path]::GetFileName($cn)
+        $target = $null
+        foreach ($a in $allowed) { if ([IO.Path]::GetFileName($a) -eq $leaf) { $target = $a; break } }
+        if ($null -eq $target) { Write-Log "Okänd ny fil lämnas åt vakten: $cn"; continue }
+        $src = Join-Path $Root ($cn.Replace('/', '\'))
+        $dst = Join-Path $Root ($target.Replace('/', '\'))
+        if ((Test-Path $dst) -and (Get-Item $dst).Length -gt 0) { Write-Log "Kan inte flytta $cn, $target har redan innehåll"; continue }
+        Move-Item -Force -LiteralPath $src -Destination $dst
         Write-Log "Flyttade felplacerad fil $cn till $target"
     }
 }
@@ -214,7 +216,8 @@ while ($done -lt $MaxTasks) {
         $attemptStart = Get-Date
         if (-not $keepCode) { Reset-ToHead }
 
-        $aiderArgs = @('--read', '.loop/current-task.md')
+        # --read på kommandoraden ersätter listan i .aider.conf.yml, så alla läsfiler anges här.
+        $aiderArgs = @('--read', 'AGENTS.md', '--read', 'SPEC.md', '--read', '.loop/current-task.md')
         foreach ($r in $task.Reads) { $aiderArgs += @('--read', $r) }
         foreach ($f in $task.Files) { $aiderArgs += @('--file', $f) }
         if ($attempt -gt 1) { $aiderArgs += @('--read', '.loop/last-failure.txt') }

@@ -13,6 +13,4 @@ check-update: false
 show-model-warnings: false
 analytics-disable: true
 map-tokens: 1024
-read:
-  - AGENTS.md
-  - SPEC.md
+# AGENTS.md och SPEC.md skickas med --read av run-loop.ps1
