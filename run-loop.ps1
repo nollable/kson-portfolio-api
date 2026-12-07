@@ -116,22 +116,23 @@ function Get-ChangedFiles {
 }
 
 function Repair-MisplacedFiles($Task) {
-    # Flyttar NYA (untracked) filer som hamnat på fel sökväg, t.ex. bara filnamnet i roten,
-    # till den sökväg tasken anger, om den filen saknas eller är tom.
+    # Flyttar filer som hamnat på fel sökväg (t.ex. bara filnamnet i roten) till sökvägen tasken anger.
     $allowed = @($Task.Files | ForEach-Object { $_.Replace('\', '/') })
-    $lines = @(Get-GitOutput status --porcelain --untracked-files=all)
-    foreach ($line in $lines) {
-        if ([string]::IsNullOrWhiteSpace($line) -or -not $line.StartsWith('?? ')) { continue }
-        $cn = $line.Substring(3).Trim().Trim('"').Replace('\', '/')
+    $changed = @(Get-ChangedFiles)
+    Write-Log "Efter aider: $($changed.Count) ändrade filer: $($changed -join ', ')"
+    foreach ($c in $changed) {
+        $cn = $c.Replace('\', '/')
         if ($allowed -contains $cn) { continue }
         $leaf = [IO.Path]::GetFileName($cn)
         $target = $null
-        foreach ($a in $allowed) { if ([IO.Path]::GetFileName($a) -eq $leaf) { $target = $a; break } }
-        if ($null -eq $target) { Write-Log "Okänd ny fil lämnas åt vakten: $cn"; continue }
+        foreach ($al in $allowed) { if ([IO.Path]::GetFileName($al) -eq $leaf) { $target = $al; break } }
+        if ($null -eq $target) { Write-Log "Ingen matchande taskfil för $cn"; continue }
         $src = Join-Path $Root ($cn.Replace('/', '\'))
         $dst = Join-Path $Root ($target.Replace('/', '\'))
-        if ((Test-Path $dst) -and (Get-Item $dst).Length -gt 0) { Write-Log "Kan inte flytta $cn, $target har redan innehåll"; continue }
-        Move-Item -Force -LiteralPath $src -Destination $dst
+        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { Write-Log "Hittar inte $src"; continue }
+        if ((Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -gt 0)) { Write-Log "Flyttar inte $cn, $target har redan innehåll"; continue }
+        Copy-Item -Force -LiteralPath $src -Destination $dst
+        Remove-Item -Force -LiteralPath $src
         Write-Log "Flyttade felplacerad fil $cn till $target"
     }
 }
