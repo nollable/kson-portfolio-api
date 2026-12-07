@@ -240,7 +240,7 @@ SPEC: section 3.2
 
 ---
 
-### [ ] T12: HomelabSummaryService, fetching and caching
+### [x] T12: HomelabSummaryService, fetching and caching
 SPEC: section 3.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/HomelabSummaryService.java`
