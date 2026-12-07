@@ -6,7 +6,7 @@ Never edit files not listed under **Files**.
 
 ---
 
-### [ ] T01: DomainValidationException and Slug
+### [x] T01: DomainValidationException and Slug
 SPEC: sections 1 and 2.1 (Slug)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/DomainValidationException.java`
