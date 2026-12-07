@@ -77,7 +77,7 @@ SPEC: section 2.2
 
 ---
 
-### [ ] T05: ProjectService queries
+### [x] T05: ProjectService queries
 SPEC: section 2.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
