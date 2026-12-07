@@ -161,7 +161,32 @@ SPEC: section 2.3
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
 
 `ProjectEntityMapper` has STATIC methods: call `ProjectEntityMapper.toEntity(...)` and `ProjectEntityMapper.toDomain(...)` directly. Do NOT inject the mapper; the adapter constructor takes only `ProjectJpaRepository`.
-Test class: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`. Autowire `ProjectRepository` (the port) and `ProjectJpaRepository`; call `projectJpaRepository.deleteAll()` in `@BeforeEach`. Use whole-second Instants (Postgres stores microseconds).
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.adapter.out.persistence;
+
+import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.application.project.port.out.ProjectRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class ProjectPersistenceAdapterTest {
+
+    private final ProjectRepository projectRepository;
+    private final ProjectJpaRepository projectJpaRepository;
+
+    @Autowired
+    ProjectPersistenceAdapterTest(ProjectRepository projectRepository, ProjectJpaRepository projectJpaRepository) {
+        this.projectRepository = projectRepository;
+        this.projectJpaRepository = projectJpaRepository;
+    }
+```
+Then add a `@BeforeEach` method that calls `projectJpaRepository.deleteAll()`. Use whole-second Instants (Postgres stores microseconds).
 **Behaviours (one test each):**
 - save then findBySlug returns an equal Project
 - findBySlug on unknown slug returns empty
@@ -261,7 +286,44 @@ SPEC: section 3.3
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
 - `src/test/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReaderTest.java`
 
-Test: plain JUnit (no Spring). `WireMockServer` with dynamic port started in `@BeforeEach`, stopped in `@AfterEach`. Properties: baseUrl `http://localhost:<port>`, token `test-token`, timeout 500 ms.
+Test: plain JUnit (no Spring). Properties: baseUrl `baseUrl()`, token `test-token`, timeout 500 ms.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.adapter.out.homeassistant;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.time.Duration;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class HomeAssistantSensorReaderTest {
+
+    private WireMockServer wireMock;
+
+    @BeforeEach
+    void startWireMock() {
+        wireMock = new WireMockServer(options().dynamicPort());
+        wireMock.start();
+    }
+
+    @AfterEach
+    void stopWireMock() {
+        wireMock.stop();
+    }
+
+    private URI baseUrl() {
+        return URI.create("http://localhost:" + wireMock.port());
+    }
+```
+Stub with `wireMock.stubFor(...)` and verify with `wireMock.verify(...)` (use the instance, not the static `stubFor`).
 **Behaviours (one test each):**
 - maps state and unit_of_measurement, label comes from config
 - sends header `Authorization: Bearer test-token` (verify with WireMock)
@@ -281,7 +343,45 @@ SPEC: section 3.4
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
 - `src/test/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReaderTest.java`
 
-Test setup like T14. Stub with `get(urlPathEqualTo("/api/v1/query")).withQueryParam("query", equalTo(...))` and `okJson(...)`. Example body:
+Plain JUnit (no Spring). Stub with `get(urlPathEqualTo("/api/v1/query")).withQueryParam("query", equalTo(...))` and `okJson(...)`.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.adapter.out.prometheus;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.time.Duration;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class PrometheusClusterStatusReaderTest {
+
+    private WireMockServer wireMock;
+
+    @BeforeEach
+    void startWireMock() {
+        wireMock = new WireMockServer(options().dynamicPort());
+        wireMock.start();
+    }
+
+    @AfterEach
+    void stopWireMock() {
+        wireMock.stop();
+    }
+
+    private URI baseUrl() {
+        return URI.create("http://localhost:" + wireMock.port());
+    }
+```
+Stub with `wireMock.stubFor(...)` and verify with `wireMock.verify(...)` (use the instance, not the static `stubFor`).
+Example body:
 `{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1767261600,"2"]}]}}`
 **Behaviours (one test each):**
 - maps all four queries to ClusterStatus (2 ready, 2 total, 17 pods, cpu 23.4)
@@ -306,7 +406,29 @@ SPEC: section 3.5
 - `src/test/java/nu/kson/portfolio/TestcontainersConfiguration.java`
 
 `@ConfigurationPropertiesScan` is already on PortfolioApiApplication (added during setup).
-Test: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, autowire the beans.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.config;
+
+import nu.kson.portfolio.TestcontainersConfiguration;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Import;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class ApplicationConfigTest {
+
+    private final ApplicationContext context;
+
+    @Autowired
+    ApplicationConfigTest(ApplicationContext context) {
+        this.context = context;
+    }
+```
+Get beans with `context.getBean(SomeType.class)`.
 **Behaviours (one test each):**
 - a ProjectQueryUseCase bean and a ProjectAdminUseCase bean exist
 - a GetHomelabSummaryUseCase bean exists
@@ -402,7 +524,31 @@ SPEC: section 4 (CORS)
 **Read:**
 - `src/test/java/nu/kson/portfolio/config/ApplicationConfigTest.java`
 
-Test: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, MockMvc from `webAppContextSetup`. Origin `http://localhost:5173` is configured in application.yaml.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.config;
+
+import nu.kson.portfolio.TestcontainersConfiguration;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class WebConfigTest {
+
+    private final WebApplicationContext context;
+
+    @Autowired
+    WebConfigTest(WebApplicationContext context) {
+        this.context = context;
+    }
+```
+Build MockMvc with `MockMvcBuilders.webAppContextSetup(context).build()`. Origin `http://localhost:5173` is configured in application.yaml.
 **Behaviours (one test each):**
 - preflight OPTIONS /api/projects from `http://localhost:5173` with `Access-Control-Request-Method: GET` returns 200 and `Access-Control-Allow-Origin: http://localhost:5173`
 - preflight from `http://evil.example` returns 403
@@ -417,7 +563,32 @@ SPEC: sections 4 and 5
 **Read:**
 - `src/test/java/nu/kson/portfolio/config/WebConfigTest.java`
 
-`@SpringBootTest(properties = {"homelab.home-assistant.base-url=http://localhost:1", "homelab.prometheus.base-url=http://localhost:1"})` + `@Import(TestcontainersConfiguration.class)`, MockMvc from `webAppContextSetup`. Delete all projects through the admin API or JPA repository in `@BeforeEach`.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+@SpringBootTest(properties = {
+        "homelab.home-assistant.base-url=http://localhost:1",
+        "homelab.prometheus.base-url=http://localhost:1"})
+@Import(TestcontainersConfiguration.class)
+class EndToEndTest {
+
+    private final WebApplicationContext context;
+
+    @Autowired
+    EndToEndTest(WebApplicationContext context) {
+        this.context = context;
+    }
+```
+Build MockMvc with `MockMvcBuilders.webAppContextSetup(context).build()`. Delete all projects through the admin API or JPA repository in `@BeforeEach`.
 **Behaviours (one test each):**
 - create via POST, then GET /api/projects contains it, GET /api/projects/{slug} returns it
 - update via PUT, then GET shows the new title

@@ -9,7 +9,7 @@ The current task is in `.loop/current-task.md`. Domain details are in `SPEC.md`.
 2. Never delete, weaken or skip tests. Never use `@Disabled`.
 3. Do not add dependencies. Use only what is already in `pom.xml`.
 4. No Lombok. Use Java records for value objects, DTOs and responses.
-5. Constructor injection only. No field injection, no `@Autowired` on fields.
+5. Constructor injection only. No field injection, no `@Autowired` on fields. When the task gives a test class header, copy it exactly.
 6. Code, comments and identifiers in English.
 7. Implement exactly the behaviours listed in the task. Do not add extra features.
 8. Always write a file using its full path from the repository root, exactly as listed (e.g. `src/main/java/nu/kson/portfolio/domain/project/Slug.java`). Never use a bare file name.

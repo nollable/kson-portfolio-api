@@ -372,7 +372,7 @@ function Test-TestsRan($Task) {
 
 function Invoke-Verify {
     # Kör hela bygget med tidsgräns. Returnerar 'ok', 'fail', 'timeout' eller 'infra'.
-    $code = Invoke-Timed 'cmd.exe' @('/c', 'mvnw.cmd -B verify > .loop\verify.log 2>&1') $VerifyTimeoutMinutes 'Maven-bygget'
+    $code = Invoke-Timed 'cmd.exe' @('/c', 'mvnw.cmd -B verify -Dsurefire.redirectTestOutputToFile=true > .loop\verify.log 2>&1') $VerifyTimeoutMinutes 'Maven-bygget'
     if ($code -eq 0) { return 'ok' }
     if ($code -eq -1) { return 'timeout' }
     $log = if (Test-Path $VerifyLog) { [IO.File]::ReadAllText($VerifyLog) } else { '' }
