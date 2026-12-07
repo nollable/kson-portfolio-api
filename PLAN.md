@@ -3,10 +3,11 @@
 The loop script picks the first unchecked task (`### [ ]`), and checks it off when the build is green.
 Every task: write the tests for the listed behaviours AND the production code. Done when `mvnw.cmd -B -q verify` passes.
 Never edit files not listed under **Files**.
+From T11 on, files may start as skeletons from `blocks/` (replace every TODO(loop)). Files under **Given tests:** are complete, read-only tests written in advance.
 
 ---
 
-### [ ] T01: DomainValidationException and Slug
+### [x] T01: DomainValidationException and Slug
 SPEC: sections 1 and 2.1 (Slug)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/DomainValidationException.java`
@@ -21,7 +22,7 @@ SPEC: sections 1 and 2.1 (Slug)
 
 ---
 
-### [ ] T02: ProjectStatus and ProjectDetails
+### [x] T02: ProjectStatus and ProjectDetails
 SPEC: section 2.1 (ProjectStatus, ProjectDetails)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/ProjectStatus.java`
@@ -35,12 +36,12 @@ SPEC: section 2.1 (ProjectStatus, ProjectDetails)
 - null description becomes `""`; description of 5001 chars: field `description`
 - null techStack becomes empty list; 11 items, a blank item or a 31 char item: field `techStack`
 - techStack items are trimmed and the list is unmodifiable
-- repoUrl `http://github.com/x`: field `repoUrl`; demoUrl `http://kson.nu`: field `demoUrl`; https urls and null urls are accepted
+- repoUrl `http://github.com/x`: field `repoUrl`; demoUrl `http://kson.nu`: field `demoUrl`; `https://github.com/nollable/x` and null are accepted. Do not write tests for a missing host and do not use `URI.create("https://")`
 - null status: field `status`; sortOrder -1: field `sortOrder`
 
 ---
 
-### [ ] T03: Project aggregate
+### [x] T03: Project aggregate
 SPEC: section 2.1 (Project)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/project/Project.java`
@@ -56,7 +57,7 @@ SPEC: section 2.1 (Project)
 
 ---
 
-### [ ] T04: Project ports, exceptions and in-memory test repository
+### [x] T04: Project ports, exceptions and in-memory test repository
 SPEC: section 2.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/port/out/ProjectRepository.java`
@@ -70,6 +71,7 @@ SPEC: section 2.2
 **Behaviours (one test each):**
 - InMemoryProjectRepository implements ProjectRepository with a `LinkedHashMap<String, Project>` keyed by slug value
 - save then findBySlug returns the project; findBySlug on unknown slug returns empty
+- save returns the project that was passed in, both for a new and an existing slug (do NOT return the result of `Map.put`)
 - existsBySlug is true after save and false after deleteBySlug
 - saving a project with the same slug again replaces it (findAll size stays 1)
 - ProjectNotFoundException message is `Project not found: kson-rental` and getSlug returns the slug
@@ -77,7 +79,7 @@ SPEC: section 2.2
 
 ---
 
-### [ ] T05: ProjectService queries
+### [x] T05: ProjectService queries
 SPEC: section 2.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
@@ -97,7 +99,7 @@ ProjectService implements ONLY ProjectQueryUseCase in this task. Constructor `(P
 
 ---
 
-### [ ] T06: ProjectService admin operations
+### [x] T06: ProjectService admin operations
 SPEC: section 2.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
@@ -115,11 +117,11 @@ ProjectService now implements BOTH ProjectQueryUseCase and ProjectAdminUseCase. 
 - updateProject on unknown slug throws ProjectNotFoundException
 - deleteProject removes the project
 - deleteProject on unknown slug throws ProjectNotFoundException
-- listAllProjects includes ARCHIVED projects and is sorted by DISPLAY_ORDER
+- listAllProjects includes ARCHIVED projects and is sorted by DISPLAY_ORDER. Use exactly this data: `alpha` (ACTIVE, featured false, sortOrder 2), `beta` (ARCHIVED, featured false, sortOrder 0), `gamma` (ACTIVE, featured true, sortOrder 9). Expected order: `gamma`, `beta`, `alpha` (featured first, then lower sortOrder; status does not affect order)
 
 ---
 
-### [ ] T07: Flyway migration, JPA entity and Spring Data repository
+### [x] T07: Flyway migration, JPA entity and Spring Data repository
 SPEC: section 2.3
 **Files:**
 - `src/main/resources/db/migration/V1__create_project_table.sql`
@@ -132,7 +134,7 @@ SPEC: section 2.3
 
 ---
 
-### [ ] T08: Entity mapper
+### [x] T08: Entity mapper
 SPEC: section 2.3
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
@@ -149,7 +151,7 @@ SPEC: section 2.3
 
 ---
 
-### [ ] T09: Persistence adapter with Testcontainers
+### [x] T09: Persistence adapter with Testcontainers
 SPEC: section 2.3
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectPersistenceAdapter.java`
@@ -159,7 +161,33 @@ SPEC: section 2.3
 - `src/test/java/nu/kson/portfolio/TestcontainersConfiguration.java`
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
 
-Test class: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`. Autowire `ProjectRepository` (the port) and `ProjectJpaRepository`; call `projectJpaRepository.deleteAll()` in `@BeforeEach`. Use whole-second Instants (Postgres stores microseconds).
+`ProjectEntityMapper` has STATIC methods: call `ProjectEntityMapper.toEntity(...)` and `ProjectEntityMapper.toDomain(...)` directly. Do NOT inject the mapper; the adapter constructor takes only `ProjectJpaRepository`.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.adapter.out.persistence;
+
+import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.application.project.port.out.ProjectRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class ProjectPersistenceAdapterTest {
+
+    private final ProjectRepository projectRepository;
+    private final ProjectJpaRepository projectJpaRepository;
+
+    @Autowired
+    ProjectPersistenceAdapterTest(ProjectRepository projectRepository, ProjectJpaRepository projectJpaRepository) {
+        this.projectRepository = projectRepository;
+        this.projectJpaRepository = projectJpaRepository;
+    }
+```
+Then add a `@BeforeEach` method that calls `projectJpaRepository.deleteAll()`. Use whole-second Instants (Postgres stores microseconds).
 **Behaviours (one test each):**
 - save then findBySlug returns an equal Project
 - findBySlug on unknown slug returns empty
@@ -170,7 +198,7 @@ Test class: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`. Au
 
 ---
 
-### [ ] T10: Homelab domain
+### [x] T10: Homelab domain
 SPEC: section 3.1
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
@@ -188,7 +216,7 @@ SPEC: section 3.1
 
 ---
 
-### [ ] T11: Homelab ports and MutableClock test helper
+### [x] T11: Homelab ports and MutableClock test helper
 SPEC: section 3.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
@@ -197,6 +225,11 @@ SPEC: section 3.2
 - `src/main/java/nu/kson/portfolio/application/homelab/port/in/GetHomelabSummaryUseCase.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClock.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClockTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
 
 `MutableClock extends java.time.Clock`: constructor `(Instant start)`, zone UTC, methods `advance(Duration)` and `set(Instant)`, implements `instant()`, `getZone()`, `withZone(ZoneId)`.
 **Behaviours (one test each):**
@@ -207,13 +240,20 @@ SPEC: section 3.2
 
 ---
 
-### [ ] T12: HomelabSummaryService, fetching and caching
+### [x] T12: HomelabSummaryService, fetching and caching
 SPEC: section 3.2
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/HomelabSummaryService.java`
 - `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/in/GetHomelabSummaryUseCase.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClock.java`
 
 Use simple fake readers written inside the test class that count calls and can be switched to throw. cacheTtl = 30 seconds.
@@ -225,30 +265,38 @@ Use simple fake readers written inside the test class that count calls and can b
 - an IllegalStateException from a reader also counts as failure
 - second call within 29 seconds returns the cached summary and readers are called once
 - call after 30 seconds calls the readers again
+
+Facit for the cache tests: clock starts at `2026-01-01T10:00:00Z`. Call 1 at 10:00:00 calls each reader once. Advance 29 s, call 2 returns the SAME object (`isSameAs`), each reader still called once. Advance 1 s more (10:00:30, age exactly 30 s), call 3 calls each reader again (twice in total).
 - a failed (OFFLINE) result is also cached for 30 seconds
 
 ---
 
-### [ ] T13: HomelabSummaryService, stale fallback
+### [x] T13: HomelabSummaryService, stale fallback
 SPEC: section 3.2 (rule "both fail and an earlier ONLINE/DEGRADED summary exists")
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/HomelabSummaryService.java`
 - `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceFallbackTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
 - `src/test/java/nu/kson/portfolio/support/MutableClock.java`
 - `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceTest.java`
 
 Do not break the T12 tests.
 **Behaviours (one test each):**
 - success, then 31 seconds later both fail: returns previous sensors and cluster, status OFFLINE, stale true, fetchedAt from the successful fetch
+  Facit: success at `2026-01-01T10:00:00Z` (fetchedAt 10:00:00). Advance 31 s, make both readers throw, call: OFFLINE, stale true, fetchedAt still 10:00:00, same sensors and cluster as before.
 - the stale result is cached for 30 seconds
 - after the sources recover (31 more seconds): ONLINE, stale false, new fetchedAt
 - a DEGRADED summary also counts as earlier success
 
 ---
 
-### [ ] T14: Home Assistant adapter
+### [x] T14: Home Assistant adapter
 SPEC: section 3.3
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantProperties.java`
@@ -256,7 +304,49 @@ SPEC: section 3.3
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
 - `src/test/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReaderTest.java`
 
-Test: plain JUnit (no Spring). `WireMockServer` with dynamic port started in `@BeforeEach`, stopped in `@AfterEach`. Properties: baseUrl `http://localhost:<port>`, token `test-token`, timeout 500 ms.
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+
+Test: plain JUnit (no Spring). Properties: baseUrl `baseUrl()`, token `test-token`, timeout 500 ms.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.adapter.out.homeassistant;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.time.Duration;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class HomeAssistantSensorReaderTest {
+
+    private WireMockServer wireMock;
+
+    @BeforeEach
+    void startWireMock() {
+        wireMock = new WireMockServer(options().dynamicPort());
+        wireMock.start();
+    }
+
+    @AfterEach
+    void stopWireMock() {
+        wireMock.stop();
+    }
+
+    private URI baseUrl() {
+        return URI.create("http://localhost:" + wireMock.port());
+    }
+```
+Stub with `wireMock.stubFor(...)` and verify with `wireMock.verify(...)` (use the instance, not the static `stubFor`).
 **Behaviours (one test each):**
 - maps state and unit_of_measurement, label comes from config
 - sends header `Authorization: Bearer test-token` (verify with WireMock)
@@ -268,7 +358,7 @@ Test: plain JUnit (no Spring). `WireMockServer` with dynamic port started in `@B
 
 ---
 
-### [ ] T15: Prometheus adapter
+### [x] T15: Prometheus adapter
 SPEC: section 3.4
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusProperties.java`
@@ -276,31 +366,77 @@ SPEC: section 3.4
 - `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
 - `src/test/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReaderTest.java`
 
-Test setup like T14. Stub with `get(urlPathEqualTo("/api/v1/query")).withQueryParam("query", equalTo(...))` and `okJson(...)`. Example body:
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+
+Plain JUnit (no Spring). Stub with `get(urlPathEqualTo("/api/v1/query")).withQueryParam("query", equalTo(...))` and `okJson(...)`.
+Start the test class EXACTLY like this (copy it, then add the test methods):
+```java
+package nu.kson.portfolio.adapter.out.prometheus;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.time.Duration;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class PrometheusClusterStatusReaderTest {
+
+    private WireMockServer wireMock;
+
+    @BeforeEach
+    void startWireMock() {
+        wireMock = new WireMockServer(options().dynamicPort());
+        wireMock.start();
+    }
+
+    @AfterEach
+    void stopWireMock() {
+        wireMock.stop();
+    }
+
+    private URI baseUrl() {
+        return URI.create("http://localhost:" + wireMock.port());
+    }
+```
+Stub with `wireMock.stubFor(...)` and verify with `wireMock.verify(...)` (use the instance, not the static `stubFor`).
+Example body:
 `{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1767261600,"2"]}]}}`
 **Behaviours (one test each):**
 - maps all four queries to ClusterStatus (2 ready, 2 total, 17 pods, cpu 23.4)
 - a query containing braces and quotes, `count(up{job="node"})`, is sent correctly
 - empty result list gives 0 for that value
 - cpu 130 is clamped to 100; nodesReady larger than nodesTotal is clamped to nodesTotal
+  Facit: cpu value `"130"` gives `cpuUsagePercent` 100.0. nodesReady `"3"` with nodesTotal `"2"` gives nodesReady 2 and nodesTotal 2.
 - `"status":"error"` throws SourceUnavailableException
 - HTTP 503 throws SourceUnavailableException
 - response delayed 2000 ms throws SourceUnavailableException
 
 ---
 
-### [ ] T16: Spring wiring
+### [x] T16: Spring wiring
 SPEC: section 3.5
 **Files:**
 - `src/main/java/nu/kson/portfolio/config/HomelabProperties.java`
 - `src/main/java/nu/kson/portfolio/config/ApplicationConfig.java`
+
+**Given tests:**
 - `src/test/java/nu/kson/portfolio/config/ApplicationConfigTest.java`
 
 **Read:**
 - `src/test/java/nu/kson/portfolio/TestcontainersConfiguration.java`
 
 `@ConfigurationPropertiesScan` is already on PortfolioApiApplication (added during setup).
-Test: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, autowire the beans.
+The test class is given (see **Given tests:**). Do not create or change it.
 **Behaviours (one test each):**
 - a ProjectQueryUseCase bean and a ProjectAdminUseCase bean exist
 - a GetHomelabSummaryUseCase bean exists
@@ -309,13 +445,20 @@ Test: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, autowire
 
 ---
 
-### [ ] T17: Web DTOs and mapper
+### [x] T17: Web DTOs and mapper
 SPEC: section 4 (DTOs)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectResponse.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectRequest.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapperTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/project/Project.java`
+- `src/main/java/nu/kson/portfolio/domain/project/ProjectDetails.java`
+- `src/main/java/nu/kson/portfolio/domain/project/ProjectStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/project/Slug.java`
+- `src/main/java/nu/kson/portfolio/domain/DomainValidationException.java`
 
 **Behaviours (one test each, plain unit tests):**
 - toResponse copies all fields, urls as strings, status as name, no id
@@ -327,7 +470,7 @@ SPEC: section 4 (DTOs)
 
 ---
 
-### [ ] T18: Exception handler and public project controller
+### [x] T18: Exception handler and public project controller
 SPEC: section 4 (errors, endpoints)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
@@ -335,6 +478,9 @@ SPEC: section 4 (errors, endpoints)
 - `src/test/java/nu/kson/portfolio/adapter/in/web/ProjectControllerTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/project/port/in/ProjectQueryUseCase.java`
+- `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectResponse.java`
 - `src/test/java/nu/kson/portfolio/support/InMemoryProjectRepository.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
 
@@ -348,13 +494,19 @@ ProjectController depends on `ProjectQueryUseCase`. Test: real ProjectService wi
 
 ---
 
-### [ ] T19: Admin project controller
+### [x] T19: Admin project controller
 SPEC: section 4 (endpoints)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/AdminProjectController.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/AdminProjectControllerTest.java`
 
 **Read:**
+- `src/main/java/nu/kson/portfolio/application/project/port/in/ProjectAdminUseCase.java`
+- `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectRequest.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
+- `src/test/java/nu/kson/portfolio/support/InMemoryProjectRepository.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/ProjectControllerTest.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
 
@@ -370,12 +522,19 @@ AdminProjectController depends on `ProjectAdminUseCase`. Same test setup as T18.
 
 ---
 
-### [ ] T20: Homelab endpoint
+### [x] T20: Homelab endpoint
 SPEC: section 4 (HomelabSummaryResponse)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabSummaryResponse.java`
 - `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabController.java`
 - `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabControllerTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/in/GetHomelabSummaryUseCase.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/SensorReading.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabStatus.java`
 
 Test: standalone MockMvc, the use case is a lambda returning a fixed HomelabSummary.
 **Behaviours (one test each):**
@@ -386,32 +545,34 @@ Test: standalone MockMvc, the use case is a lambda returning a fixed HomelabSumm
 
 ---
 
-### [ ] T21: CORS
+### [x] T21: CORS
 SPEC: section 4 (CORS)
 **Files:**
 - `src/main/java/nu/kson/portfolio/config/CorsProperties.java`
 - `src/main/java/nu/kson/portfolio/config/WebConfig.java`
+
+**Given tests:**
 - `src/test/java/nu/kson/portfolio/config/WebConfigTest.java`
 
 **Read:**
 - `src/test/java/nu/kson/portfolio/config/ApplicationConfigTest.java`
 
-Test: `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, MockMvc from `webAppContextSetup`. Origin `http://localhost:5173` is configured in application.yaml.
+The test class is given (see **Given tests:**). Do not create or change it.
 **Behaviours (one test each):**
 - preflight OPTIONS /api/projects from `http://localhost:5173` with `Access-Control-Request-Method: GET` returns 200 and `Access-Control-Allow-Origin: http://localhost:5173`
 - preflight from `http://evil.example` returns 403
 
 ---
 
-### [ ] T22: End-to-end test
+### [x] T22: End-to-end test
 SPEC: sections 4 and 5
-**Files:**
+**Given tests:**
 - `src/test/java/nu/kson/portfolio/EndToEndTest.java`
 
 **Read:**
 - `src/test/java/nu/kson/portfolio/config/WebConfigTest.java`
 
-`@SpringBootTest(properties = {"homelab.home-assistant.base-url=http://localhost:1", "homelab.prometheus.base-url=http://localhost:1"})` + `@Import(TestcontainersConfiguration.class)`, MockMvc from `webAppContextSetup`. Delete all projects through the admin API or JPA repository in `@BeforeEach`.
+The test class is given (see **Given tests:**). Do not create or change it.
 **Behaviours (one test each):**
 - create via POST, then GET /api/projects contains it, GET /api/projects/{slug} returns it
 - update via PUT, then GET shows the new title
@@ -419,3 +580,168 @@ SPEC: sections 4 and 5
 - GET /actuator/health returns 200 with `$.status` = `UP`
 - GET /actuator/env returns 404
 - GET /api/homelab/summary returns 200 with `$.status` = `OFFLINE` (sources unreachable)
+
+---
+
+# Review fixes (from REVIEW.md)
+
+T23–T30 were finally done by Claude directly: the local model could not make these small edits to existing code reliably.
+From here on the code already exists. Every task changes existing code to make the **Given tests** pass.
+Do not write new tests: the given tests are complete. Change only what the behaviours describe.
+
+---
+
+### [x] T23: Reject NaN and Infinity from Prometheus
+REVIEW: 1+15, 7
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/ClusterStatus.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReaderTest.java`
+- `src/test/java/nu/kson/portfolio/domain/homelab/HomelabDomainTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+
+**Behaviours:**
+- `PrometheusClusterStatusReader.query`: after `Double.parseDouble`, if `!Double.isFinite(value)` throw `new SourceUnavailableException("Invalid Prometheus value for: " + promQl, null)`. Keep the existing try/catch for parse errors.
+- `ClusterStatus`: change the cpu check to `if (!Double.isFinite(cpuUsagePercent) || cpuUsagePercent < 0 || cpuUsagePercent > 100)`, same exception and message as today.
+- `ClusterStatus`: remove the unused import `java.util.Objects`.
+
+---
+
+### [x] T24: ProjectDetails techStack validation without peek
+REVIEW: 2, 3, 7
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/project/ProjectDetails.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/domain/project/ProjectDetailsTest.java`
+
+**Behaviours:**
+- Replace the whole block from `var trimmedTechStack = techStack.stream()` to `techStack = List.copyOf(trimmedTechStack);` with a plain for loop:
+  ```java
+  List<String> trimmedTechStack = new ArrayList<>();
+  for (String item : techStack) {
+      if (item == null || item.isBlank()) {
+          throw new DomainValidationException("techStack", "Tech stack items must not be blank");
+      }
+      String trimmed = item.trim();
+      if (trimmed.length() > 30) {
+          throw new DomainValidationException("techStack", "Tech stack items must not exceed 30 characters");
+      }
+      trimmedTechStack.add(trimmed);
+  }
+  techStack = List.copyOf(trimmedTechStack);
+  ```
+- Add `import java.util.ArrayList;` and remove the import `java.util.Objects` if it is no longer used.
+- `techStack == null` still becomes `List.of()`, and the size check (max 10) stays before the loop.
+
+---
+
+### [x] T25: Case-insensitive title order and Slug cleanup
+REVIEW: 4, 7
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/project/Project.java`
+- `src/main/java/nu/kson/portfolio/domain/project/Slug.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/domain/project/ProjectTest.java`
+
+**Behaviours:**
+- `Project.DISPLAY_ORDER`: replace `.thenComparing(Project::title, Comparator.nullsLast(Comparator.naturalOrder()))` with `.thenComparing(Project::title, String.CASE_INSENSITIVE_ORDER)`.
+- `Project`: remove the unused import `java.util.List`.
+- `Slug`: remove the `if (value.isEmpty())` block. The length check already rejects `""`. Keep the null check.
+
+---
+
+### [x] T26: Optional handling in ProjectService
+REVIEW: 13
+**Files:**
+- `src/main/java/nu/kson/portfolio/application/project/ProjectService.java`
+
+**Behaviours:**
+- `getPublicProject` becomes:
+  `return repository.findBySlug(slug).filter(Project::isPubliclyVisible).orElseThrow(() -> new ProjectNotFoundException(slug));`
+- `updateProject`: `Project existing = repository.findBySlug(slug).orElseThrow(() -> new ProjectNotFoundException(slug));` then update and save as today.
+- `deleteProject`: `if (!repository.existsBySlug(slug)) { throw new ProjectNotFoundException(slug); }` then `repository.deleteBySlug(slug);`
+- Remove the import `java.util.Optional` when it is no longer used. Do not change `getProject`, `createProject` or the list methods.
+
+---
+
+### [x] T27: Home Assistant edge cases
+REVIEW: 19, 20
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReaderTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HaStateResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantProperties.java`
+
+**Behaviours:**
+- Add a field `private final boolean hasToken;` set to `properties.token() != null && !properties.token().isBlank()` in the constructor.
+- Add `private static final Logger log = LoggerFactory.getLogger(HomeAssistantSensorReader.class);` (`org.slf4j.Logger`, `org.slf4j.LoggerFactory`). In the constructor, if `!hasToken`, call `log.warn("Home Assistant token is not configured; sensors will be reported as unavailable")`.
+- Only add the `Authorization` default header when `hasToken` is true.
+- `readSensors`: if `!hasToken`, throw `new SourceUnavailableException("Home Assistant token is not configured", null)` as the first statement, before any request.
+- `readSensors`: if `response == null`, throw `new SourceUnavailableException("Empty response for sensor " + sensor.entityId(), null)`.
+- `readSensors`: if `response.state()` is `"unavailable"` or `"unknown"`, skip that sensor (do not add it to the result).
+
+---
+
+### [x] T28: Homelab web layer: configured max-age and a mapper
+REVIEW: 24, 28
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabController.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabSummaryResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabWebMapper.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabControllerTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ProjectWebMapper.java`
+
+**Behaviours:**
+- Create `HomelabWebMapper`: `public final class`, a private no-arg constructor, and `public static HomelabSummaryResponse toResponse(HomelabSummary summary)` whose body is the body of today's `HomelabSummaryResponse.from`.
+- `HomelabSummaryResponse`: remove the `from` method and the import of `HomelabSummary`. Keep the records `Sensor` and `Cluster`.
+- `HomelabController`: constructor `public HomelabController(GetHomelabSummaryUseCase summaries, @Value("${homelab.cache-ttl:30s}") Duration cacheTtl)` (`org.springframework.beans.factory.annotation.Value`), store `cacheTtl` in a field, use `CacheControl.maxAge(cacheTtl).cachePublic()` and `HomelabWebMapper.toResponse(...)`.
+
+---
+
+### [x] T29: Catch-all error handler
+REVIEW: 27
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandlerTest.java`
+
+**Behaviours:**
+- `ApiExceptionHandler` extends `org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler`. That base class turns Spring's own errors (malformed JSON, wrong HTTP method) into the right 4xx `ProblemDetail`. Keep `@RestControllerAdvice` and the three existing handlers unchanged.
+- Add `private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);` (`org.slf4j`). Do not name it `logger`: the base class already has a field with that name.
+- Add:
+  ```java
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
+      log.error("Unexpected error", ex);
+      ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
+  }
+  ```
+  Never put `ex.getMessage()` in the response.
+
+---
+
+### [x] T30: Persistence cleanup
+REVIEW: 23
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectJpaRepository.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
+
+**Behaviours:**
+- `ProjectJpaRepository`: remove `@Repository` and its import. Spring Data finds the interface without it.
+- `ProjectEntityMapper`: add `private ProjectEntityMapper() {}` as the first member. Change nothing else.

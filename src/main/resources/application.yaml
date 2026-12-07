@@ -22,6 +22,7 @@ app:
 
 homelab:
   cache-ttl: 30s
+  fetch-timeout: 5s
   home-assistant:
     base-url: http://homeassistant.local:8123
     token: ${HA_TOKEN:}
