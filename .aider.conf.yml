@@ -2,7 +2,7 @@
 model: ollama_chat/qwen3-coder:30b
 weak-model: ollama_chat/qwen3-coder:30b
 max-chat-history-tokens: 6000
-edit-format: whole
+edit-format: diff
 auto-commits: false
 dirty-commits: false
 yes-always: true

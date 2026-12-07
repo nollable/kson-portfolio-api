@@ -227,6 +227,27 @@ function Restore-FromHistory($Task, [int]$FromLine) {
     }
 }
 
+function Clear-JavaFiles($Task) {
+    # Tvättar bort markdown-rester (```-rader, förklarande text) runt koden i taskens Java-filer.
+    foreach ($f in $Task.Files) {
+        if ($f -notlike '*.java') { continue }
+        $full = Join-Path $Root $f
+        if (-not (Test-Path $full) -or (Get-Item $full).Length -eq 0) { continue }
+        $lines = [IO.File]::ReadAllLines($full, [Text.Encoding]::UTF8)
+        $hasFence = @($lines | Where-Object { $_ -match '^\s*`{3,}' }).Count -gt 0
+        $firstCode = @($lines | Where-Object { $_.Trim() -ne '' } | Select-Object -First 1)
+        $startsOk = $firstCode.Count -gt 0 -and $firstCode[0] -match '^\s*(package|import|/[/*]|@|public|final|class|interface|enum|record)'
+        if (-not $hasFence -and $startsOk) { continue }
+        $start = -1; $end = -1
+        for ($i = 0; $i -lt $lines.Length; $i++) { if ($lines[$i] -match '^\s*package\s') { $start = $i; break } }
+        for ($i = $lines.Length - 1; $i -ge 0; $i--) { if ($lines[$i] -match '^\}\s*$') { $end = $i; break } }
+        if ($start -lt 0 -or $end -le $start) { Write-Log "Kunde inte tvätta $f"; continue }
+        $clean = $lines[$start..$end] | Where-Object { $_ -notmatch '^\s*`{3,}' }
+        [IO.File]::WriteAllText($full, (($clean -join "`n") + "`n"), $Utf8NoBom)
+        Write-Log "Tvättade bort markdown-rester i $f"
+    }
+}
+
 function Repair-MisplacedFiles($Task) {
     # Flyttar filer som hamnat på fel sökväg (t.ex. bara filnamnet i roten) till sökvägen tasken anger.
     $allowed = @($Task.Files | ForEach-Object { $_.Replace('\', '/') })
@@ -467,6 +488,7 @@ try {
 
             Repair-MisplacedFiles $task
             Restore-FromHistory $task $histStart
+            Clear-JavaFiles $task
             $guardError = Test-TaskGuard $task
             if ($null -ne $guardError) {
                 Write-Log "Vakten stoppade försöket: $guardError"
