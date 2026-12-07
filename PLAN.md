@@ -133,7 +133,7 @@ SPEC: section 2.3
 
 ---
 
-### [ ] T08: Entity mapper
+### [x] T08: Entity mapper
 SPEC: section 2.3
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ProjectEntityMapper.java`
