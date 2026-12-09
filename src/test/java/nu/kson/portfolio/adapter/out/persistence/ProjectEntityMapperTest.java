@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ProjectEntityMapperTest {
     
     @Test
-    public void domainToEntityToDomainGivesEqualProject() {
+    public void domainToEntityToDomainGivesEqualProjectIncludingVersion() {
         // Given
         UUID id = UUID.randomUUID();
         Slug slug = new Slug("test-slug");
@@ -33,7 +33,7 @@ public class ProjectEntityMapperTest {
         );
         Instant now = Instant.parse("2026-01-01T10:00:00Z");
         
-        Project originalProject = new Project(id, slug, details, now, now);
+        Project originalProject = new Project(id, slug, details, now, now, 3L);
         
         // When
         ProjectJpaEntity entity = ProjectEntityMapper.toEntity(originalProject);
@@ -61,7 +61,7 @@ public class ProjectEntityMapperTest {
         );
         Instant now = Instant.parse("2026-01-01T10:00:00Z");
         
-        Project originalProject = new Project(id, slug, details, now, now);
+        Project originalProject = new Project(id, slug, details, now, now, null);
         
         // When
         ProjectJpaEntity entity = ProjectEntityMapper.toEntity(originalProject);
@@ -90,7 +90,7 @@ public class ProjectEntityMapperTest {
         );
         Instant now = Instant.parse("2026-01-01T10:00:00Z");
         
-        Project originalProject = new Project(id, slug, details, now, now);
+        Project originalProject = new Project(id, slug, details, now, now, null);
         
         // When
         ProjectJpaEntity entity = ProjectEntityMapper.toEntity(originalProject);
@@ -118,7 +118,7 @@ public class ProjectEntityMapperTest {
         );
         Instant now = Instant.parse("2026-01-01T10:00:00Z");
         
-        Project originalProject = new Project(id, slug, details, now, now);
+        Project originalProject = new Project(id, slug, details, now, now, null);
         
         // When
         ProjectJpaEntity entity = ProjectEntityMapper.toEntity(originalProject);

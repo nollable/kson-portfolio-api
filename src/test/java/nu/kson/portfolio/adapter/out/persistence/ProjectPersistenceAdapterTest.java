@@ -1,6 +1,7 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.application.project.ProjectVersionConflictException;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.application.project.port.out.ProjectRepository;
 import nu.kson.portfolio.domain.project.Project;
@@ -60,9 +61,48 @@ class ProjectPersistenceAdapterTest {
         Optional<Project> found = projectRepository.findBySlug(project.slug());
 
         // Then: compare with the original, not with what save() returned, so that a mapping
-        // error in both directions cannot cancel out.
+        // error in both directions cannot cancel out. The only difference is the version the database set.
         assertThat(found).isPresent();
-        assertThat(found.get()).usingRecursiveComparison().isEqualTo(project);
+        assertThat(found.get()).usingRecursiveComparison().isEqualTo(withVersion(project, 0L));
+    }
+
+    private static Project withVersion(Project project, Long version) {
+        return new Project(project.id(), project.slug(), project.details(), project.createdAt(), project.updatedAt(), version);
+    }
+
+    @Test
+    void a_new_project_gets_version_0() {
+        Project project = project("test-project");
+
+        Project saved = projectRepository.save(project);
+
+        assertThat(saved).usingRecursiveComparison().isEqualTo(withVersion(project, 0L));
+    }
+
+    @Test
+    void an_update_gives_version_1() {
+        Project saved = projectRepository.save(project("test-project"));
+        Project changed = saved.update(details().title("Updated Title").build(), NOW);
+
+        projectRepository.save(changed);
+
+        assertThat(projectRepository.findBySlug(saved.slug())).get()
+                .usingRecursiveComparison().isEqualTo(withVersion(changed, 1L));
+    }
+
+    @Test
+    void two_saves_from_the_same_version_conflict_on_the_second() {
+        // Given: two requests that both read version 0, past the service's version check
+        Project read = projectRepository.save(project("test-project"));
+        Project first = read.update(details().title("First").build(), NOW);
+        Project second = read.update(details().title("Second").build(), NOW);
+        projectRepository.save(first);
+
+        // When / Then: merge() loads the row, sees version 1 instead of 0 and refuses
+        assertThatThrownBy(() -> projectRepository.save(second))
+                .isInstanceOf(ProjectVersionConflictException.class);
+        assertThat(projectRepository.findBySlug(read.slug())).get()
+                .usingRecursiveComparison().isEqualTo(withVersion(first, 1L));
     }
 
     @Test

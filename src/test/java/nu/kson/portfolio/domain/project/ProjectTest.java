@@ -66,8 +66,32 @@ class ProjectTest {
     }
     
     @Test
+    void createGivesNullVersion() {
+        Project project = Project.create(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW);
+
+        assertThat(project.version()).isNull();
+    }
+
+    @Test
+    void updateKeepsTheVersion() {
+        Project saved = new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW, NOW, 4L);
+
+        Project updated = saved.update(TEST_DETAILS, Instant.parse("2026-01-01T11:00:00Z"));
+
+        assertThat(updated.version()).isEqualTo(4L);
+    }
+
+    @Test
+    void negativeVersionThrowsDomainValidationException() {
+        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW, NOW, -1L))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("Project version must not be negative")
+                .extracting("field").isEqualTo("version");
+    }
+
+    @Test
     void nullIdThrowsDomainValidationException() {
-        assertThatThrownBy(() -> new Project(null, TEST_SLUG, TEST_DETAILS, NOW, NOW))
+        assertThatThrownBy(() -> new Project(null, TEST_SLUG, TEST_DETAILS, NOW, NOW, null))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Project id must not be null")
                 .extracting("field").isEqualTo("id");
@@ -75,7 +99,7 @@ class ProjectTest {
     
     @Test
     void nullSlugThrowsDomainValidationException() {
-        assertThatThrownBy(() -> new Project(TEST_ID, null, TEST_DETAILS, NOW, NOW))
+        assertThatThrownBy(() -> new Project(TEST_ID, null, TEST_DETAILS, NOW, NOW, null))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Project slug must not be null")
                 .extracting("field").isEqualTo("slug");
@@ -83,7 +107,7 @@ class ProjectTest {
     
     @Test
     void nullDetailsThrowsDomainValidationException() {
-        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, null, NOW, NOW))
+        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, null, NOW, NOW, null))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Project details must not be null")
                 .extracting("field").isEqualTo("details");
@@ -91,7 +115,7 @@ class ProjectTest {
     
     @Test
     void nullCreatedAtThrowsDomainValidationException() {
-        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, null, NOW))
+        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, null, NOW, null))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Project created at must not be null")
                 .extracting("field").isEqualTo("createdAt");
@@ -99,7 +123,7 @@ class ProjectTest {
     
     @Test
     void nullUpdatedAtThrowsDomainValidationException() {
-        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW, null))
+        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW, null, null))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Project updated at must not be null")
                 .extracting("field").isEqualTo("updatedAt");
@@ -109,7 +133,7 @@ class ProjectTest {
     void updatedAtBeforeCreatedAtThrowsDomainValidationException() {
         Instant earlier = Instant.parse("2026-01-01T09:00:00Z");
         
-        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW, earlier))
+        assertThatThrownBy(() -> new Project(TEST_ID, TEST_SLUG, TEST_DETAILS, NOW, earlier, null))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Project updated at must not be before created at")
                 .extracting("field").isEqualTo("updatedAt");

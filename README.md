@@ -118,7 +118,7 @@ Allt ligger i [`application.yaml`](src/main/resources/application.yaml):
 
 ## Datamodell
 
-Databasen har en tabell, `project`, skapad av Flyway-migreringen [`V1__create_project_table.sql`](src/main/resources/db/migration/V1__create_project_table.sql). Det finns inga relationer än. Homelab-datan sparas inte, den hämtas live och cachas i minnet.
+Databasen har en tabell, `project`, skapad av Flyway-migreringen [`V1__create_project_table.sql`](src/main/resources/db/migration/V1__create_project_table.sql). [`V2__add_project_version.sql`](src/main/resources/db/migration/V2__add_project_version.sql) lägger till kolumnen `version` för optimistisk låsning. Det finns inga relationer än. Homelab-datan sparas inte, den hämtas live och cachas i minnet.
 
 ```mermaid
 erDiagram
@@ -127,6 +127,7 @@ erDiagram
         varchar slug UK
         varchar title
         varchar status
+        bigint version
     }
 ```
 
@@ -149,10 +150,13 @@ erDiagram
         integer sort_order "default 0"
         timestamptz created_at "not null"
         timestamptz updated_at "not null"
+        bigint version "not null, default 0"
     }
 ```
 
 </details>
+
+`version` räknas upp av databasen (Hibernate) vid varje ändring och används för att upptäcka samtidiga ändringar.
 
 `id` används bara internt. Utåt identifieras ett projekt alltid med sin `slug`, till exempel `kson-rental`.
 
@@ -174,7 +178,7 @@ erDiagram
 | `GET` | `/api/admin/projects` | Alla projekt, även arkiverade |
 | `GET` | `/api/admin/projects/{slug}` | Ett projekt, även arkiverat |
 | `POST` | `/api/admin/projects` | Skapa ett projekt. Svarar `201` med `Location: /api/admin/projects/{slug}` |
-| `PUT` | `/api/admin/projects/{slug}` | Ändra ett projekt. En `slug` i kroppen ignoreras |
+| `PUT` | `/api/admin/projects/{slug}` | Ändra ett projekt. Kroppen måste ha med `version` som klienten läste. En `slug` i kroppen ignoreras |
 | `DELETE` | `/api/admin/projects/{slug}` | Ta bort ett projekt. Svarar `204` |
 
 > [!WARNING]
@@ -216,7 +220,26 @@ CORS gäller för `/api/**`, med metoderna `GET`, `POST`, `PUT` och `DELETE` fr�
 }
 ```
 
-`description`, `techStack`, `repoUrl`, `demoUrl`, `featured` och `sortOrder` får utelämnas. Samma kropp används för `PUT`.
+`description`, `techStack`, `repoUrl`, `demoUrl`, `featured` och `sortOrder` får utelämnas.
+
+</details>
+
+<details>
+<summary><b>Ändra projekt</b> <code>PUT /api/admin/projects/kson-rental</code></summary>
+
+Samma kropp som vid skapande, plus `version` från det senaste svaret:
+
+```json
+{
+  "title": "Kson Rental",
+  "summary": "Car rental demo, now with invoices",
+  "techStack": ["Java", "Spring"],
+  "status": "ACTIVE",
+  "version": 0
+}
+```
+
+Svaret har `"version": 1`. Skickar någon annan sedan `"version": 0` igen blir svaret `409`.
 
 </details>
 
@@ -236,7 +259,8 @@ CORS gäller för `/api/**`, med metoderna `GET`, `POST`, `PUT` och `DELETE` fr�
   "featured": false,
   "sortOrder": 0,
   "createdAt": "2026-01-01T10:00:00Z",
-  "updatedAt": "2026-01-01T10:00:00Z"
+  "updatedAt": "2026-01-01T10:00:00Z",
+  "version": 0
 }
 ```
 
@@ -282,6 +306,7 @@ Valideringen sker i domänen, i konstruktorerna till `Slug` och `ProjectDetails`
 | `repoUrl`, `demoUrl` | Valfria, men måste vara `https` med en host |
 | `status` | Krävs, exakt `ACTIVE`, `IN_PROGRESS` eller `ARCHIVED` (versaler) |
 | `sortOrder` | `0` eller större |
+| `version` | Krävs vid `PUT` (fältet `version`), ignoreras vid `POST` |
 
 `ApiExceptionHandler` gör om undantagen till `ProblemDetail` (RFC 9457):
 
@@ -290,6 +315,7 @@ Valideringen sker i domänen, i konstruktorerna till `Slug` och `ProjectDetails`
 | `DomainValidationException` | 400 | `Validation failed` | `field` |
 | `ProjectNotFoundException` | 404 | `Not found` | |
 | `SlugAlreadyExistsException` | 409 | `Conflict` | |
+| `ProjectVersionConflictException` | 409 | `Version conflict` | `currentVersion`, när den är känd |
 
 <details>
 <summary><b>Exempel på felsvar</b> <code>400</code></summary>
@@ -306,6 +332,23 @@ Valideringen sker i domänen, i konstruktorerna till `Slug` och `ProjectDetails`
 
 </details>
 
+<details>
+<summary><b>Exempel på versionskonflikt</b> <code>409</code></summary>
+
+```json
+{
+  "type": "about:blank",
+  "title": "Version conflict",
+  "status": 409,
+  "detail": "Version conflict for project kson-rental: expected version 0, current version 1",
+  "currentVersion": 1
+}
+```
+
+Klienten läser projektet igen, visar den nya versionen och låter användaren göra om ändringen.
+
+</details>
+
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
 ## Affärsregler
@@ -314,6 +357,7 @@ Valideringen sker i domänen, i konstruktorerna till `Slug` och `ProjectDetails`
 - Arkiverade projekt (`ARCHIVED`) syns bara i admin. Publikt svarar de `404`, precis som projekt som inte finns.
 - Visningsordningen (`Project.DISPLAY_ORDER`) är: utvalda (`featured`) först, sedan lägst `sortOrder`, sedan titel.
 - Vid ändring behålls `id`, `slug` och `createdAt`. `updatedAt` sätts till nuvarande tid.
+- Ett nytt projekt får `version` 0, och varje ändring räknar upp den. En ändring som utgår från en gammal version avvisas med `409`. `DELETE` kontrollerar inte versionen än.
 
 **Homelab** (`HomelabSummaryService`)
 
@@ -535,6 +579,7 @@ kson-portfolio-api/
 - **Records, ingen Lombok, bara constructor injection.** Står som hårda regler i `AGENTS.md`.
 - **Validering i domänen.** En `Project` kan inte ens skapas med ogiltiga värden, oavsett var anropet kommer ifrån.
 - **`ProblemDetail` för alla fel och inget internt id i API:t.** Slugen är det publika id:t.
+- **Optimistisk låsning med `@Version`.** Två flikar som ändrar samma projekt ska inte tyst skriva över varandra. Pessimistisk låsning (`SELECT ... FOR UPDATE`) skulle hålla ett lås i databasen medan någon redigerar i webbläsaren, vilket inte går över HTTP. Konflikter är dessutom sällsynta i ett admin-gränssnitt med en användare. Därför räcker det att upptäcka konflikten när den händer och svara `409`. Versionen kontrolleras både i servicen och i databasen (`UPDATE ... WHERE version = ?`).
 - **Homelab-endpointen svarar alltid 200.** När källorna inte svarar visas senast lyckade data märkt `stale`, eller `OFFLINE` om ingen data finns.
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 

@@ -46,7 +46,8 @@ public class AdminProjectController {
 
     @PutMapping("/{slug}")
     public ProjectResponse update(@PathVariable("slug") String slug, @RequestBody ProjectRequest request) {
-        return ProjectWebMapper.toResponse(projects.updateProject(ProjectWebMapper.toSlug(slug), ProjectWebMapper.toDetails(request)));
+        return ProjectWebMapper.toResponse(projects.updateProject(ProjectWebMapper.toSlug(slug),
+                ProjectWebMapper.toDetails(request), ProjectWebMapper.toExpectedVersion(request)));
     }
 
     @DeleteMapping("/{slug}")

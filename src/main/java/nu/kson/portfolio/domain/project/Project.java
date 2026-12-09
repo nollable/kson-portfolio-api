@@ -6,7 +6,11 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.UUID;
 
-public record Project(UUID id, Slug slug, ProjectDetails details, Instant createdAt, Instant updatedAt) {
+/**
+ * @param version optimistic-locking version. {@code null} means the project has not been saved yet.
+ *                The database increments it on every save, the domain never does.
+ */
+public record Project(UUID id, Slug slug, ProjectDetails details, Instant createdAt, Instant updatedAt, Long version) {
     
     public Project {
         if (id == null) {
@@ -27,14 +31,17 @@ public record Project(UUID id, Slug slug, ProjectDetails details, Instant create
         if (updatedAt.isBefore(createdAt)) {
             throw new DomainValidationException("updatedAt", "Project updated at must not be before created at");
         }
+        if (version != null && version < 0) {
+            throw new DomainValidationException("version", "Project version must not be negative");
+        }
     }
     
     public static Project create(UUID id, Slug slug, ProjectDetails details, Instant now) {
-        return new Project(id, slug, details, now, now);
+        return new Project(id, slug, details, now, now, null);
     }
     
     public Project update(ProjectDetails newDetails, Instant now) {
-        return new Project(this.id, this.slug, newDetails, this.createdAt, now);
+        return new Project(this.id, this.slug, newDetails, this.createdAt, now, this.version);
     }
     
     public boolean isPubliclyVisible() {

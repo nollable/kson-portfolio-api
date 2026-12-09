@@ -56,14 +56,42 @@ class EndToEndTest {
                 .andExpect(jsonPath("$.title").value("E2E"));
     }
 
+    /** BODY with a new title and the version the client read. */
+    private static String putBody(String title, long version) {
+        return BODY.replace("\"E2E\"", "\"" + title + "\"")
+                .replace("\"sortOrder\":0}", "\"sortOrder\":0,\"version\":" + version + "}");
+    }
+
     @Test
     void updatedTitleIsVisible() throws Exception {
         createProject();
         mockMvc.perform(put("/api/admin/projects/e2e-project").contentType(MediaType.APPLICATION_JSON)
-                        .content(BODY.replace("\"E2E\"", "\"Updated\"")))
+                        .content(putBody("Updated", 0)))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/projects/e2e-project"))
                 .andExpect(jsonPath("$.title").value("Updated"));
+    }
+
+    @Test
+    void secondUpdateFromTheSameVersionGets409() throws Exception {
+        createProject();
+        mockMvc.perform(get("/api/admin/projects/e2e-project"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(0));
+
+        mockMvc.perform(put("/api/admin/projects/e2e-project").contentType(MediaType.APPLICATION_JSON)
+                        .content(putBody("First tab", 0)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1));
+
+        mockMvc.perform(put("/api/admin/projects/e2e-project").contentType(MediaType.APPLICATION_JSON)
+                        .content(putBody("Second tab", 0)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Version conflict"))
+                .andExpect(jsonPath("$.currentVersion").value(1));
+
+        mockMvc.perform(get("/api/projects/e2e-project"))
+                .andExpect(jsonPath("$.title").value("First tab"));
     }
 
     @Test

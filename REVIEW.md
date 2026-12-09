@@ -59,7 +59,7 @@ Riktiga fel, eller sådant som syns direkt vid en kodgranskning eller på en int
 
 | # | Problem | Åtgärd | Storlek | När |
 |---|---|---|---|---|
-| 9+17 | Inget versionsfält: samtidiga ändringar skriver över varandra (lost update). Projektet har redan ett UUID när det sparas, så Spring Data kör `merge` (SELECT + INSERT) vid varje create. | `@Version` på entiteten, Flyway `V2__add_version.sql`, domänen bär versionen, `OptimisticLockingFailureException` blir 409. | M | Före deploy |
+| ~~9+17~~ **Åtgärdad 9 dec** (branch `feature/version-and-openapi`, `V2__add_project_version.sql`, 409 `Version conflict`) | Inget versionsfält: samtidiga ändringar skriver över varandra (lost update). Projektet har redan ett UUID när det sparas, så Spring Data kör `merge` (SELECT + INSERT) vid varje create. | `@Version` på entiteten, Flyway `V2__add_version.sql`, domänen bär versionen, `OptimisticLockingFailureException` blir 409. | M | Före deploy |
 | 21 | `RestClient` byggs för hand i adaptrarna, så metrics, tracing och gemensam konfiguration försvinner. | Injicera Springs `RestClient.Builder` och klona den per adapter. | S | Med observability |
 | 25 | `allowCredentials(true)` i CORS behövs inte förrän cookies används. | Behåll eller lägg till i BFF-fasen, med en origin-lista per miljö. | XS | BFF-fasen |
 | 29 | Ingen API-dokumentation. | `springdoc-openapi` (ny dependency), Swagger UI, länk i README. | M | Före frontend |

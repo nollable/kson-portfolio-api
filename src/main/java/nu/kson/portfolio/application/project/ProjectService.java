@@ -64,8 +64,11 @@ public class ProjectService implements ProjectQueryUseCase, ProjectAdminUseCase 
     }
 
     @Override
-    public Project updateProject(Slug slug, ProjectDetails details) {
+    public Project updateProject(Slug slug, ProjectDetails details, long expectedVersion) {
         Project existing = repository.findBySlug(slug).orElseThrow(() -> new ProjectNotFoundException(slug));
+        if (existing.version() == null || existing.version() != expectedVersion) {
+            throw new ProjectVersionConflictException(slug, expectedVersion, existing.version());
+        }
         return repository.save(existing.update(details, clock.instant()));
     }
 

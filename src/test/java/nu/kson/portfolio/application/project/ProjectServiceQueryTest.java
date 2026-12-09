@@ -60,11 +60,10 @@ class ProjectServiceQueryTest {
     @Test
     void getPublicProject_returns_the_project() {
         // Given
-        Project project = project("test-slug");
-        repository.save(project);
+        Project saved = repository.save(project("test-slug"));
 
         // When / Then
-        assertThat(service.getPublicProject(Slug.of("test-slug"))).isSameAs(project);
+        assertThat(service.getPublicProject(Slug.of("test-slug"))).isEqualTo(saved);
     }
 
     @Test
