@@ -29,7 +29,8 @@ public final class ProjectEntityMapper {
                 project.details().featured(),
                 project.details().sortOrder(),
                 project.createdAt(),
-                project.updatedAt()
+                project.updatedAt(),
+                project.version()
         );
     }
     
@@ -49,7 +50,8 @@ public final class ProjectEntityMapper {
                         entity.getSortOrder()
                 ),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getVersion()
         );
     }
 }

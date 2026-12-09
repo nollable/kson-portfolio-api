@@ -51,13 +51,18 @@ public class ProjectJpaEntity {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
+    /** {@code null} tells Spring Data the entity is new, so save() runs persist (one INSERT) instead of merge. */
+    @Version
+    @Column(name = "version")
+    private Long version;
+
     // Protected no-arg constructor required by JPA
     protected ProjectJpaEntity() {
     }
 
     public ProjectJpaEntity(UUID id, String slug, String title, String summary, String description,
                             List<String> techStack, String repoUrl, String demoUrl, ProjectStatus status,
-                            boolean featured, int sortOrder, Instant createdAt, Instant updatedAt) {
+                            boolean featured, int sortOrder, Instant createdAt, Instant updatedAt, Long version) {
         this.id = id;
         this.slug = slug;
         this.title = title;
@@ -71,6 +76,7 @@ public class ProjectJpaEntity {
         this.sortOrder = sortOrder;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.version = version;
     }
 
     // Getters
@@ -124,5 +130,9 @@ public class ProjectJpaEntity {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

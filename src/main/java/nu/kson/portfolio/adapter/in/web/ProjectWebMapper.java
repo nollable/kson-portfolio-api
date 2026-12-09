@@ -27,7 +27,8 @@ public final class ProjectWebMapper {
                 d.featured(),
                 d.sortOrder(),
                 project.createdAt(),
-                project.updatedAt());
+                project.updatedAt(),
+                project.version());
     }
 
     public static Slug toSlug(String value) {
@@ -45,6 +46,14 @@ public final class ProjectWebMapper {
                 toStatus(request.status()),
                 request.featured() != null && request.featured(),
                 request.sortOrder() == null ? 0 : request.sortOrder());
+    }
+
+    /** The version the client read. Required when updating, so that a stale client gets 409 instead of overwriting. */
+    public static long toExpectedVersion(ProjectRequest request) {
+        if (request.version() == null) {
+            throw new DomainValidationException("version", "Version is required when updating a project");
+        }
+        return request.version();
     }
 
     private static URI toUrl(String value, String field) {

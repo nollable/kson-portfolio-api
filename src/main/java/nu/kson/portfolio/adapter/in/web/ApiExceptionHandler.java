@@ -1,6 +1,7 @@
 package nu.kson.portfolio.adapter.in.web;
 
 import nu.kson.portfolio.application.project.ProjectNotFoundException;
+import nu.kson.portfolio.application.project.ProjectVersionConflictException;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import org.slf4j.Logger;
@@ -40,6 +41,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handleConflict(SlugAlreadyExistsException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Conflict");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(ProjectVersionConflictException.class)
+    public ResponseEntity<ProblemDetail> handleVersionConflict(ProjectVersionConflictException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Version conflict");
+        if (ex.getCurrentVersion() != null) {
+            problem.setProperty("currentVersion", ex.getCurrentVersion());
+        }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 

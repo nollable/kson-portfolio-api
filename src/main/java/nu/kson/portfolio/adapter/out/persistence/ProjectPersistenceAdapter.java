@@ -5,7 +5,9 @@ import nu.kson.portfolio.application.project.port.out.ProjectRepository;
 import nu.kson.portfolio.domain.project.Project;
 import nu.kson.portfolio.domain.project.Slug;
 import org.hibernate.exception.ConstraintViolationException;
+import nu.kson.portfolio.application.project.ProjectVersionConflictException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +48,10 @@ public class ProjectPersistenceAdapter implements ProjectRepository {
      * Flushes immediately so that a unique-constraint violation surfaces here, where it can be
      * translated, instead of at commit time. {@code existsBySlug} in the service is only a fast
      * path: two concurrent creates can both pass it, and then the database decides.
+     * <p>
+     * The same goes for the version: the service compares it first, but two updates can both pass that
+     * check. Hibernate's merge() then refuses a stale version, and if two transactions get past that too,
+     * {@code UPDATE ... WHERE id = ? AND version = ?} matches 0 rows for the loser. Both end up here.
      */
     @Override
     @Transactional
@@ -54,6 +60,8 @@ public class ProjectPersistenceAdapter implements ProjectRepository {
         try {
             ProjectJpaEntity savedEntity = projectJpaRepository.saveAndFlush(entity);
             return ProjectEntityMapper.toDomain(savedEntity);
+        } catch (ObjectOptimisticLockingFailureException e) {
+            throw new ProjectVersionConflictException(project.slug(), project.version(), null);
         } catch (DataIntegrityViolationException e) {
             if (violates(e, SLUG_CONSTRAINT)) {
                 throw new SlugAlreadyExistsException(project.slug());

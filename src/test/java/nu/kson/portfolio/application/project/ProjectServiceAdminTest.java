@@ -53,8 +53,7 @@ class ProjectServiceAdminTest {
     @Test
     void createProject_with_existing_slug_throws_SlugAlreadyExistsException() {
         // Given
-        Project existing = project("existing-slug");
-        repository.save(existing);
+        Project existing = repository.save(project("existing-slug"));
 
         // When/Then
         assertThatThrownBy(() -> service.createProject(Slug.of("existing-slug"), details().title("New Title").build()))
@@ -68,11 +67,10 @@ class ProjectServiceAdminTest {
     @Test
     void getProject_returns_ARCHIVED_projects_too() {
         // Given
-        Project archived = project("old", details().status(ProjectStatus.ARCHIVED).build());
-        repository.save(archived);
+        Project archived = repository.save(project("old", details().status(ProjectStatus.ARCHIVED).build()));
 
         // When / Then
-        assertThat(service.getProject(Slug.of("old"))).isSameAs(archived);
+        assertThat(service.getProject(Slug.of("old"))).isEqualTo(archived);
     }
 
     @Test
@@ -85,8 +83,7 @@ class ProjectServiceAdminTest {
     @Test
     void updateProject_replaces_details_and_updates_updatedAt() {
         // Given
-        Project original = project("test-slug", details().title("Original Title").build());
-        repository.save(original);
+        Project original = repository.save(project("test-slug", details().title("Original Title").build()));
 
         Instant later = Instant.parse("2026-01-01T11:00:00Z");
         ProjectService serviceWithLaterClock = new ProjectService(repository, Clock.fixed(later, ZoneOffset.UTC), UUID::randomUUID);
@@ -102,7 +99,7 @@ class ProjectServiceAdminTest {
                 .build();
 
         // When
-        Project result = serviceWithLaterClock.updateProject(Slug.of("test-slug"), updatedDetails);
+        Project result = serviceWithLaterClock.updateProject(Slug.of("test-slug"), updatedDetails, original.version());
 
         // Then
         assertThat(result.id()).isEqualTo(original.id());
@@ -113,8 +110,36 @@ class ProjectServiceAdminTest {
     }
 
     @Test
+    void updateProject_with_current_version_succeeds_and_increments_the_version() {
+        // Given
+        Project original = repository.save(project("test-slug"));
+
+        // When
+        Project result = service.updateProject(Slug.of("test-slug"), details().title("New").build(), 0);
+
+        // Then
+        assertThat(original.version()).isZero();
+        assertThat(result.version()).isEqualTo(1L);
+        assertThat(result.details().title()).isEqualTo("New");
+    }
+
+    @Test
+    void updateProject_with_stale_version_throws_ProjectVersionConflictException() {
+        // Given: version 0 has already been updated to version 1
+        repository.save(project("test-slug", details().title("Original").build()));
+        service.updateProject(Slug.of("test-slug"), details().title("First change").build(), 0);
+
+        // When / Then
+        assertThatThrownBy(() -> service.updateProject(Slug.of("test-slug"), details().title("Second change").build(), 0))
+                .isInstanceOf(ProjectVersionConflictException.class)
+                .hasMessage("Version conflict for project test-slug: expected version 0, current version 1");
+        assertThat(repository.findBySlug(Slug.of("test-slug"))).get()
+                .extracting(p -> p.details().title()).isEqualTo("First change");
+    }
+
+    @Test
     void updateProject_on_unknown_slug_throws_ProjectNotFoundException() {
-        assertThatThrownBy(() -> service.updateProject(Slug.of("non-existent"), details().build()))
+        assertThatThrownBy(() -> service.updateProject(Slug.of("non-existent"), details().build(), 0))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessage("Project not found: non-existent");
     }

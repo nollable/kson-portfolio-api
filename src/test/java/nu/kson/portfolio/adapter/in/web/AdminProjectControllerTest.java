@@ -39,6 +39,11 @@ class AdminProjectControllerTest {
              "techStack":["Java"],"repoUrl":null,"demoUrl":null,"status":"ACTIVE","featured":false,"sortOrder":0}
             """;
 
+    /** The same body with the version the client read. Projects saved by givenProject have version 0. */
+    private static String putBody(long version) {
+        return BODY.replace("\"sortOrder\":0}", "\"sortOrder\":0,\"version\":" + version + "}");
+    }
+
     @BeforeEach
     void setUp() {
         repository = new InMemoryProjectRepository();
@@ -54,7 +59,8 @@ class AdminProjectControllerTest {
 
         mockMvc.perform(get("/api/admin/projects"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].slug").value("old"));
+                .andExpect(jsonPath("$[0].slug").value("old"))
+                .andExpect(jsonPath("$[0].version").value(0));
     }
 
     @Test
@@ -62,7 +68,8 @@ class AdminProjectControllerTest {
         mockMvc.perform(post("/api/admin/projects").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/admin/projects/kson-rental"))
-                .andExpect(jsonPath("$.slug").value("kson-rental"));
+                .andExpect(jsonPath("$.slug").value("kson-rental"))
+                .andExpect(jsonPath("$.version").value(0));
     }
 
     @Test
@@ -101,14 +108,36 @@ class AdminProjectControllerTest {
     void putUpdatesTitle() throws Exception {
         givenProject("kson-rental", "Old title", ProjectStatus.ACTIVE, false, 0);
 
-        mockMvc.perform(put("/api/admin/projects/kson-rental").contentType(MediaType.APPLICATION_JSON).content(BODY))
+        mockMvc.perform(put("/api/admin/projects/kson-rental").contentType(MediaType.APPLICATION_JSON).content(putBody(0)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Kson Rental"));
+                .andExpect(jsonPath("$.title").value("Kson Rental"))
+                .andExpect(jsonPath("$.version").value(1));
+    }
+
+    @Test
+    void putWithStaleVersionReturns409() throws Exception {
+        givenProject("kson-rental", "Old title", ProjectStatus.ACTIVE, false, 0);
+        mockMvc.perform(put("/api/admin/projects/kson-rental").contentType(MediaType.APPLICATION_JSON).content(putBody(0)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/admin/projects/kson-rental").contentType(MediaType.APPLICATION_JSON).content(putBody(0)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Version conflict"))
+                .andExpect(jsonPath("$.currentVersion").value(1));
+    }
+
+    @Test
+    void putWithoutVersionReturns400WithFieldVersion() throws Exception {
+        givenProject("kson-rental", "Old title", ProjectStatus.ACTIVE, false, 0);
+
+        mockMvc.perform(put("/api/admin/projects/kson-rental").contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("version"));
     }
 
     @Test
     void putUnknownSlugReturns404() throws Exception {
-        mockMvc.perform(put("/api/admin/projects/unknown-slug").contentType(MediaType.APPLICATION_JSON).content(BODY))
+        mockMvc.perform(put("/api/admin/projects/unknown-slug").contentType(MediaType.APPLICATION_JSON).content(putBody(0)))
                 .andExpect(status().isNotFound());
     }
 

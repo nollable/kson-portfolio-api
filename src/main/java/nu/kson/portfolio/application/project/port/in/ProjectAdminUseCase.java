@@ -11,6 +11,7 @@ public interface ProjectAdminUseCase {
     /** Any status, ARCHIVED included. */
     Project getProject(Slug slug);
     Project createProject(Slug slug, ProjectDetails details);
-    Project updateProject(Slug slug, ProjectDetails details);
+    /** Throws {@code ProjectVersionConflictException} if {@code expectedVersion} is not the current version. */
+    Project updateProject(Slug slug, ProjectDetails details, long expectedVersion);
     void deleteProject(Slug slug);
 }

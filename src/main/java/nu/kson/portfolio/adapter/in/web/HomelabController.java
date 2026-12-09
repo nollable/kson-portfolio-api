@@ -1,5 +1,7 @@
 package nu.kson.portfolio.adapter.in.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
 
+@Tag(name = "Homelab", description = "Live status from Home Assistant and Prometheus, cached.")
 @RestController
 @RequestMapping("/api/homelab")
 public class HomelabController {
@@ -24,6 +27,7 @@ public class HomelabController {
         this.cacheTtl = cacheTtl;
     }
 
+    @Operation(summary = "Homelab status, sensors and cluster. Always 200, OFFLINE when sources are down")
     @GetMapping("/summary")
     public ResponseEntity<HomelabSummaryResponse> summary() {
         return ResponseEntity.ok()

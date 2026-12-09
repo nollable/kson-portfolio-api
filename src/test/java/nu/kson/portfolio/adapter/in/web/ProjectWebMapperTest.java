@@ -21,14 +21,14 @@ class ProjectWebMapperTest {
 
     private static ProjectRequest request(String repoUrl, String status, Boolean featured, Integer sortOrder) {
         return new ProjectRequest("kson-rental", "Kson Rental", "Car rental demo", "Longer text", List.of("Java", "Spring"),
-                repoUrl, null, status, featured, sortOrder);
+                repoUrl, null, status, featured, sortOrder, null);
     }
 
     @Test
     void toResponseCopiesAllFields() {
         ProjectDetails details = new ProjectDetails("Kson Rental", "Car rental demo", "Longer text", List.of("Java"),
                 URI.create("https://github.com/nollable/x"), null, ProjectStatus.ACTIVE, true, 2);
-        Project project = Project.create(UUID.randomUUID(), Slug.of("kson-rental"), details, NOW);
+        Project project = new Project(UUID.randomUUID(), Slug.of("kson-rental"), details, NOW, NOW, 7L);
 
         ProjectResponse response = ProjectWebMapper.toResponse(project);
 
@@ -42,6 +42,22 @@ class ProjectWebMapperTest {
         assertThat(response.sortOrder()).isEqualTo(2);
         assertThat(response.createdAt()).isEqualTo(NOW);
         assertThat(response.updatedAt()).isEqualTo(NOW);
+        assertThat(response.version()).isEqualTo(7L);
+    }
+
+    @Test
+    void toExpectedVersionReturnsTheRequestVersion() {
+        ProjectRequest request = new ProjectRequest("kson-rental", "Kson Rental", "Car rental demo", "", List.of(),
+                null, null, "ACTIVE", null, null, 3L);
+
+        assertThat(ProjectWebMapper.toExpectedVersion(request)).isEqualTo(3L);
+    }
+
+    @Test
+    void missingVersionThrowsWithFieldVersion() {
+        assertThatThrownBy(() -> ProjectWebMapper.toExpectedVersion(request(null, "ACTIVE", null, null)))
+                .isInstanceOf(DomainValidationException.class)
+                .extracting(e -> ((DomainValidationException) e).getField()).isEqualTo("version");
     }
 
     @Test

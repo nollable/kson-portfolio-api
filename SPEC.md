@@ -32,10 +32,12 @@ Compact constructor normalizes and validates:
 | status | not null | `status` |
 | sortOrder | >= 0 | `sortOrder` |
 
-**Project** record: `(UUID id, Slug slug, ProjectDetails details, Instant createdAt, Instant updatedAt)`
-- All components not null (error field = component name). `updatedAt` not before `createdAt` (field `updatedAt`).
-- `static Project create(UUID id, Slug slug, ProjectDetails details, Instant now)`: createdAt = updatedAt = now.
-- `Project update(ProjectDetails newDetails, Instant now)`: keeps id, slug, createdAt; sets details and updatedAt = now.
+**Project** record: `(UUID id, Slug slug, ProjectDetails details, Instant createdAt, Instant updatedAt, Long version)`
+- All components except `version` not null (error field = component name). `updatedAt` not before `createdAt` (field `updatedAt`).
+- `version` is the optimistic-locking version. `null` means not saved yet. Must not be negative (field `version`).
+- `static Project create(UUID id, Slug slug, ProjectDetails details, Instant now)`: createdAt = updatedAt = now, version = null.
+- `Project update(ProjectDetails newDetails, Instant now)`: keeps id, slug, createdAt and version; sets details and updatedAt = now.
+  The domain never increments the version, the database does.
 - `boolean isPubliclyVisible()`: status is not `ARCHIVED`.
 - `static final Comparator<Project> DISPLAY_ORDER`: featured first, then sortOrder ascending, then title case-insensitive ascending.
 
@@ -46,7 +48,8 @@ Port out `port/out/ProjectRepository`:
 Optional<Project> findBySlug(Slug slug);
 List<Project> findAll();
 boolean existsBySlug(Slug slug);
-Project save(Project project);   // insert or update by id, returns the saved project
+Project save(Project project);   // version null: insert, version 0. Otherwise update if the version is current,
+                                 // and return the project with version + 1. Stale version: ProjectVersionConflictException
 void deleteBySlug(Slug slug);
 ```
 Port in `port/in/ProjectQueryUseCase`:
@@ -58,12 +61,19 @@ Port in `port/in/ProjectAdminUseCase`:
 ```java
 List<Project> listAllProjects();                          // all, DISPLAY_ORDER
 Project createProject(Slug slug, ProjectDetails details); // duplicate -> SlugAlreadyExistsException
-Project updateProject(Slug slug, ProjectDetails details); // missing -> ProjectNotFoundException
+Project updateProject(Slug slug, ProjectDetails details, long expectedVersion);
+                                                          // missing -> ProjectNotFoundException
+                                                          // expectedVersion != current -> ProjectVersionConflictException
 void deleteProject(Slug slug);                            // missing -> ProjectNotFoundException
 ```
-Exceptions (both extend `RuntimeException`, both have `getSlug()`):
+Exceptions (all extend `RuntimeException`, all have `getSlug()`):
 - `ProjectNotFoundException(Slug slug)`, message `Project not found: <slug>`
 - `SlugAlreadyExistsException(Slug slug)`, message `Slug already exists: <slug>`
+- `ProjectVersionConflictException(Slug slug, Long expectedVersion, Long currentVersion)`, message
+  `Version conflict for project <slug>: expected version <n>` followed by `, current version <m>` when `currentVersion` is not null.
+  `currentVersion` is null when the database detects the conflict.
+
+`deleteProject` does not check the version yet.
 
 `ProjectService(ProjectRepository repository, Clock clock, Supplier<UUID> idGenerator)` implements both use cases. Time = `clock.instant()`, new ids from `idGenerator.get()`.
 
@@ -93,13 +103,19 @@ Fields: `UUID id` (`@Id`, assigned, no generator), `String slug`, `String title`
 (`org.hibernate.annotations.JdbcTypeCode`, `org.hibernate.type.SqlTypes`),
 `String repoUrl`, `String demoUrl`, `ProjectStatus status` with `@Enumerated(EnumType.STRING)`,
 `boolean featured`, `int sortOrder`, `Instant createdAt`, `Instant updatedAt`.
+`Long version` with `@Version @Column(name = "version")`.
 Protected no-arg constructor, public all-args constructor in the field order above, public getters.
+
+Flyway file `V2__add_project_version.sql`: `alter table project add column version bigint not null default 0;`
+A null version makes Spring Data treat the entity as new, so `save` runs `persist` (one INSERT) instead of `merge` (SELECT + INSERT).
 
 `ProjectJpaRepository extends JpaRepository<ProjectJpaEntity, UUID>`: `Optional<ProjectJpaEntity> findBySlug(String slug)`, `boolean existsBySlug(String slug)`, `void deleteBySlug(String slug)`.
 
 `ProjectEntityMapper` (final class, static methods): `toEntity(Project)`, `toDomain(ProjectJpaEntity)`. URI <-> String with `toString()` / `URI.create`, null stays null.
 
-`ProjectPersistenceAdapter` `@Component` implements `ProjectRepository`, uses the JPA repository and mapper. `deleteBySlug` is `@Transactional`.
+`ProjectPersistenceAdapter` `@Component` implements `ProjectRepository`, uses the JPA repository and mapper. `save` and `deleteBySlug` are `@Transactional`.
+`save` uses `saveAndFlush`. A violation of `project_slug_key` becomes `SlugAlreadyExistsException`.
+`ObjectOptimisticLockingFailureException` becomes `ProjectVersionConflictException` with `currentVersion` null.
 
 ## 3. Homelab summary
 
@@ -174,14 +190,18 @@ All errors are `ProblemDetail` (RFC 9457) from `ApiExceptionHandler` (`@RestCont
 | DomainValidationException | 400 | `Validation failed` | `field` |
 | ProjectNotFoundException | 404 | `Not found` | |
 | SlugAlreadyExistsException | 409 | `Conflict` | |
+| ProjectVersionConflictException | 409 | `Version conflict` | `currentVersion` (only when not null) |
 `detail` = exception message.
 
 ### DTOs
-`ProjectResponse(String slug, String title, String summary, String description, List<String> techStack, String repoUrl, String demoUrl, String status, boolean featured, int sortOrder, Instant createdAt, Instant updatedAt)`. The id is never exposed.
+`ProjectResponse(String slug, String title, String summary, String description, List<String> techStack, String repoUrl, String demoUrl, String status, boolean featured, int sortOrder, Instant createdAt, Instant updatedAt, long version)`. The id is never exposed.
 
-`ProjectRequest(String slug, String title, String summary, String description, List<String> techStack, String repoUrl, String demoUrl, String status, Boolean featured, Integer sortOrder)`.
+`ProjectRequest(String slug, String title, String summary, String description, List<String> techStack, String repoUrl, String demoUrl, String status, Boolean featured, Integer sortOrder, Long version)`.
+`version` is required for PUT and ignored for POST.
 
-`ProjectWebMapper` (final class, static): `toResponse(Project)`, `toSlug(String)`, `toDetails(ProjectRequest)`:
+`ProjectWebMapper` (final class, static): `toResponse(Project)`, `toSlug(String)`, `toDetails(ProjectRequest)`, `toExpectedVersion(ProjectRequest)`
+(version null: `DomainValidationException("version", ...)`).
+`toDetails`:
 status null or not an exact enum name: `DomainValidationException("status", ...)`; featured null = false; sortOrder null = 0;
 url null or blank = null, else `URI.create`, `IllegalArgumentException` becomes `DomainValidationException` with field `repoUrl`/`demoUrl`.
 
@@ -193,14 +213,25 @@ url null or blank = null, else `URI.create`, `IllegalArgumentException` becomes 
 | GET | `/api/admin/projects` | 200, all projects | |
 | GET | `/api/admin/projects/{slug}` | 200, the project (any status) | 404 |
 | POST | `/api/admin/projects` | 201, `Location: /api/admin/projects/{slug}`, body | 400, 409 |
-| PUT | `/api/admin/projects/{slug}` | 200, body (slug in body ignored) | 400, 404 |
+| PUT | `/api/admin/projects/{slug}` | 200, body (slug in body ignored, version required) | 400, 404, 409 stale version |
 | DELETE | `/api/admin/projects/{slug}` | 204 | 404 |
 | GET | `/api/homelab/summary` | 200, `Cache-Control: max-age=30, public` | never fails |
+
+| GET | `/v3/api-docs` | 200, OpenAPI spec (springdoc) | |
+| GET | `/swagger-ui.html` | redirect to Swagger UI | |
 
 Admin endpoints are unprotected in v1. Authentication comes in a later phase. Do not deploy publicly before that.
 
 `HomelabSummaryResponse(String status, Instant fetchedAt, boolean stale, List<Sensor> sensors, Cluster cluster)`,
 nested `Sensor(String label, String value, String unit)` (no entityId), `Cluster(int nodesReady, int nodesTotal, int podsRunning, double cpuUsagePercent)`, cluster null when missing.
+
+### OpenAPI (springdoc)
+Dependency `org.springdoc:springdoc-openapi-starter-webmvc-ui` 3.2.1 (the 3.x line supports Spring Boot 4).
+Paths in `application.yaml`: `springdoc.api-docs.path=/v3/api-docs`, `springdoc.swagger-ui.path=/swagger-ui.html`.
+`config/OpenApiConfig` has an `OpenAPI` bean with title `kson portfolio-api`, version `v1` and a description that says admin is unprotected in v1.
+Controllers have `@Tag` ("Projects", "Admin: Projects", "Homelab") and `@Operation(summary = ...)` on every endpoint.
+Admin endpoints document their errors with `@ApiResponse` (400, 404, 409, as `ProblemDetail`).
+`io.swagger` annotations are only allowed in `config` and `adapter.in.web`.
 
 ### CORS (`config/WebConfig`, `config/CorsProperties`)
 `CorsProperties` `@ConfigurationProperties("app.cors")` record `(List<String> allowedOrigins)`, null becomes empty.
