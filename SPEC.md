@@ -217,10 +217,21 @@ url null or blank = null, else `URI.create`, `IllegalArgumentException` becomes 
 | DELETE | `/api/admin/projects/{slug}` | 204 | 404 |
 | GET | `/api/homelab/summary` | 200, `Cache-Control: max-age=30, public` | never fails |
 
+| GET | `/v3/api-docs` | 200, OpenAPI spec (springdoc) | |
+| GET | `/swagger-ui.html` | redirect to Swagger UI | |
+
 Admin endpoints are unprotected in v1. Authentication comes in a later phase. Do not deploy publicly before that.
 
 `HomelabSummaryResponse(String status, Instant fetchedAt, boolean stale, List<Sensor> sensors, Cluster cluster)`,
 nested `Sensor(String label, String value, String unit)` (no entityId), `Cluster(int nodesReady, int nodesTotal, int podsRunning, double cpuUsagePercent)`, cluster null when missing.
+
+### OpenAPI (springdoc)
+Dependency `org.springdoc:springdoc-openapi-starter-webmvc-ui` 3.2.1 (the 3.x line supports Spring Boot 4).
+Paths in `application.yaml`: `springdoc.api-docs.path=/v3/api-docs`, `springdoc.swagger-ui.path=/swagger-ui.html`.
+`config/OpenApiConfig` has an `OpenAPI` bean with title `kson portfolio-api`, version `v1` and a description that says admin is unprotected in v1.
+Controllers have `@Tag` ("Projects", "Admin: Projects", "Homelab") and `@Operation(summary = ...)` on every endpoint.
+Admin endpoints document their errors with `@ApiResponse` (400, 404, 409, as `ProblemDetail`).
+`io.swagger` annotations are only allowed in `config` and `adapter.in.web`.
 
 ### CORS (`config/WebConfig`, `config/CorsProperties`)
 `CorsProperties` `@ConfigurationProperties("app.cors")` record `(List<String> allowedOrigins)`, null becomes empty.

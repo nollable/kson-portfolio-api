@@ -94,6 +94,11 @@ Enklast är att starta via `TestPortfolioApiApplication`. Den kopplar in `Testco
 ./mvnw spring-boot:test-run
 ```
 
+När appen är igång finns API-dokumentationen här:
+
+- **Swagger UI:** [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html), där du kan läsa och prova alla endpoints.
+- **OpenAPI-specen (JSON):** [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs), för verktyg som genererar klientkod.
+
 Vill du köra mot en egen PostgreSQL anger du anslutningen med Spring Boots vanliga miljövariabler: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` och `SPRING_DATASOURCE_PASSWORD`. Ingen connection string ligger i repot.
 
 ### Konfiguration
@@ -195,6 +200,8 @@ erDiagram
 | Metod | Route | Beskrivning |
 |---|---|---|
 | `GET` | `/actuator/health` | Hälsokontroll. Det är den enda actuator-endpointen som är öppen |
+| `GET` | `/v3/api-docs` | OpenAPI-specen som JSON, genererad från koden av springdoc |
+| `GET` | `/swagger-ui.html` | Swagger UI, interaktiv dokumentation |
 
 CORS gäller för `/api/**`, med metoderna `GET`, `POST`, `PUT` och `DELETE` från originen i `app.cors.allowed-origins`. Ingen endpoint har query-parametrar eller paginering.
 
@@ -580,6 +587,7 @@ kson-portfolio-api/
 - **Validering i domänen.** En `Project` kan inte ens skapas med ogiltiga värden, oavsett var anropet kommer ifrån.
 - **`ProblemDetail` för alla fel och inget internt id i API:t.** Slugen är det publika id:t.
 - **Optimistisk låsning med `@Version`.** Två flikar som ändrar samma projekt ska inte tyst skriva över varandra. Pessimistisk låsning (`SELECT ... FOR UPDATE`) skulle hålla ett lås i databasen medan någon redigerar i webbläsaren, vilket inte går över HTTP. Konflikter är dessutom sällsynta i ett admin-gränssnitt med en användare. Därför räcker det att upptäcka konflikten när den händer och svara `409`. Versionen kontrolleras både i servicen och i databasen (`UPDATE ... WHERE version = ?`).
+- **API-dokumentationen genereras från koden.** springdoc läser controllers och DTO:er när appen startar och bygger OpenAPI-specen. Dokumentationen kan därför inte glida isär från koden, och samma spec kan senare generera TypeScript-typer till frontenden. `@Tag`, `@Operation` och `@ApiResponse` finns bara i webblagret, och domänen vet inget om dokumentationen.
 - **Homelab-endpointen svarar alltid 200.** När källorna inte svarar visas senast lyckade data märkt `stale`, eller `OFFLINE` om ingen data finns.
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
