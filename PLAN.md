@@ -810,7 +810,7 @@ SPEC: section 3.7
 
 ---
 
-### [ ] T34: Glances node reader
+### [x] T34: Glances node reader
 SPEC: section 3.7
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/port/out/NodeStatusReader.java`
