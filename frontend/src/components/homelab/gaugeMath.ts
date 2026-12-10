@@ -1,4 +1,4 @@
-// Given fil: matematiken för halvcirkel-mätarna. Ändra inte i tasks.
+// Given fil (gaugeMath.ts): matematiken för halvcirkel-mätarna. Ändra inte i tasks.
 
 /** Längden på bågen i Gauge-SVG:n (radie 40, halvcirkel = pi * 40). */
 export const GAUGE_ARC_LENGTH = 125.7

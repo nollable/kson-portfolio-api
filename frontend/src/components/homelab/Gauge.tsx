@@ -1,5 +1,10 @@
-import type { GaugeProps } from './Gauge'
-import { GAUGE_PATH, gaugeDash, gaugeColor } from './gauge'
+import { GAUGE_PATH, gaugeDash, gaugeColor } from './gaugeMath'
+
+interface GaugeProps {
+  label: string
+  value: string
+  percent: number | null
+}
 
 export default function Gauge({ label, value, percent }: GaugeProps) {
   return (

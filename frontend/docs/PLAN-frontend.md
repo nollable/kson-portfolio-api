@@ -6,6 +6,7 @@ Robotarm, terminal, överklockning, minispel, deploy-tidslinje och besöksräkna
 ## Hur du kör
 
 **Terminaler som ska vara igång**
+
 1. Postgres: `docker start portfolio-db`
 2. API:t i IntelliJ (port 8080)
 3. `cd C:\dev\kson-portfolio-api\frontend` och sedan `npm run dev` (öppna http://localhost:5173)
@@ -22,14 +23,17 @@ Annars skickar aider varje rad som ett eget meddelande.
 Skriv aldrig PowerShell-kommandon i aider. Allt du skriver där går till modellen.
 
 **Före varje task, i aider:**
+
 ```
 /drop
 /clear
 /model ollama_chat/<modellen tasken anger>
 ```
+
 Sedan `/add`- och `/read-only`-raderna från tasken, en rad i taget, och sist prompten.
 
 **Efter varje task:**
+
 1. Kolla att aider skrev "Applied edit" och att `npm run build` blev grönt.
 2. Kolla "Klart när" i webbläsaren.
 3. Committa i en vanlig terminal (inte i aider):
@@ -43,7 +47,7 @@ Sedan `/add`- och `/read-only`-raderna från tasken, en rad i taget, och sist pr
 
 **Givna filer (skrivna i förväg, ska inte ändras av modellen):**
 `src/index.css`, `src/main.tsx`, `src/api/*`, `src/components/map/topology.ts`, `src/components/map/sprites.tsx`,
-`src/components/homelab/gauge.ts`, `docs/AGENTS-frontend.md`, `docs/homelab-summary.example.json`.
+`src/components/homelab/gaugeMath.ts`, `docs/AGENTS-frontend.md`, `docs/homelab-summary.example.json`.
 
 ---
 
@@ -56,13 +60,16 @@ cd frontend
 npm install
 npm run build
 ```
+
 `npm install` hämtar de självhostade typsnitten (Inter, Space Grotesk, Silkscreen).
 Bygget ska bli grönt innan du startar. Sidan ser lite trasig ut nu (gamla klasser), det är väntat.
 
 Valfritt men bra: hämta ett riktigt svar från ditt API och jämför med exempelfilen.
+
 ```
 curl.exe -s http://localhost:8080/api/homelab/summary
 ```
+
 Om fälten skiljer sig från `docs/homelab-summary.example.json`, säg till Claude innan F05.
 
 ```
@@ -75,12 +82,15 @@ git commit -m "Frontend: givna filer för designen (tokens, karta, mätare, aide
 ## F01 · Header, footer och sidlayout
 
 **Modell:** `gemma4:12b`
+
 ```
 /add frontend/src/components/layout/Header.tsx frontend/src/components/layout/Footer.tsx frontend/src/pages/HomePage.tsx frontend/src/App.tsx
 /read-only frontend/src/index.css
 ```
+
 **Prompt:**
-````
+
+```
 Create frontend/src/components/layout/Header.tsx, frontend/src/components/layout/Footer.tsx and frontend/src/pages/HomePage.tsx,
 and REPLACE the whole content of frontend/src/App.tsx. Use exactly the markup below.
 
@@ -132,7 +142,8 @@ export default function App() {
     </>
   )
 }
-````
+```
+
 **Klart när:** bygget är grönt. Sidan har mörk bakgrund, `kson.nu_` i pixelfont uppe till vänster med fyra länkar till höger,
 projektlistan i mitten och footern längst ner med en tunn linje ovanför.
 **Commit:** `Frontend: header, footer och sidlayout`
@@ -142,12 +153,15 @@ projektlistan i mitten och footern längst ner med en tunn linje ovanför.
 ## F02 · Hero
 
 **Modell:** `gemma4:12b`
+
 ```
 /add frontend/src/components/home/Hero.tsx frontend/src/pages/HomePage.tsx
 /read-only frontend/src/index.css
 ```
+
 **Prompt:**
-````
+
+```
 Create frontend/src/components/home/Hero.tsx (default export Hero) with exactly this markup:
 
 <section className="hero">
@@ -165,7 +179,8 @@ Create frontend/src/components/home/Hero.tsx (default export Hero) with exactly 
 
 Then edit frontend/src/pages/HomePage.tsx: import Hero and render <Hero /> as the FIRST child inside the container div,
 above <ProjectsPage />. Keep everything else.
-````
+```
+
 **Klart när:** stor rubrik, två piller ovanför (det gröna "Öppen för jobb"), två knappar under. Knappen "Se projekten" är grön.
 **Commit:** `Frontend: hero`
 
@@ -174,12 +189,15 @@ above <ProjectsPage />. Keep everything else.
 ## F03 · Projektsektionen med kort
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/components/home/ProjectCard.tsx frontend/src/components/home/ProjectsSection.tsx frontend/src/pages/HomePage.tsx
 /read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/api/client.ts frontend/src/pages/ProjectsPage.tsx
 ```
+
 **Prompt:**
-````
+
+```
 Create two components and use them in HomePage.
 
 1) frontend/src/components/home/ProjectCard.tsx, default export ProjectCard, props interface ProjectCardProps { project: Project }.
@@ -227,7 +245,8 @@ Create two components and use them in HomePage.
   else:    <div className="grid-cards">{data.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>
 
 3) frontend/src/pages/HomePage.tsx: replace <ProjectsPage /> with <ProjectsSection /> and remove the ProjectsPage import.
-````
+```
+
 **Klart när:** projekten visas som kort i ett rutnät med "Skärmdump saknas"-ruta, titel, badge, text och taggar.
 Ett projekt med `featured: true` har grön ram. Klick på titeln öppnar projektsidan.
 **Efter:** `git rm frontend/src/pages/ProjectsPage.tsx` (används inte längre).
@@ -238,12 +257,15 @@ Ett projekt med `featured: true` har grön ram. Klick på titeln öppnar projekt
 ## F04 · Om mig och kontakt
 
 **Modell:** `gemma4:12b`
+
 ```
 /add frontend/src/components/home/About.tsx frontend/src/pages/HomePage.tsx
 /read-only frontend/src/index.css
 ```
+
 **Prompt:**
-````
+
+```
 Create frontend/src/components/home/About.tsx (default export About) with exactly this markup:
 
 <section id="om" className="about">
@@ -263,7 +285,8 @@ Create frontend/src/components/home/About.tsx (default export About) with exactl
 </section>
 
 Then edit frontend/src/pages/HomePage.tsx: import About and render <About /> as the LAST child inside the container div. Keep everything else.
-````
+```
+
 **Efter:** byt själv `LINKEDIN_URL` och `EMAIL_ADDRESS` i `About.tsx` mot dina riktiga.
 **Klart när:** två kolumner på bred skärm (text till vänster, kontaktkort till höger), en kolumn på smal.
 **Commit:** `Frontend: om mig och kontakt`
@@ -273,12 +296,15 @@ Then edit frontend/src/pages/HomePage.tsx: import About and render <About /> as 
 ## F05 · Homelab-hook och mätare
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/hooks/useHomelab.ts frontend/src/components/homelab/Gauge.tsx
-/read-only frontend/src/index.css frontend/src/api/client.ts frontend/src/api/types.ts frontend/src/components/homelab/gauge.ts
+/read-only frontend/src/index.css frontend/src/api/client.ts frontend/src/api/types.ts frontend/src/components/homelab/gaugeMath.ts
 ```
+
 **Prompt:**
-````
+
+```
 1) Create frontend/src/hooks/useHomelab.ts with a named export:
 export function useHomelab() {
   return useQuery({ queryKey: ['homelab'], queryFn: getHomelabSummary, refetchInterval: 30_000 })
@@ -287,7 +313,7 @@ Import useQuery from '@tanstack/react-query' and getHomelabSummary from '../api/
 
 2) Create frontend/src/components/homelab/Gauge.tsx, default export Gauge,
 props interface GaugeProps { label: string; value: string; percent: number | null }.
-Import GAUGE_PATH, gaugeDash and gaugeColor from './gauge'. Markup, exactly:
+Import GAUGE_PATH, gaugeDash and gaugeColor from './gaugeMath'. Markup, exactly:
 <div className="gauge">
   <svg viewBox="0 0 96 56" aria-hidden="true">
     <path className="gauge-bg" d={GAUGE_PATH} />
@@ -296,7 +322,8 @@ Import GAUGE_PATH, gaugeDash and gaugeColor from './gauge'. Markup, exactly:
   <span className="gauge-value">{value}</span>
   <span className="gauge-label">{label}</span>
 </div>
-````
+```
+
 **Klart när:** bygget är grönt. Inget syns ännu, filerna används i F06.
 **Commit:** `Frontend: useHomelab och Gauge`
 
@@ -305,15 +332,18 @@ Import GAUGE_PATH, gaugeDash and gaugeColor from './gauge'. Markup, exactly:
 ## F06 · Maskinkort
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/components/homelab/MachineCard.tsx
-/read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/components/homelab/gauge.ts frontend/src/components/homelab/Gauge.tsx frontend/src/components/map/topology.ts frontend/docs/homelab-summary.example.json
+/read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/components/homelab/gaugeMath.ts frontend/src/components/homelab/Gauge.tsx frontend/src/components/map/topology.ts frontend/docs/homelab-summary.example.json
 ```
+
 **Prompt:**
-````
-Create frontend/src/components/homelab/MachineCard.tsx, default export MachineCard,
+
+```
+{Create frontend/src/components/homelab/MachineCard.tsx, default export MachineCard,
 props interface MachineCardProps { node: HomelabNode; status: Status; statusText: string }.
-Import type Status and the function statusClass from '../map/topology'. Import tempToPercent from './gauge'.
+Import type Status and the function statusClass from '../map/topology'. Import tempToPercent from './gaugeMath'.
 
 Logic:
 - const down = status !== 'online'
@@ -349,8 +379,9 @@ Markup, exactly:
       </div>
     ))}
   </div>
-</div>
-````
+</div>}
+```
+
 **Klart när:** bygget är grönt. Syns i F07.
 **Commit:** `Frontend: maskinkort`
 
@@ -359,12 +390,15 @@ Markup, exactly:
 ## F07 · Homelab-sektionen
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/components/homelab/HomelabSection.tsx frontend/src/pages/HomePage.tsx
 /read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/components/map/topology.ts frontend/src/components/homelab/MachineCard.tsx frontend/src/hooks/useHomelab.ts
 ```
+
 **Prompt:**
-````
+
+```
 1) Create frontend/src/components/homelab/HomelabSection.tsx, default export HomelabSection,
 props interface HomelabSectionProps { summary: HomelabSummary | undefined; isPending: boolean; error: Error | null; sim: Simulation }.
 Import type Simulation and the function cardStatus from '../map/topology'.
@@ -397,7 +431,8 @@ Markup, exactly:
   (useState from 'react', useHomelab from '../hooks/useHomelab', type Simulation from '../components/map/topology')
 - Render <HomelabSection summary={data} isPending={isPending} error={error} sim={sim} />
   between <ProjectsSection /> and <About />. Keep everything else.
-````
+```
+
 **Klart när:** under projekten syns "Maskinerna just nu" med ett kort per maskin som API:t returnerar, med tre mätare
 och tre siffror. Når API:t inte Glances visas korten som OFFLINE med streck, det är rätt.
 **Commit:** `Frontend: homelab-sektionen med riktig data`
@@ -407,12 +442,15 @@ och tre siffror. Når API:t inte Glances visas korten som OFFLINE med streck, de
 ## F08 · Nätverkskartan
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/components/map/NetworkMap.tsx frontend/src/pages/HomePage.tsx
 /read-only frontend/src/index.css frontend/src/components/map/topology.ts frontend/src/components/map/sprites.tsx
 ```
+
 **Prompt:**
-````
+
+```
 1) Create frontend/src/components/map/NetworkMap.tsx, default export NetworkMap, props interface NetworkMapProps { map: MapState }.
 Import { Sprite } from './sprites'. Import MAP_WIDTH, MAP_HEIGHT, PATHS, POS, statusClass and type MapState from './topology'.
 const routerText = map.routerStatus === 'unknown' ? '...' : map.routerStatus.toUpperCase()
@@ -467,7 +505,8 @@ Markup, exactly:
   </section>
 </div>
 Keep everything else.
-````
+```
+
 **Klart när:** kartan med pixelmaskiner syns under hero. Gröna pulser går Du → Cloudflare → router → Pi 5,
 en blå puls går till HA Pi4. Är en maskin offline i API:t blir den grå och dess kabel mörkröd och streckad.
 **Commit:** `Frontend: nätverkskartan med live-status`
@@ -477,12 +516,15 @@ en blå puls går till HA Pi4. Är en maskin offline i API:t blir den grå och d
 ## F09 · Knapparna för avbrott
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/components/map/MapControls.tsx frontend/src/pages/HomePage.tsx
 /read-only frontend/src/index.css frontend/src/components/map/topology.ts
 ```
+
 **Prompt:**
-````
+
+```
 1) Create frontend/src/components/map/MapControls.tsx, default export MapControls,
 props interface MapControlsProps { sim: Simulation; onToggle: (id: string) => void }.
 Import simulationTargets and type Simulation from './topology'. const targets = simulationTargets()
@@ -502,7 +544,8 @@ Markup, exactly:
 - Add: const toggle = (id: string) => setSim((s) => ({ ...s, [id]: !s[id] }))
 - Render <MapControls sim={sim} onToggle={toggle} /> inside the map-card section, directly after <NetworkMap map={map} />.
 Keep everything else.
-````
+```
+
 **Klart när:** "Dra ur Pi 5" gör Pi 5 grå, stoppar de gröna pulserna och gör kabeln Du → Cloudflare orange.
 HA Pi4:s blå puls fortsätter. "Dra ur Router" släcker allt bakom routern. Homelab-korten nere på sidan följer med.
 **Commit:** `Frontend: simulerade avbrott på kartan`
@@ -512,12 +555,15 @@ HA Pi4:s blå puls fortsätter. "Dra ur Router" släcker allt bakom routern. Hom
 ## F10 · Hover-rutorna på kartan
 
 **Modell:** `qwen3-coder:30b`
+
 ```
 /add frontend/src/components/map/NetworkMap.tsx
 /read-only frontend/src/index.css frontend/src/components/map/topology.ts
 ```
+
 **Prompt:**
-````
+
+```
 Edit frontend/src/components/map/NetworkMap.tsx. Keep everything that exists.
 
 - Add state: const [tipId, setTipId] = useState<string | null>(null)
@@ -548,7 +594,8 @@ Edit frontend/src/components/map/NetworkMap.tsx. Keep everything that exists.
     ))}
   </div>
 )}
-````
+```
+
 **Klart när:** hover eller Tab till en maskin visar en pixelruta med status och siffror. Pi-rutorna hamnar till vänster
 om maskinen, övriga ovanför. Drar du ur Pi 5 visar Cloudflare-rutan "Felsida 502".
 **Commit:** `Frontend: hover-rutor på kartan`
@@ -558,7 +605,9 @@ om maskinen, övriga ovanför. Drar du ur Pi 5 visar Cloudflare-rutan "Felsida 5
 ## F11 · Granskning (Claude)
 
 Pusha branchen och be Claude granska:
+
 ```
 git push -u origin feature/frontend-design
 ```
+
 Claude jämför mot mockupen, kollar mobilbredd och städar det modellen missat.
