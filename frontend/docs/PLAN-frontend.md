@@ -13,8 +13,13 @@ Robotarm, terminal, överklockning, minispel, deploy-tidslinje och besöksräkna
 
 aider ska startas **från `frontend/`**. Då används `frontend/.aider.conf.yml`, som kör `npm run build`
 efter varje ändring (TypeScript-kontroll), alltid läser `docs/AGENTS-frontend.md` och bara ser frontend-filerna.
-`/add` skriver du relativt `frontend/` (som i tasken). aider visar sedan filerna som `frontend/src/...`,
-och prompterna använder samma sökvägar så att modellen inte skapar filer i fel mapp.
+aider tolkar alltid sökvägar från repo-roten, därför börjar alla `/add`- och `/read-only`-rader med `frontend/`.
+Klistra in `/add`- och `/read-only`-raderna **en i taget** och tryck Enter efter varje.
+
+**Prompten är flera rader.** Skriv `{` och tryck Enter, klistra in prompten, tryck Enter, skriv `}` och tryck Enter.
+Annars skickar aider varje rad som ett eget meddelande.
+
+Skriv aldrig PowerShell-kommandon i aider. Allt du skriver där går till modellen.
 
 **Före varje task, i aider:**
 ```
@@ -71,8 +76,8 @@ git commit -m "Frontend: givna filer för designen (tokens, karta, mätare, aide
 
 **Modell:** `gemma4:12b`
 ```
-/add src/components/layout/Header.tsx src/components/layout/Footer.tsx src/pages/HomePage.tsx src/App.tsx
-/read-only src/index.css
+/add frontend/src/components/layout/Header.tsx frontend/src/components/layout/Footer.tsx frontend/src/pages/HomePage.tsx frontend/src/App.tsx
+/read-only frontend/src/index.css
 ```
 **Prompt:**
 ````
@@ -138,8 +143,8 @@ projektlistan i mitten och footern längst ner med en tunn linje ovanför.
 
 **Modell:** `gemma4:12b`
 ```
-/add src/components/home/Hero.tsx src/pages/HomePage.tsx
-/read-only src/index.css
+/add frontend/src/components/home/Hero.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/index.css
 ```
 **Prompt:**
 ````
@@ -170,8 +175,8 @@ above <ProjectsPage />. Keep everything else.
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/components/home/ProjectCard.tsx src/components/home/ProjectsSection.tsx src/pages/HomePage.tsx
-/read-only src/index.css src/api/types.ts src/api/client.ts src/pages/ProjectsPage.tsx
+/add frontend/src/components/home/ProjectCard.tsx frontend/src/components/home/ProjectsSection.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/api/client.ts frontend/src/pages/ProjectsPage.tsx
 ```
 **Prompt:**
 ````
@@ -234,8 +239,8 @@ Ett projekt med `featured: true` har grön ram. Klick på titeln öppnar projekt
 
 **Modell:** `gemma4:12b`
 ```
-/add src/components/home/About.tsx src/pages/HomePage.tsx
-/read-only src/index.css
+/add frontend/src/components/home/About.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/index.css
 ```
 **Prompt:**
 ````
@@ -269,8 +274,8 @@ Then edit frontend/src/pages/HomePage.tsx: import About and render <About /> as 
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/hooks/useHomelab.ts src/components/homelab/Gauge.tsx
-/read-only src/index.css src/api/client.ts src/api/types.ts src/components/homelab/gauge.ts
+/add frontend/src/hooks/useHomelab.ts frontend/src/components/homelab/Gauge.tsx
+/read-only frontend/src/index.css frontend/src/api/client.ts frontend/src/api/types.ts frontend/src/components/homelab/gauge.ts
 ```
 **Prompt:**
 ````
@@ -301,8 +306,8 @@ Import GAUGE_PATH, gaugeDash and gaugeColor from './gauge'. Markup, exactly:
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/components/homelab/MachineCard.tsx
-/read-only src/index.css src/api/types.ts src/components/homelab/gauge.ts src/components/homelab/Gauge.tsx src/components/map/topology.ts docs/homelab-summary.example.json
+/add frontend/src/components/homelab/MachineCard.tsx
+/read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/components/homelab/gauge.ts frontend/src/components/homelab/Gauge.tsx frontend/src/components/map/topology.ts frontend/docs/homelab-summary.example.json
 ```
 **Prompt:**
 ````
@@ -355,8 +360,8 @@ Markup, exactly:
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/components/homelab/HomelabSection.tsx src/pages/HomePage.tsx
-/read-only src/index.css src/api/types.ts src/components/map/topology.ts src/components/homelab/MachineCard.tsx src/hooks/useHomelab.ts
+/add frontend/src/components/homelab/HomelabSection.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/index.css frontend/src/api/types.ts frontend/src/components/map/topology.ts frontend/src/components/homelab/MachineCard.tsx frontend/src/hooks/useHomelab.ts
 ```
 **Prompt:**
 ````
@@ -403,8 +408,8 @@ och tre siffror. Når API:t inte Glances visas korten som OFFLINE med streck, de
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/components/map/NetworkMap.tsx src/pages/HomePage.tsx
-/read-only src/index.css src/components/map/topology.ts src/components/map/sprites.tsx
+/add frontend/src/components/map/NetworkMap.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/index.css frontend/src/components/map/topology.ts frontend/src/components/map/sprites.tsx
 ```
 **Prompt:**
 ````
@@ -473,8 +478,8 @@ en blå puls går till HA Pi4. Är en maskin offline i API:t blir den grå och d
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/components/map/MapControls.tsx src/pages/HomePage.tsx
-/read-only src/index.css src/components/map/topology.ts
+/add frontend/src/components/map/MapControls.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/index.css frontend/src/components/map/topology.ts
 ```
 **Prompt:**
 ````
@@ -508,8 +513,8 @@ HA Pi4:s blå puls fortsätter. "Dra ur Router" släcker allt bakom routern. Hom
 
 **Modell:** `qwen3-coder:30b`
 ```
-/add src/components/map/NetworkMap.tsx
-/read-only src/index.css src/components/map/topology.ts
+/add frontend/src/components/map/NetworkMap.tsx
+/read-only frontend/src/index.css frontend/src/components/map/topology.ts
 ```
 **Prompt:**
 ````
