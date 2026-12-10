@@ -34,8 +34,7 @@ homelab:
     token: ${HA_TOKEN:}
     timeout: 2s
     sensors:
-      - entity-id: sensor.raspberry_pi_cpu_temperature
-        label: HA-Pi CPU-temperatur
+
   prometheus:
     base-url: http://prometheus.local:9090
     timeout: 2s
