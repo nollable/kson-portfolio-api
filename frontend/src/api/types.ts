@@ -15,4 +15,6 @@ export interface Project {
   createdAt: string
   updatedAt: string
   version: number
+  /** HTTPS-URL eller sökväg på samma origin, t.ex. /images/projects/kson-rental.webp */
+  imageUrl: string | null
 }

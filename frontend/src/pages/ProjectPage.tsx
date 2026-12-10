@@ -26,6 +26,7 @@ export default function ProjectPage() {
       <Link to="/">&larr; Alla projekt</Link>
       <h1>{data.title}</h1>
       <p className="lead">{data.summary}</p>
+      {data.imageUrl && <img className="hero-image" src={data.imageUrl} alt={`Skärmdump av ${data.title}`} />}
       {data.description && <p>{data.description}</p>}
       <ul className="tags">
         {data.techStack.map((t) => (

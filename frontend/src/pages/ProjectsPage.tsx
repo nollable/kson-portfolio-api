@@ -18,6 +18,7 @@ export default function ProjectsPage() {
       <ul className="project-list">
         {data.map((p) => (
           <li key={p.slug} className={p.featured ? 'card featured' : 'card'}>
+            {p.imageUrl && <img className="thumb" src={p.imageUrl} alt="" loading="lazy" />}
             <Link to={`/projects/${p.slug}`}>
               <h2>{p.title}</h2>
             </Link>
