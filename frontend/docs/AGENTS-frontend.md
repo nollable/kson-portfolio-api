@@ -9,7 +9,8 @@ You implement ONE task at a time. The task text tells you which files to create 
 2. Always write files with their full path exactly as aider lists them, starting with `frontend/`,
    e.g. `frontend/src/components/home/Hero.tsx`. Never a bare file name, never a path without `frontend/`.
 3. Never edit these given files: `src/index.css`, `src/main.tsx`, `src/api/*`, `src/components/map/topology.ts`,
-   `src/components/map/sprites.tsx`, `src/components/homelab/gaugeMath.ts`, `package.json`. Import from them instead.
+   `src/components/map/sprites.tsx`, `src/components/homelab/gaugeMath.ts`, `src/fx/*`, `src/components/terminal/commands.ts`,
+   `vite.config.ts`, `package.json`. Import from them instead.
 4. Do not add npm packages. Use only React, `react-router`, `@tanstack/react-query` and what the given files export.
 5. Styling: use ONLY the CSS classes that exist in `src/index.css`. No inline styles, except where the task shows one.
    No CSS files, no CSS-in-JS, no Tailwind.
