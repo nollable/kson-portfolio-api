@@ -1,6 +1,10 @@
 spring:
   application:
     name: portfolio-api
+  datasource:
+    url: jdbc:postgresql://localhost:5433/portfolio
+    username: portfolio
+    password: portfolio
   jpa:
     open-in-view: false
     hibernate:

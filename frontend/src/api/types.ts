@@ -1,0 +1,58 @@
+// Speglar ProjectResponse.java. Instant serialiseras som ISO-sträng.
+export type ProjectStatus = 'ACTIVE' | 'IN_PROGRESS' | 'ARCHIVED'
+
+export interface Project {
+  slug: string
+  title: string
+  summary: string
+  description: string | null
+  techStack: string[]
+  repoUrl: string | null
+  demoUrl: string | null
+  status: ProjectStatus
+  featured: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+  version: number
+  /** HTTPS-URL eller sökväg på samma origin, t.ex. /images/projects/kson-rental.webp */
+  imageUrl: string | null
+}
+
+// Speglar HomelabSummaryResponse.java. Instant = ISO-sträng, Double/Integer kan vara null.
+export interface HomelabNode {
+  id: string
+  displayName: string
+  role: string
+  online: boolean
+  cpuPercent: number | null
+  memPercent: number | null
+  diskPercent: number | null
+  tempC: number | null
+  load1: number | null
+  uptime: string | null
+  containersRunning: number | null
+  lastSeen: string | null
+}
+
+export interface HomelabSensor {
+  label: string
+  value: string
+  unit: string
+}
+
+export interface HomelabCluster {
+  nodesReady: number
+  nodesTotal: number
+  podsRunning: number
+  cpuUsagePercent: number
+}
+
+export interface HomelabSummary {
+  status: string
+  fetchedAt: string
+  stale: boolean
+  sensors: HomelabSensor[]
+  cluster: HomelabCluster | null
+  nodes: HomelabNode[]
+}

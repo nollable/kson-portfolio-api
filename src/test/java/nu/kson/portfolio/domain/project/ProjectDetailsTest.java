@@ -321,4 +321,49 @@ class ProjectDetailsTest {
         )).isInstanceOf(DomainValidationException.class)
                 .hasFieldOrPropertyWithValue("field", "techStack");
     }
+
+    @Test
+    void acceptsHttpsImageUrl() {
+        ProjectDetails details = withImage("https://cdn.kson.nu/kson-rental.webp");
+
+        assertThat(details.imageUrl()).isEqualTo(URI.create("https://cdn.kson.nu/kson-rental.webp"));
+    }
+
+    @Test
+    void acceptsSameOriginImagePath() {
+        ProjectDetails details = withImage("/images/projects/kson-rental.webp");
+
+        assertThat(details.imageUrl()).isEqualTo(URI.create("/images/projects/kson-rental.webp"));
+    }
+
+    @Test
+    void imageUrlIsOptional() {
+        assertThat(withImage(null).imageUrl()).isNull();
+    }
+
+    @Test
+    void rejectsHttpImageUrl() {
+        assertThatThrownBy(() -> withImage("http://example.com/a.png"))
+                .isInstanceOf(DomainValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "imageUrl");
+    }
+
+    @Test
+    void rejectsProtocolRelativeImageUrl() {
+        assertThatThrownBy(() -> withImage("//evil.example/a.png"))
+                .isInstanceOf(DomainValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "imageUrl");
+    }
+
+    @Test
+    void rejectsRelativeImagePathWithoutLeadingSlash() {
+        assertThatThrownBy(() -> withImage("images/a.png"))
+                .isInstanceOf(DomainValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "imageUrl");
+    }
+
+    private static ProjectDetails withImage(String imageUrl) {
+        return new ProjectDetails("Title", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 0,
+                imageUrl == null ? null : URI.create(imageUrl));
+    }
 }

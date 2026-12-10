@@ -15,7 +15,8 @@ public record ProjectDetails(
         URI demoUrl,
         ProjectStatus status,
         boolean featured,
-        int sortOrder
+        int sortOrder,
+        URI imageUrl
 ) {
     public ProjectDetails {
         // Validate title
@@ -81,5 +82,25 @@ public record ProjectDetails(
         if (sortOrder < 0) {
             throw new DomainValidationException("sortOrder", "Sort order must not be negative");
         }
+
+        // Validate imageUrl: an HTTPS URL, or a same-origin path such as /images/projects/kson-rental.webp
+        if (imageUrl != null && !isHttpsWithHost(imageUrl) && !isSameOriginPath(imageUrl)) {
+            throw new DomainValidationException("imageUrl", "Image URL must be an HTTPS URL or a path starting with /");
+        }
+    }
+
+    /** Without an image. Keeps existing callers working now that imageUrl is optional. */
+    public ProjectDetails(String title, String summary, String description, List<String> techStack, URI repoUrl,
+                          URI demoUrl, ProjectStatus status, boolean featured, int sortOrder) {
+        this(title, summary, description, techStack, repoUrl, demoUrl, status, featured, sortOrder, null);
+    }
+
+    private static boolean isHttpsWithHost(URI uri) {
+        return "https".equals(uri.getScheme()) && uri.getHost() != null;
+    }
+
+    private static boolean isSameOriginPath(URI uri) {
+        String raw = uri.toString();
+        return uri.getScheme() == null && uri.getHost() == null && raw.startsWith("/") && !raw.startsWith("//");
     }
 }

@@ -1,0 +1,37 @@
+{
+  "status": "DEGRADED",
+  "fetchedAt": "2026-12-10T17:00:00Z",
+  "stale": false,
+  "sensors": [],
+  "cluster": null,
+  "nodes": [
+    {
+      "id": "homelab-pi5",
+      "displayName": "Homelab Pi5",
+      "role": "Docker host / apps",
+      "online": true,
+      "cpuPercent": 18.4,
+      "memPercent": 41.2,
+      "diskPercent": 37.0,
+      "tempC": 52.1,
+      "load1": 0.62,
+      "uptime": "23d 4h",
+      "containersRunning": 9,
+      "lastSeen": "2026-12-10T17:00:00Z"
+    },
+    {
+      "id": "ha-pi4",
+      "displayName": "HA Pi4",
+      "role": "Home Assistant / Tailscale subnet router",
+      "online": false,
+      "cpuPercent": null,
+      "memPercent": null,
+      "diskPercent": null,
+      "tempC": null,
+      "load1": null,
+      "uptime": null,
+      "containersRunning": null,
+      "lastSeen": "2026-12-10T16:41:00Z"
+    }
+  ]
+}

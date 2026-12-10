@@ -35,6 +35,9 @@ public class ProjectJpaEntity {
     @Column(name = "demo_url")
     private String demoUrl;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private ProjectStatus status;
@@ -62,7 +65,8 @@ public class ProjectJpaEntity {
 
     public ProjectJpaEntity(UUID id, String slug, String title, String summary, String description,
                             List<String> techStack, String repoUrl, String demoUrl, ProjectStatus status,
-                            boolean featured, int sortOrder, Instant createdAt, Instant updatedAt, Long version) {
+                            boolean featured, int sortOrder, Instant createdAt, Instant updatedAt, Long version,
+                            String imageUrl) {
         this.id = id;
         this.slug = slug;
         this.title = title;
@@ -77,6 +81,7 @@ public class ProjectJpaEntity {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.version = version;
+        this.imageUrl = imageUrl;
     }
 
     // Getters
@@ -110,6 +115,10 @@ public class ProjectJpaEntity {
 
     public String getDemoUrl() {
         return demoUrl;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public ProjectStatus getStatus() {
