@@ -1,0 +1,8 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #e6e6e6;
+  background: #121212;
+}
+body { margin: 0; }
+a { color: #7cb7ff; }
