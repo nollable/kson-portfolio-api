@@ -1,5 +1,12 @@
 /* Globala stilar och designtokens för kson.nu. Given fil: ändra inte i tasks. */
 :root {
+  /* Lager på kartan, lägst först. Hover-rutan ligger alltid överst. */
+  --z-hot: 1;
+  --z-fx: 2;
+  --z-game: 3;
+  --z-banner: 4;
+  --z-modal: 5;
+  --z-tip: 10;
   --bg: #0b0f17;
   --surface: #121826;
   --surface-2: #0f1520;
@@ -135,9 +142,9 @@ p { margin: 0; }
 .lbl { font-family: var(--font-pixel); font-size: 15px; fill: var(--text); }
 .tun { font-family: var(--font-pixel); font-size: 11px; fill: var(--muted); }
 .tun.lan { fill: var(--lan); }
-.hot { position: absolute; width: 76px; height: 76px; transform: translate(-50%, -50%); background: transparent; border: 2px solid transparent; border-radius: 10px; cursor: pointer; padding: 0; }
+.hot { position: absolute; z-index: var(--z-hot); width: 76px; height: 76px; transform: translate(-50%, -50%); background: transparent; border: 2px solid transparent; border-radius: 10px; cursor: pointer; padding: 0; }
 .hot:hover, .hot:focus-visible { border-color: var(--accent); outline: none; }
-.tip { position: absolute; z-index: 2; width: 220px; background: var(--bg); border: 2px solid var(--accent); border-radius: 6px; padding: 12px 14px; box-shadow: 4px 4px 0 var(--accent-dark); pointer-events: none; }
+.tip { position: absolute; z-index: var(--z-tip); width: 220px; background: var(--bg); border: 2px solid var(--accent); border-radius: 6px; padding: 12px 14px; box-shadow: 4px 4px 0 var(--accent-dark); pointer-events: none; }
 .tip-name { font-family: var(--font-pixel); font-size: 13px; color: var(--text); }
 .tip .st { display: block; margin-bottom: 6px; }
 .tip-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
@@ -178,12 +185,12 @@ p { margin: 0; }
   from { filter: hue-rotate(0deg) drop-shadow(0 0 6px var(--accent)); }
   to { filter: hue-rotate(360deg) drop-shadow(0 0 6px var(--accent)); }
 }
-.smoke { position: absolute; width: 12px; height: 12px; background: var(--muted); pointer-events: none; animation: rise 1.4s steps(7) infinite; }
+.smoke { position: absolute; z-index: var(--z-fx); width: 12px; height: 12px; background: var(--muted); pointer-events: none; animation: rise 1.4s steps(7) infinite; }
 @keyframes rise {
   from { transform: translateY(0); opacity: .9; }
   to { transform: translate(10px, -70px); opacity: 0; }
 }
-.fx-banner { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: 3; font-size: 18px; color: var(--bg); padding: 6px 14px; white-space: nowrap; pointer-events: none; }
+.fx-banner { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: var(--z-banner); font-size: 18px; color: var(--bg); padding: 6px 14px; white-space: nowrap; pointer-events: none; }
 .fx-banner.danger { background: var(--danger); box-shadow: 4px 4px 0 #7f1d1d; animation: blink .5s steps(1) infinite; }
 .fx-banner.cool { background: var(--lan); font-size: 16px; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -205,7 +212,7 @@ p { margin: 0; }
 /* ---------- Robotarmen (F14) ---------- */
 .konami { font-family: var(--font-pixel); font-size: 11px; background: none; border: none; color: #4b5668; cursor: pointer; min-height: 44px; padding: 0 4px; }
 .konami:hover { color: var(--muted); }
-.map-wrap .robot-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; shape-rendering: crispEdges; }
+.map-wrap .robot-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: var(--z-fx); pointer-events: none; shape-rendering: crispEdges; }
 .robot-hello { font-size: 13px; fill: var(--warn); }
 .robot-shoulder, .robot-elbow { transform-box: view-box; animation-duration: 6s; animation-fill-mode: forwards; animation-timing-function: ease-in-out; }
 .robot-shoulder { transform-origin: 560px 320px; animation-name: robot-shoulder; }
@@ -221,10 +228,10 @@ p { margin: 0; }
 @keyframes robot-dropped { 0%, 81% { opacity: 0; transform: translateY(0); } 82% { opacity: 1; transform: translateY(0); } 92% { opacity: 1; transform: translateY(30px); } 93%, 100% { opacity: 0; transform: translateY(30px); } }
 
 /* ---------- Minispelet (F15) ---------- */
-.pkt { position: absolute; z-index: 2; width: 44px; height: 44px; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; cursor: crosshair; }
+.pkt { position: absolute; z-index: var(--z-game); width: 44px; height: 44px; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; cursor: crosshair; }
 .pkt span { display: block; width: 18px; height: 18px; margin: auto; background: var(--danger); box-shadow: 0 0 0 3px #7f1d1d; }
-.game-hud { position: absolute; left: 0; top: 0; z-index: 3; font-size: 13px; color: var(--text); background: var(--bg); border: 2px solid var(--danger); padding: 4px 10px; }
-.game-over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; background: var(--bg); border: 2px solid var(--danger); box-shadow: 6px 6px 0 #7f1d1d; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.game-hud { position: absolute; left: 0; top: 0; z-index: var(--z-banner); font-size: 13px; color: var(--text); background: var(--bg); border: 2px solid var(--danger); padding: 4px 10px; }
+.game-over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: var(--z-modal); background: var(--bg); border: 2px solid var(--danger); box-shadow: 6px 6px 0 #7f1d1d; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .game-over-title { font-size: 22px; color: var(--danger); }
 .game-over-score { font-size: 14px; color: var(--text); }
 .game-over-actions { display: flex; gap: 8px; }
