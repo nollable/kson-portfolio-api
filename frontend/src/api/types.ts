@@ -18,3 +18,41 @@ export interface Project {
   /** HTTPS-URL eller sökväg på samma origin, t.ex. /images/projects/kson-rental.webp */
   imageUrl: string | null
 }
+
+// Speglar HomelabSummaryResponse.java. Instant = ISO-sträng, Double/Integer kan vara null.
+export interface HomelabNode {
+  id: string
+  displayName: string
+  role: string
+  online: boolean
+  cpuPercent: number | null
+  memPercent: number | null
+  diskPercent: number | null
+  tempC: number | null
+  load1: number | null
+  uptime: string | null
+  containersRunning: number | null
+  lastSeen: string | null
+}
+
+export interface HomelabSensor {
+  label: string
+  value: string
+  unit: string
+}
+
+export interface HomelabCluster {
+  nodesReady: number
+  nodesTotal: number
+  podsRunning: number
+  cpuUsagePercent: number
+}
+
+export interface HomelabSummary {
+  status: string
+  fetchedAt: string
+  stale: boolean
+  sensors: HomelabSensor[]
+  cluster: HomelabCluster | null
+  nodes: HomelabNode[]
+}

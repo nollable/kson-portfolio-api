@@ -1,0 +1,18 @@
+# aider för frontenden. Starta aider från mappen frontend/ så används den här filen
+# (den skriver över repots .aider.conf.yml, som kör Maven).
+model: ollama_chat/gemma4:12b
+weak-model: ollama_chat/gemma4:12b
+edit-format: diff
+auto-commits: false
+dirty-commits: false
+auto-test: true
+test-cmd: npm run build --prefix C:/dev/kson-portfolio-api/frontend
+gitignore: false
+check-update: false
+show-model-warnings: false
+analytics-disable: true
+map-tokens: 1024
+max-chat-history-tokens: 6000
+subtree-only: true
+read:
+  - C:/dev/kson-portfolio-api/frontend/docs/AGENTS-frontend.md

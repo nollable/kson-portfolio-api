@@ -1,4 +1,4 @@
-import type { Project } from './types'
+import type { HomelabSummary, Project } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -22,3 +22,5 @@ export const getProjects = () => get<Project[]>('/api/projects')
 
 export const getProject = (slug: string) =>
   get<Project>(`/api/projects/${encodeURIComponent(slug)}`)
+
+export const getHomelabSummary = () => get<HomelabSummary>('/api/homelab/summary')
