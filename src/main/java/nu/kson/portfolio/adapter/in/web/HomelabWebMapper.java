@@ -4,7 +4,6 @@ import nu.kson.portfolio.domain.homelab.HomelabSummary;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 
 public final class HomelabWebMapper {

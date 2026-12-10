@@ -111,4 +111,15 @@ class GlancesMapperTest {
         NodeMetrics m = GlancesMapper.toMetrics(NODE, QUICKLOOK, new GlancesLoad(-1), FS, null, SENSORS, CONTAINERS);
         assertThat(m.load1()).isEqualTo(0.0);
     }
+
+    @Test
+    void nodeWithoutMountPointAndSensorLabelGivesNullDiskAndTemperature() {
+        GlancesProperties.Node node = new GlancesProperties.Node(
+                "rpi-extra", "RPi extra", "", URI.create("http://localhost:61208"), null, null);
+
+        NodeMetrics m = GlancesMapper.toMetrics(node, QUICKLOOK, LOAD, FS, null, SENSORS, CONTAINERS);
+
+        assertThat(m.diskPercent()).isNull();
+        assertThat(m.tempC()).isNull();
+    }
 }
