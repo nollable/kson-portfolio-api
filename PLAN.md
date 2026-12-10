@@ -748,7 +748,7 @@ REVIEW: 23
 
 ---
 
-### [ ] T31: Node domain
+### [x] T31: Node domain
 SPEC: section 3.6 (Domain)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/homelab/NodeMetrics.java`

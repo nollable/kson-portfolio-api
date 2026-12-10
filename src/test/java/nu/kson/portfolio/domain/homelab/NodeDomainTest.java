@@ -1,0 +1,169 @@
+package nu.kson.portfolio.domain.homelab;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.time.Instant;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class NodeDomainTest {
+
+    private static final Instant SEEN = Instant.parse("2026-01-01T10:00:00Z");
+
+    private static NodeMetrics metrics() {
+        return new NodeMetrics(3.5, 40.8, 13.2, 50.0, 0.09, Duration.ofHours(185), 5);
+    }
+
+    @Test
+    void metricsKeepTheirValues() {
+        NodeMetrics m = metrics();
+        assertThat(m.cpuPercent()).isEqualTo(3.5);
+        assertThat(m.memPercent()).isEqualTo(40.8);
+        assertThat(m.diskPercent()).isEqualTo(13.2);
+        assertThat(m.tempC()).isEqualTo(50.0);
+        assertThat(m.load1()).isEqualTo(0.09);
+        assertThat(m.uptime()).isEqualTo(Duration.ofHours(185));
+        assertThat(m.containersRunning()).isEqualTo(5);
+    }
+
+    @Test
+    void metricsAllowNullForOptionalFields() {
+        NodeMetrics m = new NodeMetrics(0, 100, null, null, 0, null, null);
+        assertThat(m.diskPercent()).isNull();
+        assertThat(m.tempC()).isNull();
+        assertThat(m.uptime()).isNull();
+        assertThat(m.containersRunning()).isNull();
+    }
+
+    @Test
+    void metricsRejectCpuAbove100() {
+        assertThatThrownBy(() -> new NodeMetrics(100.1, 40, null, null, 0, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("cpuPercent must be between 0 and 100");
+    }
+
+    @Test
+    void metricsRejectNegativeMem() {
+        assertThatThrownBy(() -> new NodeMetrics(3, -1, null, null, 0, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("memPercent must be between 0 and 100");
+    }
+
+    @Test
+    void metricsRejectNanDisk() {
+        assertThatThrownBy(() -> new NodeMetrics(3, 40, Double.NaN, null, 0, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("diskPercent must be between 0 and 100");
+    }
+
+    @Test
+    void metricsRejectInfiniteTemp() {
+        assertThatThrownBy(() -> new NodeMetrics(3, 40, null, Double.POSITIVE_INFINITY, 0, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("tempC must be a finite number");
+    }
+
+    @Test
+    void metricsRejectNegativeLoad() {
+        assertThatThrownBy(() -> new NodeMetrics(3, 40, null, null, -0.1, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("load1 must be >= 0");
+    }
+
+    @Test
+    void metricsRejectNegativeUptime() {
+        assertThatThrownBy(() -> new NodeMetrics(3, 40, null, null, 0, Duration.ofSeconds(-1), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("uptime cannot be negative");
+    }
+
+    @Test
+    void metricsRejectNegativeContainerCount() {
+        assertThatThrownBy(() -> new NodeMetrics(3, 40, null, null, 0, null, -1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("containersRunning must be >= 0");
+    }
+
+    @Test
+    void onlineNodeHasMetricsAndLastSeen() {
+        NodeStatus node = NodeStatus.online("homelab-pi5", "Homelab Pi5", "Docker host", metrics(), SEEN);
+        assertThat(node.online()).isTrue();
+        assertThat(node.metrics()).isEqualTo(metrics());
+        assertThat(node.lastSeen()).isEqualTo(SEEN);
+    }
+
+    @Test
+    void offlineNodeHasNoMetricsAndNoLastSeen() {
+        NodeStatus node = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "Docker host");
+        assertThat(node.online()).isFalse();
+        assertThat(node.metrics()).isNull();
+        assertThat(node.lastSeen()).isNull();
+    }
+
+    @Test
+    void nodeRejectsBlankId() {
+        assertThatThrownBy(() -> NodeStatus.offline(" ", "Homelab Pi5", "Docker host"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("id cannot be blank");
+    }
+
+    @Test
+    void nodeRejectsBlankDisplayName() {
+        assertThatThrownBy(() -> NodeStatus.offline("homelab-pi5", "", "Docker host"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("displayName cannot be blank");
+    }
+
+    @Test
+    void nullRoleBecomesEmpty() {
+        assertThat(NodeStatus.offline("homelab-pi5", "Homelab Pi5", null).role()).isEqualTo("");
+    }
+
+    @Test
+    void onlineNodeWithoutMetricsIsRejected() {
+        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", true, null, SEEN))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("an online node needs metrics and lastSeen");
+    }
+
+    @Test
+    void onlineNodeWithoutLastSeenIsRejected() {
+        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", true, metrics(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("an online node needs metrics and lastSeen");
+    }
+
+    @Test
+    void offlineNodeKeepsLastKnownMetricsAndLastSeen() {
+        NodeStatus previous = NodeStatus.online("homelab-pi5", "Homelab Pi5", "Docker host", metrics(), SEEN);
+        NodeStatus now = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "Docker host").keepingLastKnown(previous);
+
+        assertThat(now.online()).isFalse();
+        assertThat(now.metrics()).isEqualTo(metrics());
+        assertThat(now.lastSeen()).isEqualTo(SEEN);
+    }
+
+    @Test
+    void onlineNodeIgnoresPrevious() {
+        NodeStatus previous = NodeStatus.online("homelab-pi5", "Homelab Pi5", "", metrics(), SEEN);
+        NodeStatus current = NodeStatus.online("homelab-pi5", "Homelab Pi5", "",
+                new NodeMetrics(1, 1, null, null, 0, null, null), SEEN.plusSeconds(30));
+
+        assertThat(current.keepingLastKnown(previous)).isSameAs(current);
+    }
+
+    @Test
+    void keepingLastKnownWithNullPreviousReturnsThis() {
+        NodeStatus node = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "");
+        assertThat(node.keepingLastKnown(null)).isSameAs(node);
+    }
+
+    @Test
+    void keepingLastKnownIgnoresAnotherNode() {
+        NodeStatus other = NodeStatus.online("ha-pi4", "HA Pi4", "", metrics(), SEEN);
+        NodeStatus node = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "");
+        assertThat(node.keepingLastKnown(other)).isSameAs(node);
+    }
+}
