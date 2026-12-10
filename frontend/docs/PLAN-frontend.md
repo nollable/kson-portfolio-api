@@ -525,7 +525,7 @@ en blå puls går till HA Pi4. Är en maskin offline i API:t blir den grå och d
 **Prompt:**
 
 ```
-1) Create frontend/src/components/map/MapControls.tsx, default export MapControls,
+{1) Create frontend/src/components/map/MapControls.tsx, default export MapControls,
 props interface MapControlsProps { sim: Simulation; onToggle: (id: string) => void }.
 Import simulationTargets and type Simulation from './topology'. const targets = simulationTargets()
 
@@ -543,7 +543,7 @@ Markup, exactly:
 - Change `const [sim] = useState<Simulation>({})` to `const [sim, setSim] = useState<Simulation>({})`
 - Add: const toggle = (id: string) => setSim((s) => ({ ...s, [id]: !s[id] }))
 - Render <MapControls sim={sim} onToggle={toggle} /> inside the map-card section, directly after <NetworkMap map={map} />.
-Keep everything else.
+Keep everything else.}
 ```
 
 **Klart när:** "Dra ur Pi 5" gör Pi 5 grå, stoppar de gröna pulserna och gör kabeln Du → Cloudflare orange.

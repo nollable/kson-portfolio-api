@@ -7,10 +7,12 @@ import type { Simulation } from '../components/map/topology'
 import { useState } from 'react'
 import { deriveMap } from '../components/map/topology'
 import NetworkMap from '../components/map/NetworkMap'
+import MapControls from '../components/map/MapControls'
 
 export default function HomePage() {
   const { data, isPending, error } = useHomelab()
-  const [sim] = useState<Simulation>({})
+  const [sim, setSim] = useState<Simulation>({})
+  const toggle = (id: string) => setSim((s) => ({ ...s, [id]: !s[id] }))
   const map = deriveMap(data, sim)
 
   return (
@@ -20,6 +22,7 @@ export default function HomePage() {
         <section className="map-card" aria-labelledby="karta">
           <h2 id="karta">Så når du den här sidan</h2>
           <NetworkMap map={map} />
+          <MapControls sim={sim} onToggle={toggle} />
         </section>
       </div>
       <ProjectsSection />
