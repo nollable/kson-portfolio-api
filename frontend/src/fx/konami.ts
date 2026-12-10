@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 const SEQUENCE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
 const EVENT = 'kson:konami'
 
-/** Hur länge robotarmen syns. Animationen i index.css är 5 s. */
-export const ROBOT_MS = 5300
+/** Hur länge robotarmen syns. Animationen i index.css är 6 s. */
+export const ROBOT_MS = 6300
 
 /** Anropas av knappen i footern. Footern och kartan ligger i olika komponenter, därför ett window-event. */
 export function triggerKonami(): void {
-  window.dispatchEvent(new Event(EVENT))
+  // Knappen sitter i footern men roboten syns vid kartan högst upp: scrolla dit först.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById('karta')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  window.setTimeout(() => window.dispatchEvent(new Event(EVENT)), reduce ? 0 : 600)
 }
 
 /** Kör onTrigger när någon skriver ↑↑↓↓←→←→BA på tangentbordet eller klickar på knappen i footern. */

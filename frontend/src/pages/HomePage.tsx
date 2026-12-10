@@ -9,6 +9,8 @@ import { deriveMap } from '../components/map/topology'
 import NetworkMap from '../components/map/NetworkMap'
 import MapControls from '../components/map/MapControls'
 import OverclockFx from '../components/fx/OverclockFx'
+import RobotArm from '../components/fx/RobotArm'
+import { useKonami, useTimedFlag, ROBOT_MS } from '../fx/konami'
 import { useOverclock, applyOverclock } from '../fx/overclock'
 
 export default function HomePage() {
@@ -18,6 +20,8 @@ export default function HomePage() {
   const oc = useOverclock()
   const summary = applyOverclock(data, oc.phase)
   const map = deriveMap(summary, sim)
+  const [robot, showRobot] = useTimedFlag(ROBOT_MS)
+  useKonami(showRobot)
 
   return (
     <div className="container">
@@ -27,6 +31,7 @@ export default function HomePage() {
           <h2 id="karta">Så når du den här sidan</h2>
           <NetworkMap map={map}>
             <OverclockFx phase={oc.phase} />
+            {robot && <RobotArm />}
           </NetworkMap>
           <MapControls 
             sim={sim} 

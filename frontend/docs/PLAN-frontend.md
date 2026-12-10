@@ -858,8 +858,43 @@ Keep the Routes and everything else.
 
 Markup, exactly:
 <svg className="robot-layer" viewBox="0 0 1100 360" aria-hidden="true">
-  <rect className="robot-pkt-cable" x={492} y={172} width={16} height={16} fill="#4ade80" />
-  <rect className="robot-pkt-dropped" x={608} y={140} width={16} height={16} fill="#4ade80" />
+  <g transform="translate(500 180)">
+    <g className="robot-virus-cable">
+      <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
+      <rect x={-1} y={-10} width={2} height={4} fill="#b91c1c" />
+      <rect x={-1} y={6} width={2} height={4} fill="#b91c1c" />
+      <rect x={-10} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={6} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={-9} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={-9} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={-4} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={2} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={-3} y={2} width={6} height={2} fill="#0b0f17" />
+    </g>
+  </g>
+  <g transform="translate(700 210)">
+    <g className="robot-virus-dropped">
+      <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
+      <rect x={-1} y={-10} width={2} height={4} fill="#b91c1c" />
+      <rect x={-1} y={6} width={2} height={4} fill="#b91c1c" />
+      <rect x={-10} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={6} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={-9} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={-9} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={-4} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={2} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={-3} y={2} width={6} height={2} fill="#0b0f17" />
+    </g>
+  </g>
+  <rect x={682} y={224} width={36} height={6} fill="#9aa4b2" />
+  <rect x={686} y={230} width={28} height={34} fill="#6b7585" />
+  <rect x={692} y={236} width={3} height={22} fill="#4b5563" />
+  <rect x={699} y={236} width={3} height={22} fill="#4b5563" />
+  <rect x={706} y={236} width={3} height={22} fill="#4b5563" />
   <rect x={536} y={328} width={48} height={24} fill="#f6a04d" />
   <rect x={528} y={348} width={64} height={8} fill="#6b7585" />
   <rect x={544} y={334} width={8} height={8} fill="#0b0f17" />
@@ -870,7 +905,22 @@ Markup, exactly:
       <rect x={550} y={214} width={20} height={14} fill="#3b4a60" />
       <rect x={548} y={122} width={6} height={14} fill="#9aa4b2" />
       <rect x={566} y={122} width={6} height={14} fill="#9aa4b2" />
-      <rect className="robot-pkt-held" x={552} y={114} width={16} height={16} fill="#4ade80" />
+      <g transform="translate(560 122)">
+        <g className="robot-virus-held">
+          <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
+          <rect x={-1} y={-10} width={2} height={4} fill="#b91c1c" />
+          <rect x={-1} y={6} width={2} height={4} fill="#b91c1c" />
+          <rect x={-10} y={-1} width={4} height={2} fill="#b91c1c" />
+          <rect x={6} y={-1} width={4} height={2} fill="#b91c1c" />
+          <rect x={-9} y={-9} width={3} height={3} fill="#b91c1c" />
+          <rect x={6} y={-9} width={3} height={3} fill="#b91c1c" />
+          <rect x={-9} y={6} width={3} height={3} fill="#b91c1c" />
+          <rect x={6} y={6} width={3} height={3} fill="#b91c1c" />
+          <rect x={-4} y={-3} width={2} height={2} fill="#0b0f17" />
+          <rect x={2} y={-3} width={2} height={2} fill="#0b0f17" />
+          <rect x={-3} y={2} width={6} height={2} fill="#0b0f17" />
+        </g>
+      </g>
     </g>
   </g>
   <rect x={550} y={312} width={20} height={16} fill="#3b4a60" />
@@ -918,8 +968,8 @@ Keep everything else.
 ````
 
 **Klart när:** klick på `↑↑↓↓←→←→BA`, eller samma sekvens på tangentbordet (piltangenterna, sedan B och A), får en orange
-industrirobot att dyka upp mellan Cloudflare och routern. Den plockar ett grönt paket från kabeln, lägger det på routern
-och försvinner efter ungefär 5 s. Står armen snett: säg till Claude, vinklarna ligger i `index.css`.
+industrirobot att dyka upp mellan Cloudflare och routern. Ett rött virus åker in längs kabeln från Du, armen
+griper det och slänger det i papperskorgen bredvid routern. Allt försvinner efter ungefär 6 s. Står armen snett: säg till Claude, vinklarna ligger i `index.css`.
 **Commit:** `Frontend: robotarmen på Konami-koden`
 
 ---
