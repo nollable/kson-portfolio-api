@@ -564,7 +564,7 @@ HA Pi4:s blå puls fortsätter. "Dra ur Router" släcker allt bakom routern. Hom
 **Prompt:**
 
 ```
-Edit frontend/src/components/map/NetworkMap.tsx. Keep everything that exists.
+{Edit frontend/src/components/map/NetworkMap.tsx. Keep everything that exists.
 
 - Add state: const [tipId, setTipId] = useState<string | null>(null)
 - Add: const tip = tipId ? tooltipFor(tipId, map) : null
@@ -594,6 +594,7 @@ Edit frontend/src/components/map/NetworkMap.tsx. Keep everything that exists.
     ))}
   </div>
 )}
+}
 ```
 
 **Klart när:** hover eller Tab till en maskin visar en pixelruta med status och siffror. Pi-rutorna hamnar till vänster

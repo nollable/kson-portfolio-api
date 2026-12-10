@@ -1,6 +1,7 @@
 import type { MapState } from './topology'
 import { Sprite } from './sprites'
-import { MAP_WIDTH, MAP_HEIGHT, PATHS, POS, statusClass } from './topology'
+import { MAP_WIDTH, MAP_HEIGHT, PATHS, POS, statusClass, hotspots, tooltipFor, tooltipPosition } from './topology'
+import { useState } from 'react'
 
 interface NetworkMapProps {
   map: MapState
@@ -8,6 +9,8 @@ interface NetworkMapProps {
 
 export default function NetworkMap({ map }: NetworkMapProps) {
   const routerText = map.routerStatus === 'unknown' ? '...' : map.routerStatus.toUpperCase()
+  const [tipId, setTipId] = useState<string | null>(null)
+  const tip = tipId ? tooltipFor(tipId, map) : null
 
   return (
     <div className="map-wrap">
@@ -24,7 +27,7 @@ export default function NetworkMap({ map }: NetworkMapProps) {
         ))}
         <text className="tun" x={186} y={160}>INTERNET</text>
         <text className="tun" x={440} y={160}>CF TUNNEL</text>
-        <text className="tun lan" x={782} y={258}>LAN  PRIVAT</text>
+        <text className="tun lan" x={782} y={258}>LAN · PRIVAT</text>
 
         <Sprite kind="laptop" cx={POS.you.x} cy={POS.you.y} />
         <text className="lbl" x={POS.you.x} y={232} textAnchor="middle">Du</text>
@@ -46,6 +49,29 @@ export default function NetworkMap({ map }: NetworkMapProps) {
           </g>
         ))}
       </svg>
+      {hotspots().map((h) => (
+        <button
+          key={h.id}
+          type="button"
+          className="hot"
+          style={{ left: h.left, top: h.top }}
+          aria-label={`Visa status för ${h.label}`}
+          onClick={() => setTipId(tipId === h.id ? null : h.id)}
+          onMouseEnter={() => setTipId(h.id)}
+          onMouseLeave={() => setTipId(null)}
+          onFocus={() => setTipId(h.id)}
+          onBlur={() => setTipId(null)}
+        />
+      ))}
+      {tip && tipId && (
+        <div className="tip" style={tooltipPosition(tipId)}>
+          <div className="tip-name">{tip.name}</div>
+          <div className={statusClass(tip.status)}>{tip.statusText}</div>
+          {tip.rows.map((r) => (
+            <div key={r.key} className="tip-row"><span>{r.key}</span><span>{r.value}</span></div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
