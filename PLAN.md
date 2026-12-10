@@ -891,7 +891,7 @@ SPEC: section 3.6 (Application) and 3.8
 
 ---
 
-### [ ] T36: Nodes in the homelab response
+### [x] T36: Nodes in the homelab response
 SPEC: section 4 (HomelabSummaryResponse)
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabSummaryResponse.java`
