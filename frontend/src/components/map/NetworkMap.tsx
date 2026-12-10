@@ -13,13 +13,15 @@ export default function NetworkMap({ map }: NetworkMapProps) {
   const tip = tipId ? tooltipFor(tipId, map) : null
 
   return (
+    <div className="map-scroll">
     <div className="map-wrap">
       <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label="Nätverkskarta: besökare, Cloudflare, router och homelabbens maskiner med status">
         <path className={map.internet.cableClass} d={PATHS.internet} />
         <path className={map.tunnel.cableClass} d={PATHS.tunnel} />
         {map.machines.map((m) => (
-          <path key={`cable-${m.machine.id}`} className={m.link.cableClass} d={PATHS.machine(m.machine.y)} />
+          <path key={`cable-${m.machine.id}`} className={m.link.cableClass} d={PATHS.branch(m.machine.y)} />
         ))}
+        <path className={map.trunkClass} d={PATHS.trunk} />
         <path className={map.internet.pulseClass} style={map.internet.pulseStyle} d={PATHS.internet} />
         <path className={map.tunnel.pulseClass} style={map.tunnel.pulseStyle} d={PATHS.tunnel} />
         {map.machines.map((m) => (
@@ -72,6 +74,7 @@ export default function NetworkMap({ map }: NetworkMapProps) {
           ))}
         </div>
       )}
+    </div>
     </div>
   )
 }

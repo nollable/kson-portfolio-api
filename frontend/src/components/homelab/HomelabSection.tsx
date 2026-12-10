@@ -16,29 +16,23 @@ export default function HomelabSection({
   error,
   sim,
 }: HomelabSectionProps) {
-  const note = summary?.stale ? 'Visar senast kända värden' : 'Uppdateras var 30:e sekund'
+  const note = summary?.stale || (summary && error) ? 'Visar senast kända värden' : 'Uppdateras var 30:e sekund'
   
   let content
-  if (isPending) {
-    content = <p className="muted">Hämtar status från maskinerna...</p>
-  } else if (error || !summary) {
-    content = <p className="error">Kunde inte nå homelabben just nu.</p>
-  } else {
+  // Behåll senast kända data om en enstaka uppdatering misslyckas.
+  if (summary) {
     content = (
       <div className="grid-cards">
         {summary.nodes.map((node) => {
           const s = cardStatus(node, sim)
-          return (
-            <MachineCard 
-              key={node.id} 
-              node={node} 
-              status={s.status} 
-              statusText={s.statusText} 
-            />
-          )
+          return <MachineCard key={node.id} node={node} status={s.status} statusText={s.statusText} />
         })}
       </div>
     )
+  } else if (isPending) {
+    content = <p className="muted">Hämtar status från maskinerna...</p>
+  } else {
+    content = <p className="error">Kunde inte nå homelabben just nu.</p>
   }
 
   return (

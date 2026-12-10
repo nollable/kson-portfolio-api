@@ -116,7 +116,10 @@ p { margin: 0; }
 /* ---------- Nätverkskartan ---------- */
 .map-card { background: var(--surface-2); border: 1px solid #1c2433; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .map-card h2 { font-family: var(--font-pixel); font-size: 16px; font-weight: 400; }
-.map-wrap { position: relative; }
+.map-scroll { overflow: visible; }
+@media (max-width: 760px) { .map-scroll { overflow-x: auto; } }
+/* Under 720 px blir texten i kartan för liten, så kartan scrollar i sidled i stället. */
+.map-wrap { position: relative; min-width: 720px; }
 .map-wrap svg { width: 100%; height: auto; display: block; }
 .map-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .map-controls .label { font-size: 13px; color: var(--muted); margin-right: 4px; }
