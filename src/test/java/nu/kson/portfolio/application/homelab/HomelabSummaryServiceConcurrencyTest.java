@@ -7,6 +7,7 @@ import nu.kson.portfolio.domain.homelab.ClusterStatus;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
 import nu.kson.portfolio.domain.homelab.SensorReading;
+import nu.kson.portfolio.support.FakeNodeReader;
 import nu.kson.portfolio.support.MutableClock;
 import nu.kson.portfolio.support.RecordingLogger;
 import org.junit.jupiter.api.AfterEach;
@@ -50,7 +51,7 @@ class HomelabSummaryServiceConcurrencyTest {
             awaitQuietly(release, 10);
             return READINGS;
         };
-        service = new HomelabSummaryService(hangingSensors, () -> CLUSTER, clock, TTL, Duration.ofMillis(200), log);
+        service = new HomelabSummaryService(hangingSensors, () -> CLUSTER, new FakeNodeReader(), clock, TTL, Duration.ofMillis(200), log);
 
         HomelabSummary result = assertTimeoutPreemptively(Duration.ofSeconds(2), service::getSummary);
 
@@ -73,7 +74,7 @@ class HomelabSummaryServiceConcurrencyTest {
             meet(bothStarted);
             return CLUSTER;
         };
-        service = new HomelabSummaryService(sensors, cluster, clock, TTL, Duration.ofSeconds(3), log);
+        service = new HomelabSummaryService(sensors, cluster, new FakeNodeReader(), clock, TTL, Duration.ofSeconds(3), log);
 
         HomelabSummary result = service.getSummary();
 
@@ -91,7 +92,7 @@ class HomelabSummaryServiceConcurrencyTest {
             }
             return READINGS;
         };
-        service = new HomelabSummaryService(sensors, () -> CLUSTER, clock, TTL, Duration.ofSeconds(5), log);
+        service = new HomelabSummaryService(sensors, () -> CLUSTER, new FakeNodeReader(), clock, TTL, Duration.ofSeconds(5), log);
         HomelabSummary first = service.getSummary();
 
         clock.advance(TTL.plusSeconds(1));

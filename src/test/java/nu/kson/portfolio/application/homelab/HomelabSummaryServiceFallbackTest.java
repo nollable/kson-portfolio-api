@@ -4,6 +4,7 @@ import nu.kson.portfolio.application.homelab.port.out.SourceUnavailableException
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
 import nu.kson.portfolio.support.FakeClusterReader;
+import nu.kson.portfolio.support.FakeNodeReader;
 import nu.kson.portfolio.support.FakeSensorReader;
 import nu.kson.portfolio.support.MutableClock;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,7 @@ class HomelabSummaryServiceFallbackTest {
 
     private FakeSensorReader sensors;
     private FakeClusterReader cluster;
+    private FakeNodeReader nodes;
     private MutableClock clock;
     private HomelabSummaryService service;
 
@@ -27,8 +29,9 @@ class HomelabSummaryServiceFallbackTest {
     void setUp() {
         sensors = new FakeSensorReader();
         cluster = new FakeClusterReader();
+        nodes = new FakeNodeReader();
         clock = new MutableClock(START);
-        service = new HomelabSummaryService(sensors, cluster, clock, Duration.ofSeconds(30));
+        service = new HomelabSummaryService(sensors, cluster, nodes, clock, Duration.ofSeconds(30));
     }
 
     @Test
@@ -39,9 +42,10 @@ class HomelabSummaryServiceFallbackTest {
         // Advance time by 31 seconds
         clock.advance(Duration.ofSeconds(31));
         
-        // Set both failures
+        // Set all failures
         sensors.failure = new SourceUnavailableException("down", null);
         cluster.failure = new SourceUnavailableException("down", null);
+        nodes.failure = new SourceUnavailableException("down", null);
         
         // Call again - should return stale version
         HomelabSummary result = service.getSummary();
@@ -51,6 +55,7 @@ class HomelabSummaryServiceFallbackTest {
         assertThat(result.fetchedAt()).isEqualTo(START);
         assertThat(result.sensors()).containsExactlyElementsOf(first.sensors());
         assertThat(result.cluster()).isEqualTo(first.cluster());
+        assertThat(result.nodes()).containsExactlyElementsOf(first.nodes());
     }
 
     @Test
@@ -61,9 +66,10 @@ class HomelabSummaryServiceFallbackTest {
         // Advance time by 31 seconds
         clock.advance(Duration.ofSeconds(31));
         
-        // Set both failures
+        // Set all failures
         sensors.failure = new SourceUnavailableException("down", null);
         cluster.failure = new SourceUnavailableException("down", null);
+        nodes.failure = new SourceUnavailableException("down", null);
         
         // Call again - should return stale version
         HomelabSummary result = service.getSummary();
@@ -86,9 +92,10 @@ class HomelabSummaryServiceFallbackTest {
         // Advance time by 31 seconds
         clock.advance(Duration.ofSeconds(31));
         
-        // Set both failures
+        // Set all failures
         sensors.failure = new SourceUnavailableException("down", null);
         cluster.failure = new SourceUnavailableException("down", null);
+        nodes.failure = new SourceUnavailableException("down", null);
         
         // Call again - should return stale version
         HomelabSummary result = service.getSummary();
@@ -96,6 +103,7 @@ class HomelabSummaryServiceFallbackTest {
         // Clear failures (sources recovered)
         sensors.failure = null;
         cluster.failure = null;
+        nodes.failure = null;
         
         // Advance time by 31 seconds to force a new read
         clock.advance(Duration.ofSeconds(31));
@@ -119,8 +127,9 @@ class HomelabSummaryServiceFallbackTest {
         // Advance time by 31 seconds
         clock.advance(Duration.ofSeconds(31));
         
-        // Set sensors failure too (both fail now)
+        // Set sensors and nodes failure too (all fail now)
         sensors.failure = new SourceUnavailableException("down", null);
+        nodes.failure = new SourceUnavailableException("down", null);
         
         // Call again - should return stale version with same sensors as before
         HomelabSummary result = service.getSummary();

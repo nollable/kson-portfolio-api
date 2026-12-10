@@ -2,6 +2,7 @@ package nu.kson.portfolio.config;
 
 import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
+import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.SensorReader;
 import nu.kson.portfolio.application.project.ProjectService;
 import nu.kson.portfolio.application.project.port.out.ProjectRepository;
@@ -26,7 +27,7 @@ public class ApplicationConfig {
 
     @Bean
     public HomelabSummaryService homelabSummaryService(SensorReader sensors, ClusterStatusReader cluster,
-                                                       Clock clock, HomelabProperties properties) {
-        return new HomelabSummaryService(sensors, cluster, clock, properties.cacheTtl(), properties.fetchTimeout());
+                                                       NodeStatusReader nodes, Clock clock, HomelabProperties properties) {
+        return new HomelabSummaryService(sensors, cluster, nodes, clock, properties.cacheTtl(), properties.fetchTimeout());
     }
 }

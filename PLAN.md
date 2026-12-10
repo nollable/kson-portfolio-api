@@ -832,7 +832,7 @@ SPEC: section 3.7
 
 ---
 
-### [ ] T35: Three sources in HomelabSummaryService
+### [x] T35: Three sources in HomelabSummaryService
 SPEC: section 3.6 (Application) and 3.8
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`

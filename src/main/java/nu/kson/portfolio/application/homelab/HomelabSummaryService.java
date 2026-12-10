@@ -2,11 +2,13 @@ package nu.kson.portfolio.application.homelab;
 
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
+import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.SensorReader;
 import nu.kson.portfolio.application.homelab.port.out.SourceUnavailableException;
 import nu.kson.portfolio.domain.homelab.ClusterStatus;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.SensorReading;
 
 import java.lang.System.Logger.Level;
@@ -14,7 +16,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -22,12 +26,14 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
- * Builds the homelab summary from Home Assistant and Prometheus, with a short cache.
+ * Builds the homelab summary from Home Assistant, Prometheus and Glances, with a short cache.
  *
  * <ul>
- *   <li>Both sources are read in parallel on virtual threads, with one shared time limit.
+ *   <li>All sources are read in parallel on virtual threads, with one shared time limit.
  *       A source that is too slow counts as failed.</li>
  *   <li>Only one thread refreshes at a time. While it does, other callers get the previous
  *       summary instead of waiting. Only the very first callers, when there is nothing cached
@@ -49,6 +55,7 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
 
     private final SensorReader sensorReader;
     private final ClusterStatusReader clusterReader;
+    private final NodeStatusReader nodeReader;
     private final Clock clock;
     private final Duration cacheTtl;
     private final Duration fetchTimeout;
@@ -61,20 +68,21 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
     private HomelabSummary lastSuccessful; // guarded by refreshLock
 
     public HomelabSummaryService(SensorReader sensorReader, ClusterStatusReader clusterReader,
-                                 Clock clock, Duration cacheTtl) {
-        this(sensorReader, clusterReader, clock, cacheTtl, DEFAULT_FETCH_TIMEOUT);
+                                 NodeStatusReader nodeReader, Clock clock, Duration cacheTtl) {
+        this(sensorReader, clusterReader, nodeReader, clock, cacheTtl, DEFAULT_FETCH_TIMEOUT);
     }
 
     public HomelabSummaryService(SensorReader sensorReader, ClusterStatusReader clusterReader,
-                                 Clock clock, Duration cacheTtl, Duration fetchTimeout) {
-        this(sensorReader, clusterReader, clock, cacheTtl, fetchTimeout,
+                                 NodeStatusReader nodeReader, Clock clock, Duration cacheTtl, Duration fetchTimeout) {
+        this(sensorReader, clusterReader, nodeReader, clock, cacheTtl, fetchTimeout,
                 System.getLogger(HomelabSummaryService.class.getName()));
     }
 
     HomelabSummaryService(SensorReader sensorReader, ClusterStatusReader clusterReader,
-                          Clock clock, Duration cacheTtl, Duration fetchTimeout, System.Logger log) {
+                          NodeStatusReader nodeReader, Clock clock, Duration cacheTtl, Duration fetchTimeout, System.Logger log) {
         this.sensorReader = sensorReader;
         this.clusterReader = clusterReader;
+        this.nodeReader = nodeReader;
         this.clock = clock;
         this.cacheTtl = cacheTtl;
         this.fetchTimeout = fetchTimeout;
@@ -119,25 +127,55 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
 
     private HomelabSummary fetch(Instant now) {
         long deadline = System.nanoTime() + fetchTimeout.toNanos();
-        Future<List<SensorReading>> sensorsFuture = executor.submit(sensorReader::readSensors);
-        Future<ClusterStatus> clusterFuture = executor.submit(clusterReader::readClusterStatus);
+        Future<List<SensorReading>> sensorsFuture = submitIf(sensorReader.enabled(), sensorReader::readSensors);
+        Future<ClusterStatus> clusterFuture = submitIf(clusterReader.enabled(), clusterReader::readClusterStatus);
+        Future<List<NodeStatus>> nodesFuture = submitIf(nodeReader.enabled(), nodeReader::readNodes);
 
         Optional<List<SensorReading>> sensors = await(sensorsFuture, deadline, "Home Assistant");
         Optional<ClusterStatus> cluster = await(clusterFuture, deadline, "Prometheus");
+        List<NodeStatus> nodes = await(nodesFuture, deadline, "Glances").map(this::keepLastKnown).orElse(List.of());
+        boolean nodesOk = nodes.stream().anyMatch(NodeStatus::online);
 
-        if (sensors.isEmpty() && cluster.isEmpty()) {
+        int enabled = count(sensorReader.enabled(), clusterReader.enabled(), nodeReader.enabled());
+        int succeeded = count(sensors.isPresent(), cluster.isPresent(), nodesOk);
+        if (succeeded == 0) {
             return lastSuccessful != null ? lastSuccessful.asStale() : HomelabSummary.offline(now);
         }
-        HomelabStatus status = sensors.isPresent() && cluster.isPresent()
+        boolean allNodesOnline = nodes.stream().allMatch(NodeStatus::online);
+        HomelabStatus status = succeeded == enabled && allNodesOnline
                 ? HomelabStatus.ONLINE
                 : HomelabStatus.DEGRADED;
-        HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), List.of(), now, false);
+        HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), nodes, now, false);
         lastSuccessful = result;
         return result;
     }
 
+    private <T> Future<T> submitIf(boolean enabled, Callable<T> read) {
+        return enabled ? executor.submit(read) : null;
+    }
+
+    private static int count(boolean... values) {
+        int count = 0;
+        for (boolean value : values) {
+            if (value) count++;
+        }
+        return count;
+    }
+
+    private List<NodeStatus> keepLastKnown(List<NodeStatus> nodes) {
+        if (lastSuccessful == null) {
+            return nodes;
+        }
+        Map<String, NodeStatus> previous = lastSuccessful.nodes().stream()
+                .collect(Collectors.toMap(NodeStatus::id, Function.identity(), (first, second) -> first));
+        return nodes.stream().map(node -> node.keepingLastKnown(previous.get(node.id()))).toList();
+    }
+
     /** Waits until the shared deadline. Empty means the source failed; the reason is logged. */
     private <T> Optional<T> await(Future<T> future, long deadlineNanos, String source) {
+        if (future == null) {
+            return Optional.empty(); // a disabled source
+        }
         try {
             long remaining = Math.max(0, deadlineNanos - System.nanoTime());
             return Optional.ofNullable(future.get(remaining, TimeUnit.NANOSECONDS));
