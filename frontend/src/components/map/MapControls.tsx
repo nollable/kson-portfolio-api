@@ -3,9 +3,12 @@ import { simulationTargets, type Simulation } from './topology'
 interface MapControlsProps {
   sim: Simulation
   onToggle: (id: string) => void
+  overclocking: boolean
+  overclockDisabled: boolean
+  onOverclock: () => void
 }
 
-export default function MapControls({ sim, onToggle }: MapControlsProps) {
+export default function MapControls({ sim, onToggle, overclocking, overclockDisabled, onOverclock }: MapControlsProps) {
   const targets = simulationTargets()
 
   return (
@@ -16,6 +19,9 @@ export default function MapControls({ sim, onToggle }: MapControlsProps) {
           {sim[t.id] ? 'Koppla in ' : 'Dra ur '}{t.label}
         </button>
       ))}
+      <button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={onOverclock}>
+        Överklocka Pi 5
+      </button>
     </div>
   )
 }

@@ -2,12 +2,14 @@ import type { MapState } from './topology'
 import { Sprite } from './sprites'
 import { MAP_WIDTH, MAP_HEIGHT, PATHS, POS, statusClass, hotspots, tooltipFor, tooltipPosition } from './topology'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 interface NetworkMapProps {
   map: MapState
+  children?: ReactNode
 }
 
-export default function NetworkMap({ map }: NetworkMapProps) {
+export default function NetworkMap({ map, children }: NetworkMapProps) {
   const routerText = map.routerStatus === 'unknown' ? '...' : map.routerStatus.toUpperCase()
   const [tipId, setTipId] = useState<string | null>(null)
   const tip = tipId ? tooltipFor(tipId, map) : null
@@ -74,6 +76,7 @@ export default function NetworkMap({ map }: NetworkMapProps) {
           ))}
         </div>
       )}
+      {children}
     </div>
     </div>
   )

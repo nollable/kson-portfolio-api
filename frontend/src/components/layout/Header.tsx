@@ -1,6 +1,10 @@
 import { Link } from 'react-router'
 
-export default function Header() {
+interface HeaderProps {
+  onTerminal: () => void
+}
+
+export default function Header({ onTerminal }: HeaderProps) {
   return (
     <header className="site-header">
       <nav className="container">
@@ -10,6 +14,7 @@ export default function Header() {
           <a href="/#homelab">Homelab</a>
           <a href="/#om">Om mig</a>
           <a href="/#kontakt">Kontakt</a>
+          <button type="button" className="term-btn" onClick={onTerminal}>&gt;_ Terminal</button>
         </div>
       </nav>
     </header>

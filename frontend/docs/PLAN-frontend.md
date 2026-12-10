@@ -880,8 +880,9 @@ Markup, exactly:
 2) Edit frontend/src/components/layout/Footer.tsx:
 - Add: import { triggerKonami } from '../../fx/konami'
 - Add exactly this button as the LAST child inside <div className="container">:
-<button type="button" className="konami" onClick={triggerKonami} aria-label="Konami-kod: robotarmen">↑↑↓↓←→←→BA</button>
-Keep everything else.
+<button type="button" className="konami" onClick={triggerKonami} aria-label="Konami-kod: robotarmen">{'\u2191\u2191\u2193\u2193\u2190\u2192\u2190\u2192BA'}</button>
+
+Copy the button text exactly as written, with the \u escapes. Do not replace them with other characters. Keep everything else.
 }
 ````
 
