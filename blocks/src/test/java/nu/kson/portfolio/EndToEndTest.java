@@ -15,9 +15,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// The Glances node list replaces the real nodes in application.yaml, so the test never calls the homelab.
 @SpringBootTest(properties = {
         "homelab.home-assistant.base-url=http://localhost:1",
-        "homelab.prometheus.base-url=http://localhost:1"})
+        "homelab.prometheus.base-url=http://localhost:1",
+        "homelab.glances.nodes[0].id=test-node",
+        "homelab.glances.nodes[0].display-name=Test node",
+        "homelab.glances.nodes[0].base-url=http://localhost:1"})
 @Import(TestcontainersConfiguration.class)
 class EndToEndTest {
 
@@ -56,14 +60,42 @@ class EndToEndTest {
                 .andExpect(jsonPath("$.title").value("E2E"));
     }
 
+    /** BODY with a new title and the version the client read. */
+    private static String putBody(String title, long version) {
+        return BODY.replace("\"E2E\"", "\"" + title + "\"")
+                .replace("\"sortOrder\":0}", "\"sortOrder\":0,\"version\":" + version + "}");
+    }
+
     @Test
     void updatedTitleIsVisible() throws Exception {
         createProject();
         mockMvc.perform(put("/api/admin/projects/e2e-project").contentType(MediaType.APPLICATION_JSON)
-                        .content(BODY.replace("\"E2E\"", "\"Updated\"")))
+                        .content(putBody("Updated", 0)))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/projects/e2e-project"))
                 .andExpect(jsonPath("$.title").value("Updated"));
+    }
+
+    @Test
+    void secondUpdateFromTheSameVersionGets409() throws Exception {
+        createProject();
+        mockMvc.perform(get("/api/admin/projects/e2e-project"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(0));
+
+        mockMvc.perform(put("/api/admin/projects/e2e-project").contentType(MediaType.APPLICATION_JSON)
+                        .content(putBody("First tab", 0)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1));
+
+        mockMvc.perform(put("/api/admin/projects/e2e-project").contentType(MediaType.APPLICATION_JSON)
+                        .content(putBody("Second tab", 0)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Version conflict"))
+                .andExpect(jsonPath("$.currentVersion").value(1));
+
+        mockMvc.perform(get("/api/projects/e2e-project"))
+                .andExpect(jsonPath("$.title").value("First tab"));
     }
 
     @Test
@@ -91,4 +123,5 @@ class EndToEndTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OFFLINE"));
     }
+
 }

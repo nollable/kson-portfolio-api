@@ -745,3 +745,194 @@ REVIEW: 23
 **Behaviours:**
 - `ProjectJpaRepository`: remove `@Repository` and its import. Spring Data finds the interface without it.
 - `ProjectEntityMapper`: add `private ProjectEntityMapper() {}` as the first member. Change nothing else.
+
+---
+
+### [ ] T31: Node domain
+SPEC: section 3.6 (Domain)
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeMetrics.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeStatus.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/domain/homelab/NodeDomainTest.java`
+
+**Behaviours:**
+- Both files are skeletons. Replace every `TODO(loop)` following the comments in the skeleton. Keep the record components, method names and signatures.
+- Use exactly the exception messages written in the skeleton comments. The given test checks them.
+
+---
+
+### [ ] T32: Nodes in HomelabSummary
+SPEC: section 3.6 (Domain)
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/HomelabSummaryService.java`
+- `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabControllerTest.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/domain/homelab/HomelabDomainTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeStatus.java`
+
+**Behaviours:**
+- `HomelabSummary`: the components become `(HomelabStatus status, List<SensorReading> sensors, ClusterStatus cluster, List<NodeStatus> nodes, Instant fetchedAt, boolean stale)`. In the compact constructor add `nodes = nodes == null ? List.of() : List.copyOf(nodes);` after the sensors line.
+- `HomelabSummary.offline(now)`: `new HomelabSummary(HomelabStatus.OFFLINE, List.of(), null, List.of(), now, false)`.
+- `HomelabSummary.asStale()`: pass `this.nodes` after `this.cluster`.
+- `HomelabSummaryService.fetch`: change `new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), now, false)` to `new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), List.of(), now, false)`. Change nothing else in that file.
+- `HomelabControllerTest.online()`: change `new ClusterStatus(2, 2, 17, 23.4), NOW, false);` to `new ClusterStatus(2, 2, 17, 23.4), List.of(), NOW, false);`. Change nothing else in that file.
+
+---
+
+### [ ] T33: Glances responses, uptime parser and mapper
+SPEC: section 3.7
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesProperties.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesQuicklook.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesLoad.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesFs.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesSensor.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesContainer.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesUptimeParser.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesMapper.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/glances/GlancesUptimeParserTest.java`
+- `src/test/java/nu/kson/portfolio/adapter/out/glances/GlancesMapperTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeMetrics.java`
+
+**Behaviours:**
+- `GlancesProperties` and the five response records are complete. Do not change them.
+- `GlancesUptimeParser.parse` and every method in `GlancesMapper`: replace each `TODO(loop)` following the comment above it. Keep the `UPTIME` pattern as it is.
+
+---
+
+### [ ] T34: Glances node reader
+SPEC: section 3.7
+**Files:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/NodeStatusReader.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesNodeReader.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/glances/GlancesNodeReaderTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesMapper.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesProperties.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SourceUnavailableException.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeStatus.java`
+
+**Behaviours:**
+- `NodeStatusReader` is complete. Do not change it.
+- `GlancesNodeReader`: the constructor is complete. Replace the `TODO(loop)` in `enabled`, `readNodes`, `readNode` and `readOptional` following the comments.
+- A node that does not answer must be returned offline. `readNodes` never throws because a node is down.
+
+---
+
+### [ ] T35: Three sources in HomelabSummaryService
+SPEC: section 3.6 (Application) and 3.8
+**Files:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/SensorReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/ClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/application/homelab/HomelabSummaryService.java`
+- `src/main/java/nu/kson/portfolio/config/ApplicationConfig.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/support/FakeNodeReader.java`
+- `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceTest.java`
+- `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceFallbackTest.java`
+- `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceConcurrencyTest.java`
+- `src/test/java/nu/kson/portfolio/application/homelab/HomelabSummaryServiceNodesTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/homelab/port/out/NodeStatusReader.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeStatus.java`
+
+**Behaviours:**
+- `SensorReader` and `ClusterStatusReader`: add exactly the same `default boolean enabled() { return true; }` with the same Javadoc as in `NodeStatusReader`.
+- `HomelabSummaryService`: add the field `private final NodeStatusReader nodeReader;`. All three constructors get `NodeStatusReader nodeReader` as third parameter, right after `ClusterStatusReader clusterReader`, and pass it on. The package-private constructor assigns it.
+- `HomelabSummaryService`: add these imports: `NodeStatusReader`, `nu.kson.portfolio.domain.homelab.NodeStatus`, `java.util.Map`, `java.util.concurrent.Callable`, `java.util.function.Function`, `java.util.stream.Collectors`.
+- `HomelabSummaryService.fetch`: replace the whole method with:
+  ```java
+  private HomelabSummary fetch(Instant now) {
+      long deadline = System.nanoTime() + fetchTimeout.toNanos();
+      Future<List<SensorReading>> sensorsFuture = submitIf(sensorReader.enabled(), sensorReader::readSensors);
+      Future<ClusterStatus> clusterFuture = submitIf(clusterReader.enabled(), clusterReader::readClusterStatus);
+      Future<List<NodeStatus>> nodesFuture = submitIf(nodeReader.enabled(), nodeReader::readNodes);
+
+      Optional<List<SensorReading>> sensors = await(sensorsFuture, deadline, "Home Assistant");
+      Optional<ClusterStatus> cluster = await(clusterFuture, deadline, "Prometheus");
+      List<NodeStatus> nodes = await(nodesFuture, deadline, "Glances").map(this::keepLastKnown).orElse(List.of());
+      boolean nodesOk = nodes.stream().anyMatch(NodeStatus::online);
+
+      int enabled = count(sensorReader.enabled(), clusterReader.enabled(), nodeReader.enabled());
+      int succeeded = count(sensors.isPresent(), cluster.isPresent(), nodesOk);
+      if (succeeded == 0) {
+          return lastSuccessful != null ? lastSuccessful.asStale() : HomelabSummary.offline(now);
+      }
+      boolean allNodesOnline = nodes.stream().allMatch(NodeStatus::online);
+      HomelabStatus status = succeeded == enabled && allNodesOnline
+              ? HomelabStatus.ONLINE
+              : HomelabStatus.DEGRADED;
+      HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), nodes, now, false);
+      lastSuccessful = result;
+      return result;
+  }
+  ```
+- `HomelabSummaryService`: add three private methods after `fetch`:
+  - `private <T> Future<T> submitIf(boolean enabled, Callable<T> read)`: `return enabled ? executor.submit(read) : null;`
+  - `private static int count(boolean... values)`: the number of `true` values.
+  - `private List<NodeStatus> keepLastKnown(List<NodeStatus> nodes)`: if `lastSuccessful == null` return `nodes`. Otherwise build `Map<String, NodeStatus> previous` from `lastSuccessful.nodes()` with `Collectors.toMap(NodeStatus::id, Function.identity(), (first, second) -> first)` and return `nodes.stream().map(node -> node.keepingLastKnown(previous.get(node.id()))).toList()`.
+- `HomelabSummaryService.await`: add as first statement `if (future == null) { return Optional.empty(); }` (a disabled source).
+- `ApplicationConfig.homelabSummaryService`: add parameter `NodeStatusReader nodes` after `ClusterStatusReader cluster` and pass it as third argument to the `HomelabSummaryService` constructor.
+
+---
+
+### [ ] T36: Nodes in the homelab response
+SPEC: section 4 (HomelabSummaryResponse)
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabSummaryResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabWebMapper.java`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabControllerTest.java`
+- `src/test/java/nu/kson/portfolio/adapter/in/web/HomelabWebMapperTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeStatus.java`
+- `src/main/java/nu/kson/portfolio/domain/homelab/NodeMetrics.java`
+
+**Behaviours:**
+- `HomelabSummaryResponse`: add the component `List<Node> nodes` last, and the nested record `Node(String id, String displayName, String role, boolean online, Double cpuPercent, Double memPercent, Double diskPercent, Double tempC, Double load1, String uptime, Integer containersRunning, Instant lastSeen)`.
+- `HomelabWebMapper.toResponse`: map `summary.nodes()` with `toNode` and pass the list last.
+- `HomelabWebMapper`: add `static HomelabSummaryResponse.Node toNode(NodeStatus node)`. When `node.metrics()` is null all metric fields and `uptime` are null. Otherwise copy the metrics and use `formatUptime(metrics.uptime())`. `lastSeen` is always `node.lastSeen()`.
+- `HomelabWebMapper`: add `public static String formatUptime(Duration uptime)`: null gives null; `toDays() > 0` gives `days + "d " + toHoursPart() + "h"`; else `toHoursPart() > 0` gives `hours + "h " + toMinutesPart() + "m"`; else `toMinutesPart() + "m"`.
+
+---
+
+### [ ] T37: Disable sources and configure Glances
+SPEC: section 3.8
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`
+- `src/main/java/nu/kson/portfolio/adapter/out/prometheus/PrometheusClusterStatusReader.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/HomelabController.java`
+- `src/main/resources/application.yaml`
+
+**Given tests:**
+- `src/test/java/nu/kson/portfolio/adapter/out/SourceEnabledTest.java`
+- `src/test/java/nu/kson/portfolio/EndToEndTest.java`
+
+**Behaviours:**
+- `HomeAssistantSensorReader` and `PrometheusClusterStatusReader`: override `enabled()` right before `readSensors` / `readClusterStatus`:
+  ```java
+  /** Disabled when base-url is missing or blank. */
+  @Override
+  public boolean enabled() {
+      return properties.baseUrl() != null && !properties.baseUrl().toString().isBlank();
+  }
+  ```
+- `HomelabController`: `@Tag` description becomes `Live status from Home Assistant, Prometheus and Glances, cached.` and the `@Operation` summary becomes `Homelab status, sensors, cluster and nodes. Always 200, OFFLINE when sources are down`.
+- `application.yaml`: add the `homelab.glances` block from SPEC section 3.8 at the end of the `homelab` block. Keep everything that is already there.

@@ -179,8 +179,82 @@ For each of the 4 queries: `GET` with `.uri("/api/v1/query?query={q}", query)` (
 - `HomelabProperties` `@ConfigurationProperties("homelab")` record `(Duration cacheTtl)`, null becomes 30 seconds.
 - `ApplicationConfig` `@Configuration`: beans `Clock clock()` = `Clock.systemUTC()`,
   `ProjectService projectService(ProjectRepository, Clock)` with `UUID::randomUUID`,
-  `HomelabSummaryService homelabSummaryService(SensorReader, ClusterStatusReader, Clock, HomelabProperties)`.
+  `HomelabSummaryService homelabSummaryService(SensorReader, ClusterStatusReader, NodeStatusReader, Clock, HomelabProperties)` (NodeStatusReader from section 3.6).
 - `PortfolioApiApplication` already has `@ConfigurationPropertiesScan` (added during setup), so all `@ConfigurationProperties` records are picked up.
+
+### 3.6 Nodes (Glances)
+
+Live status per Raspberry Pi from Glances API v4, as a third source next to Home Assistant and Prometheus.
+No IP address, hostname or process list ever reaches the response.
+
+**Domain (`domain/homelab`)**
+- `NodeMetrics(double cpuPercent, double memPercent, Double diskPercent, Double tempC, double load1, Duration uptime, Integer containersRunning)`:
+  cpu and mem 0..100 (`<field> must be between 0 and 100`); disk 0..100 when not null; tempC finite when not null (`tempC must be a finite number`);
+  load1 finite and >= 0 (`load1 must be >= 0`); uptime not negative (`uptime cannot be negative`); containersRunning >= 0 (`containersRunning must be >= 0`).
+  The boxed fields may be null. All errors are `IllegalArgumentException`.
+- `NodeStatus(String id, String displayName, String role, boolean online, NodeMetrics metrics, Instant lastSeen)`:
+  id and displayName not blank; role null becomes `""`; online requires metrics and lastSeen (`an online node needs metrics and lastSeen`).
+  - `static online(id, displayName, role, metrics, lastSeen)`, `static offline(id, displayName, role)` (metrics and lastSeen null)
+  - `keepingLastKnown(NodeStatus previous)`: an offline node takes metrics and lastSeen from previous (same id, previous has metrics). Otherwise returns `this`.
+- `HomelabSummary` gets `List<NodeStatus> nodes` after `cluster` (null becomes empty, `List.copyOf`). `offline(now)` has no nodes, `asStale()` keeps them.
+
+**Application (`application/homelab`)**
+- `port/out/NodeStatusReader`: `List<NodeStatus> readNodes();` returns every configured node, a node that does not answer is offline.
+- `SensorReader`, `ClusterStatusReader` and `NodeStatusReader` have `default boolean enabled() { return true; }`.
+- `HomelabSummaryService(SensorReader, ClusterStatusReader, NodeStatusReader, Clock, Duration cacheTtl[, Duration fetchTimeout])`:
+  - a disabled reader is never called and does not count
+  - Glances succeeds when at least one node is online
+  - offline nodes keep metrics and lastSeen from the last successful summary (matched on id)
+  - no enabled source succeeds: `lastSuccessful.asStale()` or `HomelabSummary.offline(now)` as before
+  - every enabled source succeeds and every node is online: `ONLINE`, otherwise `DEGRADED`
+
+### 3.7 Glances adapter (`adapter/out/glances`)
+
+`GlancesProperties` `@ConfigurationProperties("homelab.glances")` record `(Duration timeout, List<Node> nodes)`, nested
+`Node(String id, String displayName, String role, URI baseUrl, String diskMountPoint, String tempSensorLabel)`.
+timeout null becomes 2 seconds, nodes null becomes empty. No nodes means the source is disabled.
+
+Response records (snake_case names on purpose, `@JsonIgnoreProperties(ignoreUnknown = true)`):
+`GlancesQuicklook(double cpu, double mem)`, `GlancesLoad(double min1)`, `GlancesFs(String mnt_point, double percent)`,
+`GlancesSensor(String label, Double value, String unit)`, `GlancesContainer(String name, String status)`.
+
+| Endpoint | Used for | Missing or error |
+|---|---|---|
+| `/api/4/quicklook` | `cpu`, `mem` | node offline |
+| `/api/4/load` | `min1` | node offline |
+| `/api/4/fs` | `percent` where `mnt_point` = `diskMountPoint` | node offline; no match gives disk null |
+| `/api/4/uptime` | JSON string `"7 days, 17:00:00"` | node offline |
+| `/api/4/sensors` | `value` where `label` = `tempSensorLabel` | temp null, node stays online |
+| `/api/4/containers` | number with `status` = `running` (ignore case) | count null, node stays online |
+
+- `GlancesUptimeParser.parse(String)`: `"7 days, 17:00:00"`, `"1 day, 2:03:04"`, `"17:00:00"`, with or without the JSON quotes. Anything else gives null.
+- `GlancesMapper.toMetrics(...)`: percentages clamped to 0..100, load1 at least 0.
+- `GlancesNodeReader` `@Component` implements `NodeStatusReader`, constructor `(GlancesProperties, Clock)`. One `RestClient` per node with connect and read timeout = `timeout`.
+  Nodes are read in parallel on virtual threads, results in config order. `lastSeen` = `clock.instant()`.
+
+### 3.8 Disabling sources and configuration
+
+Home Assistant and Prometheus are disabled when `base-url` is missing or blank; Glances when `nodes` is empty.
+
+```yaml
+homelab:
+  glances:
+    timeout: 2s
+    nodes:
+      - id: homelab-pi5
+        display-name: Homelab Pi5
+        role: Docker host / apps
+        base-url: http://192.168.0.161:61208
+        disk-mount-point: /etc/hostname
+        temp-sensor-label: cpu_thermal 0
+      - id: ha-pi4
+        display-name: HA Pi4
+        role: Home Assistant / Tailscale subnet router
+        base-url: http://192.168.0.227:61208
+        disk-mount-point: /data
+        temp-sensor-label: cpu_thermal 0
+```
+`disk-mount-point` and `temp-sensor-label` must be checked against the real `/api/4/fs` and `/api/4/sensors` of each node.
 
 ## 4. REST API (`adapter/in/web`)
 
@@ -222,8 +296,10 @@ url null or blank = null, else `URI.create`, `IllegalArgumentException` becomes 
 
 Admin endpoints are unprotected in v1. Authentication comes in a later phase. Do not deploy publicly before that.
 
-`HomelabSummaryResponse(String status, Instant fetchedAt, boolean stale, List<Sensor> sensors, Cluster cluster)`,
+`HomelabSummaryResponse(String status, Instant fetchedAt, boolean stale, List<Sensor> sensors, Cluster cluster, List<Node> nodes)`,
 nested `Sensor(String label, String value, String unit)` (no entityId), `Cluster(int nodesReady, int nodesTotal, int podsRunning, double cpuUsagePercent)`, cluster null when missing.
+`Node(String id, String displayName, String role, boolean online, Double cpuPercent, Double memPercent, Double diskPercent, Double tempC, Double load1, String uptime, Integer containersRunning, Instant lastSeen)`:
+metric fields and uptime null when the node has never been seen; uptime formatted by `HomelabWebMapper.formatUptime` as `"7d 17h"`, `"5h 12m"` or `"12m"`. Never baseUrl.
 
 ### OpenAPI (springdoc)
 Dependency `org.springdoc:springdoc-openapi-starter-webmvc-ui` 3.2.1 (the 3.x line supports Spring Boot 4).
