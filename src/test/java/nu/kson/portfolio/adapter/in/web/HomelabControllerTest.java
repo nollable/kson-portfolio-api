@@ -28,7 +28,7 @@ class HomelabControllerTest {
     private static HomelabSummary online() {
         return new HomelabSummary(HomelabStatus.ONLINE,
                 List.of(new SensorReading("sensor.office_temperature", "Kontor", "21.5", "C")),
-                new ClusterStatus(2, 2, 17, 23.4), NOW, false);
+                new ClusterStatus(2, 2, 17, 23.4), List.of(), NOW, false);
     }
 
     @Test

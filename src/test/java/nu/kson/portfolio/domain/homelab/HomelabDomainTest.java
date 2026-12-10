@@ -61,14 +61,14 @@ public class HomelabDomainTest {
     
     @Test
     public void homelabSummary_handlesNullSensors() {
-        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, NOW, false);
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, null, NOW, false);
         assertThat(summary.sensors()).isEmpty();
     }
     
     @Test
     public void homelabSummary_sensorsAreUnmodifiable() {
         List<SensorReading> sensors = List.of(new SensorReading("entity", "label", "value", "unit"));
-        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, sensors, null, NOW, false);
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, sensors, null, List.of(), NOW, false);
         
         assertThatThrownBy(() -> summary.sensors().add(new SensorReading("entity2", "label2", "value2", "unit2")))
                 .isInstanceOf(UnsupportedOperationException.class);
@@ -76,7 +76,7 @@ public class HomelabDomainTest {
     
     @Test
     public void homelabSummary_clusterMayBeNull() {
-        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null, NOW, false);
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null, List.of(), NOW, false);
         assertThat(summary.cluster()).isNull();
     }
     
@@ -88,6 +88,7 @@ public class HomelabDomainTest {
         assertThat(summary.status()).isEqualTo(HomelabStatus.OFFLINE);
         assertThat(summary.sensors()).isEmpty();
         assertThat(summary.cluster()).isNull();
+        assertThat(summary.nodes()).isEmpty();
         assertThat(summary.fetchedAt()).isEqualTo(now);
         assertThat(summary.stale()).isFalse();
     }
@@ -98,12 +99,15 @@ public class HomelabDomainTest {
         List<SensorReading> sensors = List.of(new SensorReading("entity", "label", "value", "unit"));
         ClusterStatus cluster = new ClusterStatus(1, 2, 3, 50.0);
         
-        HomelabSummary original = new HomelabSummary(HomelabStatus.ONLINE, sensors, cluster, now, false);
+        List<NodeStatus> nodes = List.of(NodeStatus.offline("homelab-pi5", "Homelab Pi5", ""));
+        
+        HomelabSummary original = new HomelabSummary(HomelabStatus.ONLINE, sensors, cluster, nodes, now, false);
         HomelabSummary stale = original.asStale();
         
         assertThat(stale.status()).isEqualTo(HomelabStatus.OFFLINE);
         assertThat(stale.sensors()).containsExactlyElementsOf(sensors);
         assertThat(stale.cluster()).isEqualTo(cluster);
+        assertThat(stale.nodes()).containsExactlyElementsOf(nodes);
         assertThat(stale.fetchedAt()).isEqualTo(now);
         assertThat(stale.stale()).isTrue();
     }
@@ -118,5 +122,20 @@ public class HomelabDomainTest {
     public void clusterStatus_rejectsInfiniteCpuUsage() {
         assertThatThrownBy(() -> new ClusterStatus(1, 2, 3, Double.POSITIVE_INFINITY))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    public void homelabSummary_handlesNullNodes() {
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, null, NOW, false);
+        assertThat(summary.nodes()).isEmpty();
+    }
+
+    @Test
+    public void homelabSummary_nodesAreUnmodifiable() {
+        List<NodeStatus> nodes = List.of(NodeStatus.offline("homelab-pi5", "Homelab Pi5", ""));
+        HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, nodes, NOW, false);
+
+        assertThatThrownBy(() -> summary.nodes().add(NodeStatus.offline("ha-pi4", "HA Pi4", "")))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 }

@@ -131,7 +131,7 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
         HomelabStatus status = sensors.isPresent() && cluster.isPresent()
                 ? HomelabStatus.ONLINE
                 : HomelabStatus.DEGRADED;
-        HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), now, false);
+        HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), List.of(), now, false);
         lastSuccessful = result;
         return result;
     }

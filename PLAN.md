@@ -763,7 +763,7 @@ SPEC: section 3.6 (Domain)
 
 ---
 
-### [ ] T32: Nodes in HomelabSummary
+### [x] T32: Nodes in HomelabSummary
 SPEC: section 3.6 (Domain)
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/homelab/HomelabSummary.java`
