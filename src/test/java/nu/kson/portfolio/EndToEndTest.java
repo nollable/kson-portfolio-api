@@ -15,9 +15,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// The Glances node list replaces the real nodes in application.yaml, so the test never calls the homelab.
 @SpringBootTest(properties = {
         "homelab.home-assistant.base-url=http://localhost:1",
-        "homelab.prometheus.base-url=http://localhost:1"})
+        "homelab.prometheus.base-url=http://localhost:1",
+        "homelab.glances.nodes[0].id=test-node",
+        "homelab.glances.nodes[0].display-name=Test node",
+        "homelab.glances.nodes[0].base-url=http://localhost:1"})
 @Import(TestcontainersConfiguration.class)
 class EndToEndTest {
 
@@ -119,4 +123,5 @@ class EndToEndTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OFFLINE"));
     }
+
 }

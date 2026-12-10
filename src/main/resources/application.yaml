@@ -44,3 +44,18 @@ homelab:
       nodes-total: count(kube_node_info)
       pods-running: sum(kube_pod_status_phase{phase="Running"})
       cpu-usage-percent: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])))
+  glances:
+    timeout: 2s
+    nodes:
+      - id: homelab-pi5
+        display-name: Homelab Pi5
+        role: Docker host / apps
+        base-url: http://192.168.0.161:61208
+        disk-mount-point: /etc/hostname
+        temp-sensor-label: cpu_thermal 0
+      - id: ha-pi4
+        display-name: HA Pi4
+        role: Home Assistant / Tailscale subnet router
+        base-url: http://192.168.0.227:61208
+        disk-mount-point: /data
+        temp-sensor-label: cpu_thermal 0

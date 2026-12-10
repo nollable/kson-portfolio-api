@@ -913,7 +913,7 @@ SPEC: section 4 (HomelabSummaryResponse)
 
 ---
 
-### [ ] T37: Disable sources and configure Glances
+### [x] T37: Disable sources and configure Glances
 SPEC: section 3.8
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/homeassistant/HomeAssistantSensorReader.java`

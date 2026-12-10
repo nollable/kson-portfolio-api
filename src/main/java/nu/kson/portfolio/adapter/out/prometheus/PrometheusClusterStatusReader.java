@@ -27,6 +27,12 @@ public class PrometheusClusterStatusReader implements ClusterStatusReader {
                 .build();
     }
 
+    /** Disabled when base-url is missing or blank. */
+    @Override
+    public boolean enabled() {
+        return properties.baseUrl() != null && !properties.baseUrl().toString().isBlank();
+    }
+
     @Override
     public ClusterStatus readClusterStatus() {
         PrometheusProperties.Queries queries = properties.queries();

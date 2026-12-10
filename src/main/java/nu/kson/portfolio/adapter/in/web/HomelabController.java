@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
 
-@Tag(name = "Homelab", description = "Live status from Home Assistant and Prometheus, cached.")
+@Tag(name = "Homelab", description = "Live status from Home Assistant, Prometheus and Glances, cached.")
 @RestController
 @RequestMapping("/api/homelab")
 public class HomelabController {
@@ -27,7 +27,7 @@ public class HomelabController {
         this.cacheTtl = cacheTtl;
     }
 
-    @Operation(summary = "Homelab status, sensors and cluster. Always 200, OFFLINE when sources are down")
+    @Operation(summary = "Homelab status, sensors, cluster and nodes. Always 200, OFFLINE when sources are down")
     @GetMapping("/summary")
     public ResponseEntity<HomelabSummaryResponse> summary() {
         return ResponseEntity.ok()
