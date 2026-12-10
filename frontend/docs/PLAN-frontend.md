@@ -399,7 +399,7 @@ Markup, exactly:
 **Prompt:**
 
 ```
-1) Create frontend/src/components/homelab/HomelabSection.tsx, default export HomelabSection,
+{1) Create frontend/src/components/homelab/HomelabSection.tsx, default export HomelabSection,
 props interface HomelabSectionProps { summary: HomelabSummary | undefined; isPending: boolean; error: Error | null; sim: Simulation }.
 Import type Simulation and the function cardStatus from '../map/topology'.
 
@@ -430,7 +430,7 @@ Markup, exactly:
   const [sim] = useState<Simulation>({})
   (useState from 'react', useHomelab from '../hooks/useHomelab', type Simulation from '../components/map/topology')
 - Render <HomelabSection summary={data} isPending={isPending} error={error} sim={sim} />
-  between <ProjectsSection /> and <About />. Keep everything else.
+  between <ProjectsSection /> and <About />. Keep everything else.}
 ```
 
 **Klart när:** under projekten syns "Maskinerna just nu" med ett kort per maskin som API:t returnerar, med tre mätare
@@ -451,7 +451,7 @@ och tre siffror. Når API:t inte Glances visas korten som OFFLINE med streck, de
 **Prompt:**
 
 ```
-1) Create frontend/src/components/map/NetworkMap.tsx, default export NetworkMap, props interface NetworkMapProps { map: MapState }.
+{1) Create frontend/src/components/map/NetworkMap.tsx, default export NetworkMap, props interface NetworkMapProps { map: MapState }.
 Import { Sprite } from './sprites'. Import MAP_WIDTH, MAP_HEIGHT, PATHS, POS, statusClass and type MapState from './topology'.
 const routerText = map.routerStatus === 'unknown' ? '...' : map.routerStatus.toUpperCase()
 
@@ -504,7 +504,7 @@ Markup, exactly:
     <NetworkMap map={map} />
   </section>
 </div>
-Keep everything else.
+Keep everything else.}
 ```
 
 **Klart när:** kartan med pixelmaskiner syns under hero. Gröna pulser går Du → Cloudflare → router → Pi 5,
