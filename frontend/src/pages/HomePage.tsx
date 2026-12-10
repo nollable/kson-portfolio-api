@@ -1,9 +1,11 @@
-import ProjectsPage from './ProjectsPage'
+import ProjectsSection from '../components/home/ProjectsSection'
+import Hero from '../components/home/Hero'
 
 export default function HomePage() {
   return (
     <div className="container">
-      <ProjectsPage />
+      <Hero />
+      <ProjectsSection />
     </div>
   )
 }
