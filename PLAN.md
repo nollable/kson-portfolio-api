@@ -785,7 +785,7 @@ SPEC: section 3.6 (Domain)
 
 ---
 
-### [ ] T33: Glances responses, uptime parser and mapper
+### [x] T33: Glances responses, uptime parser and mapper
 SPEC: section 3.7
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/glances/GlancesProperties.java`
