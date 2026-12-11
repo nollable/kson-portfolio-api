@@ -69,7 +69,9 @@ export default function RobotArm() {
         </g>
       </g>
       <rect x={550} y={312} width={20} height={16} fill="#3b4a60" />
-      <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">HEJ FRÅN EN GAMMAL ROBOTPROGRAMMERARE</text>
+      <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">
+        JAG ÄR ÄVEN INTRESSERAD AV SECURITY!
+      </text>
     </svg>
   )
 }
