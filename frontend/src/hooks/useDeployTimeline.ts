@@ -41,7 +41,8 @@ export interface DeployTimelineState {
 }
 
 export function useDeployTimeline(): DeployTimelineState {
-  const { data, isPending } = useQuery({ queryKey: ['deploys'], queryFn: getDeploys, refetchInterval: 5 * 60_000 })
+  // retry: 1 så att "Kunde inte nå GitHub just nu." syns efter ungefär en sekund i stället för sju.
+  const { data, isPending } = useQuery({ queryKey: ['deploys'], queryFn: getDeploys, refetchInterval: 5 * 60_000, retry: 1 })
 
   // "5 d sedan" ska åldras utan att sidan laddas om, därför en egen klocka som tickar varje minut.
   const [now, setNow] = useState(() => Date.now())

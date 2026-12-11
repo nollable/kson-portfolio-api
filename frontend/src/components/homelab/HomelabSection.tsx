@@ -2,6 +2,7 @@ import type { HomelabSummary } from '../../api/types'
 import type { Simulation } from '../map/topology'
 import { cardStatus } from '../map/topology'
 import MachineCard from './MachineCard'
+import DeployTimeline from '../deploys/DeployTimeline'
 
 interface HomelabSectionProps {
   summary: HomelabSummary | undefined
@@ -45,6 +46,7 @@ export default function HomelabSection({
         <span className="section-note">{note}</span>
       </div>
       {content}
+      <DeployTimeline />
     </section>
   )
 }
