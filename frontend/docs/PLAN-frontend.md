@@ -1348,3 +1348,278 @@ git push -u origin feature/frontend-fas3
 
 Claude jämför mot mockupen och testar tidslinjen på mobilbredd (raketerna scrollar i sidled, pilarna står kvar),
 med prefers-reduced-motion, med API:t nere och med en misslyckad deploy vald. Sedan PR och merge.
+
+---
+
+# Fas 4: projektsidan och riktiga skärmdumpar (F26–F29)
+
+Mål: projektkorten får riktiga skärmdumpar och riktig text, och projektets egen sida (`/projects/<slug>`) får samma
+design som resten av sidan. Bilderna serveras av API:t, så att en adminsida senare kan ladda upp nya utan deploy.
+Kör precis som i fas 2 (se "Hur du kör" överst): `/drop`, `/clear`, `/model`, sedan `/add`- och `/read-only`-raderna
+en i taget, och sist prompten. Prompterna nedan har redan `{` och `}` med, så du kopierar hela blocket.
+
+**Hur bilderna fungerar:** filerna ligger i mappen `data/images` i repot (på Pi:n blir det en Docker-volym).
+API:t serverar mappen på `/api/images/...`, och databasen sparar bara sökvägen, till exempel
+`/api/images/projects/kson-rental.webp`. Vite skickar redan allt under `/api` vidare till API:t, så frontenden behöver inget nytt.
+
+**Nya givna filer (skrivna i förväg, ska inte ändras av modellen):**
+
+- Backend (inte byggd än, se Förberedelser): `config/ImageProperties.java`, `addResourceHandlers` i `config/WebConfig.java`,
+  `app.images` i `application.yaml`, testerna `ImagePropertiesTest` och `ImageServingTest`.
+- Bilder och data: `data/images/projects/*.webp` (tre skärmdumpar, 1280 px breda, 113 KB tillsammans),
+  `tools/seed/projects.json` (texterna till de tre projekten) och `tools/seed-projects.ps1` (lägger in dem via admin-API:t).
+- Frontend: `src/hooks/useProject.ts`, `src/components/projects/projectText.ts` och sektionen "Fas 4" i `src/index.css`.
+  Korten visar nu toppen av skärmdumpen (`object-position: top`), och de gamla klasserna `.lead`, `.hero-image` och `.links` är borttagna.
+
+---
+
+## Fas 4 · Förberedelser (du, ingen modell)
+
+Kör allt i en vanlig PowerShell, inte i aider. Ett kommando i taget, och jämför med det som ska synas.
+
+**1. Ny branch.** Filerna ovan ligger redan i din arbetskopia, ocommittade. De följer med till den nya branchen.
+
+```
+cd C:\dev\kson-portfolio-api
+git switch -c feature/frontend-fas4
+git status
+```
+
+Överst ska det stå `On branch feature/frontend-fas4`. Under "Untracked files" ska `data/`, `tools/seed-projects.ps1`,
+`tools/seed/` och de nya Java- och frontend-filerna synas, och under "Changes not staged" `WebConfig.java`,
+`application.yaml`, `index.css` och `AGENTS-frontend.md`. Ser du något annat, stanna och fråga Claude.
+
+**2. Två commits, en för backend och en för frontend.**
+
+```
+git add src data tools
+git commit -m "Backend fas 4: projektbilder under /api/images och seed-skript för projekten"
+git add frontend
+git commit -m "Frontend fas 4: givna filer (useProject, projectText, CSS) och plan F26-F29"
+git status
+```
+
+`git status` ska säga `nothing to commit, working tree clean`.
+
+**3. Bygg backenden.** Docker Desktop ska vara igång, eftersom testerna startar en Postgres i Docker.
+
+```
+.\mvnw.cmd -B verify
+```
+
+Det tar några minuter. Sist ska det stå `BUILD SUCCESS`. Står det `BUILD FAILURE`: kopiera allt från
+`[ERROR]`-raderna och nedåt och klistra in det till Claude. Gå inte vidare förrän bygget är grönt.
+
+**4. Starta om API:t i IntelliJ** (röda fyrkanten, sedan den gröna pilen). Kontrollera sedan att bilderna serveras:
+
+```
+curl.exe -s -I http://localhost:8080/api/images/projects/kson-rental.webp
+```
+
+Första raden ska vara `HTTP/1.1 200`, och bland headrarna ska `Cache-Control: max-age=86400, public` finnas.
+Blir det `404`: öppna Run → Edit Configurations i IntelliJ och kolla att **Working directory** är
+`C:\dev\kson-portfolio-api`. Mappen `data/images` letas upp därifrån.
+
+**5. Lägg in projekten.** Skriptet läser `tools/seed/projects.json` och skickar varje projekt till admin-API:t.
+Finns projektet redan uppdateras det, så du kan köra skriptet igen när du har ändrat texterna.
+
+```
+powershell -ExecutionPolicy Bypass -File .\tools\seed-projects.ps1
+```
+
+Det ska skriva `Skapade      kson-rental`, `Skapade      kson-nu`, `Skapade      startsida-lokal-ai` och sist `Klart.`
+Rader som börjar med `Finns också, rörs inte:` är gamla testprojekt i din lokala databas. Vill du bli av med ett:
+
+```
+curl.exe -s -X DELETE http://localhost:8080/api/admin/projects/<slug>
+```
+
+**6. Kontrollera i webbläsaren.** `npm run dev` behöver inte startas om. Ladda om http://localhost:5173:
+projektkorten visar de tre skärmdumparna. Projektsidan ser fortfarande ut som förut, det är den som tasks F26–F28 gör om.
+
+**Texterna** i `tools/seed/projects.json` är utkast skrivna av Claude. Läs dem och ändra det som inte stämmer.
+Ändra i filen och kör skriptet igen (steg 5), och committa sedan:
+
+```
+git add tools
+git commit -m "Projekttexter: egna formuleringar"
+```
+
+---
+
+## F26 · Projektets detaljvy
+
+**Modell:** `/model ollama_chat/gemma4:12b`
+
+```
+/add frontend/src/components/projects/ProjectDetail.tsx
+/read-only frontend/src/index.css frontend/src/components/projects/projectText.ts frontend/src/api/types.ts
+```
+
+**Prompt:**
+
+````
+{
+Create frontend/src/components/projects/ProjectDetail.tsx, default export ProjectDetail,
+props interface ProjectDetailProps { project: Project }.
+
+Imports:
+- { Link } from 'react-router'
+- import type { Project } from '../../api/types'
+- { imageAlt, paragraphs, projectLinks, statusBadge } from './projectText'
+
+Data, exactly:
+const badge = statusBadge(project.status)
+const links = projectLinks(project)
+
+Markup, exactly:
+<article className="project-page">
+  <Link to="/" className="px back-link">{'\u2190'} Alla projekt</Link>
+  <div className="project-head">
+    <span className="eyebrow">Projekt</span>
+    <div className="project-title-row">
+      <h1>{project.title}</h1>
+      <span className={badge.className}>{badge.text}</span>
+    </div>
+    <p className="project-lead">{project.summary}</p>
+  </div>
+  {project.imageUrl && <img className="project-shot" src={project.imageUrl} alt={imageAlt(project)} />}
+  <div className="project-grid">
+    <div className="project-text">
+      {paragraphs(project.description).map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+    </div>
+    <aside className="project-side">
+      <h2>Byggt med</h2>
+      <ul className="tags">
+        {project.techStack.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+      {links.length > 0 && (
+        <>
+          <h2>Länkar</h2>
+          <div className="project-actions">
+            {links.map((l) => (
+              <a key={l.href} className={l.className} href={l.href} target="_blank" rel="noreferrer">{l.text}</a>
+            ))}
+          </div>
+        </>
+      )}
+    </aside>
+  </div>
+</article>
+
+Copy {'\u2190'} exactly as written, with the \u escape. Do not replace it with another character.
+No state, no effects. All logic is in projectText.ts.
+}
+````
+
+**Klart när:** bygget är grönt. Sidan syns i F27.
+**Efter:** står det `Alla projekt` utan pil framför i filen: säg till Claude.
+**Commit:** `Frontend: projektets detaljvy`
+
+---
+
+## F27 · Projektsidan i den nya designen
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/pages/ProjectPage.tsx
+/read-only frontend/src/index.css frontend/src/hooks/useProject.ts frontend/src/components/projects/ProjectDetail.tsx
+```
+
+**Prompt:**
+
+````
+{
+Rewrite frontend/src/pages/ProjectPage.tsx. Keep default export ProjectPage, no props.
+The old useQuery code moves into the given hook useProject, so remove it.
+
+Imports (replace all old imports with exactly these):
+- { Link, useParams } from 'react-router'
+- { useProject } from '../hooks/useProject'
+- ProjectDetail from '../components/projects/ProjectDetail'
+
+Data, exactly:
+const { slug = '' } = useParams()
+const s = useProject(slug)
+
+Return, in this order:
+
+1) if (s.notFound) return exactly:
+<div className="project-state">
+  <h1>Projektet finns inte</h1>
+  <Link to="/" className="btn ghost">{'\u2190'} Till startsidan</Link>
+</div>
+
+2) if (s.errorText) return exactly:
+<div className="project-state">
+  <p className="error">{s.errorText}</p>
+  <Link to="/" className="btn ghost">{'\u2190'} Till startsidan</Link>
+</div>
+
+3) if (!s.project) return exactly:
+<div className="project-state">
+  <p className="muted">Laddar projektet...</p>
+</div>
+
+4) otherwise return exactly:
+<ProjectDetail project={s.project} />
+
+Copy {'\u2190'} exactly as written, with the \u escape. Do not replace it with another character.
+No useQuery, no state, no effects in this file. All logic is in useProject.
+}
+````
+
+**Klart när:** klick på "kson rental" på ett projektkort öppnar sidan **överst**, med `← ALLA PROJEKT`, rubriken
+`kson rental` och `LIVE` i grönt bredvid, ingressen, skärmdumpen i full bredd och texten i tre stycken. Till höger
+ligger rutan `BYGGT MED` med taggarna och `LÄNKAR` med den gröna knappen `rental.kson.nu →` och `Koden på GitHub →`.
+Fliken heter `kson rental · kson.nu`. "kson.nu" har `PÅGÅR` i orange och bara GitHub-knappen.
+Gör fönstret smalt (under 760 px): rutan med taggar och länkar hamnar under texten.
+Gå till http://localhost:5173/projects/finns-inte: `Projektet finns inte` och knappen `← Till startsidan`.
+**Commit:** `Frontend: projektsidan i den nya designen`
+
+---
+
+## F28 · Statusetiketten på korten
+
+**Modell:** `/model ollama_chat/gemma4:12b`
+
+```
+/add frontend/src/components/home/ProjectCard.tsx
+/read-only frontend/src/components/projects/projectText.ts
+```
+
+**Prompt:**
+
+````
+{
+Edit frontend/src/components/home/ProjectCard.tsx:
+- Change the type import to exactly: import type { Project } from '../../api/types'
+- Directly after that line, add: import { statusBadge } from '../projects/projectText'
+- Remove the whole const badgeMap = { ... } object and the line const badge = badgeMap[project.status]
+- In their place, add exactly:
+  const badge = statusBadge(project.status)
+Keep everything else, including the link logic and the markup.
+}
+````
+
+**Klart när:** korten ser ut precis som förut: `LIVE` i grönt på kson rental och startsidan, `PÅGÅR` i orange på kson.nu.
+Etiketterna kommer nu från samma ställe som på projektsidan.
+**Commit:** `Frontend: statusetiketten från projectText`
+
+---
+
+## F29 · Granskning av fas 4 (Claude)
+
+Pusha branchen och be Claude granska:
+
+```
+git push -u origin feature/frontend-fas4
+```
+
+Claude jämför korten och projektsidan med mockupen, testar på mobilbredd, med ett projekt utan bild och utan länkar,
+med ett slug som inte finns och med API:t nere. Sedan PR och merge.

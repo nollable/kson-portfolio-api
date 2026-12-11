@@ -12,6 +12,7 @@ You implement ONE task at a time. The task text tells you which files to create 
    `src/components/map/sprites.tsx`, `src/components/map/Pulse.tsx`, `src/components/homelab/gaugeMath.ts`, `src/fx/*`, `src/components/terminal/commands.ts`,
    `src/hooks/useVisitors.ts`, `src/hooks/usePageLoadMs.ts`, `src/hooks/useDeployTimeline.ts`, `src/components/layout/footerText.ts`,
    `src/components/deploys/deploys.ts`, `src/components/deploys/Rocket.tsx`,
+   `src/hooks/useProject.ts`, `src/components/projects/projectText.ts`,
    `vite.config.ts`, `package.json`. Import from them instead.
 4. Do not add npm packages. Use only React, `react-router`, `@tanstack/react-query` and what the given files export.
 5. Styling: use ONLY the CSS classes that exist in `src/index.css`. No inline styles, except where the task shows one.

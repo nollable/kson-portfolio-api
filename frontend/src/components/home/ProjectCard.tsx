@@ -1,18 +1,13 @@
 import { Link } from 'react-router'
-import type { Project, ProjectStatus } from '../../api/types'
+import type { Project } from '../../api/types'
+import { statusBadge } from '../projects/projectText'
 
 interface ProjectCardProps {
   project: Project
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
-  const badgeMap: Record<ProjectStatus, { text: string; className: string }> = {
-    ACTIVE: { text: 'Live', className: 'badge live' },
-    IN_PROGRESS: { text: 'Pågår', className: 'badge progress' },
-    ARCHIVED: { text: 'Arkiverad', className: 'badge archived' }
-  }
-
-  const badge = badgeMap[project.status]
+  const badge = statusBadge(project.status)
 
   let link: { href: string; text: string } | null = null
   if (project.demoUrl) {

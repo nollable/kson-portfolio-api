@@ -29,6 +29,10 @@ app:
   cors:
     allowed-origins:
       - http://localhost:5173
+  # Projektbilderna. Lokalt mappen data/images i repot, på Pi:n en Docker-volym (IMAGES_DIR).
+  images:
+    dir: ${IMAGES_DIR:data/images}
+    cache-max-age: 1d
 
 deploys:
   cache-ttl: 5m

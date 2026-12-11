@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "kson-rental",
+    "title": "kson rental",
+    "summary": "Biluthyrning med Spring Boot och React, självhostad på en Raspberry Pi 5 med Docker, GitHub Actions och Cloudflare Tunnel.",
+    "description": "Ett skolprojekt som fick leva vidare. Backenden är Spring Boot med MySQL, frontenden React med Vite, och allt körs i Docker på en Raspberry Pi 5 hemma.\n\nVarje push till main bygger och testar i GitHub Actions och pushar imagarna till GHCR. Watchtower på Pi:n hämtar den nya versionen. Sidan nås via en Cloudflare Tunnel, så inga portar är öppna i routern.\n\nLogga in med demo123 / demo123 och boka en bil. Bilarna bor fortfarande i databasen.",
+    "techStack": ["Java", "Spring Boot", "React", "MySQL", "Docker", "GitHub Actions", "Cloudflare Tunnel"],
+    "repoUrl": "https://github.com/nollable/WigellRental",
+    "demoUrl": "https://rental.kson.nu",
+    "status": "ACTIVE",
+    "featured": true,
+    "sortOrder": 1,
+    "imageUrl": "/api/images/projects/kson-rental.webp"
+  },
+  {
+    "slug": "kson-nu",
+    "title": "kson.nu",
+    "summary": "Den här sidan. Ett Spring Boot-API med hexagonal arkitektur och en React-frontend med live-status från homelabben.",
+    "description": "Backenden är Java 25 och Spring Boot 4 med hexagonal arkitektur, Postgres och Flyway. ArchUnit håller lagren isär och Testcontainers kör testerna mot en riktig databas.\n\nFrontenden är React och TypeScript. Kartan och maskinkorten hämtar status från Glances och Home Assistant via API:t, och deploy-tidslinjen läser GitHub Actions.\n\nStora delar är byggda med lokala AI-modeller, aider och Ollama, från detaljerade uppgiftsfiler.",
+    "techStack": ["Java 25", "Spring Boot 4", "Postgres", "React", "TypeScript", "Testcontainers"],
+    "repoUrl": "https://github.com/nollable/kson-portfolio-api",
+    "demoUrl": null,
+    "status": "IN_PROGRESS",
+    "featured": false,
+    "sortOrder": 2,
+    "imageUrl": "/api/images/projects/kson-nu.webp"
+  },
+  {
+    "slug": "startsida-lokal-ai",
+    "title": "Startsida med lokal AI",
+    "summary": "En speed dial-startsida med väder från SMHI, byggd nästan helt av lokala AI-modeller.",
+    "description": "Ett övningsprojekt i att styra lokala modeller. Nästan all kod är skriven av qwen3-coder och gemma4 via aider och Ollama, en uppgift i taget, medan jag planerar och granskar.\n\nSidan har snabblänkar, sök och en väderwidget som läser SMHI:s öppna API.",
+    "techStack": ["JavaScript", "HTML", "CSS", "SMHI API", "aider", "Ollama"],
+    "repoUrl": "https://github.com/nollable/startsida-lokal-ai",
+    "demoUrl": null,
+    "status": "ACTIVE",
+    "featured": false,
+    "sortOrder": 3,
+    "imageUrl": "/api/images/projects/startsida-lokal-ai.webp"
+  }
+]
