@@ -1,7 +1,6 @@
 # PLAN: kson.nu-frontenden (rad 1–3 i mockupen)
 
 Mål: landningssidan från mockupen med riktig data. Layout, nätverkskartan och homelab-korten.
-Robotarm, terminal, överklockning, minispel, deploy-tidslinje och besöksräknare kommer i en senare plan.
 
 ## Hur du kör
 
@@ -656,7 +655,7 @@ du ska få `{"status":"UP"}`.
 
 **Prompt:**
 
-````
+```
 {
 1) Create frontend/src/components/fx/OverclockFx.tsx, default export OverclockFx,
 props interface OverclockFxProps { phase: OverclockPhase }.
@@ -683,7 +682,7 @@ Markup, exactly:
 - Render {children} as the LAST child inside <div className="map-wrap">, directly after the tooltip block.
 Keep everything else.
 }
-````
+```
 
 **Klart när:** bygget är grönt. Inget syns ännu, effekterna kopplas in i F13.
 **Commit:** `Frontend: överklockningseffekter`
@@ -701,7 +700,7 @@ Keep everything else.
 
 **Prompt:**
 
-````
+```
 {
 1) Edit frontend/src/components/map/MapControls.tsx:
 - Add these props to MapControlsProps: overclocking: boolean; overclockDisabled: boolean; onOverclock: () => void
@@ -730,7 +729,7 @@ Keep everything else.
   onOverclock={oc.start}
 Keep everything else.
 }
-````
+```
 
 **Klart när:** "Överklocka Pi 5" gör pulserna regnbågsfärgade och snabba, Pi 5 ryker och "TERMISK STRYPNING!" blinkar.
 Pi 5-kortet längre ner visar 100 % CPU och 84°. Efter ungefär 3,5 s kommer "Svalnar..." och sedan blir allt normalt.
@@ -750,7 +749,7 @@ Knappen är grå medan det pågår och när Pi 5 eller routern är urdragen.
 
 **Prompt:**
 
-````
+```
 {
 Create frontend/src/components/terminal/Terminal.tsx, default export Terminal,
 props interface TerminalProps { onExit: () => void }.
@@ -798,7 +797,7 @@ Markup, exactly:
   </div>
 </div>
 }
-````
+```
 
 **Klart när:** bygget är grönt. Terminalen syns i F15.
 **Commit:** `Frontend: terminal-komponenten`
@@ -816,7 +815,7 @@ Markup, exactly:
 
 **Prompt:**
 
-````
+```
 {
 1) Edit frontend/src/components/layout/Header.tsx:
 - Add props interface HeaderProps { onTerminal: () => void }
@@ -832,7 +831,7 @@ Markup, exactly:
 - Change <Header /> to <Header onTerminal={() => setTerminal(true)} />
 Keep the Routes and everything else.
 }
-````
+```
 
 **Klart när:** `>_ Terminal` uppe till höger gör hela sidan till en grön terminal med scanlines. `help`, `whoami`,
 `status`, `uptime`, `projects` och `curl kson.nu/api/health` svarar med riktig data, `sudo rm -rf /` ger ett skämt,
@@ -852,7 +851,7 @@ Keep the Routes and everything else.
 
 **Prompt:**
 
-````
+```
 {
 1) Create frontend/src/components/fx/RobotArm.tsx, default export RobotArm, no props.
 
@@ -934,7 +933,7 @@ Markup, exactly:
 
 Copy the button text exactly as written, with the \u escapes. Do not replace them with other characters. Keep everything else.
 }
-````
+```
 
 **Klart när:** bygget är grönt och `↑↑↓↓←→←→BA` syns i grått längst till höger i footern. Robotarmen kopplas in i F17.
 **Efter:** pilarna försvinner ofta vid inklistringen. Står det bara `BA` i footern, säg till Claude.
@@ -953,7 +952,7 @@ Copy the button text exactly as written, with the \u escapes. Do not replace the
 
 **Prompt:**
 
-````
+```
 {
 Edit frontend/src/pages/HomePage.tsx:
 - Import RobotArm from '../components/fx/RobotArm'
@@ -965,7 +964,7 @@ Edit frontend/src/pages/HomePage.tsx:
   {robot && <RobotArm />}
 Keep everything else.
 }
-````
+```
 
 **Klart när:** klick på `↑↑↓↓←→←→BA`, eller samma sekvens på tangentbordet (piltangenterna, sedan B och A), får en orange
 industrirobot att dyka upp mellan Cloudflare och routern. Ett rött virus åker in längs kabeln från Du, armen
@@ -985,7 +984,7 @@ griper det och slänger det i papperskorgen bredvid routern. Allt försvinner ef
 
 **Prompt:**
 
-````
+```
 {
 Create frontend/src/components/fx/DefendGame.tsx, default export DefendGame,
 props interface DefendGameProps { game: GameState; onHit: (id: number) => void; onRestart: () => void; onClose: () => void }.
@@ -1015,7 +1014,7 @@ Markup, exactly:
   )}
 </>
 }
-````
+```
 
 **Klart när:** bygget är grönt. Spelet syns i F19.
 **Commit:** `Frontend: minispelet`
@@ -1033,7 +1032,7 @@ Markup, exactly:
 
 **Prompt:**
 
-````
+```
 {
 1) Edit frontend/src/components/map/MapControls.tsx:
 - Add these props to MapControlsProps: playing: boolean; onPlay: () => void
@@ -1053,7 +1052,7 @@ Markup, exactly:
 - Give MapControls these two props: playing={game.on} onPlay={start}
 Keep everything else.
 }
-````
+```
 
 **Klart när:** "Spela: Skydda routern" startar spelet. Röda paket rusar från Du mot routern och försvinner när du klickar
 på dem, med poäng och liv uppe till vänster. Tre paket som når routern ger GAME OVER med "Spela igen" och "Stäng".
@@ -1083,6 +1082,7 @@ Kör precis som i fas 2 (se "Hur du kör" överst): `/drop`, `/clear`, `/model`,
 en i taget, och sist prompten. Prompterna nedan har redan `{` och `}` med, så du kopierar hela blocket.
 
 **Nya givna filer (skrivna i förväg, ska inte ändras av modellen):**
+
 - Backend (byggd med `.\mvnw.cmd -B verify`, 327 tester gröna): Flyway `V4__create_visitor_counter.sql`,
   `domain/deploy/*`, `application/visitor/*`, `application/deploy/*`, `VisitorCounterJdbcAdapter`,
   `adapter/out/github/*`, `ServerTimingFilter`, `VisitorController`, `DeployController`, `VisitorResponse`,
@@ -1144,7 +1144,7 @@ efter "Could not read deploys". 403 eller 404 betyder oftast att `GITHUB_TOKEN` 
 
 **Prompt:**
 
-````
+```
 {
 1) Create frontend/src/components/layout/FooterStats.tsx, default export FooterStats, no props.
 
@@ -1183,7 +1183,7 @@ Copy {'\u25CF'} exactly as written, with the \u escape. Do not replace it with a
 <FooterStats />
 Keep everything else, including the konami button and its \u escapes.
 }
-````
+```
 
 **Klart när:** footern visar `● Sidan laddades på X ms från Pi:n · API Y ms` och `Besökare` med sex gröna sifferrutor,
 till exempel `000001`. Ladda om sidan: samma siffra, eftersom besöket räknas en gång per flik. Öppna sidan i en ny flik:
@@ -1205,7 +1205,7 @@ Står det `------`: API:t är inte igång.
 
 **Prompt:**
 
-````
+```
 {
 Create frontend/src/components/deploys/DeployLaunch.tsx, default export DeployLaunch,
 props interface DeployLaunchProps { launch: Launch | null }.
@@ -1227,7 +1227,7 @@ Markup, exactly:
   <div className="px launch-banner">DEPLOY {launch.shortSha} · {launch.ago} sedan</div>
 </div>
 }
-````
+```
 
 **Klart när:** bygget är grönt. Raketen syns i F24.
 **Commit:** `Frontend: raketen som lyfter`
@@ -1245,7 +1245,7 @@ Markup, exactly:
 
 **Prompt:**
 
-````
+```
 {
 Create frontend/src/components/deploys/DeployTimeline.tsx, default export DeployTimeline, no props.
 
@@ -1299,7 +1299,7 @@ Markup, exactly:
   <DeployLaunch launch={t.launch} />
 </div>
 }
-````
+```
 
 **Klart när:** bygget är grönt. Tidslinjen syns i F24.
 **Commit:** `Frontend: deploy-tidslinjen`
@@ -1317,7 +1317,7 @@ Markup, exactly:
 
 **Prompt:**
 
-````
+```
 {
 Edit frontend/src/components/homelab/HomelabSection.tsx:
 - Import DeployTimeline from '../deploys/DeployTimeline', directly after the MachineCard import
@@ -1325,7 +1325,7 @@ Edit frontend/src/components/homelab/HomelabSection.tsx:
 <DeployTimeline />
 Keep everything else.
 }
-````
+```
 
 **Klart när:** under maskinkorten finns kortet "Deployer" med upp till 8 raketer på en linje, äldst till vänster.
 Den nyaste har grön ram. Klick på en raket, eller pilarna `<` och `>`, väljer den och spelar upp den: en lyckad deploy
