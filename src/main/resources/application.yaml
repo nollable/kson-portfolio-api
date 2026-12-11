@@ -30,6 +30,17 @@ app:
     allowed-origins:
       - http://localhost:5173
 
+deploys:
+  cache-ttl: 5m
+  github:
+    owner: nollable
+    repo: kson-portfolio-api
+    workflow: ci.yml
+    branch: main
+    count: 8
+    token: ${GITHUB_TOKEN:}
+    timeout: 3s
+
 homelab:
   cache-ttl: 30s
   fetch-timeout: 5s
