@@ -56,3 +56,29 @@ export interface HomelabSummary {
   cluster: HomelabCluster | null
   nodes: HomelabNode[]
 }
+
+// Speglar VisitorResponse.java.
+export interface VisitorCount {
+  count: number
+}
+
+// Speglar DeployHistoryResponse.java. Deployerna kommer nyast först.
+export type DeployOutcome = 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'RUNNING'
+
+export interface Deploy {
+  sha: string
+  shortSha: string
+  message: string
+  startedAt: string
+  durationSeconds: number
+  outcome: DeployOutcome
+  failedStep: string | null
+  url: string | null
+}
+
+export interface DeployHistory {
+  fetchedAt: string
+  stale: boolean
+  available: boolean
+  deploys: Deploy[]
+}

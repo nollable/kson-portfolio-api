@@ -1,0 +1,39 @@
+package nu.kson.portfolio.adapter.in.web;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import nu.kson.portfolio.application.visitor.port.in.VisitorCountUseCase;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = "Visitors", description = "Visitor counter for the footer.")
+@RestController
+@RequestMapping("/api/visitors")
+public class VisitorController {
+
+    private final VisitorCountUseCase visitors;
+
+    public VisitorController(VisitorCountUseCase visitors) {
+        this.visitors = visitors;
+    }
+
+    @Operation(summary = "The visitor count, without counting")
+    @GetMapping
+    public ResponseEntity<VisitorResponse> current() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(new VisitorResponse(visitors.currentCount()));
+    }
+
+    @Operation(summary = "Count one visit and return the new count")
+    @PostMapping
+    public ResponseEntity<VisitorResponse> register() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(new VisitorResponse(visitors.registerVisit()));
+    }
+}

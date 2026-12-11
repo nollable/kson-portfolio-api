@@ -1072,3 +1072,279 @@ git push -u origin feature/frontend-fas2
 
 Claude jämför mot mockupen och testar allt ihop: överklockning mitt i ett spel, robotarmen på mobilbredd och terminalen
 när API:t är nere. Sedan PR och merge.
+
+---
+
+# Fas 3: besöksräknare, laddtid och deploy-tidslinjen (F21–F25)
+
+Mål: footern visar riktig laddtid och en besöksräknare, och homelab-sektionen får deploy-tidslinjen från mockupen
+med riktiga körningar från GitHub Actions. Backenden är skriven och byggd i förväg, modellen gör bara frontend.
+Kör precis som i fas 2 (se "Hur du kör" överst): `/drop`, `/clear`, `/model`, sedan `/add`- och `/read-only`-raderna
+en i taget, och sist prompten. Prompterna nedan har redan `{` och `}` med, så du kopierar hela blocket.
+
+**Nya givna filer (skrivna i förväg, ska inte ändras av modellen):**
+- Backend (byggd med `.\mvnw.cmd -B verify`, 327 tester gröna): Flyway `V4__create_visitor_counter.sql`,
+  `domain/deploy/*`, `application/visitor/*`, `application/deploy/*`, `VisitorCounterJdbcAdapter`,
+  `adapter/out/github/*`, `ServerTimingFilter`, `VisitorController`, `DeployController`, `VisitorResponse`,
+  `DeployHistoryResponse`, `DeployWebMapper`, `DeployProperties`, två nya bönor i `ApplicationConfig`,
+  `deploys:` i `application.yaml` och testerna för allt detta.
+- Frontend: `src/hooks/useVisitors.ts`, `src/hooks/usePageLoadMs.ts`, `src/hooks/useDeployTimeline.ts`,
+  `src/components/layout/footerText.ts`, `src/components/deploys/deploys.ts`, `src/components/deploys/Rocket.tsx`,
+  nya funktioner i `src/api/client.ts` och `src/api/types.ts`, och sektionen "Fas 3" i `src/index.css`.
+
+---
+
+## Fas 3 · Förberedelser (du, ingen modell)
+
+Senaste commiten (`Backend fas 3: ...`) innehåller frontend-filerna och den gamla planen, och backenden ligger
+stagad bredvid. Gör om det till två rena commits. Ingenting försvinner, `reset --soft` behåller alla filer:
+
+```
+cd C:\dev\kson-portfolio-api
+git reset --soft HEAD~1
+git restore --staged .
+git add src
+git commit -m "Backend fas 3: besöksräknare (Flyway V4), deployer från GitHub Actions och Server-Timing"
+git add frontend
+git commit -m "Frontend fas 3: givna filer (besök, laddtid, deploy-tidslinje, CSS)"
+git status
+```
+
+`git status` ska säga att allt är committat.
+
+**GitHub-token (behövs).** `nollable/kson-portfolio-api` är privat, så GitHub svarar 404 utan token.
+Skapa en fine-grained token på GitHub (Settings → Developer settings → Fine-grained tokens) med bara repot
+`kson-portfolio-api` och behörigheten **Actions: Read-only**. Lägg den som miljövariabeln `GITHUB_TOKEN` i
+IntelliJ:s körkonfiguration (Run → Edit Configurations → Environment variables). Committa den aldrig.
+API:t frågar GitHub högst en gång var 5:e minut. Vilket arbetsflöde som visas styrs i `application.yaml`
+under `deploys.github` (nu `ci.yml` på `main`).
+
+Starta om API:t i IntelliJ. I loggen ska Flyway skriva att schemat migrerades till version 4.
+`npm run dev` behöver inte startas om, `vite.config.ts` är oförändrad. Kontrollera sedan i en vanlig terminal:
+
+```
+curl.exe -s -i http://localhost:5173/api/visitors
+curl.exe -s http://localhost:5173/api/deploys
+```
+
+Det första ger `{"count":0}` med headrarna `Cache-Control: no-store` och `Server-Timing: app;dur=...;desc="Spring Boot"`.
+Det andra ger `"available":true` och upp till 8 deployer. Står det `"available":false`: titta i IntelliJ-loggen
+efter "Could not read deploys". 403 eller 404 betyder oftast att `GITHUB_TOKEN` saknas eller inte har läsrätt för Actions.
+
+---
+
+## F21 · Laddtiden och besöksräknaren i footern
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/components/layout/FooterStats.tsx frontend/src/components/layout/Footer.tsx
+/read-only frontend/src/index.css frontend/src/hooks/useVisitors.ts frontend/src/hooks/usePageLoadMs.ts frontend/src/components/layout/footerText.ts
+```
+
+**Prompt:**
+
+````
+{
+1) Create frontend/src/components/layout/FooterStats.tsx, default export FooterStats, no props.
+
+Imports:
+- { useVisitors } from '../../hooks/useVisitors'
+- { usePageLoadMs } from '../../hooks/usePageLoadMs'
+- { loadText, counterDigits, counterLabel } from './footerText'
+
+Data, exactly:
+const visitors = useVisitors()
+const pageMs = usePageLoadMs()
+const count = visitors.data?.count
+
+Markup, exactly:
+<>
+  <span className="px footer-stat">
+    <span className="footer-dot" aria-hidden="true">{'\u25CF'}</span>
+    {loadText(pageMs, visitors.data?.serverMs ?? null)}
+  </span>
+  <span className="px footer-stat">
+    Besökare
+    <span className="digits" aria-hidden="true">
+      {counterDigits(count).map((d, i) => (
+        <span key={i} className="digit">{d}</span>
+      ))}
+    </span>
+    <span className="sr-only">{counterLabel(count)}</span>
+  </span>
+</>
+
+Copy {'\u25CF'} exactly as written, with the \u escape. Do not replace it with another character.
+
+2) Edit frontend/src/components/layout/Footer.tsx:
+- Import FooterStats from './FooterStats', directly after the triggerKonami import
+- Replace <span className="px">Körs på en Raspberry Pi 5 bakom Cloudflare Tunnel</span> with exactly:
+<FooterStats />
+Keep everything else, including the konami button and its \u escapes.
+}
+````
+
+**Klart när:** footern visar `● Sidan laddades på X ms från Pi:n · API Y ms` och `Besökare` med sex gröna sifferrutor,
+till exempel `000001`. Ladda om sidan: samma siffra, eftersom besöket räknas en gång per flik. Öppna sidan i en ny flik:
+siffran ökar med 1. Lokalt blir laddtiden högre än på Pi:n, eftersom Vite serverar okomprimerade filer.
+Står det `------`: API:t är inte igång.
+**Efter:** står det `Sidan laddades` utan grön punkt framför, eller `↑↑↓↓←→←→BA` har blivit bara `BA`: säg till Claude.
+**Commit:** `Frontend: laddtid och besöksräknare i footern`
+
+---
+
+## F22 · Raketen som lyfter
+
+**Modell:** `/model ollama_chat/gemma4:12b`
+
+```
+/add frontend/src/components/deploys/DeployLaunch.tsx
+/read-only frontend/src/index.css frontend/src/hooks/useDeployTimeline.ts frontend/src/components/deploys/deploys.ts frontend/src/components/deploys/Rocket.tsx
+```
+
+**Prompt:**
+
+````
+{
+Create frontend/src/components/deploys/DeployLaunch.tsx, default export DeployLaunch,
+props interface DeployLaunchProps { launch: Launch | null }.
+
+Imports:
+- import type { Launch } from '../../hooks/useDeployTimeline'
+- { LAUNCH_COLORS } from './deploys'
+- Rocket from './Rocket'
+
+Logic:
+- if launch is null or launch.ok is false: return null
+- otherwise return the markup below
+
+Markup, exactly:
+<div key={launch.run} className="launch">
+  <div className="rocket" style={launch.style}>
+    <Rocket colors={LAUNCH_COLORS} big />
+  </div>
+  <div className="px launch-banner">DEPLOY {launch.shortSha} · {launch.ago} sedan</div>
+</div>
+}
+````
+
+**Klart när:** bygget är grönt. Raketen syns i F24.
+**Commit:** `Frontend: raketen som lyfter`
+
+---
+
+## F23 · Deploy-tidslinjen
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/components/deploys/DeployTimeline.tsx
+/read-only frontend/src/index.css frontend/src/hooks/useDeployTimeline.ts frontend/src/components/deploys/deploys.ts frontend/src/components/deploys/Rocket.tsx frontend/src/components/deploys/DeployLaunch.tsx
+```
+
+**Prompt:**
+
+````
+{
+Create frontend/src/components/deploys/DeployTimeline.tsx, default export DeployTimeline, no props.
+
+Imports:
+- { useDeployTimeline } from '../../hooks/useDeployTimeline'
+- { depClass, rocketClass } from './deploys'
+- Rocket from './Rocket'
+- DeployLaunch from './DeployLaunch'
+
+Data, exactly:
+const t = useDeployTimeline()
+const cur = t.current
+
+All logic is in useDeployTimeline and deploys.ts. Do not add state, effects or timers.
+
+Markup, exactly:
+<div className="deploys">
+  <div className="deploys-head">
+    <h3>Deployer</h3>
+    <span className="section-note">{t.note}</span>
+  </div>
+  {cur === null ? (
+    <p className="muted">{t.emptyText}</p>
+  ) : (
+    <>
+      <div className="deploys-track">
+        <button type="button" className="arr" onClick={t.prev} disabled={t.atFirst} aria-label="Äldre deploy">&lt;</button>
+        <div className="deploys-scroll">
+          <div className="deploys-line" />
+          <div className="deploys-grid">
+            {t.deploys.map((d, i) => (
+              <button key={d.key} type="button" className={depClass(i === t.selected)} onClick={() => t.select(i)} aria-label={d.aria} aria-pressed={i === t.selected}>
+                <Rocket colors={d.colors} className={rocketClass(d, t.launch?.index === i)} />
+                <span className="px dep-ago">{d.ago}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <button type="button" className="arr" onClick={t.next} disabled={t.atLast} aria-label="Nyare deploy">&gt;</button>
+      </div>
+      <div className="deploys-detail">
+        <div className="deploys-info">
+          <div className="deploys-msg">{cur.message}</div>
+          <div className="deploys-meta">
+            <span className="px deploys-pos">{t.pos}</span> · <span className="mono">{cur.shortSha}</span> · {cur.ago} sedan · bygget tog {cur.duration} · <span className={cur.statusClass}>{cur.statusText}</span>
+          </div>
+        </div>
+      </div>
+    </>
+  )}
+  <DeployLaunch launch={t.launch} />
+</div>
+}
+````
+
+**Klart när:** bygget är grönt. Tidslinjen syns i F24.
+**Commit:** `Frontend: deploy-tidslinjen`
+
+---
+
+## F24 · Koppla in deploy-tidslinjen
+
+**Modell:** `/model ollama_chat/gemma4:12b`
+
+```
+/add frontend/src/components/homelab/HomelabSection.tsx
+/read-only frontend/src/components/deploys/DeployTimeline.tsx
+```
+
+**Prompt:**
+
+````
+{
+Edit frontend/src/components/homelab/HomelabSection.tsx:
+- Import DeployTimeline from '../deploys/DeployTimeline', directly after the MachineCard import
+- Add exactly this as the LAST child of <section id="homelab" className="section">, directly after {content}:
+<DeployTimeline />
+Keep everything else.
+}
+````
+
+**Klart när:** under maskinkorten finns kortet "Deployer" med upp till 8 raketer på en linje, äldst till vänster.
+Den nyaste har grön ram. Klick på en raket, eller pilarna `<` och `>`, väljer den och spelar upp den: en lyckad deploy
+skjuter upp en stor raket med låga ur kortet och visar den gröna skylten `DEPLOY abc1234 · 3 h sedan` ovanför kortet.
+En misslyckad raket ligger ner med röda fenor och skakar i stället. Raden under visar commit-meddelandet och
+`8 / 8 · abc1234 · 3 h sedan · bygget tog 3m 27s · LYCKADES`, eller `KRASCHADE I STEG: BUILD AND TEST` i rött.
+Klick på den valda raketen spelar upp den igen. `<` är grå på den äldsta och `>` på den nyaste.
+Stoppa API:t och ladda om: kortet visar "Kunde inte nå GitHub just nu." och resten av sidan fungerar.
+**Commit:** `Frontend: deploy-tidslinjen i homelab-sektionen`
+
+---
+
+## F25 · Granskning av fas 3 (Claude)
+
+Pusha branchen och be Claude granska:
+
+```
+git push -u origin feature/frontend-fas3
+```
+
+Claude jämför mot mockupen och testar tidslinjen på mobilbredd (raketerna scrollar i sidled, pilarna står kvar),
+med prefers-reduced-motion, med API:t nere och med en misslyckad deploy vald. Sedan PR och merge.

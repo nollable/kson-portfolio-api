@@ -10,6 +10,8 @@ You implement ONE task at a time. The task text tells you which files to create 
    e.g. `frontend/src/components/home/Hero.tsx`. Never a bare file name, never a path without `frontend/`.
 3. Never edit these given files: `src/index.css`, `src/main.tsx`, `src/api/*`, `src/components/map/topology.ts`,
    `src/components/map/sprites.tsx`, `src/components/map/Pulse.tsx`, `src/components/homelab/gaugeMath.ts`, `src/fx/*`, `src/components/terminal/commands.ts`,
+   `src/hooks/useVisitors.ts`, `src/hooks/usePageLoadMs.ts`, `src/hooks/useDeployTimeline.ts`, `src/components/layout/footerText.ts`,
+   `src/components/deploys/deploys.ts`, `src/components/deploys/Rocket.tsx`,
    `vite.config.ts`, `package.json`. Import from them instead.
 4. Do not add npm packages. Use only React, `react-router`, `@tanstack/react-query` and what the given files export.
 5. Styling: use ONLY the CSS classes that exist in `src/index.css`. No inline styles, except where the task shows one.
@@ -26,7 +28,7 @@ You implement ONE task at a time. The task text tells you which files to create 
 
 - Router: `react-router` v7. Import `Link`, `Routes`, `Route`, `useParams` from `'react-router'` (NOT `react-router-dom`).
 - Data fetching: `useQuery` from `@tanstack/react-query`. API functions are in `src/api/client.ts`.
-- API types are in `src/api/types.ts` (`Project`, `HomelabSummary`, `HomelabNode`).
+- API types are in `src/api/types.ts` (`Project`, `HomelabSummary`, `HomelabNode`, `DeployHistory`, `Deploy`).
 - An example of the homelab API response is in `docs/homelab-summary.example.json`.
 
 ## When the build fails
