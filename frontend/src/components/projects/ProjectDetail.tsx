@@ -28,26 +28,32 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
             <p key={i}>{p}</p>
           ))}
         </div>
-        <aside className="project-side">
-          <h2>Byggt med</h2>
-          <ul className="tags">
-            {project.techStack.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          {links.length > 0 && (
-            <>
-              <h2>Länkar</h2>
-              <div className="project-actions">
-                {links.map((l) => (
-                  <a key={l.href} className={l.className} href={l.href} target="_blank" rel="noreferrer">
-                    {l.text}
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
-        </aside>
+        {(project.techStack.length > 0 || links.length > 0) && (
+          <aside className="project-side">
+            {project.techStack.length > 0 && (
+              <>
+                <h2>Byggt med</h2>
+                <ul className="tags">
+                  {project.techStack.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {links.length > 0 && (
+              <>
+                <h2>Länkar</h2>
+                <div className="project-actions">
+                  {links.map((l) => (
+                    <a key={l.href} className={l.className} href={l.href} target="_blank" rel="noreferrer">
+                      {l.text}
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+          </aside>
+        )}
       </div>
     </article>
   )
