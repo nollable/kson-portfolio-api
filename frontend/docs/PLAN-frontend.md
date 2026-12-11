@@ -612,3 +612,463 @@ git push -u origin feature/frontend-design
 ```
 
 Claude jämför mot mockupen, kollar mobilbredd och städar det modellen missat.
+
+---
+
+# Fas 2: påskäggen (F12–F20)
+
+Mål: överklockning, terminal-läge, robotarmen och minispelet från mockupen. Bara frontend, ingen backend.
+Kör precis som i fas 1 (se "Hur du kör" överst): `/drop`, `/clear`, `/model`, sedan `/add`- och `/read-only`-raderna
+en i taget, och sist prompten. Prompterna nedan har redan `{` och `}` med, så du kopierar hela blocket.
+
+**Nya givna filer (skrivna i förväg, ska inte ändras av modellen):**
+`src/fx/overclock.ts`, `src/fx/konami.ts`, `src/fx/game.ts`, `src/components/terminal/commands.ts`,
+sektionen "Fas 2" i `src/index.css`, `getHealth` i `src/api/client.ts` och `/actuator`-proxyn i `vite.config.ts`.
+
+---
+
+## Fas 2 · Förberedelser (du, ingen modell)
+
+Granskningsfixarna från F11 ligger stagade men inte committade. Committa dem först, sedan de givna filerna:
+
+```
+cd C:\dev\kson-portfolio-api
+git commit -m "Frontend: granskningsfixar efter F11 (kartkablar, mobilbredd, favicon)"
+git add frontend
+git commit -m "Frontend fas 2: givna filer (fx-hooks, terminalkommandon, CSS, actuator-proxy)"
+```
+
+Det första `git commit` tar bara med det som redan är stagat.
+
+Starta om `npm run dev`, eftersom `vite.config.ts` har ändrats. Öppna http://localhost:5173/actuator/health,
+du ska få `{"status":"UP"}`.
+
+---
+
+## F12 · Överklockningseffekterna
+
+**Modell:** `qwen3-coder:30b`
+
+```
+/add frontend/src/components/fx/OverclockFx.tsx frontend/src/components/map/NetworkMap.tsx
+/read-only frontend/src/index.css frontend/src/fx/overclock.ts
+```
+
+**Prompt:**
+
+````
+{
+1) Create frontend/src/components/fx/OverclockFx.tsx, default export OverclockFx,
+props interface OverclockFxProps { phase: OverclockPhase }.
+Import type OverclockPhase from '../../fx/overclock'.
+
+Logic:
+- phase 'idle': return null
+- phase 'cool': return exactly:
+<div className="fx-banner cool px">Svalnar...</div>
+- phase 'hot': return the markup below
+
+Markup, exactly:
+<>
+  <div className="smoke" style={{ left: '80%', top: '14%' }} />
+  <div className="smoke" style={{ left: '82%', top: '12%', animationDelay: '.35s' }} />
+  <div className="smoke" style={{ left: '83.5%', top: '15%', animationDelay: '.7s' }} />
+  <div className="fx-banner danger px">TERMISK STRYPNING!</div>
+</>
+
+2) Edit frontend/src/components/map/NetworkMap.tsx:
+- Add: import type { ReactNode } from 'react'
+- Add the optional prop children?: ReactNode to NetworkMapProps
+- Change the signature to NetworkMap({ map, children }: NetworkMapProps)
+- Render {children} as the LAST child inside <div className="map-wrap">, directly after the tooltip block.
+Keep everything else.
+}
+````
+
+**Klart när:** bygget är grönt. Inget syns ännu, effekterna kopplas in i F13.
+**Commit:** `Frontend: överklockningseffekter`
+
+---
+
+## F13 · Knappen "Överklocka Pi 5"
+
+**Modell:** `qwen3-coder:30b`
+
+```
+/add frontend/src/components/map/MapControls.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/fx/overclock.ts frontend/src/components/fx/OverclockFx.tsx frontend/src/components/map/NetworkMap.tsx
+```
+
+**Prompt:**
+
+````
+{
+1) Edit frontend/src/components/map/MapControls.tsx:
+- Add these props to MapControlsProps: overclocking: boolean; overclockDisabled: boolean; onOverclock: () => void
+- Destructure them in the function signature
+- Add exactly this button as the LAST child of <div className="map-controls">, after targets.map(...):
+<button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={onOverclock}>
+  Överklocka Pi 5
+</button>
+
+2) Edit frontend/src/pages/HomePage.tsx:
+- Import OverclockFx from '../components/fx/OverclockFx'
+- Import { useOverclock, applyOverclock } from '../fx/overclock'
+- Directly after the toggle function, add:
+  const oc = useOverclock()
+  const summary = applyOverclock(data, oc.phase)
+- Change deriveMap(data, sim) to deriveMap(summary, sim)
+- Change summary={data} on HomelabSection to summary={summary}
+- Change the className of the map-card section to {oc.phase === 'hot' ? 'map-card oc-hot' : 'map-card'}
+- Replace <NetworkMap map={map} /> with exactly:
+<NetworkMap map={map}>
+  <OverclockFx phase={oc.phase} />
+</NetworkMap>
+- Give MapControls these three props:
+  overclocking={oc.phase !== 'idle'}
+  overclockDisabled={!map.siteUp || oc.phase !== 'idle'}
+  onOverclock={oc.start}
+Keep everything else.
+}
+````
+
+**Klart när:** "Överklocka Pi 5" gör pulserna regnbågsfärgade och snabba, Pi 5 ryker och "TERMISK STRYPNING!" blinkar.
+Pi 5-kortet längre ner visar 100 % CPU och 84°. Efter ungefär 3,5 s kommer "Svalnar..." och sedan blir allt normalt.
+Knappen är grå medan det pågår och när Pi 5 eller routern är urdragen.
+**Commit:** `Frontend: överklocka Pi 5`
+
+---
+
+## F14 · Terminalen
+
+**Modell:** `qwen3-coder:30b`
+
+```
+/add frontend/src/components/terminal/Terminal.tsx
+/read-only frontend/src/index.css frontend/src/components/terminal/commands.ts frontend/src/api/client.ts frontend/src/hooks/useHomelab.ts frontend/src/components/map/topology.ts
+```
+
+**Prompt:**
+
+````
+{
+Create frontend/src/components/terminal/Terminal.tsx, default export Terminal,
+props interface TerminalProps { onExit: () => void }.
+
+Imports:
+- useState and type FormEvent from 'react'
+- useQuery from '@tanstack/react-query'
+- getHealth and getProjects from '../../api/client'
+- useHomelab from '../../hooks/useHomelab'
+- deriveMap from '../map/topology'
+- type TerminalLine, and PROMPT, WELCOME, runCommand from './commands'
+
+State:
+- const [lines, setLines] = useState<TerminalLine[]>(WELCOME)
+- const [input, setInput] = useState('')
+
+Data, exactly:
+const { data: summary } = useHomelab()
+const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: getProjects })
+const health = useQuery({ queryKey: ['health'], queryFn: getHealth })
+const healthText = health.data ? JSON.stringify(health.data) : health.error ? 'curl: (7) kunde inte ansluta till servern' : '...'
+
+Logic, function submit(e: FormEvent<HTMLFormElement>):
+- call e.preventDefault()
+- const result = runCommand(input, { map: deriveMap(summary, {}), projects, health: healthText })
+- result.type 'exit': call onExit() and return
+- result.type 'clear': setLines([])
+- result.type 'print': append { text: `${PROMPT} ${input}`, kind: 'cmd' } and { text: result.text, kind: 'out' } to lines
+- finally: setInput('')
+
+Markup, exactly:
+<div className="terminal">
+  <div className="terminal-inner">
+    <div className="terminal-bar">
+      <span>kson.nu terminal v1.0</span>
+      <button type="button" className="terminal-exit" onClick={onExit}>exit</button>
+    </div>
+    {lines.map((l, i) => (
+      <div key={i} className={l.kind === 'cmd' ? 'terminal-line cmd' : 'terminal-line'}>{l.text}</div>
+    ))}
+    <form className="terminal-form" onSubmit={submit}>
+      <label htmlFor="cmd">{PROMPT}</label>
+      <input id="cmd" value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" spellCheck={false} autoFocus />
+    </form>
+  </div>
+</div>
+}
+````
+
+**Klart när:** bygget är grönt. Terminalen syns i F15.
+**Commit:** `Frontend: terminal-komponenten`
+
+---
+
+## F15 · Terminal-knappen i headern
+
+**Modell:** `gemma4:12b`
+
+```
+/add frontend/src/components/layout/Header.tsx frontend/src/App.tsx
+/read-only frontend/src/index.css frontend/src/components/terminal/Terminal.tsx
+```
+
+**Prompt:**
+
+````
+{
+1) Edit frontend/src/components/layout/Header.tsx:
+- Add props interface HeaderProps { onTerminal: () => void }
+- Change the signature to Header({ onTerminal }: HeaderProps)
+- Add exactly this button as the LAST child of <div className="nav-links">, after the Kontakt link:
+<button type="button" className="term-btn" onClick={onTerminal}>&gt;_ Terminal</button>
+
+2) Edit frontend/src/App.tsx:
+- Import useState from 'react' and Terminal from './components/terminal/Terminal'
+- Add these two lines first inside App():
+  const [terminal, setTerminal] = useState(false)
+  if (terminal) return <Terminal onExit={() => setTerminal(false)} />
+- Change <Header /> to <Header onTerminal={() => setTerminal(true)} />
+Keep the Routes and everything else.
+}
+````
+
+**Klart när:** `>_ Terminal` uppe till höger gör hela sidan till en grön terminal med scanlines. `help`, `whoami`,
+`status`, `uptime`, `projects` och `curl kson.nu/api/health` svarar med riktig data, `sudo rm -rf /` ger ett skämt,
+`clear` tömmer skärmen, och både `exit` och knappen tar dig tillbaka.
+**Commit:** `Frontend: terminal-läge`
+
+---
+
+## F16 · Robotarmen och Konami-knappen
+
+**Modell:** `gemma4:12b`
+
+```
+/add frontend/src/components/fx/RobotArm.tsx frontend/src/components/layout/Footer.tsx
+/read-only frontend/src/index.css frontend/src/fx/konami.ts
+```
+
+**Prompt:**
+
+````
+{
+1) Create frontend/src/components/fx/RobotArm.tsx, default export RobotArm, no props.
+
+Markup, exactly:
+<svg className="robot-layer" viewBox="0 0 1100 360" aria-hidden="true">
+  <g transform="translate(500 180)">
+    <g className="robot-virus-cable">
+      <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
+      <rect x={-1} y={-10} width={2} height={4} fill="#b91c1c" />
+      <rect x={-1} y={6} width={2} height={4} fill="#b91c1c" />
+      <rect x={-10} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={6} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={-9} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={-9} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={-4} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={2} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={-3} y={2} width={6} height={2} fill="#0b0f17" />
+    </g>
+  </g>
+  <g transform="translate(700 210)">
+    <g className="robot-virus-dropped">
+      <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
+      <rect x={-1} y={-10} width={2} height={4} fill="#b91c1c" />
+      <rect x={-1} y={6} width={2} height={4} fill="#b91c1c" />
+      <rect x={-10} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={6} y={-1} width={4} height={2} fill="#b91c1c" />
+      <rect x={-9} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={-9} width={3} height={3} fill="#b91c1c" />
+      <rect x={-9} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={6} y={6} width={3} height={3} fill="#b91c1c" />
+      <rect x={-4} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={2} y={-3} width={2} height={2} fill="#0b0f17" />
+      <rect x={-3} y={2} width={6} height={2} fill="#0b0f17" />
+    </g>
+  </g>
+  <rect x={682} y={224} width={36} height={6} fill="#9aa4b2" />
+  <rect x={686} y={230} width={28} height={34} fill="#6b7585" />
+  <rect x={692} y={236} width={3} height={22} fill="#4b5563" />
+  <rect x={699} y={236} width={3} height={22} fill="#4b5563" />
+  <rect x={706} y={236} width={3} height={22} fill="#4b5563" />
+  <rect x={536} y={328} width={48} height={24} fill="#f6a04d" />
+  <rect x={528} y={348} width={64} height={8} fill="#6b7585" />
+  <rect x={544} y={334} width={8} height={8} fill="#0b0f17" />
+  <g className="robot-shoulder">
+    <rect x={553} y={220} width={14} height={100} fill="#f6a04d" />
+    <g className="robot-elbow">
+      <rect x={554} y={130} width={12} height={90} fill="#f6a04d" />
+      <rect x={550} y={214} width={20} height={14} fill="#3b4a60" />
+      <rect x={548} y={122} width={6} height={14} fill="#9aa4b2" />
+      <rect x={566} y={122} width={6} height={14} fill="#9aa4b2" />
+      <g transform="translate(560 122)">
+        <g className="robot-virus-held">
+          <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
+          <rect x={-1} y={-10} width={2} height={4} fill="#b91c1c" />
+          <rect x={-1} y={6} width={2} height={4} fill="#b91c1c" />
+          <rect x={-10} y={-1} width={4} height={2} fill="#b91c1c" />
+          <rect x={6} y={-1} width={4} height={2} fill="#b91c1c" />
+          <rect x={-9} y={-9} width={3} height={3} fill="#b91c1c" />
+          <rect x={6} y={-9} width={3} height={3} fill="#b91c1c" />
+          <rect x={-9} y={6} width={3} height={3} fill="#b91c1c" />
+          <rect x={6} y={6} width={3} height={3} fill="#b91c1c" />
+          <rect x={-4} y={-3} width={2} height={2} fill="#0b0f17" />
+          <rect x={2} y={-3} width={2} height={2} fill="#0b0f17" />
+          <rect x={-3} y={2} width={6} height={2} fill="#0b0f17" />
+        </g>
+      </g>
+    </g>
+  </g>
+  <rect x={550} y={312} width={20} height={16} fill="#3b4a60" />
+  <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">HEJ FRÅN EN GAMMAL ROBOTPROGRAMMERARE</text>
+</svg>
+
+2) Edit frontend/src/components/layout/Footer.tsx:
+- Add: import { triggerKonami } from '../../fx/konami'
+- Add exactly this button as the LAST child inside <div className="container">:
+<button type="button" className="konami" onClick={triggerKonami} aria-label="Konami-kod: robotarmen">{'\u2191\u2191\u2193\u2193\u2190\u2192\u2190\u2192BA'}</button>
+
+Copy the button text exactly as written, with the \u escapes. Do not replace them with other characters. Keep everything else.
+}
+````
+
+**Klart när:** bygget är grönt och `↑↑↓↓←→←→BA` syns i grått längst till höger i footern. Robotarmen kopplas in i F17.
+**Efter:** pilarna försvinner ofta vid inklistringen. Står det bara `BA` i footern, säg till Claude.
+**Commit:** `Frontend: robotarmen och Konami-knappen`
+
+---
+
+## F17 · Koppla in robotarmen
+
+**Modell:** `qwen3-coder:30b`
+
+```
+/add frontend/src/pages/HomePage.tsx
+/read-only frontend/src/fx/konami.ts frontend/src/components/fx/RobotArm.tsx
+```
+
+**Prompt:**
+
+````
+{
+Edit frontend/src/pages/HomePage.tsx:
+- Import RobotArm from '../components/fx/RobotArm'
+- Import { useKonami, useTimedFlag, ROBOT_MS } from '../fx/konami'
+- Directly after the line const map = deriveMap(summary, sim), add:
+  const [robot, showRobot] = useTimedFlag(ROBOT_MS)
+  useKonami(showRobot)
+- Inside <NetworkMap map={map}>, directly after <OverclockFx phase={oc.phase} />, add exactly:
+  {robot && <RobotArm />}
+Keep everything else.
+}
+````
+
+**Klart när:** klick på `↑↑↓↓←→←→BA`, eller samma sekvens på tangentbordet (piltangenterna, sedan B och A), får en orange
+industrirobot att dyka upp mellan Cloudflare och routern. Ett rött virus åker in längs kabeln från Du, armen
+griper det och slänger det i papperskorgen bredvid routern. Allt försvinner efter ungefär 6 s. Står armen snett: säg till Claude, vinklarna ligger i `index.css`.
+**Commit:** `Frontend: robotarmen på Konami-koden`
+
+---
+
+## F18 · Minispelet "Skydda routern"
+
+**Modell:** `qwen3-coder:30b`
+
+```
+/add frontend/src/components/fx/DefendGame.tsx
+/read-only frontend/src/index.css frontend/src/fx/game.ts
+```
+
+**Prompt:**
+
+````
+{
+Create frontend/src/components/fx/DefendGame.tsx, default export DefendGame,
+props interface DefendGameProps { game: GameState; onHit: (id: number) => void; onRestart: () => void; onClose: () => void }.
+Import type GameState and the function packetStyle from '../../fx/game'.
+
+Markup, exactly:
+<>
+  {game.on && (
+    <>
+      {game.packets.map((p) => (
+        <button key={p.id} type="button" className="pkt" style={packetStyle(p.x)} onClick={() => onHit(p.id)} aria-label="Stoppa paketet">
+          <span />
+        </button>
+      ))}
+      <div className="game-hud px">POÄNG {game.score} · LIV {game.lives}</div>
+    </>
+  )}
+  {game.over && (
+    <div className="game-over" role="dialog" aria-label="Game over">
+      <div className="game-over-title px">GAME OVER</div>
+      <div className="game-over-score px">{game.score} paket stoppade</div>
+      <div className="game-over-actions">
+        <button type="button" className="tog" onClick={onRestart}>Spela igen</button>
+        <button type="button" className="tog" onClick={onClose}>Stäng</button>
+      </div>
+    </div>
+  )}
+</>
+}
+````
+
+**Klart när:** bygget är grönt. Spelet syns i F19.
+**Commit:** `Frontend: minispelet`
+
+---
+
+## F19 · Spelknappen
+
+**Modell:** `qwen3-coder:30b`
+
+```
+/add frontend/src/components/map/MapControls.tsx frontend/src/pages/HomePage.tsx
+/read-only frontend/src/fx/game.ts frontend/src/components/fx/DefendGame.tsx
+```
+
+**Prompt:**
+
+````
+{
+1) Edit frontend/src/components/map/MapControls.tsx:
+- Add these props to MapControlsProps: playing: boolean; onPlay: () => void
+- Destructure them in the function signature
+- Add exactly this button as the LAST child of <div className="map-controls">, after the "Överklocka Pi 5" button:
+<button type="button" className="tog" aria-pressed={playing} onClick={onPlay}>
+  Spela: Skydda routern
+</button>
+
+2) Edit frontend/src/pages/HomePage.tsx:
+- Import DefendGame from '../components/fx/DefendGame'
+- Import { useDefendGame } from '../fx/game'
+- Directly after useKonami(showRobot), add:
+  const { game, start, hit, close } = useDefendGame()
+- Inside <NetworkMap map={map}>, as the LAST child after {robot && <RobotArm />}, add exactly:
+  <DefendGame game={game} onHit={hit} onRestart={start} onClose={close} />
+- Give MapControls these two props: playing={game.on} onPlay={start}
+Keep everything else.
+}
+````
+
+**Klart när:** "Spela: Skydda routern" startar spelet. Röda paket rusar från Du mot routern och försvinner när du klickar
+på dem, med poäng och liv uppe till vänster. Tre paket som når routern ger GAME OVER med "Spela igen" och "Stäng".
+Tempot ökar ju fler du stoppar.
+**Commit:** `Frontend: spelknappen`
+
+---
+
+## F20 · Granskning av fas 2 (Claude)
+
+Pusha branchen och be Claude granska:
+
+```
+git push -u origin feature/frontend-fas2
+```
+
+Claude jämför mot mockupen och testar allt ihop: överklockning mitt i ett spel, robotarmen på mobilbredd och terminalen
+när API:t är nere. Sedan PR och merge.

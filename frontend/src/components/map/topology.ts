@@ -40,8 +40,12 @@ export const POS = {
 export const PATHS = {
   internet: 'M 150 180 H 330',
   tunnel: 'M 410 180 H 580',
-  /** Kabel från routern till en maskin på rad y. */
+  /** Hela vägen från routern till en maskin på rad y (pulsen går här). */
   machine: (y: number) => `M 660 180 H 760 V ${y} H 860`,
+  /** Den gemensamma biten från routern till förgreningen. */
+  trunk: 'M 660 180 H 760',
+  /** Grenen från förgreningen till en maskin. Kablarna ritas som trunk + gren så att en nere maskin inte färgar den gemensamma biten. */
+  branch: (y: number) => `M 760 180 V ${y} H 860`,
 }
 
 /** Simulerade avbrott från knapparna under kartan. Nyckel = maskin-id eller 'router'. */
@@ -70,6 +74,8 @@ export interface MapState {
   siteUp: boolean
   internet: LinkState
   tunnel: LinkState
+  /** CSS-klass för den gemensamma kabeln routern → förgreningen. */
+  trunkClass: string
   machines: MachineState[]
 }
 
@@ -148,6 +154,7 @@ export function deriveMap(summary: HomelabSummary | undefined, sim: Simulation):
     siteUp,
     internet: link(true, publicCpu, siteUp ? '' : 'warn'),
     tunnel: link(siteUp, publicCpu, ''),
+    trunkClass: routerStatus === 'online' && machines.some((m) => m.status === 'online') ? 'cable' : 'cable down',
     machines,
   }
 }
@@ -198,6 +205,11 @@ export function tooltipFor(id: string, map: MapState): TooltipContent | null {
 /** Var hover-rutan ska ligga, som inline-stil relativt kartans wrapper. */
 export function tooltipPosition(id: string): { left: string; top: string; transform: string } {
   const pct = (x: number, y: number) => ({ left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` })
+  if (id === 'you') {
+    // Längst till vänster: rutan ligger åt höger så den inte hamnar utanför kartan.
+    const p = pct(POS.you.x, POS.you.y)
+    return { left: `calc(${p.left} - 40px)`, top: `calc(${p.top} - 52px)`, transform: 'translate(0, -100%)' }
+  }
   const machine = MAP_MACHINES.find((m) => m.id === id)
   if (machine) {
     const p = pct(POS.machineX, machine.y)

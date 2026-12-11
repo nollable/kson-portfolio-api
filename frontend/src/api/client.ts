@@ -24,3 +24,6 @@ export const getProject = (slug: string) =>
   get<Project>(`/api/projects/${encodeURIComponent(slug)}`)
 
 export const getHomelabSummary = () => get<HomelabSummary>('/api/homelab/summary')
+
+// Spring Boot Actuator ligger utanför /api. Vite-proxyn skickar /actuator vidare (vite.config.ts).
+export const getHealth = () => get<{ status: string }>('/actuator/health')
