@@ -36,13 +36,23 @@ class ProjectServiceQueryTest {
     }
 
     @Test
-    void listPublicProjects_excludes_ARCHIVED_projects() {
+    void listPublicProjects_excludes_HIDDEN_projects() {
         // Given
         repository.save(project("project-1"));
-        repository.save(project("project-2", details().status(ProjectStatus.ARCHIVED).build()));
+        repository.save(project("project-2", details().status(ProjectStatus.HIDDEN).build()));
 
         // When / Then
         assertThat(service.listPublicProjects()).extracting(p -> p.slug().value()).containsExactly("project-1");
+    }
+
+    @Test
+    void listPublicProjects_includes_ARCHIVED_projects_last() {
+        // Given
+        repository.save(project("old", details().status(ProjectStatus.ARCHIVED).featured(true).build()));
+        repository.save(project("new", details().sortOrder(3).build()));
+
+        // When / Then
+        assertThat(service.listPublicProjects()).extracting(p -> p.slug().value()).containsExactly("new", "old");
     }
 
     @Test
@@ -74,13 +84,22 @@ class ProjectServiceQueryTest {
     }
 
     @Test
-    void getPublicProject_on_ARCHIVED_project_throws_ProjectNotFoundException() {
+    void getPublicProject_on_HIDDEN_project_throws_ProjectNotFoundException() {
         // Given
-        repository.save(project("archived-slug", details().status(ProjectStatus.ARCHIVED).build()));
+        repository.save(project("hidden-slug", details().status(ProjectStatus.HIDDEN).build()));
 
         // When/Then
-        assertThatThrownBy(() -> service.getPublicProject(Slug.of("archived-slug")))
+        assertThatThrownBy(() -> service.getPublicProject(Slug.of("hidden-slug")))
                 .isInstanceOf(ProjectNotFoundException.class)
-                .hasMessage("Project not found: archived-slug");
+                .hasMessage("Project not found: hidden-slug");
+    }
+
+    @Test
+    void getPublicProject_returns_ARCHIVED_project() {
+        // Given
+        Project saved = repository.save(project("archived-slug", details().status(ProjectStatus.ARCHIVED).build()));
+
+        // When / Then
+        assertThat(service.getPublicProject(Slug.of("archived-slug"))).isEqualTo(saved);
     }
 }

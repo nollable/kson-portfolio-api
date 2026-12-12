@@ -55,8 +55,8 @@ class ProjectControllerTest {
     }
 
     @Test
-    void listExcludesArchivedProjects() throws Exception {
-        givenProject("old", "Old", ProjectStatus.ARCHIVED, false, 0);
+    void listExcludesHiddenProjects() throws Exception {
+        givenProject("draft", "Draft", ProjectStatus.HIDDEN, false, 0);
 
         mockMvc.perform(get("/api/projects"))
                 .andExpect(status().isOk())

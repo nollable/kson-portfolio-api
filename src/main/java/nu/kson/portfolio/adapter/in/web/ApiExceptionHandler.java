@@ -2,6 +2,8 @@ package nu.kson.portfolio.adapter.in.web;
 
 import nu.kson.portfolio.application.project.ProjectNotFoundException;
 import nu.kson.portfolio.application.project.ProjectVersionConflictException;
+import nu.kson.portfolio.application.project.RepoNotFoundException;
+import nu.kson.portfolio.application.project.port.out.RepoInfoUnavailableException;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import org.slf4j.Logger;
@@ -52,6 +54,22 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty("currentVersion", ex.getCurrentVersion());
         }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(RepoNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleRepoNotFound(RepoNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    /** GitHub's own error (down, rate limit) is logged, the client gets a short message. */
+    @ExceptionHandler(RepoInfoUnavailableException.class)
+    public ResponseEntity<ProblemDetail> handleRepoUnavailable(RepoInfoUnavailableException ex) {
+        log.warn("{}: {}", ex.getMessage(), ex.getCause() == null ? "" : ex.getCause().getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "GitHub could not be reached. Try again in a while.");
+        problem.setTitle("Bad gateway");
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(problem);
     }
 
     /** Anything else is a bug: log it with the stack trace, and never send its message to the client. */

@@ -22,7 +22,7 @@ import java.net.URI;
 import java.util.List;
 
 /** Unprotected in v1: authentication comes in a later phase. Do not deploy publicly before that. */
-@Tag(name = "Admin: Projects", description = "Manage projects, archived included. Unprotected in v1.")
+@Tag(name = "Admin: Projects", description = "Manage projects, hidden included. Behind Cloudflare Access in production.")
 @RestController
 @RequestMapping("/api/admin/projects")
 public class AdminProjectController {
@@ -33,13 +33,13 @@ public class AdminProjectController {
         this.projects = projects;
     }
 
-    @Operation(summary = "List all projects, archived included")
+    @Operation(summary = "List all projects, hidden included")
     @GetMapping
     public List<ProjectResponse> list() {
         return projects.listAllProjects().stream().map(ProjectWebMapper::toResponse).toList();
     }
 
-    @Operation(summary = "Get a project, archived included")
+    @Operation(summary = "Get a project, hidden included")
     @ApiResponse(responseCode = "200", description = "The project")
     @ApiResponse(responseCode = "400", description = "Invalid slug", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Project not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
@@ -48,7 +48,7 @@ public class AdminProjectController {
         return ProjectWebMapper.toResponse(projects.getProject(ProjectWebMapper.toSlug(slug)));
     }
 
-    /** Location points to the admin URL, which also answers for ARCHIVED projects. */
+    /** Location points to the admin URL, which also answers for HIDDEN projects. */
     @Operation(summary = "Create a project. The version in the body is ignored")
     @ApiResponse(responseCode = "201", description = "Created, with Location header")
     @ApiResponse(responseCode = "400", description = "Validation failed, see the field property", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))

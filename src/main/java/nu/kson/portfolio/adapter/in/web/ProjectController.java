@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Projects", description = "Public projects. Archived projects are hidden.")
+@Tag(name = "Projects", description = "Public projects. Hidden projects are left out, archived ones come last.")
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
@@ -31,7 +31,7 @@ public class ProjectController {
     @Operation(summary = "Get a public project")
     @ApiResponse(responseCode = "200", description = "The project")
     @ApiResponse(responseCode = "400", description = "Invalid slug")
-    @ApiResponse(responseCode = "404", description = "Missing or archived")
+    @ApiResponse(responseCode = "404", description = "Missing or hidden")
     @GetMapping("/{slug}")
     public ProjectResponse get(@PathVariable("slug") String slug) {
         return ProjectWebMapper.toResponse(projects.getPublicProject(ProjectWebMapper.toSlug(slug)));

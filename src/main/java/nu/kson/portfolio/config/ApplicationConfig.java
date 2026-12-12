@@ -6,8 +6,13 @@ import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.SensorReader;
+import nu.kson.portfolio.adapter.out.filesystem.FileSystemImageStore;
+import nu.kson.portfolio.adapter.out.github.GitHubRepoProperties;
+import nu.kson.portfolio.application.project.ProjectImageService;
 import nu.kson.portfolio.application.project.ProjectService;
+import nu.kson.portfolio.application.project.RepoSuggestionService;
 import nu.kson.portfolio.application.project.port.out.ProjectRepository;
+import nu.kson.portfolio.application.project.port.out.RepoInfoReader;
 import nu.kson.portfolio.application.stats.StatsService;
 import nu.kson.portfolio.application.stats.VisitorIdentifier;
 import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
@@ -17,6 +22,7 @@ import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.UUID;
 
@@ -31,6 +37,18 @@ public class ApplicationConfig {
     @Bean
     public ProjectService projectService(ProjectRepository repository, Clock clock) {
         return new ProjectService(repository, clock, UUID::randomUUID);
+    }
+
+    /** Images land in the same folder WebConfig serves under /api/images/**. */
+    @Bean
+    public ProjectImageService projectImageService(ImageProperties images) {
+        return new ProjectImageService(new FileSystemImageStore(Path.of(images.dir())), UUID::randomUUID,
+                images.maxUploadSize().toBytes(), "/api/images/projects/");
+    }
+
+    @Bean
+    public RepoSuggestionService repoSuggestionService(RepoInfoReader reader, Clock clock, GitHubRepoProperties properties) {
+        return new RepoSuggestionService(reader, clock, properties.cacheTtl());
     }
 
     @Bean

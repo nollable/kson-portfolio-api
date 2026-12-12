@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '../api/client'
 import { getAdminStats } from '../api/stats'
 import type { StatsCount, StatsDay } from '../api/types'
+import AdminNav from '../components/admin/AdminNav'
 import './AdminStatsPage.css'
 
 const RANGES = [7, 30, 90] as const
@@ -19,6 +20,7 @@ export default function AdminStatsPage() {
 
   return (
     <div className="container admin">
+      <AdminNav />
       <div className="admin-head">
         <div>
           <span className="eyebrow">Admin</span>

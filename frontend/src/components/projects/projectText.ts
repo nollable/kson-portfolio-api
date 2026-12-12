@@ -10,6 +10,7 @@ const BADGES: Record<ProjectStatus, Badge> = {
   ACTIVE: { text: 'Live', className: 'badge live' },
   IN_PROGRESS: { text: 'Pågår', className: 'badge progress' },
   ARCHIVED: { text: 'Arkiverad', className: 'badge archived' },
+  HIDDEN: { text: 'Dold', className: 'badge draft' },
 }
 
 /** "Live" i grönt, "Pågår" i orange, "Arkiverad" i grått. */

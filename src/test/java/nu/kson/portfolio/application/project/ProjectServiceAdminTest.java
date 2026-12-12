@@ -164,10 +164,10 @@ class ProjectServiceAdminTest {
     }
 
     @Test
-    void listAllProjects_includes_ARCHIVED_projects_and_is_sorted_by_DISPLAY_ORDER() {
+    void listAllProjects_includes_HIDDEN_projects_and_is_sorted_by_DISPLAY_ORDER() {
         // Given
         repository.save(project("alpha", details().title("Alpha").sortOrder(2).build()));
-        repository.save(project("beta", details().title("Beta").status(ProjectStatus.ARCHIVED).sortOrder(0).build()));
+        repository.save(project("beta", details().title("Beta").status(ProjectStatus.HIDDEN).sortOrder(0).build()));
         repository.save(project("gamma", details().title("Gamma").featured(true).sortOrder(9).build()));
 
         // When

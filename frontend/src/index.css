@@ -411,6 +411,10 @@ body {
 .badge.archived {
   color: var(--muted);
 }
+/* Syns bara i admin. */
+.badge.draft {
+  color: var(--danger);
+}
 .tags {
   list-style: none;
   padding: 0;
