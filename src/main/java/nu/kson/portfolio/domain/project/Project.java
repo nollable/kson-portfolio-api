@@ -44,14 +44,21 @@ public record Project(UUID id, Slug slug, ProjectDetails details, Instant create
         return new Project(this.id, this.slug, newDetails, this.createdAt, now, this.version);
     }
     
+    /** HIDDEN is a draft or a project taken down. ARCHIVED is still shown, last and with its own badge. */
     public boolean isPubliclyVisible() {
-        return details.status() != ProjectStatus.ARCHIVED;
+        return details.status() != ProjectStatus.HIDDEN;
     }
     
+    /** Archived last, then featured first, then sort order, then title. */
     public static final Comparator<Project> DISPLAY_ORDER = Comparator
-            .comparing(Project::isFeatured, Comparator.reverseOrder())
+            .comparing(Project::isArchived)
+            .thenComparing(Project::isFeatured, Comparator.reverseOrder())
             .thenComparing(Project::sortOrder)
             .thenComparing(Project::title, String.CASE_INSENSITIVE_ORDER);
+    
+    private boolean isArchived() {
+        return details.status() == ProjectStatus.ARCHIVED;
+    }
     
     private boolean isFeatured() {
         return details.featured();

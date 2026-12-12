@@ -1,5 +1,6 @@
 // Speglar ProjectResponse.java. Instant serialiseras som ISO-sträng.
-export type ProjectStatus = 'ACTIVE' | 'IN_PROGRESS' | 'ARCHIVED'
+// HIDDEN syns bara i admin. ARCHIVED syns publikt, sist och med grå etikett.
+export type ProjectStatus = 'ACTIVE' | 'IN_PROGRESS' | 'ARCHIVED' | 'HIDDEN'
 
 export interface Project {
   slug: string
@@ -17,6 +18,33 @@ export interface Project {
   version: number
   /** HTTPS-URL eller sökväg på samma origin, t.ex. /images/projects/kson-rental.webp */
   imageUrl: string | null
+}
+
+// Speglar ProjectRequest.java. version krävs vid PUT och ignoreras vid POST.
+export interface ProjectInput {
+  slug: string
+  title: string
+  summary: string
+  description: string
+  techStack: string[]
+  repoUrl: string | null
+  demoUrl: string | null
+  status: ProjectStatus
+  featured: boolean
+  sortOrder: number
+  version?: number
+  imageUrl: string | null
+}
+
+// Speglar RepoSuggestionResponse.java. slug och demoUrl kan saknas.
+export interface RepoSuggestion {
+  title: string
+  slug: string | null
+  summary: string
+  techStack: string[]
+  repoUrl: string
+  demoUrl: string | null
+  imageUrl: string
 }
 
 // Speglar HomelabSummaryResponse.java. Instant = ISO-sträng, Double/Integer kan vara null.

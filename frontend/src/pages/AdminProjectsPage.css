@@ -1,0 +1,330 @@
+/* Projektlistan och projektformuläret i admin. */
+
+/* ---------- Små knappar ---------- */
+.ap-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  font: 500 0.85rem var(--font-body);
+  padding: 6px 12px;
+  min-height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ap-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.ap-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: var(--border-strong);
+}
+.ap-btn.primary {
+  background: var(--accent-bg);
+  border-color: var(--accent-dark);
+  color: var(--accent);
+}
+.ap-btn.danger {
+  color: var(--danger);
+}
+.ap-btn.danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Listan ---------- */
+.ap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ap-row {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ap-row.is-hidden {
+  border-style: dashed;
+}
+.ap-row.is-hidden .ap-thumb,
+.ap-row.is-hidden .ap-info {
+  opacity: 0.6;
+}
+.ap-thumb {
+  width: 96px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
+.ap-thumb.empty {
+  display: block;
+}
+.ap-info {
+  min-width: 0;
+}
+.ap-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: 1.05rem;
+}
+.ap-title a {
+  color: var(--text);
+  text-decoration: none;
+}
+.ap-title a:hover {
+  color: var(--accent);
+}
+.ap-featured {
+  color: var(--warn);
+}
+.ap-meta {
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.ap-confirm {
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+@media (max-width: 720px) {
+  .ap-row {
+    grid-template-columns: 72px 1fr;
+  }
+  .ap-thumb {
+    width: 72px;
+    height: 46px;
+  }
+  .ap-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Formuläret ---------- */
+.af {
+  display: grid;
+  gap: 16px;
+}
+.af-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .af-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.af-side {
+  display: grid;
+  gap: 16px;
+}
+.af-fields {
+  display: grid;
+  gap: 16px;
+}
+.af-field {
+  display: grid;
+  gap: 6px;
+}
+.af-label {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.af input:not([type='checkbox']),
+.af textarea,
+.af select {
+  width: 100%;
+  box-sizing: border-box;
+  font: 400 0.95rem var(--font-body);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.af textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.af input:focus,
+.af textarea:focus,
+.af select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.af input[readonly] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.af-field.has-error input,
+.af-field.has-error textarea,
+.af-field.has-error select {
+  border-color: var(--danger);
+}
+.af-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.af-error {
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+.af-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.af-inline input {
+  flex: 1 1 260px;
+  width: auto;
+}
+.af-github {
+  display: grid;
+  gap: 10px;
+}
+.af-overwrite {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+.af-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--surface-3);
+  margin-bottom: 12px;
+}
+.af-preview.empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.af-side .af-field {
+  margin-top: 14px;
+}
+.af-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.af-check input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.af-problem {
+  margin: 0;
+}
+.af-submit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.af-submit .btn {
+  cursor: pointer;
+  border: 0;
+}
+.af-submit .btn.ghost {
+  border: 1px solid var(--border-strong);
+}
+.af-submit .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.af-tags {
+  margin-top: 2px;
+}
+.af-order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.af-order li {
+  display: flex;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.af-order li.mine {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.af-order .n {
+  min-width: 1.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.af-order li.mine .n {
+  color: var(--accent);
+}
+.af-order li {
+  align-items: center;
+}
+.af-order .t {
+  flex: 1;
+  min-width: 0;
+}
+.af-move {
+  display: flex;
+  gap: 4px;
+}
+.af-move button {
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-dark);
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.af-move button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.af-move button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

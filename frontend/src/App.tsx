@@ -8,6 +8,10 @@ import Terminal from './components/terminal/Terminal'
 
 // Egen chunk: besökare laddar aldrig ner adminsidan.
 const AdminStatsPage = lazy(() => import('./pages/AdminStatsPage'))
+const AdminProjectsPage = lazy(() => import('./pages/AdminProjectsPage'))
+const AdminProjectEditPage = lazy(() => import('./pages/AdminProjectEditPage'))
+
+const adminFallback = <p className="container muted">Laddar...</p>
 
 export default function App() {
   const [terminal, setTerminal] = useState(false)
@@ -19,7 +23,10 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:slug" element={<div className="container"><ProjectPage /></div>} />
           <Route path="/admin" element={<Navigate to="/admin/stats" replace />} />
-          <Route path="/admin/stats" element={<Suspense fallback={<p className="container muted">Laddar...</p>}><AdminStatsPage /></Suspense>} />
+          <Route path="/admin/stats" element={<Suspense fallback={adminFallback}><AdminStatsPage /></Suspense>} />
+          <Route path="/admin/projects" element={<Suspense fallback={adminFallback}><AdminProjectsPage /></Suspense>} />
+          <Route path="/admin/projects/new" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />
+          <Route path="/admin/projects/:slug" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />
           <Route path="*" element={<p className="container">Sidan finns inte.</p>} />
         </Routes>
       </main>

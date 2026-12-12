@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.0.0",
+    "@fontsource/ibm-plex-sans": "^5.0.0",
+    "@fontsource/jetbrains-mono": "^5.0.0",
     "@fontsource/silkscreen": "^5.0.0",
     "@fontsource/space-grotesk": "^5.0.0",
     "@tanstack/react-query": "^5.0.0",

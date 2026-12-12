@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface ProjectAdminUseCase {
     List<Project> listAllProjects();
-    /** Any status, ARCHIVED included. */
+    /** Any status, HIDDEN included. */
     Project getProject(Slug slug);
     Project createProject(Slug slug, ProjectDetails details);
     /** Throws {@code ProjectVersionConflictException} if {@code expectedVersion} is not the current version. */

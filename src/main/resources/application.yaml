@@ -12,6 +12,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Bilduppladdning i admin. Lite över app.images.max-upload-size så att vår egen kontroll ger det tydliga felet.
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 6MB
 
 springdoc:
   api-docs:
@@ -33,6 +38,14 @@ app:
   images:
     dir: ${IMAGES_DIR:data/images}
     cache-max-age: 1d
+    max-upload-size: 5MB
+
+# Knappen "Hämta från GitHub" i adminformuläret. Samma token som deployerna, om den finns.
+projects:
+  github:
+    token: ${GITHUB_TOKEN:}
+    timeout: 5s
+    cache-ttl: 10m
 
 deploys:
   cache-ttl: 5m

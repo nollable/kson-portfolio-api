@@ -33,6 +33,7 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
   ACTIVE: '[live]',
   IN_PROGRESS: '[pågår]',
   ARCHIVED: '[arkiverad]',
+  HIDDEN: '[dold]',
 }
 
 const pad = (s: string, width: number) => s.padEnd(width)

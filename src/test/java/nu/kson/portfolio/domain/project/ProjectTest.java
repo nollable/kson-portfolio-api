@@ -140,7 +140,7 @@ class ProjectTest {
     }
     
     @Test
-    void isPubliclyVisibleIsTrueForActiveAndInProgress() {
+    void isPubliclyVisibleIsFalseOnlyForHidden() {
         Project activeProject = Project.create(TEST_ID, TEST_SLUG, 
                 new ProjectDetails("Test", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 0), NOW);
         
@@ -152,7 +152,22 @@ class ProjectTest {
         
         assertThat(activeProject.isPubliclyVisible()).isTrue();
         assertThat(inProgressProject.isPubliclyVisible()).isTrue();
-        assertThat(archivedProject.isPubliclyVisible()).isFalse();
+        Project hiddenProject = Project.create(TEST_ID, TEST_SLUG,
+                new ProjectDetails("Test", "Summary", "", List.of(), null, null, ProjectStatus.HIDDEN, false, 0), NOW);
+        
+        assertThat(archivedProject.isPubliclyVisible()).isTrue();
+        assertThat(hiddenProject.isPubliclyVisible()).isFalse();
+    }
+
+    @Test
+    void displayOrderPutsArchivedLastEvenWhenFeatured() {
+        Project archived = Project.create(UUID.randomUUID(), Slug.of("old"),
+                new ProjectDetails("Old", "Summary", "", List.of(), null, null, ProjectStatus.ARCHIVED, true, 0), NOW);
+        Project active = Project.create(UUID.randomUUID(), Slug.of("new"),
+                new ProjectDetails("New", "Summary", "", List.of(), null, null, ProjectStatus.ACTIVE, false, 5), NOW);
+
+        assertThat(java.util.stream.Stream.of(archived, active).sorted(Project.DISPLAY_ORDER).toList())
+                .containsExactly(active, archived);
     }
     
     @Test
