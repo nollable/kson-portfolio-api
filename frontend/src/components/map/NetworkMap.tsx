@@ -1,7 +1,9 @@
 import type { MapState } from './topology'
 import { Sprite } from './sprites'
 import { Pulse } from './Pulse'
-import { MAP_WIDTH, MAP_HEIGHT, PATHS, POS, statusClass, hotspots, tooltipFor, tooltipPosition } from './topology'
+import { statusClass, tooltipFor } from './topology'
+import { horizontal, vertical, MapLayoutContext } from './layout'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -14,47 +16,57 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
   const routerText = map.routerStatus === 'unknown' ? '...' : map.routerStatus.toUpperCase()
   const [tipId, setTipId] = useState<string | null>(null)
   const tip = tipId ? tooltipFor(tipId, map) : null
+  // Under 640 px blir den liggande kartan för liten att läsa, då ritas den stående i stället.
+  const L = useMediaQuery('(max-width: 640px)') ? vertical : horizontal
+  const P = L.paths
+  const T = L.texts
+
+  const node = (pt: { x: number; y: number }, label: string, sClass: string, sText: string, dy = 0) => (
+    <>
+      <text className="lbl" x={pt.x} y={pt.y + L.labelDy + dy} textAnchor="middle">{label}</text>
+      <text className={sClass} x={pt.x} y={pt.y + L.statusDy + dy} textAnchor="middle">{sText}</text>
+    </>
+  )
 
   return (
-    <div className="map-scroll">
-    <div className="map-wrap">
-      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label="Nätverkskarta: besökare, Cloudflare, router och homelabbens maskiner med status">
-        <path className={map.internet.cableClass} d={PATHS.internet} />
-        <path className={map.tunnel.cableClass} d={PATHS.tunnel} />
+    <MapLayoutContext.Provider value={L}>
+    <div className={L.vertical ? 'map-wrap vertical' : 'map-wrap'}>
+      <svg viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label="Nätverkskarta: besökare, Cloudflare, router och homelabbens maskiner med status">
+        <path className={map.internet.cableClass} d={P.internet} />
+        <path className={map.tunnel.cableClass} d={P.tunnel} />
         {map.machines.map((m) => (
-          <path key={`cable-${m.machine.id}`} className={m.link.cableClass} d={PATHS.branch(m.machine.y)} />
+          <path key={`cable-${m.machine.id}`} className={m.link.cableClass} d={P.branch(m.machine.y)} />
         ))}
-        <path className={map.trunkClass} d={PATHS.trunk} />
-        <Pulse className={map.internet.pulseClass} duration={map.internet.pulseStyle.animationDuration} d={PATHS.internet} />
-        <Pulse className={map.tunnel.pulseClass} duration={map.tunnel.pulseStyle.animationDuration} d={PATHS.tunnel} />
+        <path className={map.trunkClass} d={P.trunk} />
+        <Pulse className={map.internet.pulseClass} duration={map.internet.pulseStyle.animationDuration} d={P.internet} />
+        <Pulse className={map.tunnel.pulseClass} duration={map.tunnel.pulseStyle.animationDuration} d={P.tunnel} />
         {map.machines.map((m) => (
-          <Pulse key={`pulse-${m.machine.id}`} className={m.link.pulseClass} duration={m.link.pulseStyle.animationDuration} d={PATHS.machine(m.machine.y)} />
+          <Pulse key={`pulse-${m.machine.id}`} className={m.link.pulseClass} duration={m.link.pulseStyle.animationDuration} d={P.machine(m.machine.y)} />
         ))}
-        <text className="tun" x={186} y={160}>INTERNET</text>
-        <text className="tun" x={440} y={160}>CF TUNNEL</text>
-        <text className="tun lan" x={782} y={258}>LAN · PRIVAT</text>
+        <text className="tun" x={T.internet.x} y={T.internet.y} textAnchor={T.internet.anchor}>INTERNET</text>
+        <text className="tun" x={T.tunnel.x} y={T.tunnel.y} textAnchor={T.tunnel.anchor}>CF TUNNEL</text>
+        <text className="tun lan" x={T.lan.x} y={T.lan.y} textAnchor={T.lan.anchor}>LAN · PRIVAT</text>
 
-        <Sprite kind="laptop" cx={POS.you.x} cy={POS.you.y} />
-        <text className="lbl" x={POS.you.x} y={232} textAnchor="middle">Du</text>
-        <text className="st" x={POS.you.x} y={250} textAnchor="middle">BESÖKARE</text>
+        <Sprite kind="laptop" cx={L.you.x} cy={L.you.y} />
+        {node(L.you, 'Du', 'st', 'BESÖKARE')}
 
-        <Sprite kind="cloud" cx={POS.cloudflare.x} cy={POS.cloudflare.y} />
-        <text className="lbl" x={POS.cloudflare.x} y={232} textAnchor="middle">Cloudflare</text>
-        <text className="st" x={POS.cloudflare.x} y={250} textAnchor="middle">ONLINE</text>
+        <Sprite kind="cloud" cx={L.cloudflare.x} cy={L.cloudflare.y} />
+        {node(L.cloudflare, 'Cloudflare', 'st', 'ONLINE')}
 
-        <Sprite kind="router" cx={POS.router.x} cy={POS.router.y} className={map.routerStatus === 'offline' ? 'node off' : 'node'} />
-        <text className="lbl" x={POS.router.x} y={232} textAnchor="middle">Router</text>
-        <text className={statusClass(map.routerStatus)} x={POS.router.x} y={250} textAnchor="middle">{routerText}</text>
+        <Sprite kind="router" cx={L.router.x} cy={L.router.y} className={map.routerStatus === 'offline' ? 'node off' : 'node'} />
+        {node(L.router, 'Router', statusClass(map.routerStatus), routerText)}
 
-        {map.machines.map((m) => (
-          <g key={m.machine.id}>
-            <Sprite kind="pi" cx={POS.machineX} cy={m.machine.y} className={m.status === 'offline' ? 'node off' : 'node'} />
-            <text className="lbl" x={POS.machineX} y={m.machine.y + 56} textAnchor="middle">{m.machine.label}</text>
-            <text className={statusClass(m.status)} x={POS.machineX} y={m.machine.y + 74} textAnchor="middle">{m.statusText}</text>
-          </g>
-        ))}
+        {map.machines.map((m) => {
+          const pt = L.machine(m.machine.y)
+          return (
+            <g key={m.machine.id}>
+              <Sprite kind="pi" cx={pt.x} cy={pt.y} className={m.status === 'offline' ? 'node off' : 'node'} />
+              {node(pt, m.machine.label, statusClass(m.status), m.statusText, 4)}
+            </g>
+          )
+        })}
       </svg>
-      {hotspots().map((h) => (
+      {L.hotspots().map((h) => (
         <button
           key={h.id}
           type="button"
@@ -69,7 +81,7 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
         />
       ))}
       {tip && tipId && (
-        <div className="tip" style={tooltipPosition(tipId)}>
+        <div className="tip" style={L.tooltip(tipId)}>
           <div className="tip-name">{tip.name}</div>
           <div className={statusClass(tip.status)}>{tip.statusText}</div>
           {tip.rows.map((r) => (
@@ -79,6 +91,6 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
       )}
       {children}
     </div>
-    </div>
+    </MapLayoutContext.Provider>
   )
 }

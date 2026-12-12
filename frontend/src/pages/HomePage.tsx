@@ -4,7 +4,7 @@ import About from '../components/home/About'
 import HomelabSection from '../components/homelab/HomelabSection'
 import { useHomelab } from '../hooks/useHomelab'
 import type { Simulation } from '../components/map/topology'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { deriveMap } from '../components/map/topology'
 import NetworkMap from '../components/map/NetworkMap'
 import MapControls from '../components/map/MapControls'
@@ -12,7 +12,7 @@ import OverclockFx from '../components/fx/OverclockFx'
 import RobotArm from '../components/fx/RobotArm'
 import DefendGame from '../components/fx/DefendGame'
 import { useKonami, useTimedFlag, ROBOT_MS } from '../fx/konami'
-import { useOverclock, applyOverclock } from '../fx/overclock'
+import { useOverclock, applyOverclock, OVERCLOCK_TARGET } from '../fx/overclock'
 import { useDefendGame } from '../fx/game'
 
 export default function HomePage() {
@@ -25,6 +25,15 @@ export default function HomePage() {
   const [robot, showRobot] = useTimedFlag(ROBOT_MS)
   useKonami(showRobot)
   const { game, start, hit, close } = useDefendGame()
+  // Drar man ur Pi 5:an (eller routern) mitt i en överklockning slocknar den direkt.
+  const pi5Down = map.machines.find((m) => m.machine.id === OVERCLOCK_TARGET)?.status !== 'online'
+  useEffect(() => {
+    if (pi5Down && oc.phase !== 'idle') oc.stop()
+  }, [pi5Down, oc])
+  // Utan router kommer ingen DDoS fram: drar man ur den mitt i spelet tar spelet slut.
+  useEffect(() => {
+    if (sim.router && (game.on || game.over)) close()
+  }, [sim.router, game.on, game.over, close])
 
   return (
     <div className="container">
@@ -41,9 +50,10 @@ export default function HomePage() {
             sim={sim} 
             onToggle={toggle} 
             overclocking={oc.phase !== 'idle'}
-            overclockDisabled={!map.siteUp || oc.phase !== 'idle'}
+            overclockDisabled={pi5Down || oc.phase !== 'idle'}
             onOverclock={oc.start}
             playing={game.on}
+            playDisabled={!!sim.router}
             onPlay={start}
           />
         </section>

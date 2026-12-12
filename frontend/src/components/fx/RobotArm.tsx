@@ -1,8 +1,53 @@
 // Robotarmen (Konami-påskägget): plockar ett virus från kabeln och slänger det i papperskorgen.
 // Vinklarna och tiderna ligger i index.css (robot-shoulder, robot-elbow).
+// Liggande karta: roboten ritas ovanpå kartan. Stående (mobil): en egen scen med robotdelen beskuren och i full storlek.
+import { useEffect, useRef } from 'react'
+import { useMapLayout } from '../map/layout'
+import { Sprite } from '../map/sprites'
+
+const HELLO = 'JAG ÄR ÄVEN INTRESSERAD AV SECURITY!'
+
 export default function RobotArm() {
+  const L = useMapLayout()
+  // Scrolla så att roboten och pratbubblan hamnar mitt på skärmen, inte kartans överkant.
+  const ref = useRef<HTMLDivElement & SVGSVGElement>(null)
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ref.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+  }, [])
+
+  if (L.vertical) {
+    return (
+      <div className="robot-scene" aria-hidden="true">
+        <div className="robot-scene-card" ref={ref}>
+          <p className="robot-scene-hello px">Jag är även intresserad av security!</p>
+          <svg className="robot-scene-svg" viewBox="430 90 340 280">
+            <path className="cable" d="M 430 180 H 668" />
+            {/* Vanlig trafik: gröna paket som lugnt åker in till Pi:n. Viruset kommer ikapp dem i dubbla farten. */}
+            {[0, 0.8, 1.6].map((d) => (
+              <rect key={d} className="robot-good-pkt" x={-5} y={175} width={10} height={10} style={{ animationDelay: `${d}s` }} />
+            ))}
+            <Sprite kind="pi" cx={700} cy={180} />
+            <RobotBody />
+          </svg>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <svg className="robot-layer" viewBox="0 0 1100 360" aria-hidden="true">
+    <svg ref={ref} className="robot-layer" viewBox="0 0 1100 360" aria-hidden="true">
+      <RobotBody />
+      <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">
+        {HELLO}
+      </text>
+    </svg>
+  )
+}
+
+function RobotBody() {
+  return (
+    <>
       <g transform="translate(500 180)">
         <g className="robot-virus-cable">
           <rect x={-6} y={-6} width={12} height={12} fill="#f87171" />
@@ -69,9 +114,6 @@ export default function RobotArm() {
         </g>
       </g>
       <rect x={550} y={312} width={20} height={16} fill="#3b4a60" />
-      <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">
-        JAG ÄR ÄVEN INTRESSERAD AV SECURITY!
-      </text>
-    </svg>
+    </>
   )
 }

@@ -11,7 +11,7 @@ export default function Hero() {
       </h1>
       <p className="lead">
         Utvecklare som skriver Java, C#/.NET och React, med extra intresse för
-        där där koden möter driften: Linux, containrar, CI/CD och egen
+        där koden möter driften: Linux, containrar, CI/CD och egen
         infrastruktur. Bakgrund i automation och industrirobotar, och självlärd
         i det mesta jag pysslar med på fritiden. Allt du ser här körs hemma,
         live.

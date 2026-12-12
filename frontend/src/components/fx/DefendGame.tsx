@@ -1,4 +1,4 @@
-import { packetStyle } from '../../fx/game'
+import { useMapLayout } from '../map/layout'
 import type { GameState } from '../../fx/game'
 
 interface DefendGameProps {
@@ -8,16 +8,22 @@ interface DefendGameProps {
   onClose: () => void
 }
 
+// Spelets egna gränser (game.ts): paketen startar på 13 % och når routern på 54 %.
+const START_X = 13
+const ROUTER_X = 54
+
 export default function DefendGame({ game, onHit, onRestart, onClose }: DefendGameProps) {
+  const L = useMapLayout()
   return (
     <>
       {game.on && (
         <>
           {game.packets.map((p) => (
-            <button key={p.id} type="button" className="pkt" style={packetStyle(p.x)} onClick={() => onHit(p.id)} aria-label="Stoppa paketet">
+            <button key={p.id} type="button" className="pkt" style={L.packetAt((p.x - START_X) / (ROUTER_X - START_X))} onClick={() => onHit(p.id)} aria-label="Stoppa paketet">
               <span />
             </button>
           ))}
+          <div className="fx-banner danger game-banner px">DDOS-ATTACK! KLICKA PÅ PAKETEN</div>
           <div className="game-hud px">POÄNG {game.score}  LIV {game.lives}</div>
         </>
       )}

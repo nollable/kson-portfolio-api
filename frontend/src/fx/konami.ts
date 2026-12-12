@@ -9,10 +9,8 @@ export const ROBOT_MS = 6300
 
 /** Anropas av knappen i footern. Footern och kartan ligger i olika komponenter, därför ett window-event. */
 export function triggerKonami(): void {
-  // Knappen sitter i footern men roboten syns vid kartan högst upp: scrolla dit först.
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.getElementById('karta')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  window.setTimeout(() => window.dispatchEvent(new Event(EVENT)), reduce ? 0 : 600)
+  // RobotArm scrollar själv till sig när den dyker upp.
+  window.dispatchEvent(new Event(EVENT))
 }
 
 /** Kör onTrigger när någon skriver ↑↑↓↓←→←→BA på tangentbordet eller klickar på knappen i footern. */
