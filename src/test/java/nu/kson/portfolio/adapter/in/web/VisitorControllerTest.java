@@ -70,4 +70,16 @@ class VisitorControllerTest {
         assertThat(visitors.last.ip()).isEqualTo("127.0.0.1");
         assertThat(visitors.last.userAgent()).isNull();
     }
+
+    @Test
+    void theReferrerIsReducedToAHost() throws Exception {
+        mockMvc.perform(post("/api/visitors").param("ref", "https://www.linkedin.com/in/someone/?trk=x"));
+        assertThat(visitors.last.referrer()).isEqualTo("linkedin.com");
+    }
+
+    @Test
+    void aVisitFromOurOwnSiteHasNoReferrer() throws Exception {
+        mockMvc.perform(post("/api/visitors").param("ref", "http://localhost/projects/kson-rental"));
+        assertThat(visitors.last.referrer()).isNull();
+    }
 }

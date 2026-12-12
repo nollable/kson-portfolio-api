@@ -13,7 +13,8 @@ final class StatsWebMapper {
     static StatsResponse toResponse(StatsSummary summary) {
         return new StatsResponse(summary.from(), summary.to(), summary.totalVisits(), summary.totalClicks(),
                 summary.days().stream().map(d -> new StatsResponse.Day(d.day(), d.visits(), d.clicks())).toList(),
-                counts(summary.clicks()), counts(summary.os()), counts(summary.browsers()), counts(summary.devices()));
+                counts(summary.clicks()), counts(summary.os()), counts(summary.browsers()), counts(summary.devices()),
+                counts(summary.referrers()));
     }
 
     private static List<StatsResponse.Count> counts(List<LabelCount> labels) {

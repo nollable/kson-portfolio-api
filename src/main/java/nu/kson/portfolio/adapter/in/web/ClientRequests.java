@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.in.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nu.kson.portfolio.domain.stats.ClientRequest;
+import nu.kson.portfolio.domain.stats.Referrer;
 import org.springframework.http.HttpHeaders;
 
 /**
@@ -17,10 +18,19 @@ final class ClientRequests {
     }
 
     static ClientRequest from(HttpServletRequest request) {
+        return from(request, null);
+    }
+
+    /**
+     * @param referrer document.referrer as the browser sent it. The Referer header itself is useless here:
+     *                 it is our own page, since the visit is registered by a fetch from the page.
+     */
+    static ClientRequest from(HttpServletRequest request, String referrer) {
         String ip = request.getHeader(CF_CONNECTING_IP);
         if (ip == null || ip.isBlank()) {
             ip = request.getRemoteAddr();
         }
-        return new ClientRequest(ip == null ? "" : ip.trim(), request.getHeader(HttpHeaders.USER_AGENT));
+        return new ClientRequest(ip == null ? "" : ip.trim(), request.getHeader(HttpHeaders.USER_AGENT),
+                Referrer.sourceOf(referrer, request.getServerName()));
     }
 }

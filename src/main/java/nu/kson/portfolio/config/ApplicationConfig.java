@@ -2,10 +2,15 @@ package nu.kson.portfolio.config;
 
 import nu.kson.portfolio.application.deploy.DeployHistoryService;
 import nu.kson.portfolio.application.deploy.port.out.DeployReader;
+import nu.kson.portfolio.application.cv.CvService;
 import nu.kson.portfolio.application.homelab.HomelabSummaryService;
+import nu.kson.portfolio.application.homelab.UptimeService;
+import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
+import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.SensorReader;
+import nu.kson.portfolio.adapter.out.filesystem.FileSystemCvStore;
 import nu.kson.portfolio.adapter.out.filesystem.FileSystemImageStore;
 import nu.kson.portfolio.adapter.out.github.GitHubRepoProperties;
 import nu.kson.portfolio.application.project.ProjectImageService;
@@ -55,6 +60,18 @@ public class ApplicationConfig {
     public HomelabSummaryService homelabSummaryService(SensorReader sensors, ClusterStatusReader cluster,
                                                        NodeStatusReader nodes, Clock clock, HomelabProperties properties) {
         return new HomelabSummaryService(sensors, cluster, nodes, clock, properties.cacheTtl(), properties.fetchTimeout());
+    }
+
+    /** The same day boundaries as the statistics. */
+    @Bean
+    public UptimeService uptimeService(GetHomelabSummaryUseCase summaries, UptimeStore store, Clock clock,
+                                       StatsProperties stats, UptimeProperties properties) {
+        return new UptimeService(summaries, store, clock, stats.zoneId(), properties.retention(), properties.maxDays());
+    }
+
+    @Bean
+    public CvService cvService(CvProperties properties, Clock clock) {
+        return new CvService(new FileSystemCvStore(Path.of(properties.dir())), clock, properties.maxUploadSize().toBytes());
     }
 
     @Bean

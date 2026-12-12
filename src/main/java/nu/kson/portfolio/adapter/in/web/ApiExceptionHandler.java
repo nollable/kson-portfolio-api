@@ -1,5 +1,6 @@
 package nu.kson.portfolio.adapter.in.web;
 
+import nu.kson.portfolio.application.cv.CvNotFoundException;
 import nu.kson.portfolio.application.project.ProjectNotFoundException;
 import nu.kson.portfolio.application.project.ProjectVersionConflictException;
 import nu.kson.portfolio.application.project.RepoNotFoundException;
@@ -54,6 +55,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty("currentVersion", ex.getCurrentVersion());
         }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(CvNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleCvNotFound(CvNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
     }
 
     @ExceptionHandler(RepoNotFoundException.class)

@@ -39,6 +39,10 @@ app:
     dir: ${IMAGES_DIR:data/images}
     cache-max-age: 1d
     max-upload-size: 5MB
+  # CV:t som går att ladda ner (cv.pdf). Lokalt data/cv (ignoreras av git), på Pi:n en Docker-volym (CV_DIR).
+  cv:
+    dir: ${CV_DIR:data/cv}
+    max-upload-size: 5MB
 
 # Knappen "Hämta från GitHub" i adminformuläret. Samma token som deployerna, om den finns.
 projects:
@@ -68,6 +72,7 @@ stats:
     - contact:copy-email
     - contact:linkedin
     - contact:github
+    - contact:cv
     - hero:projects
     - hero:github
     - header:terminal
@@ -76,6 +81,13 @@ stats:
 homelab:
   cache-ttl: 30s
   fetch-timeout: 5s
+  # Upptidshistoriken: ett stickprov per maskin var femte minut, sparas i 90 dagar.
+  uptime:
+    enabled: true
+    interval-ms: 300000
+    initial-delay-ms: 60000
+    retention: 90d
+    max-days: 90
   home-assistant:
     base-url: http://homeassistant.local:8123
     token: ${HA_TOKEN:}

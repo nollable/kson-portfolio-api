@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Visitors", description = "Visitor counter for the footer.")
@@ -30,11 +31,12 @@ public class VisitorController {
                 .body(new VisitorResponse(visitors.currentCount()));
     }
 
-    @Operation(summary = "Count the visit, at most once per visitor and day, and return the count")
+    @Operation(summary = "Count the visit, at most once per visitor and day, and return the count. ref is document.referrer, reduced to a host before it is stored")
     @PostMapping
-    public ResponseEntity<VisitorResponse> register(HttpServletRequest request) {
+    public ResponseEntity<VisitorResponse> register(HttpServletRequest request,
+                                                    @RequestParam(value = "ref", required = false) String ref) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(new VisitorResponse(visitors.registerVisit(ClientRequests.from(request))));
+                .body(new VisitorResponse(visitors.registerVisit(ClientRequests.from(request, ref))));
     }
 }

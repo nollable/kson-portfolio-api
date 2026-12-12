@@ -15,7 +15,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Tables {@code stats_event} and {@code stats_salt} from Flyway V5. */
+/** Tables {@code stats_event} and {@code stats_salt} from Flyway V5, referrer from V6. */
 @Component
 public class StatsJdbcAdapter implements EventStore, DailySaltStore {
 
@@ -51,8 +51,15 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .param("from", from).param("to", to).param("limit", TOP_TARGETS)
                 .query(StatsJdbcAdapter::labelCount)
                 .list();
+        List<LabelCount> referrers = jdbc.sql("""
+                        select coalesce(referrer, :direct) as label, count(*) as total from stats_event
+                        where type = 'VISIT' and day between :from and :to
+                        group by label order by total desc, label limit :limit""")
+                .param("direct", StatsSummary.DIRECT).param("from", from).param("to", to).param("limit", TOP_TARGETS)
+                .query(StatsJdbcAdapter::labelCount)
+                .list();
         return new StatsSummary(from, to, days, clicks,
-                visitSplit("os", from, to), visitSplit("browser", from, to), visitSplit("device", from, to));
+                visitSplit("os", from, to), visitSplit("browser", from, to), visitSplit("device", from, to), referrers);
     }
 
     /** column is one of the fixed names above, never user input. */
