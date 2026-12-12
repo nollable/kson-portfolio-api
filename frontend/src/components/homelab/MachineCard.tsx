@@ -1,19 +1,22 @@
-import type { HomelabNode } from '../../api/types'
+import type { HomelabNode, NodeUptime } from '../../api/types'
 import type { Status } from '../map/topology'
 import { statusClass } from '../map/topology'
 import { tempToPercent } from './gaugeMath'
 import Gauge from './Gauge'
+import UptimeBars from './UptimeBars'
 
 interface MachineCardProps {
   node: HomelabNode
   status: Status
   statusText: string
+  uptime?: NodeUptime
 }
 
 export default function MachineCard({
   node,
   status,
   statusText,
+  uptime,
 }: MachineCardProps) {
   const down = status !== 'online'
 
@@ -73,6 +76,7 @@ export default function MachineCard({
           </div>
         ))}
       </div>
+      {uptime && <UptimeBars uptime={uptime} />}
     </div>
   )
 }

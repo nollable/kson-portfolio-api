@@ -11,7 +11,7 @@ export interface UptimeBar {
 
 export interface UptimeView {
   bars: UptimeBar[]
-  /** T.ex. "99,8 % de senaste 30 dagarna", eller "Historiken har precis börjat". */
+  /** T.ex. "99,8 % uppe", eller "Historiken har precis börjat". */
   label: string
 }
 
@@ -33,6 +33,6 @@ export function uptimeView(node: NodeUptime): UptimeView {
   }))
   const label = node.percent === null
     ? 'Historiken har precis börjat'
-    : `${percentText(node.percent)} de senaste ${node.days.length} dagarna`
+    : `${percentText(node.percent)} uppe`
   return { bars, label }
 }

@@ -1819,8 +1819,8 @@ Keep everything else.
 }
 ````
 
-**Klart när:** varje maskinkort har längst ner raden "UPPTID" med 30 smala staplar. Dagens stapel är grön, de äldre är grå,
-och till höger står till exempel `100 % de senaste 30 dagarna`. Håll musen över en stapel: datum och procent syns.
+**Klart när:** varje maskinkort har längst ner raden "SENASTE 30 DAGARNA" och 30 smala staplar. Dagens stapel är grön, de äldre är grå,
+och till höger står till exempel `100 % uppe`. Håll musen över en stapel: datum och procent syns.
 Drar du ur en maskin syns det som en orange eller röd stapel efter några stickprov (var femte minut).
 **Efter:** kolla på mobilbredd (cirka 375 px) att staplarna får plats och att texten inte går utanför kortet.
 **Commit:** `Frontend: upptid på maskinkorten`

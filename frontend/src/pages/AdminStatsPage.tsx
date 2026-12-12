@@ -57,6 +57,7 @@ export default function AdminStatsPage() {
           </div>
 
           <div className="admin-grid">
+            <CountList title="Varifrån" counts={data.referrers} empty="Inga besök än." />
             <CountList title="Mest klickat" counts={data.clicks} empty="Inga klick än." />
             <CountList title="Operativsystem" counts={data.os} empty="Inga besök än." />
             <CountList title="Webbläsare" counts={data.browsers} empty="Inga besök än." />
