@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react'
 import { Link } from 'react-router'
 import type { Project } from '../../api/types'
 import { statusBadge } from '../projects/projectText'
@@ -5,6 +6,13 @@ import { trackClick } from '../../api/stats'
 
 interface ProjectCardProps {
   project: Project
+}
+
+// Sparar muspekarens position i kortet så att spotlight-glöden i CSS kan följa den.
+function trackPointer(e: PointerEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
@@ -18,9 +26,13 @@ export default function ProjectCard({ project }: ProjectCardProps) {
   }
 
   return (
-    <article className={project.featured ? 'card featured' : 'card'}>
+    <article className={project.featured ? 'card featured' : 'card'} onPointerMove={trackPointer}>
       {project.imageUrl
-        ? <img className="card-image" src={project.imageUrl} alt={`Skärmdump av ${project.title}`} loading="lazy" />
+        ? (
+          <div className="card-media">
+            <img className="card-image" src={project.imageUrl} alt={`Skärmdump av ${project.title}`} loading="lazy" />
+          </div>
+        )
         : <div className="card-image-empty">Skärmdump saknas</div>}
       <div className="card-body">
         <div className="card-title-row">

@@ -301,6 +301,8 @@ body {
 
 /* ---------- Cards and tags ---------- */
 .card {
+  position: relative;
+  isolation: isolate;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -320,6 +322,35 @@ body {
 }
 .card.featured {
   border-color: var(--accent);
+}
+/* Spotlight som följer muspekaren. --mx/--my sätts av ProjectCard.
+   ::before ritar en 1 px ring längs kanten, ::after en svag glöd över ytan. */
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  z-index: 2;
+}
+.card::before {
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.card::after {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(74 222 128 / 0.07), transparent 60%);
+}
+.card:hover::before,
+.card:hover::after {
+  opacity: 1;
 }
 .card-body {
   position: relative;
@@ -361,19 +392,37 @@ body {
 .card-link:hover .arrow {
   transform: translateX(4px);
 }
-/* Bilden zoomar in när kortet hovras. .card klipper toppen och sidorna,
-   .card-body har egen bakgrund och ligger ovanpå nederkanten. */
+/* Bilden ligger i en egen ram som klipper zoomen, så att den inte krockar med kortets lyft.
+   Liten skala, mjuk kurva och eget lager gör att den glider i stället för att hacka. */
+.card-media {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-3);
+}
 .card-image {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
   object-position: top;
   display: block;
-  background: var(--surface-3);
-  transition: transform 400ms ease;
+  transform: translateZ(0);
+  will-change: transform;
+  transition:
+    transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 500ms ease;
 }
 .card:hover .card-image {
-  transform: scale(1.08);
+  transform: scale(1.04);
+}
+/* Dämpad bild tills kortet hovras eller får fokus. Bara med mus, på mobil syns bilden i färg direkt. */
+@media (hover: hover) and (pointer: fine) {
+  .card-image {
+    filter: grayscale(0.85) brightness(0.85);
+  }
+  .card:hover .card-image,
+  .card:focus-within .card-image {
+    filter: none;
+  }
 }
 .card-image-empty {
   width: 100%;
@@ -2123,6 +2172,8 @@ body {
 /* Ingen lyftning, zoom eller blinkning för den som har bett om mindre rörelse. Färgbytet på hover syns ändå. */
 @media (prefers-reduced-motion: reduce) {
   .card,
+  .card::before,
+  .card::after,
   .card-image,
   .card-link .arrow {
     transition: none;
