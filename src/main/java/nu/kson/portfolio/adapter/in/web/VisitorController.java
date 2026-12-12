@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.in.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import nu.kson.portfolio.application.visitor.port.in.VisitorCountUseCase;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -29,11 +30,11 @@ public class VisitorController {
                 .body(new VisitorResponse(visitors.currentCount()));
     }
 
-    @Operation(summary = "Count one visit and return the new count")
+    @Operation(summary = "Count the visit, at most once per visitor and day, and return the count")
     @PostMapping
-    public ResponseEntity<VisitorResponse> register() {
+    public ResponseEntity<VisitorResponse> register(HttpServletRequest request) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(new VisitorResponse(visitors.registerVisit()));
+                .body(new VisitorResponse(visitors.registerVisit(ClientRequests.from(request))));
     }
 }

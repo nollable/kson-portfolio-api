@@ -16,9 +16,16 @@ export interface TerminalContext {
   health: string
 }
 
-export type CommandResult = { type: 'print'; text: string } | { type: 'clear' } | { type: 'exit' }
+export type CommandResult =
+  | { type: 'print'; text: string }
+  | { type: 'clear' }
+  | { type: 'exit' }
+  /** Skriver text och laddar sedan om sidan på href (riktig sidladdning, så att Cloudflare Access hinner fråga). */
+  | { type: 'navigate'; text: string; href: string }
 
 export const PROMPT = 'andreas@pi5:~$'
+
+const ADMIN_COMMAND = 'ssh admin@kson.nu'
 
 export const WELCOME: TerminalLine[] = [{ text: 'välkommen till kson.nu. skriv help för kommandon.', kind: 'out' }]
 
@@ -75,6 +82,8 @@ export function runCommand(input: string, ctx: TerminalContext): CommandResult {
   const c = input.trim().toLowerCase().replace(/\s+/g, ' ')
   if (c === 'exit') return { type: 'exit' }
   if (c === 'clear') return { type: 'clear' }
+  // Den gömda vägen till adminsidan. Står inte i help. Låset är Cloudflare Access, det här är bara dörren.
+  if (c === ADMIN_COMMAND) return { type: 'navigate', text: 'ansluter till kson.nu...\nautentisering krävs.', href: '/admin/stats' }
   if (c === '') return { type: 'print', text: '' }
   if (c === 'sudo' || c.startsWith('sudo ')) return { type: 'print', text: 'snyggt försök.' }
   const command: ((ctx: TerminalContext) => string) | undefined = COMMANDS[c]

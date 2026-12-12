@@ -1,6 +1,7 @@
 package nu.kson.portfolio.adapter.in.web;
 
 import nu.kson.portfolio.application.visitor.port.in.VisitorCountUseCase;
+import nu.kson.portfolio.domain.stats.ClientRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -12,12 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class VisitorControllerTest {
 
-    /** Starts at 41 and counts like the real counter. */
+    /** Starts at 41, counts every POST and remembers who sent the last one. */
     private static final class FakeVisitors implements VisitorCountUseCase {
         long total = 41;
+        ClientRequest last;
 
         @Override
-        public long registerVisit() {
+        public long registerVisit(ClientRequest request) {
+            last = request;
             return ++total;
         }
 
@@ -50,5 +53,21 @@ class VisitorControllerTest {
     void theCountIsNeverCached() throws Exception {
         mockMvc.perform(get("/api/visitors"))
                 .andExpect(header().string("Cache-Control", "no-store"));
+    }
+
+    @Test
+    void theIpComesFromCloudflareAndTheUserAgentIsPassedOn() throws Exception {
+        mockMvc.perform(post("/api/visitors")
+                .header("CF-Connecting-IP", " 203.0.113.7 ")
+                .header("User-Agent", "Firefox/146.0")
+                .with(r -> { r.setRemoteAddr("172.18.0.5"); return r; }));
+        assertThat(visitors.last).isEqualTo(new ClientRequest("203.0.113.7", "Firefox/146.0"));
+    }
+
+    @Test
+    void withoutTheCloudflareHeaderTheSocketAddressIsUsed() throws Exception {
+        mockMvc.perform(post("/api/visitors").with(r -> { r.setRemoteAddr("127.0.0.1"); return r; }));
+        assertThat(visitors.last.ip()).isEqualTo("127.0.0.1");
+        assertThat(visitors.last.userAgent()).isNull();
     }
 }

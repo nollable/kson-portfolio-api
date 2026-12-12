@@ -8,6 +8,10 @@ import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.SensorReader;
 import nu.kson.portfolio.application.project.ProjectService;
 import nu.kson.portfolio.application.project.port.out.ProjectRepository;
+import nu.kson.portfolio.application.stats.StatsService;
+import nu.kson.portfolio.application.stats.VisitorIdentifier;
+import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
+import nu.kson.portfolio.application.stats.port.out.EventStore;
 import nu.kson.portfolio.application.visitor.VisitorService;
 import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
 import org.springframework.context.annotation.Bean;
@@ -36,8 +40,18 @@ public class ApplicationConfig {
     }
 
     @Bean
-    public VisitorService visitorService(VisitorCounter counter) {
-        return new VisitorService(counter);
+    public VisitorIdentifier visitorIdentifier(DailySaltStore salts, Clock clock, StatsProperties properties) {
+        return new VisitorIdentifier(salts, clock, properties.zoneId());
+    }
+
+    @Bean
+    public VisitorService visitorService(VisitorCounter counter, VisitorIdentifier identifier) {
+        return new VisitorService(counter, identifier);
+    }
+
+    @Bean
+    public StatsService statsService(VisitorIdentifier identifier, EventStore events, Clock clock, StatsProperties properties) {
+        return new StatsService(identifier, events, clock, properties.zoneId(), properties.clickTargets(), properties.maxDays());
     }
 
     @Bean

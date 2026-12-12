@@ -4,6 +4,8 @@ import nu.kson.portfolio.TestcontainersConfiguration;
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
 import nu.kson.portfolio.application.project.port.in.ProjectAdminUseCase;
 import nu.kson.portfolio.application.project.port.in.ProjectQueryUseCase;
+import nu.kson.portfolio.application.stats.port.in.RecordClickUseCase;
+import nu.kson.portfolio.application.stats.port.in.StatsQueryUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +38,13 @@ class ApplicationConfigTest {
     @Test
     void homelabUseCaseBeanExists() {
         assertThat(context.getBean(GetHomelabSummaryUseCase.class)).isNotNull();
+    }
+
+    @Test
+    void statsUseCaseBeansExist() {
+        assertThat(context.getBean(RecordClickUseCase.class)).isNotNull();
+        assertThat(context.getBean(StatsQueryUseCase.class)).isNotNull();
+        assertThat(context.getBean(StatsProperties.class).clickTargets()).contains("contact:github", "project:*");
     }
 
     @Test

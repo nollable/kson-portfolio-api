@@ -1,0 +1,87 @@
+package nu.kson.portfolio.application.visitor;
+
+import nu.kson.portfolio.application.stats.VisitorIdentifier;
+import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
+import nu.kson.portfolio.domain.stats.ClientRequest;
+import nu.kson.portfolio.domain.stats.EventType;
+import nu.kson.portfolio.domain.stats.StatsEvent;
+import nu.kson.portfolio.support.InMemoryEventStore;
+import nu.kson.portfolio.support.InMemorySaltStore;
+import nu.kson.portfolio.support.MutableClock;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+
+import static nu.kson.portfolio.support.TestUserAgents.FIREFOX_LINUX;
+import static nu.kson.portfolio.support.TestUserAgents.GOOGLEBOT;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class VisitorServiceTest {
+
+    /** Counts like the SQL: one more only when the visit was not already stored. */
+    private static final class FakeCounter implements VisitorCounter {
+        final InMemoryEventStore store = new InMemoryEventStore();
+        long total = 41;
+
+        @Override
+        public long incrementIfFirstVisit(StatsEvent visit) {
+            if (store.record(visit)) {
+                total++;
+            }
+            return total;
+        }
+
+        @Override
+        public long current() {
+            return total;
+        }
+    }
+
+    private final MutableClock clock = new MutableClock(Instant.parse("2026-12-12T10:00:00Z"));
+    private final FakeCounter counter = new FakeCounter();
+    private final VisitorService service = new VisitorService(counter,
+            new VisitorIdentifier(new InMemorySaltStore(), clock, ZoneId.of("Europe/Stockholm")));
+
+    private static ClientRequest visitor(String ip) {
+        return new ClientRequest(ip, FIREFOX_LINUX);
+    }
+
+    @Test
+    void theFirstVisitCounts() {
+        assertThat(service.registerVisit(visitor("203.0.113.7"))).isEqualTo(42);
+        assertThat(counter.store.events).singleElement()
+                .satisfies(e -> assertThat(e.type()).isEqualTo(EventType.VISIT));
+    }
+
+    @Test
+    void aRepeatVisitTheSameDayDoesNotCount() {
+        service.registerVisit(visitor("203.0.113.7"));
+        assertThat(service.registerVisit(visitor("203.0.113.7"))).isEqualTo(42);
+    }
+
+    @Test
+    void anotherVisitorCounts() {
+        service.registerVisit(visitor("203.0.113.7"));
+        assertThat(service.registerVisit(visitor("198.51.100.1"))).isEqualTo(43);
+    }
+
+    @Test
+    void theSameVisitorCountsAgainTomorrow() {
+        service.registerVisit(visitor("203.0.113.7"));
+        clock.advance(Duration.ofDays(1));
+        assertThat(service.registerVisit(visitor("203.0.113.7"))).isEqualTo(43);
+    }
+
+    @Test
+    void botsGetTheTotalWithoutCounting() {
+        assertThat(service.registerVisit(new ClientRequest("203.0.113.7", GOOGLEBOT))).isEqualTo(41);
+        assertThat(counter.store.events).isEmpty();
+    }
+
+    @Test
+    void currentDoesNotCount() {
+        assertThat(service.currentCount()).isEqualTo(41);
+    }
+}
