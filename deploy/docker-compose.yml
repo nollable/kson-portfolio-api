@@ -1,0 +1,48 @@
+# Körs på Pi 5:an, likadant som rental: Watchtower drar nya images från GHCR,
+# cloudflared (redan igång för rental) pekar kson.nu -> http://localhost:8081.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: ghcr.io/nollable/kson-portfolio-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/portfolio
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      APP_CORS_ALLOWEDORIGINS: https://kson.nu
+      IMAGES_DIR: /data/images
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      HA_TOKEN: ${HA_TOKEN:-}
+      HOMELAB_HOMEASSISTANT_BASEURL: ${HA_URL:-http://192.168.0.227:8123}
+    volumes:
+      - images:/data/images
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+  web:
+    image: ghcr.io/nollable/kson-portfolio-web:latest
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:8081:80"
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+volumes:
+  pgdata:
+  images:
