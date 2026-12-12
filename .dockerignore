@@ -1,0 +1,9 @@
+target
+frontend
+.loop
+.aider*
+.idea
+data
+blocks
+tools
+*.md

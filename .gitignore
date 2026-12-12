@@ -39,3 +39,6 @@ PAUSE
 .aider.input.history
 .aider.tags.cache.v*/
 .env
+
+### Deploy ###
+deploy/.env
