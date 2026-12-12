@@ -25,9 +25,10 @@
   --danger: #f87171;
   --lan: #7cc4ff;
   --tag-bg: #1a2a3d;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
   --font-head: 'Space Grotesk', sans-serif;
   --font-pixel: 'Silkscreen', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   --radius: 14px;
   --container: 1120px;
 
@@ -1924,7 +1925,7 @@ body {
   flex: 1 1 320px;
 }
 .deploys-msg {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -1938,7 +1939,7 @@ body {
   color: var(--text);
 }
 .mono {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 .deploys-meta .st {
   font-size: 12px;
