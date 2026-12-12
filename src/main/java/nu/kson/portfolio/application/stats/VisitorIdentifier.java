@@ -47,7 +47,7 @@ public class VisitorIdentifier {
         Instant now = clock.instant();
         LocalDate day = LocalDate.ofInstant(now, zone);
         String ip = request.ip() == null ? "" : request.ip().trim();
-        return Optional.of(new IdentifiedVisitor(hash(saltFor(day), ip), client, day, now));
+        return Optional.of(new IdentifiedVisitor(hash(saltFor(day), ip), client, day, now, request.referrer()));
     }
 
     private byte[] saltFor(LocalDate day) {

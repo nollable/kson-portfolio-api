@@ -9,10 +9,14 @@ import java.util.stream.Collectors;
 
 /**
  * Statistics for the days from {@code from} to {@code to}, both included.
- * os, browsers and devices are counted over visits; clicks per target.
+ * os, browsers, devices and referrers are counted over visits; clicks per target.
  */
 public record StatsSummary(LocalDate from, LocalDate to, List<DailyCount> days, List<LabelCount> clicks,
-                           List<LabelCount> os, List<LabelCount> browsers, List<LabelCount> devices) {
+                           List<LabelCount> os, List<LabelCount> browsers, List<LabelCount> devices,
+                           List<LabelCount> referrers) {
+
+    /** Label for visits without a referrer: typed address, bookmark or an app that hides it. */
+    public static final String DIRECT = "direkt";
 
     public StatsSummary {
         days = List.copyOf(days);
@@ -20,6 +24,13 @@ public record StatsSummary(LocalDate from, LocalDate to, List<DailyCount> days, 
         os = List.copyOf(os);
         browsers = List.copyOf(browsers);
         devices = List.copyOf(devices);
+        referrers = referrers == null ? List.of() : List.copyOf(referrers);
+    }
+
+    /** Without referrers. */
+    public StatsSummary(LocalDate from, LocalDate to, List<DailyCount> days, List<LabelCount> clicks,
+                        List<LabelCount> os, List<LabelCount> browsers, List<LabelCount> devices) {
+        this(from, to, days, clicks, os, browsers, devices, List.of());
     }
 
     public long totalVisits() {
@@ -38,6 +49,6 @@ public record StatsSummary(LocalDate from, LocalDate to, List<DailyCount> days, 
         for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
             all.add(byDay.getOrDefault(day, new DailyCount(day, 0, 0)));
         }
-        return new StatsSummary(from, to, all, clicks, os, browsers, devices);
+        return new StatsSummary(from, to, all, clicks, os, browsers, devices, referrers);
     }
 }

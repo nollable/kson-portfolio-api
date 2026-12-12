@@ -4,6 +4,7 @@ import arms from '../../assets/me-arms.png'
 import armsBlink from '../../assets/me-arms-blink.png'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
+import { CV_URL, useCvAvailable } from '../../hooks/useCv'
 
 const EMAIL = 'Andreas.Karlsson.89@hotmail.com'
 
@@ -30,6 +31,7 @@ export default function ContactCard() {
   const [line, setLine] = useState(0)
   const [count, setCount] = useState(0)
   const [copied, setCopied] = useState(false)
+  const cv = useCvAvailable()
 
   // Blinka med slumpat intervall, som en riktig människa.
   useEffect(() => {
@@ -133,6 +135,11 @@ export default function ContactCard() {
         <a className="px-btn primary" href={`mailto:${EMAIL}`} onClick={() => trackClick('contact:email')}>
           Skicka mejl
         </a>
+        {cv && (
+          <a className="px-btn" href={CV_URL} target="_blank" rel="noreferrer" onClick={() => trackClick('contact:cv')}>
+            Ladda ner CV
+          </a>
+        )}
         <button type="button" className="px-btn" onClick={copy}>
           {copied ? 'Kopierad!' : 'Kopiera e-post'}
         </button>

@@ -3,6 +3,7 @@ import type { Simulation } from '../map/topology'
 import { cardStatus } from '../map/topology'
 import MachineCard from './MachineCard'
 import DeployTimeline from '../deploys/DeployTimeline'
+import { useUptime, uptimeFor } from '../../hooks/useUptime'
 
 interface HomelabSectionProps {
   summary: HomelabSummary | undefined
@@ -17,6 +18,7 @@ export default function HomelabSection({
   error,
   sim,
 }: HomelabSectionProps) {
+  const uptime = useUptime()
   const note = summary?.stale || (summary && error) ? 'Visar senast kända värden' : 'Uppdateras var 30:e sekund'
   
   let content
@@ -26,7 +28,7 @@ export default function HomelabSection({
       <div className="grid-cards">
         {summary.nodes.map((node) => {
           const s = cardStatus(node, sim)
-          return <MachineCard key={node.id} node={node} status={s.status} statusText={s.statusText} />
+          return <MachineCard key={node.id} node={node} status={s.status} statusText={s.statusText} uptime={uptimeFor(uptime.data, node.id)} />
         })}
       </div>
     )

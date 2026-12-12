@@ -26,11 +26,13 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       APP_CORS_ALLOWEDORIGINS: https://kson.nu
       IMAGES_DIR: /data/images
+      CV_DIR: /data/cv
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       HA_TOKEN: ${HA_TOKEN:-}
       HOMELAB_HOMEASSISTANT_BASEURL: ${HA_URL:-http://192.168.0.227:8123}
     volumes:
       - images:/data/images
+      - cv:/data/cv
     labels:
       - com.centurylinklabs.watchtower.enable=true
 
@@ -46,3 +48,4 @@ services:
 volumes:
   pgdata:
   images:
+  cv:

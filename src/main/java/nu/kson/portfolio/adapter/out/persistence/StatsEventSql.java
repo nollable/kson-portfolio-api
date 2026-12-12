@@ -9,8 +9,8 @@ import java.sql.Timestamp;
 final class StatsEventSql {
 
     static final String INSERT = """
-            insert into stats_event (type, target, visitor_hash, os, browser, device, day, created_at)
-            values (:type, :target, :hash, :os, :browser, :device, :day, :at)
+            insert into stats_event (type, target, visitor_hash, os, browser, device, day, created_at, referrer)
+            values (:type, :target, :hash, :os, :browser, :device, :day, :at, :referrer)
             on conflict on constraint stats_event_once_per_day do nothing""";
 
     private StatsEventSql() {
@@ -24,6 +24,7 @@ final class StatsEventSql {
                 .param("browser", event.client().browser())
                 .param("device", event.client().device())
                 .param("day", event.day())
-                .param("at", Timestamp.from(event.at()));
+                .param("at", Timestamp.from(event.at()))
+                .param("referrer", event.referrer());
     }
 }

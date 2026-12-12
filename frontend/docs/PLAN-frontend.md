@@ -1623,3 +1623,290 @@ git push -u origin feature/frontend-fas4
 
 Claude jämför korten och projektsidan med mockupen, testar på mobilbredd, med ett projekt utan bild och utan länkar,
 med ett slug som inte finns och med API:t nere. Sedan PR och merge.
+
+---
+
+# Fas 5: statistik, CV och upptid (F30–F34)
+
+Mål: adminsidan visar klick per projekt och varifrån besökarna kommer, CV:t går att ladda upp i admin och ladda ner
+från kontaktkortet, och maskinkorten får en stapel per dag som visar upptiden de senaste 30 dagarna.
+Kör precis som i fas 4 (se "Hur du kör" överst): `/drop`, `/clear`, `/model`, sedan `/add`- och `/read-only`-raderna
+en i taget, och sist prompten. Prompterna nedan har redan `{` och `}` med, så du kopierar hela blocket.
+
+**Hur upptiden fungerar:** API:t frågar maskinerna var femte minut (första gången en minut efter start) och sparar om de
+svarade, i tabellen `uptime_sample`. Raderna sparas i 90 dagar. Historiken börjar alltså när du startar den nya backenden:
+dagar utan stickprov är grå, och det står "Historiken har precis börjat" tills det första stickprovet finns.
+
+**Nya givna filer (skrivna i förväg, ska inte ändras av modellen):**
+
+- Backend (byggd mot enhetstesterna men inte mot Postgres, se Förberedelser):
+  referrer i statistiken (`domain/stats/Referrer.java`, `V6__add_stats_referrer.sql`, ändringar i `StatsJdbcAdapter`,
+  `StatsSummary`, `VisitorController` m.fl.), CV:t (`domain/cv`, `application/cv`, `FileSystemCvStore`, `CvController`,
+  `AdminCvController`, `CvProperties`), upptiden (`UptimeService`, `UptimeJdbcAdapter`, `UptimeSampler`, `UptimeController`,
+  `SchedulingConfig`, `UptimeProperties`, `V7__create_uptime_sample.sql`), tester för allt, `src/test/resources/application.properties`
+  (stänger av stickprovsjobbet i testerna), `application.yaml`, `Dockerfile` och `deploy/docker-compose.yml` (ny volym för CV:t).
+- Frontend: `src/hooks/useCv.ts`, `src/hooks/useUptime.ts`, `src/components/homelab/uptimeView.ts`,
+  `src/components/admin/useProjectClicks.ts`, `src/components/admin/useCvAdmin.ts`, `getCvStatus`, `getUptime` och
+  referrern i `src/api/client.ts`, `uploadCv` och `deleteCv` i `src/api/admin.ts`, typerna i `src/api/types.ts`,
+  sektionen "Fas 5" i `src/index.css` och i `src/pages/AdminProjectsPage.css`.
+
+---
+
+## Fas 5 · Förberedelser (du, ingen modell)
+
+Kör allt i en vanlig PowerShell, inte i aider. Ett kommando i taget, och jämför med det som ska synas.
+
+**1. Branchen.** Claude har redan skapat `feature/fas5` från `feature/admin-projekt`, och filerna ovan ligger ocommittade i den.
+Merga gärna PR:en för `feature/admin-projekt` först, men det går också bra efteråt.
+
+```
+cd C:\dev\kson-portfolio-api
+git status
+```
+
+Överst ska det stå `On branch feature/fas5`. Under "Changes not staged" och "Untracked files" ska de nya Java-filerna,
+migreringarna, `application.yaml`, `Dockerfile`, `deploy/docker-compose.yml` och frontend-filerna ovan synas.
+Även dina egna `frontend/src/pages/AdminStatsPage.css` och `frontend/src/index.txt` syns, de ska inte med.
+
+**2. Två commits, en för backend och en för frontend.**
+
+```
+git add src deploy Dockerfile .gitignore
+git commit -m "Backend fas 5: referrer i statistiken, CV-uppladdning och upptidshistorik"
+git add frontend
+git reset frontend/src/index.txt frontend/src/pages/AdminStatsPage.css
+git commit -m "Frontend fas 5: givna filer (useCv, useUptime, uptimeView, useProjectClicks, useCvAdmin, CSS) och plan F30-F34"
+git status
+```
+
+`git status` ska bara visa `AdminStatsPage.css` och `index.txt`.
+
+**3. Bygg backenden.** Docker Desktop ska vara igång, eftersom testerna startar en Postgres i Docker.
+
+```
+.\mvnw.cmd -B verify
+```
+
+Sist ska det stå `BUILD SUCCESS`. Står det `BUILD FAILURE`: kopiera allt från `[ERROR]`-raderna och nedåt och klistra in
+det till Claude. Gå inte vidare förrän bygget är grönt. SQL:en för referrern och upptiden har bara testats här, mot Postgres.
+
+**4. Starta om API:t i IntelliJ** (röda fyrkanten, sedan den gröna pilen). Flyway kör V6 och V7 av sig själv. Kontrollera sedan:
+
+```
+curl.exe -s http://localhost:8080/api/cv/status
+curl.exe -s "http://localhost:8080/api/homelab/uptime?days=3"
+```
+
+Det första ska svara `{"available":false,"updatedAt":null}`. Det andra ska lista dina två maskiner med tre dagar var,
+alla med `"percent":null`. Vänta en minut och kör det andra igen: nu har dagens dag ett värde.
+
+**5.** `npm run dev` behöver inte startas om.
+
+---
+
+## F30 · Klick per projekt och varifrån besökarna kommer
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/pages/AdminProjectsPage.tsx frontend/src/pages/AdminStatsPage.tsx
+/read-only frontend/src/components/admin/useProjectClicks.ts frontend/src/pages/AdminProjectsPage.css frontend/src/api/types.ts
+```
+
+**Prompt:**
+
+````
+{
+1) Edit frontend/src/pages/AdminProjectsPage.tsx:
+- Import { useProjectClicks } from '../components/admin/useProjectClicks'
+- In AdminProjectsPage, directly after the line with useState<string | null>(null), add:
+  const clicks = useProjectClicks()
+- Give <ProjectRow> one more prop, directly after project={p}:
+  clicks={clicks(p.slug)}
+- Add clicks: string | null to RowProps, directly after project: Project
+- Destructure clicks in the ProjectRow signature, directly after project
+- Inside <div className="ap-meta">, add exactly this as the LAST line, after the date:
+{clicks && <> · <span className="ap-clicks" title="Klick på demo och GitHub, senaste 30 dagarna">{clicks}</span></>}
+
+2) Edit frontend/src/pages/AdminStatsPage.tsx:
+- Add exactly this as the FIRST child of <div className="admin-grid">, before "Mest klickat":
+<CountList title="Varifrån" counts={data.referrers} empty="Inga besök än." />
+Keep everything else.
+}
+````
+
+**Klart när:** på http://localhost:5173/admin/projects står det till exempel `· 0 klick` i blått sist på varje projektrad.
+Klicka på "Koden på GitHub" på ett projektkort på startsidan, ladda om adminsidan: siffran har ökat med ett.
+På /admin/stats finns rutan "Varifrån" först. Besök sidan via en länk från en annan sajt, då står domänen där,
+annars `direkt`.
+**Commit:** `Frontend: klick per projekt och varifrån besökarna kommer`
+
+---
+
+## F31 · Upptidsstaplarna
+
+**Modell:** `/model ollama_chat/gemma4:12b`
+
+```
+/add frontend/src/components/homelab/UptimeBars.tsx
+/read-only frontend/src/index.css frontend/src/components/homelab/uptimeView.ts frontend/src/api/types.ts
+```
+
+**Prompt:**
+
+````
+{
+Create frontend/src/components/homelab/UptimeBars.tsx, default export UptimeBars,
+props interface UptimeBarsProps { uptime: NodeUptime }.
+
+Imports:
+- import type { NodeUptime } from '../../api/types'
+- { uptimeView } from './uptimeView'
+
+Data, exactly:
+const view = uptimeView(uptime)
+
+Markup, exactly:
+<div className="uptime">
+  <div className="uptime-head">
+    <span className="stat-label">Upptid</span>
+    <span className="uptime-label">{view.label}</span>
+  </div>
+  <div className="uptime-bars" role="img" aria-label={`Upptid: ${view.label}`}>
+    {view.bars.map((b) => (
+      <span key={b.key} className={b.className} title={b.title} />
+    ))}
+  </div>
+</div>
+
+No state, no effects. All logic is in uptimeView.ts.
+}
+````
+
+**Klart när:** bygget är grönt. Staplarna syns i F32.
+**Commit:** `Frontend: upptidsstaplarna`
+
+---
+
+## F32 · Upptiden på maskinkorten
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/components/homelab/MachineCard.tsx frontend/src/components/homelab/HomelabSection.tsx
+/read-only frontend/src/components/homelab/UptimeBars.tsx frontend/src/hooks/useUptime.ts frontend/src/api/types.ts
+```
+
+**Prompt:**
+
+````
+{
+1) Edit frontend/src/components/homelab/MachineCard.tsx:
+- Change the type import to: import type { HomelabNode, NodeUptime } from '../../api/types'
+- Import UptimeBars from './UptimeBars'
+- Add the optional prop uptime?: NodeUptime to MachineCardProps, after statusText
+- Destructure uptime in the function signature, after statusText
+- Add exactly this as the LAST child of <div className="machine">, directly after the closing tag of <div className="stats">:
+{uptime && <UptimeBars uptime={uptime} />}
+
+2) Edit frontend/src/components/homelab/HomelabSection.tsx:
+- Import { useUptime, uptimeFor } from '../../hooks/useUptime'
+- As the first line inside the HomelabSection function body, add:
+  const uptime = useUptime()
+- Give <MachineCard> one more prop, after statusText={s.statusText}:
+  uptime={uptimeFor(uptime.data, node.id)}
+Keep everything else.
+}
+````
+
+**Klart när:** varje maskinkort har längst ner raden "SENASTE 30 DAGARNA" och 30 smala staplar. Dagens stapel är grön, de äldre är grå,
+och till höger står till exempel `100 % uppe`. Håll musen över en stapel: datum och procent syns.
+Drar du ur en maskin syns det som en orange eller röd stapel efter några stickprov (var femte minut).
+**Efter:** kolla på mobilbredd (cirka 375 px) att staplarna får plats och att texten inte går utanför kortet.
+**Commit:** `Frontend: upptid på maskinkorten`
+
+---
+
+## F33 · CV:t i admin och på kontaktkortet
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/components/admin/CvCard.tsx frontend/src/pages/AdminProjectsPage.tsx frontend/src/components/home/ContactCard.tsx
+/read-only frontend/src/components/admin/useCvAdmin.ts frontend/src/hooks/useCv.ts frontend/src/pages/AdminProjectsPage.css
+```
+
+**Prompt:**
+
+````
+{
+1) Create frontend/src/components/admin/CvCard.tsx, default export CvCard, no props.
+
+Imports:
+- { CV_URL } from '../../hooks/useCv'
+- { useCvAdmin } from './useCvAdmin'
+
+Data, exactly:
+const cv = useCvAdmin()
+
+Markup, exactly:
+<section className="admin-card cv-card">
+  <div>
+    <h2>CV</h2>
+    <p>{cv.statusText}</p>
+    {cv.error && <p className="error">{cv.error}</p>}
+  </div>
+  <div className="cv-actions">
+    {cv.available && (
+      <a className="ap-btn" href={CV_URL} target="_blank" rel="noreferrer">Visa</a>
+    )}
+    <label className="ap-btn primary">
+      {cv.busy ? 'Laddar upp...' : cv.available ? 'Byt CV' : 'Ladda upp CV'}
+      <input type="file" accept="application/pdf" hidden disabled={cv.busy} onChange={cv.onFile} />
+    </label>
+    {cv.available && (
+      <button type="button" className="ap-btn danger" disabled={cv.busy} onClick={cv.remove}>Ta bort</button>
+    )}
+  </div>
+</section>
+
+No state, no effects. All logic is in useCvAdmin.ts.
+
+2) Edit frontend/src/pages/AdminProjectsPage.tsx:
+- Import CvCard from '../components/admin/CvCard'
+- Add exactly this directly after the closing tag of <div className="admin-head">:
+<CvCard />
+
+3) Edit frontend/src/components/home/ContactCard.tsx:
+- Import { CV_URL, useCvAvailable } from '../../hooks/useCv'
+- Directly after the line const [copied, setCopied] = useState(false), add:
+  const cv = useCvAvailable()
+- Inside <div className="contact-actions">, add exactly this directly after the "Skicka mejl" link:
+{cv && (
+  <a className="px-btn" href={CV_URL} target="_blank" rel="noreferrer" onClick={() => trackClick('contact:cv')}>
+    Ladda ner CV
+  </a>
+)}
+Keep everything else.
+}
+````
+
+**Klart när:** på /admin/projects finns rutan "CV" med texten `Inget CV uppladdat`. Ladda upp en PDF: det står
+`Uppladdat 2026-12-12` och knapparna "Visa", "Byt CV" och "Ta bort" syns. På startsidan har kontaktkortet fått knappen
+"Ladda ner CV" efter "Skicka mejl", och den öppnar PDF:en. Prova att ladda upp en bild i admin: ett rött fel, inget byts.
+Tar du bort CV:t försvinner knappen på startsidan när du laddar om.
+**Commit:** `Frontend: CV i admin och på kontaktkortet`
+
+---
+
+## F34 · Granskning av fas 5 (Claude)
+
+Pusha branchen och be Claude granska:
+
+```
+git push -u origin feature/fas5
+```
+
+Claude kollar staplarna och CV-knappen på mobilbredd, adminsidan utan inloggning och med API:t nere, att en fil som
+inte är en PDF stoppas, och att referrern bara sparar domänen. Sedan PR och merge. Efter deployen: ladda upp CV:t
+på kson.nu/admin/projects, eftersom CV-volymen på Pi:n börjar tom.

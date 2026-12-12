@@ -2,6 +2,9 @@ package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
 import nu.kson.portfolio.domain.stats.DailyCount;
+import nu.kson.portfolio.domain.stats.EventTarget;
+import nu.kson.portfolio.domain.stats.EventType;
+import nu.kson.portfolio.domain.stats.StatsEvent;
 import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.StatsSummary;
 import org.junit.jupiter.api.Test;
@@ -10,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 
 import static nu.kson.portfolio.support.TestStatsEvents.CHROME_ANDROID;
 import static nu.kson.portfolio.support.TestStatsEvents.FIREFOX_LINUX;
@@ -86,5 +90,22 @@ class StatsJdbcAdapterTest {
         assertThat(adapter.saltFor(day, new byte[]{7, 7, 7}))
                 .as("the old day's salt is gone, so it gets a new one")
                 .containsExactly(7, 7, 7);
+    }
+
+    @Test
+    void countsVisitsPerReferrerWithDirectForTheRest() {
+        LocalDate day = LocalDate.of(2004, 5, 1);
+        adapter.record(visitFrom("linkedin.com", day));
+        adapter.record(visitFrom("linkedin.com", day));
+        adapter.record(visitFrom("github.com", day));
+        adapter.record(visit(visitor(), day, FIREFOX_LINUX));
+
+        assertThat(adapter.summarize(day, day).referrers()).containsExactly(
+                new LabelCount("linkedin.com", 2), new LabelCount("direkt", 1), new LabelCount("github.com", 1));
+    }
+
+    private static StatsEvent visitFrom(String referrer, LocalDate day) {
+        return new StatsEvent(EventType.VISIT, EventTarget.SITE, visitor(), FIREFOX_LINUX, day,
+                day.atStartOfDay().toInstant(ZoneOffset.UTC), referrer);
     }
 }

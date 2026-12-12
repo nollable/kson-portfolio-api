@@ -328,3 +328,97 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+/* ---------- Fas 5: klick per projekt (F30) och CV-kortet (F33) ---------- */
+.ap-clicks {
+  color: var(--lan);
+}
+.cv-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.cv-card h2 {
+  margin-bottom: 4px;
+}
+.cv-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Knapparna får liv: hover, tryck, fokus och uppladdning (efter F33) ---------- */
+.ap-btn {
+  position: relative;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.08s ease,
+    box-shadow 0.15s ease;
+}
+.ap-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 #0006;
+}
+.ap-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: none;
+}
+.ap-btn.primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+.ap-btn.danger:hover:not(:disabled) {
+  background: #2a1214;
+}
+/* Filväljaren: inputen ligger osynlig i knappen men går att nå med tangentbordet. */
+.ap-upload {
+  overflow: hidden;
+}
+.ap-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ap-upload:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+/* Under uppladdningen glider en ljusare rand över knappen. */
+.ap-upload[aria-busy='true'] {
+  cursor: progress;
+  color: var(--accent-hover);
+}
+.ap-upload[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, #86efac33 50%, transparent 80%);
+  animation: ap-sweep 0.9s linear infinite;
+}
+@keyframes ap-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-btn,
+  .ap-btn:hover:not(:disabled),
+  .ap-btn:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+  .ap-upload[aria-busy='true']::after {
+    animation: none;
+  }
+}

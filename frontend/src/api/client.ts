@@ -1,4 +1,4 @@
-import type { DeployHistory, HomelabSummary, Project, VisitorCount } from './types'
+import type { CvStatus, DeployHistory, HomelabSummary, Project, UptimeResponse, VisitorCount } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -30,6 +30,12 @@ export const getHealth = () => get<{ status: string }>('/actuator/health')
 
 export const getDeploys = () => get<DeployHistory>('/api/deploys')
 
+/** Om det finns ett CV att ladda ner. Själva filen ligger på /api/cv. */
+export const getCvStatus = () => get<CvStatus>('/api/cv/status')
+
+/** Upptid per maskin och dag, äldst först. */
+export const getUptime = (days = 30) => get<UptimeResponse>(`/api/homelab/uptime?days=${days}`)
+
 /** Besöksräknaren plus hur länge Spring Boot jobbade med anropet (Server-Timing-headern). */
 export interface VisitorStats {
   count: number
@@ -45,7 +51,9 @@ export function parseServerTiming(header: string | null): number | null {
 }
 
 async function visitors(method: 'GET' | 'POST'): Promise<VisitorStats> {
-  const res = await fetch('/api/visitors', { method, headers: { Accept: 'application/json' } })
+  // Vid besöket skickas varifrån besökaren kom. Backend sparar bara domänen, t.ex. linkedin.com.
+  const ref = method === 'POST' && document.referrer ? `?ref=${encodeURIComponent(document.referrer)}` : ''
+  const res = await fetch(`/api/visitors${ref}`, { method, headers: { Accept: 'application/json' } })
   if (!res.ok) {
     throw new ApiError(res.status, `${res.status} ${res.statusText} (/api/visitors)`)
   }

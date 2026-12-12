@@ -1,0 +1,41 @@
+package nu.kson.portfolio.adapter.out.filesystem;
+
+import nu.kson.portfolio.domain.cv.Cv;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class FileSystemCvStoreTest {
+
+    private static final Instant AT = Instant.parse("2026-12-12T20:00:00Z");
+
+    @TempDir
+    Path dir;
+
+    @Test
+    void savesLoadsAndDeletes() throws Exception {
+        FileSystemCvStore store = new FileSystemCvStore(dir.resolve("cv"));
+        assertThat(store.load()).isEmpty();
+        assertThat(store.updatedAt()).isEmpty();
+
+        byte[] pdf = "%PDF-1.7 first".getBytes(StandardCharsets.US_ASCII);
+        store.save(new Cv(pdf, AT));
+        store.save(new Cv("%PDF-1.7 second".getBytes(StandardCharsets.US_ASCII), AT.plusSeconds(60)));
+
+        assertThat(new String(store.load().orElseThrow().content(), StandardCharsets.US_ASCII)).isEqualTo("%PDF-1.7 second");
+        assertThat(store.updatedAt()).contains(AT.plusSeconds(60));
+        try (var files = Files.list(dir.resolve("cv"))) {
+            assertThat(files).hasSize(1); // only cv.pdf, no temporary files
+        }
+
+        store.delete();
+        store.delete();
+        assertThat(store.load()).isEmpty();
+    }
+}

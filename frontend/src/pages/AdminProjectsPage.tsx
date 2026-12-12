@@ -6,6 +6,8 @@ import type { Project, ProjectStatus } from '../api/types'
 import { statusBadge } from '../components/projects/projectText'
 import AdminNav from '../components/admin/AdminNav'
 import AdminError from '../components/admin/AdminError'
+import { useProjectClicks } from '../components/admin/useProjectClicks'
+import CvCard from '../components/admin/CvCard'
 import './AdminProjectsPage.css'
 
 /** Alla projekt, dolda inräknade. Härifrån skapas, ändras, döljs, arkiveras och tas projekt bort. */
@@ -17,6 +19,7 @@ export default function AdminProjectsPage() {
     retry: false,
   })
   const [actionError, setActionError] = useState<string | null>(null)
+  const clicks = useProjectClicks()
 
   // Publika listan och projektsidorna ska också visa ändringen direkt.
   const refresh = () => queryClient.invalidateQueries()
@@ -49,6 +52,8 @@ export default function AdminProjectsPage() {
         <Link className="btn primary" to="/admin/projects/new">+ Nytt projekt</Link>
       </div>
 
+      <CvCard />
+
       {error && <AdminError error={error} what="hämta projekten" />}
       {isPending && !error && <p className="muted">Hämtar projekt...</p>}
       {actionError && <p className="error">{actionError}</p>}
@@ -60,6 +65,7 @@ export default function AdminProjectsPage() {
             <ProjectRow
               key={p.slug}
               project={p}
+              clicks={clicks(p.slug)}
               busy={busy}
               onStatus={(status) => setStatus.mutate({ project: p, status })}
               onDelete={() => remove.mutate(p.slug)}
@@ -73,12 +79,13 @@ export default function AdminProjectsPage() {
 
 interface RowProps {
   project: Project
+  clicks: string | null
   busy: boolean
   onStatus: (status: ProjectStatus) => void
   onDelete: () => void
 }
 
-function ProjectRow({ project, busy, onStatus, onDelete }: RowProps) {
+function ProjectRow({ project, clicks, busy, onStatus, onDelete }: RowProps) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const badge = statusBadge(project.status)
   const hidden = project.status === 'HIDDEN'
@@ -97,6 +104,7 @@ function ProjectRow({ project, busy, onStatus, onDelete }: RowProps) {
         </div>
         <div className="ap-meta">
           /{project.slug} · ordning {project.sortOrder} · ändrad {new Date(project.updatedAt).toLocaleDateString('sv-SE')}
+          {clicks && <> · <span className="ap-clicks" title="Klick på demo och GitHub, senaste 30 dagarna">{clicks}</span></>}
         </div>
       </div>
       <div className="ap-actions">
