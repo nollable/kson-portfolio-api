@@ -133,4 +133,29 @@ export interface AdminStats {
   os: StatsCount[]
   browsers: StatsCount[]
   devices: StatsCount[]
+  /** Varifrån besöken kom, som domän. "direkt" = utan referrer. */
+  referrers: StatsCount[]
+}
+
+// Speglar CvStatusResponse.java. updatedAt är null när inget CV finns.
+export interface CvStatus {
+  available: boolean
+  updatedAt: string | null
+}
+
+// Speglar UptimeResponse.java. percent är 0-100, null när det saknas stickprov den dagen.
+export interface UptimeDay {
+  day: string
+  percent: number | null
+}
+
+export interface NodeUptime {
+  id: string
+  displayName: string
+  percent: number | null
+  days: UptimeDay[]
+}
+
+export interface UptimeResponse {
+  nodes: NodeUptime[]
 }

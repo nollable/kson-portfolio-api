@@ -1,5 +1,5 @@
 import { ApiError } from './client'
-import type { Project, ProjectInput, RepoSuggestion } from './types'
+import type { CvStatus, Project, ProjectInput, RepoSuggestion } from './types'
 
 /** Fel från backend som ProblemDetail. field pekar ut formulärfältet när backend vet vilket det är. */
 export class AdminApiError extends ApiError {
@@ -66,6 +66,15 @@ export async function uploadImage(file: File): Promise<string> {
   const res = await adminRequest<{ imageUrl: string }>('/api/admin/images', { method: 'POST', body: form })
   return res.imageUrl
 }
+
+/** Byter CV:t. Bara PDF, max 5 MB. */
+export async function uploadCv(file: File): Promise<CvStatus> {
+  const form = new FormData()
+  form.append('file', file)
+  return adminRequest<CvStatus>('/api/admin/cv', { method: 'PUT', body: form })
+}
+
+export const deleteCv = () => adminRequest<void>('/api/admin/cv', { method: 'DELETE' })
 
 export const suggestFromGitHub = (repoUrl: string) =>
   adminRequest<RepoSuggestion>(`/api/admin/github/suggestion?url=${encodeURIComponent(repoUrl)}`)

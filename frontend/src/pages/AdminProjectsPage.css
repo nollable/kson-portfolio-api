@@ -328,3 +328,28 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+/* ---------- Fas 5: klick per projekt (F30) och CV-kortet (F33) ---------- */
+.ap-clicks {
+  color: var(--lan);
+}
+.cv-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.cv-card h2 {
+  margin-bottom: 4px;
+}
+.cv-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
