@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import type { TouchEvent } from 'react'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useDeployTimeline } from '../../hooks/useDeployTimeline'
 import { depClass, rocketClass } from './deploys'
 import Rocket from './Rocket'
@@ -8,16 +10,23 @@ export default function DeployTimeline() {
   const t = useDeployTimeline()
   const cur = t.current
 
-  // På smal skärm scrollar raketerna i sidled. Centrera den valda, annars syns bara de äldsta vid start.
-  const scrollRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const box = scrollRef.current
-    const sel = box?.querySelector<HTMLElement>('.dep.sel')
-    if (!box || !sel || box.scrollWidth <= box.clientWidth) return
-    const a = box.getBoundingClientRect()
-    const b = sel.getBoundingClientRect()
-    box.scrollLeft += b.left - a.left - (a.width - b.width) / 2
-  }, [t.selected, t.deploys.length])
+  // På smal skärm visas bara ett fönster av raketer runt den valda, ingen sidscroll.
+  const narrow = useMediaQuery('(max-width: 640px)')
+  const tiny = useMediaQuery('(max-width: 400px)')
+  const size = tiny ? 3 : narrow ? 5 : t.deploys.length
+  const from = Math.max(0, Math.min(t.selected - Math.floor(size / 2), t.deploys.length - size))
+  const visible = t.deploys.map((d, i) => ({ d, i })).slice(from, from + size)
+
+  // Svep åt vänster = nyare, åt höger = äldre.
+  const touchX = useRef<number | null>(null)
+  const onTouchStart = (e: TouchEvent) => { touchX.current = e.touches[0].clientX }
+  const onTouchEnd = (e: TouchEvent) => {
+    if (touchX.current === null) return
+    const dx = e.changedTouches[0].clientX - touchX.current
+    touchX.current = null
+    if (dx < -40 && !t.atLast) t.next()
+    else if (dx > 40 && !t.atFirst) t.prev()
+  }
 
   return (
     <div className="deploys">
@@ -39,10 +48,10 @@ export default function DeployTimeline() {
             >
               &lt;
             </button>
-            <div className="deploys-scroll" ref={scrollRef}>
+            <div className="deploys-scroll" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               <div className="deploys-line" />
               <div className="deploys-grid">
-                {t.deploys.map((d, i) => (
+                {visible.map(({ d, i }) => (
                   <button
                     key={d.key}
                     type="button"

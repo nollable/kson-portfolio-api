@@ -11,9 +11,9 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
   let link: { href: string; text: string } | null = null
   if (project.demoUrl) {
-    link = { href: project.demoUrl, text: 'Besök sidan →' }
+    link = { href: project.demoUrl, text: 'Besök sidan' }
   } else if (project.repoUrl) {
-    link = { href: project.repoUrl, text: 'Koden på GitHub →' }
+    link = { href: project.repoUrl, text: 'Koden på GitHub' }
   }
 
   return (
@@ -30,7 +30,11 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         <ul className="tags">
           {project.techStack.map((t) => <li key={t}>{t}</li>)}
         </ul>
-        {link && <a className="card-link" href={link.href}>{link.text}</a>}
+        {link && (
+          <a className="card-link" href={link.href}>
+            {link.text} <span className="arrow" aria-hidden="true">{'\u2192'}</span>
+          </a>
+        )}
       </div>
     </article>
   )

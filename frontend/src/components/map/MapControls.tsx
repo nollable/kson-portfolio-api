@@ -7,10 +7,11 @@ interface MapControlsProps {
   overclockDisabled: boolean
   onOverclock: () => void
   playing: boolean
+  playDisabled: boolean
   onPlay: () => void
 }
 
-export default function MapControls({ sim, onToggle, overclocking, overclockDisabled, onOverclock, playing, onPlay }: MapControlsProps) {
+export default function MapControls({ sim, onToggle, overclocking, overclockDisabled, onOverclock, playing, playDisabled, onPlay }: MapControlsProps) {
   const targets = simulationTargets()
 
   return (
@@ -24,7 +25,7 @@ export default function MapControls({ sim, onToggle, overclocking, overclockDisa
       <button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={onOverclock}>
         Överklocka Pi 5
       </button>
-      <button type="button" className="tog" aria-pressed={playing} onClick={onPlay}>
+      <button type="button" className="tog" aria-pressed={playing} disabled={playDisabled} onClick={onPlay}>
         Spela: Skydda routern
       </button>
     </div>

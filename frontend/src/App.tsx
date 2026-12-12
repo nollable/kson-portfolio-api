@@ -8,7 +8,6 @@ import Terminal from './components/terminal/Terminal'
 
 export default function App() {
   const [terminal, setTerminal] = useState(false)
-  if (terminal) return <Terminal onExit={() => setTerminal(false)} />
   return (
     <>
       <Header onTerminal={() => setTerminal(true)} />
@@ -20,6 +19,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      {terminal && <Terminal onExit={() => setTerminal(false)} />}
     </>
   )
 }

@@ -5,12 +5,25 @@ export default function Hero() {
         <span className="pill accent">● Öppen för jobb</span>
         <span className="pill">Självhostat · Stockholm</span>
       </div>
-      <h1>Hej, jag heter Andreas. Jag bygger backend och kör den på egen hårdvara.</h1>
-      <p className="lead">Java och Spring Boot, med en bakgrund inom automation och industrirobotar. Allt på den här sidan körs på en Raspberry Pi 5 hemma, och kartan nedan visar läget live.</p>
+      <h1>
+        Den här sidan körs på en Raspberry Pi hemma hos mig. Dra gärna ur
+        sladden nedan och se vad som händer.
+      </h1>
+      <p className="lead">
+        Utvecklare som skriver Java, C#/.NET och React, med extra intresse för
+        där koden möter driften: Linux, containrar, CI/CD och egen
+        infrastruktur. Bakgrund i automation och industrirobotar, och självlärd
+        i det mesta jag pysslar med på fritiden. Allt du ser här körs hemma,
+        live.
+      </p>
       <div className="actions">
-        <a href="#projekt" className="btn primary">Se projekten</a>
-        <a href="https://github.com/nollable" className="btn ghost">GitHub</a>
+        <a href="#projekt" className="btn primary">
+          Projekt
+        </a>
+        <a href="https://github.com/nollable" className="btn ghost">
+          GitHub
+        </a>
       </div>
     </section>
-  );
+  )
 }

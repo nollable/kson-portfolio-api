@@ -11,7 +11,7 @@ const HOT_MS = 3500
 const COOL_MS = 1800
 
 /** 'idle' -> 'hot' i 3,5 s -> 'cool' i 1,8 s -> 'idle'. start() gör inget om den redan är igång. */
-export function useOverclock(): { phase: OverclockPhase; start: () => void } {
+export function useOverclock(): { phase: OverclockPhase; start: () => void; stop: () => void } {
   const [phase, setPhase] = useState<OverclockPhase>('idle')
   const timer = useRef<number | undefined>(undefined)
 
@@ -26,7 +26,13 @@ export function useOverclock(): { phase: OverclockPhase; start: () => void } {
     }, HOT_MS)
   }
 
-  return { phase, start }
+  /** Avbryter direkt, t.ex. när Pi 5:an dras ur. Ingen nedkylning: maskinen är ju av. */
+  const stop = () => {
+    window.clearTimeout(timer.current)
+    setPhase('idle')
+  }
+
+  return { phase, start, stop }
 }
 
 /**
