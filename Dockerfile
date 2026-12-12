@@ -9,6 +9,8 @@ RUN ./mvnw -B -q package -DskipTests && cp target/*.jar app.jar
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
+# Absoluta sökvägar även om compose-filen saknar dem. Mapparna ska ändå vara volymer, annars försvinner filerna vid uppdatering.
+ENV IMAGES_DIR=/data/images CV_DIR=/data/cv
 RUN useradd -r -u 1001 app && mkdir -p /data/images /data/cv && chown app /data/images /data/cv
 COPY --from=build /app/app.jar app.jar
 USER app
