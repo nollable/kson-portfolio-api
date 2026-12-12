@@ -25,7 +25,7 @@ async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T>
     throw new AdminApiError(401, 'Inte inloggad')
   }
   if (!res.ok) {
-    let detail = `${res.status} ${res.statusText}`
+    let detail = `${res.status} ${res.statusText || 'Fel från servern'}`
     let field: string | null = null
     try {
       const problem = (await res.json()) as { detail?: string; field?: string }
