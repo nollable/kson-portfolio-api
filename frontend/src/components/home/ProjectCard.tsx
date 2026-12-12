@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { Project } from '../../api/types'
 import { statusBadge } from '../projects/projectText'
+import { trackClick } from '../../api/stats'
 
 interface ProjectCardProps {
   project: Project
@@ -9,11 +10,11 @@ interface ProjectCardProps {
 export default function ProjectCard({ project }: ProjectCardProps) {
   const badge = statusBadge(project.status)
 
-  let link: { href: string; text: string } | null = null
+  let link: { href: string; text: string; kind: 'demo' | 'repo' } | null = null
   if (project.demoUrl) {
-    link = { href: project.demoUrl, text: 'Besök sidan' }
+    link = { href: project.demoUrl, text: 'Besök sidan', kind: 'demo' }
   } else if (project.repoUrl) {
-    link = { href: project.repoUrl, text: 'Koden på GitHub' }
+    link = { href: project.repoUrl, text: 'Koden på GitHub', kind: 'repo' }
   }
 
   return (
@@ -31,7 +32,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           {project.techStack.map((t) => <li key={t}>{t}</li>)}
         </ul>
         {link && (
-          <a className="card-link" href={link.href}>
+          <a className="card-link" href={link.href} onClick={() => trackClick(`project:${project.slug}:${link.kind}`)}>
             {link.text} <span className="arrow" aria-hidden="true">{'\u2192'}</span>
           </a>
         )}

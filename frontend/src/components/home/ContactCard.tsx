@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { trackClick } from '../../api/stats'
 import arms from '../../assets/me-arms.png'
 import armsBlink from '../../assets/me-arms-blink.png'
 import thumbs from '../../assets/me-thumbs.png'
@@ -62,6 +63,7 @@ export default function ContactCard() {
   const pose = hover ? (blink ? thumbsBlink : thumbs) : blink ? armsBlink : arms
 
   const copy = async () => {
+    trackClick('contact:copy-email')
     try {
       await navigator.clipboard.writeText(EMAIL)
       setCopied(true)
@@ -128,7 +130,7 @@ export default function ContactCard() {
       </dl>
 
       <div className="contact-actions">
-        <a className="px-btn primary" href={`mailto:${EMAIL}`}>
+        <a className="px-btn primary" href={`mailto:${EMAIL}`} onClick={() => trackClick('contact:email')}>
           Skicka mejl
         </a>
         <button type="button" className="px-btn" onClick={copy}>
@@ -137,10 +139,11 @@ export default function ContactCard() {
         <a
           className="px-btn"
           href="https://www.linkedin.com/in/andreas-karlsson-se/"
+          onClick={() => trackClick('contact:linkedin')}
         >
           LinkedIn
         </a>
-        <a className="px-btn" href="https://github.com/nollable">
+        <a className="px-btn" href="https://github.com/nollable" onClick={() => trackClick('contact:github')}>
           GitHub
         </a>
       </div>

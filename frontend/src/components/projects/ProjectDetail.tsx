@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { trackClick } from '../../api/stats'
 import type { Project } from '../../api/types'
 import { imageAlt, paragraphs, projectLinks, statusBadge } from './projectText'
 
@@ -45,7 +46,8 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                 <h2>Länkar</h2>
                 <div className="project-actions">
                   {links.map((l) => (
-                    <a key={l.href} className={l.className} href={l.href} target="_blank" rel="noreferrer">
+                    <a key={l.href} className={l.className} href={l.href} target="_blank" rel="noreferrer"
+                      onClick={() => trackClick(`project:${project.slug}:${l.kind}`)}>
                       {l.text}
                     </a>
                   ))}

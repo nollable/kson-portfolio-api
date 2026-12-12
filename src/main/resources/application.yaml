@@ -39,11 +39,26 @@ deploys:
   github:
     owner: nollable
     repo: kson-portfolio-api
-    workflow: ci.yml
+    workflow: deploy.yml
     branch: main
     count: 8
     token: ${GITHUB_TOKEN:}
     timeout: 3s
+
+# Besök och klick. Dygnet (dedup och dagssaltet) räknas i zone. Bara click-targets räknas,
+# * i slutet släpper igenom ett helt prefix. Lägg till här när en ny knapp ska räknas.
+stats:
+  zone: Europe/Stockholm
+  max-days: 90
+  click-targets:
+    - contact:email
+    - contact:copy-email
+    - contact:linkedin
+    - contact:github
+    - hero:projects
+    - hero:github
+    - header:terminal
+    - project:*
 
 homelab:
   cache-ttl: 30s

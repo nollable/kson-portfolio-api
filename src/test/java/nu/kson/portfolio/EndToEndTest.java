@@ -1,6 +1,7 @@
 package nu.kson.portfolio;
 
 import nu.kson.portfolio.adapter.out.persistence.ProjectJpaRepository;
+import nu.kson.portfolio.support.TestUserAgents;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -122,6 +126,53 @@ class EndToEndTest {
         mockMvc.perform(get("/api/homelab/summary"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OFFLINE"));
+    }
+
+    /** Only hashed, so any unique string works and the tests never share a visitor. */
+    private static String randomIp() {
+        return "test-" + UUID.randomUUID();
+    }
+
+    private long postVisit(String ip, String userAgent) throws Exception {
+        String body = mockMvc.perform(post("/api/visitors").header("CF-Connecting-IP", ip).header("User-Agent", userAgent))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return Long.parseLong(body.replaceAll("\\D", ""));
+    }
+
+    @Test
+    void aVisitorIsCountedOncePerDay() throws Exception {
+        String ip = randomIp();
+        long first = postVisit(ip, TestUserAgents.FIREFOX_LINUX);
+        assertThat(postVisit(ip, TestUserAgents.FIREFOX_LINUX)).isEqualTo(first);
+        assertThat(postVisit(randomIp(), TestUserAgents.CHROME_ANDROID)).isEqualTo(first + 1);
+    }
+
+    @Test
+    void botVisitsAreNotCounted() throws Exception {
+        long before = postVisit(randomIp(), TestUserAgents.FIREFOX_LINUX);
+        assertThat(postVisit(randomIp(), TestUserAgents.GOOGLEBOT)).isEqualTo(before);
+    }
+
+    @Test
+    void aTrackedClickShowsUpInTheAdminStatistics() throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"target\":\"contact:github\"}")
+                        .header("CF-Connecting-IP", randomIp())
+                        .header("User-Agent", TestUserAgents.FIREFOX_LINUX))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/admin/stats").param("days", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days.length()").value(1))
+                .andExpect(jsonPath("$.clicks[?(@.label == 'contact:github')]").exists())
+                .andExpect(jsonPath("$.browsers[?(@.label == 'Firefox')]").exists());
+    }
+
+    @Test
+    void anUntrackedClickGives400() throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"target\":\"contact:myspace\"}"))
+                .andExpect(status().isBadRequest());
     }
 
 }

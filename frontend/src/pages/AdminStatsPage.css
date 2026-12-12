@@ -1,0 +1,140 @@
+/* Bara adminsidan. Laddas med sidan (lazy), inte med resten av sajten. */
+.admin {
+  padding: 48px 0 80px;
+  display: grid;
+  gap: 28px;
+}
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.admin-head h1 {
+  font-size: 2rem;
+}
+.admin-range {
+  display: flex;
+  gap: 8px;
+}
+.admin-range button {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.admin-range button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.admin-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+.admin-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.admin-card h2 {
+  font-size: 1rem;
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+.admin-total {
+  font-family: var(--font-head);
+  font-size: 2.2rem;
+  color: var(--text);
+}
+.admin-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.admin-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.admin-chart {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 160px;
+}
+.admin-day {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: end;
+  gap: 1px;
+}
+.admin-bar {
+  flex: 1;
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+}
+.admin-bar.visits,
+.admin-legend .visits {
+  background: var(--accent);
+}
+.admin-bar.clicks,
+.admin-legend .clicks {
+  background: var(--lan);
+}
+.admin-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.admin-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+}
+.admin-row .label {
+  overflow-wrap: anywhere;
+}
+.admin-row .count {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.admin-meter {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.admin-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

@@ -82,6 +82,16 @@ export default function Terminal({ onExit }: TerminalProps) {
       setInput('')
       return
     }
+    if (result.type === 'navigate') {
+      setLines(prev => [
+        ...prev,
+        { text: `${PROMPT} ${input}`, kind: 'cmd' },
+        { text: result.text, kind: 'out' }
+      ])
+      setInput('')
+      window.setTimeout(() => window.location.assign(result.href), 700)
+      return
+    }
     if (result.type === 'print') {
       setLines(prev => [
         ...prev,

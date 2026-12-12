@@ -1,3 +1,5 @@
+import { trackClick } from '../../api/stats'
+
 export default function Hero() {
   return (
     <section className="hero">
@@ -17,10 +19,10 @@ export default function Hero() {
         live.
       </p>
       <div className="actions">
-        <a href="#projekt" className="btn primary">
+        <a href="#projekt" className="btn primary" onClick={() => trackClick('hero:projects')}>
           Projekt
         </a>
-        <a href="https://github.com/nollable" className="btn ghost">
+        <a href="https://github.com/nollable" className="btn ghost" onClick={() => trackClick('hero:github')}>
           GitHub
         </a>
       </div>

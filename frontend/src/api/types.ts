@@ -82,3 +82,27 @@ export interface DeployHistory {
   available: boolean
   deploys: Deploy[]
 }
+
+// Speglar StatsResponse.java. Datum är "YYYY-MM-DD", dagarna kommer äldst först och utan luckor.
+export interface StatsDay {
+  day: string
+  visits: number
+  clicks: number
+}
+
+export interface StatsCount {
+  label: string
+  count: number
+}
+
+export interface AdminStats {
+  from: string
+  to: string
+  totalVisits: number
+  totalClicks: number
+  days: StatsDay[]
+  clicks: StatsCount[]
+  os: StatsCount[]
+  browsers: StatsCount[]
+  devices: StatsCount[]
+}
