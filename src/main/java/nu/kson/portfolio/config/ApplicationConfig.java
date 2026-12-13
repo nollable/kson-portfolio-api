@@ -27,9 +27,12 @@ import nu.kson.portfolio.application.project.port.out.ProjectRepository;
 import nu.kson.portfolio.application.project.port.out.RepoInfoReader;
 import nu.kson.portfolio.application.stats.StatsService;
 import nu.kson.portfolio.application.stats.TargetAllowList;
+import nu.kson.portfolio.application.stats.TrackedLinkService;
 import nu.kson.portfolio.application.stats.VisitorIdentifier;
 import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
+import nu.kson.portfolio.application.stats.port.out.LinkOpenedNotifier;
+import nu.kson.portfolio.application.stats.port.out.TrackedLinkStore;
 import nu.kson.portfolio.application.visitor.VisitorService;
 import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
 import nu.kson.portfolio.domain.stats.EventType;
@@ -89,9 +92,15 @@ public class ApplicationConfig {
         return new VisitorIdentifier(salts, clock, properties.zoneId());
     }
 
+    /** Notices are sent on a virtual thread each, so the visit that triggers one never waits for it. */
     @Bean
-    public VisitorService visitorService(VisitorCounter counter, VisitorIdentifier identifier) {
-        return new VisitorService(counter, identifier);
+    public TrackedLinkService trackedLinkService(TrackedLinkStore store, LinkOpenedNotifier notifier, Clock clock) {
+        return new TrackedLinkService(store, notifier, command -> Thread.ofVirtual().start(command), clock);
+    }
+
+    @Bean
+    public VisitorService visitorService(VisitorCounter counter, VisitorIdentifier identifier, TrackedLinkService links) {
+        return new VisitorService(counter, identifier, links);
     }
 
     @Bean

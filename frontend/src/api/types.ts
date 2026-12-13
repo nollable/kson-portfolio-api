@@ -243,3 +243,24 @@ export interface ContactMessageItem {
   receivedAt: string
   read: boolean
 }
+
+/** En spårbar länk (kson.nu/?r=kod) med anteckningar om ansökan och allt som hänt på den. */
+export interface TrackedLink {
+  code: string
+  /** null för en kod som öppnats innan någon skrivit en anteckning. */
+  company: string | null
+  role: string | null
+  /** yyyy-mm-dd */
+  sentOn: string | null
+  createdAt: string
+  visits: number
+  lastVisit: string | null
+  places: string[]
+  clicks: StatsCount[]
+}
+
+export interface TrackedLinkInput {
+  company: string
+  role: string | null
+  sentOn: string | null
+}

@@ -94,6 +94,8 @@ stats:
     - hero:github
     - header:terminal
     - project:*
+    # Småsakerna på sidan: spelet, dra ur, överklocka, kartan, figuren och robotarna.
+    - fun:*
   # Sidvisningar: / är page:home, /projects/kson-rental är page:projects:kson-rental. Admin räknas aldrig.
   page-targets:
     - page:home
@@ -133,6 +135,8 @@ homelab:
     base-url: http://homeassistant.local:8123
     token: ${HA_TOKEN:}
     timeout: 2s
+    # Push när en spårbar länk öppnas, t.ex. mobile_app_pixel_8. Tomt = ingen push.
+    notify-service: ${HA_NOTIFY_SERVICE:}
     sensors:
 
   prometheus:

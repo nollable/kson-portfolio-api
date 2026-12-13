@@ -102,6 +102,7 @@ export default function ContactCard() {
           type="button"
           className="contact-avatar"
           onClick={() => {
+            trackClick('fun:avatar')
             setCount(0)
             setLine(l => (l + 1) % LINES.length)
           }}

@@ -1,5 +1,13 @@
 import { ApiError } from './client'
-import type { ContactMessageItem, CvStatus, Project, ProjectInput, RepoSuggestion } from './types'
+import type {
+  ContactMessageItem,
+  CvStatus,
+  Project,
+  ProjectInput,
+  RepoSuggestion,
+  TrackedLink,
+  TrackedLinkInput,
+} from './types'
 
 /** Fel från backend som ProblemDetail. field pekar ut formulärfältet när backend vet vilket det är. */
 export class AdminApiError extends ApiError {
@@ -109,3 +117,15 @@ export const setContactMessageRead = (id: number, read: boolean) =>
 
 /** Tar bort meddelandet för gott. 404 om det inte finns. */
 export const deleteContactMessage = (id: number) => adminRequest<void>(contactPath(id), { method: 'DELETE' })
+
+const linkPath = (code: string) => `/api/admin/links/${encodeURIComponent(code)}`
+
+/** Alla spårbara länkar, senaste aktivitet först. */
+export const listTrackedLinks = () => adminRequest<TrackedLink[]>('/api/admin/links')
+
+/** Skapar länken, eller ersätter anteckningarna på en som finns. */
+export const saveTrackedLink = (code: string, input: TrackedLinkInput) =>
+  adminRequest<void>(linkPath(code), json('PUT', input))
+
+/** Tar bort länken. Besöken finns kvar i statistiken, utan koden. */
+export const deleteTrackedLink = (code: string) => adminRequest<void>(linkPath(code), { method: 'DELETE' })

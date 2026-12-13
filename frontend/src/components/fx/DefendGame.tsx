@@ -1,4 +1,6 @@
 import { useMapLayout } from '../map/layout'
+import { useEffect } from 'react'
+import { trackClick } from '../../api/stats'
 import type { GameState } from '../../fx/game'
 
 interface DefendGameProps {
@@ -14,6 +16,10 @@ const ROUTER_X = 54
 
 export default function DefendGame({ game, onHit, onRestart, onClose }: DefendGameProps) {
   const L = useMapLayout()
+  // Räknas när någon spelat klart en omgång, inte bara startat.
+  useEffect(() => {
+    if (game.over) trackClick('fun:game:over')
+  }, [game.over])
   return (
     <>
       {game.on && (
@@ -32,7 +38,7 @@ export default function DefendGame({ game, onHit, onRestart, onClose }: DefendGa
           <div className="game-over-title px">GAME OVER</div>
           <div className="game-over-score px">{game.score} paket stoppade</div>
           <div className="game-over-actions">
-            <button type="button" className="tog" onClick={onRestart}>Spela igen</button>
+            <button type="button" className="tog" onClick={() => { trackClick('fun:game:again'); onRestart() }}>Spela igen</button>
             <button type="button" className="tog" onClick={onClose}>Stäng</button>
           </div>
         </div>

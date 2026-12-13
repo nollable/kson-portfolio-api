@@ -17,7 +17,7 @@ class SourceEnabledTest {
     private static final URI URL = URI.create("http://localhost:1");
 
     private static HomeAssistantSensorReader homeAssistant(URI baseUrl) {
-        return new HomeAssistantSensorReader(new HomeAssistantProperties(baseUrl, "token", null, List.of()));
+        return new HomeAssistantSensorReader(new HomeAssistantProperties(baseUrl, "token", null, List.of(), null));
     }
 
     private static PrometheusClusterStatusReader prometheus(URI baseUrl) {

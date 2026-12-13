@@ -2,9 +2,10 @@ import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listAdminProjects } from '../api/admin'
 import { getAdminStats, getRecentVisits } from '../api/stats'
-import type { AdminStats, RecentVisit, StatsCampaign, StatsCount, StatsDay, StatsHour } from '../api/types'
+import type { AdminStats, RecentVisit, StatsCount, StatsDay, StatsHour } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
+import TrackedLinks from '../components/admin/TrackedLinks'
 import {
   SECTION_ORDER,
   type Delta,
@@ -103,7 +104,7 @@ export default function AdminStatsPage() {
             <VisitorChart days={data.days} />
           </section>
 
-          <Campaigns campaigns={data.details.campaigns} titleOf={titleOf} now={now} />
+          <TrackedLinks titleOf={titleOf} now={now} />
 
           <div className="st-feed-grid">
             <RecentFeed visits={recent.data} error={recent.error} titleOf={titleOf} now={now} />
@@ -237,58 +238,6 @@ function VisitorChart({ days }: { days: StatsDay[] }) {
         </div>
       </div>
     </div>
-  )
-}
-
-// ---------- Spårbara länkar ----------
-
-function Campaigns({ campaigns, titleOf, now }: { campaigns: StatsCampaign[]; titleOf: TitleOf; now: number }) {
-  return (
-    <section className="admin-card">
-      <h2>Spårbara länkar</h2>
-      {campaigns.length === 0 ? (
-        <p className="muted">Ingen har kommit in via en spårbar länk under perioden.</p>
-      ) : (
-        <div className="st-table-wrap">
-          <table className="st-table">
-            <thead>
-              <tr>
-                <th>Kod</th>
-                <th className="num">Besök</th>
-                <th>Senast</th>
-                <th>Stad</th>
-                <th>Klickade på</th>
-              </tr>
-            </thead>
-            <tbody>
-              {campaigns.map((c) => (
-                <tr key={c.code}>
-                  <td><code>{c.code}</code></td>
-                  <td className="num">{c.visits}</td>
-                  <td title={c.lastVisit ? clock(c.lastVisit) : undefined}>
-                    {c.lastVisit ? relativeTime(c.lastVisit, now) : '–'}
-                  </td>
-                  <td>{c.places.length ? c.places.join(', ') : '–'}</td>
-                  <td>
-                    {c.clicks.length === 0 ? (
-                      <span className="muted">inget</span>
-                    ) : (
-                      <ul className="st-chips">
-                        {c.clicks.map((k) => (
-                          <li key={k.label}>
-                            {clickName(k.label, titleOf)}{k.count > 1 && <span className="muted"> ×{k.count}</span>}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
   )
 }
 

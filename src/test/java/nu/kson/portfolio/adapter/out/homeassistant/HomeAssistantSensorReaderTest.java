@@ -36,7 +36,7 @@ class HomeAssistantSensorReaderTest {
     }
 
     private HomeAssistantSensorReader reader(HomeAssistantProperties.Sensor... sensors) {
-        return new HomeAssistantSensorReader(new HomeAssistantProperties(baseUrl(), "test-token", Duration.ofMillis(500), List.of(sensors)));
+        return new HomeAssistantSensorReader(new HomeAssistantProperties(baseUrl(), "test-token", Duration.ofMillis(500), List.of(sensors), null));
     }
 
     private void stubState(String entityId, String json) {
@@ -163,7 +163,7 @@ class HomeAssistantSensorReaderTest {
     void blankTokenThrowsSourceUnavailableWithoutRequests() {
         HomeAssistantProperties.Sensor sensor = new HomeAssistantProperties.Sensor("sensor.temp", "Temp");
         HomeAssistantSensorReader reader = new HomeAssistantSensorReader(
-                new HomeAssistantProperties(baseUrl(), " ", Duration.ofMillis(500), List.of(sensor)));
+                new HomeAssistantProperties(baseUrl(), " ", Duration.ofMillis(500), List.of(sensor), null));
 
         assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class);
         assertThat(wireMock.getAllServeEvents()).isEmpty();
@@ -173,7 +173,7 @@ class HomeAssistantSensorReaderTest {
     void nullTokenThrowsSourceUnavailableWithoutRequests() {
         HomeAssistantProperties.Sensor sensor = new HomeAssistantProperties.Sensor("sensor.temp", "Temp");
         HomeAssistantSensorReader reader = new HomeAssistantSensorReader(
-                new HomeAssistantProperties(baseUrl(), null, Duration.ofMillis(500), List.of(sensor)));
+                new HomeAssistantProperties(baseUrl(), null, Duration.ofMillis(500), List.of(sensor), null));
 
         assertThatThrownBy(reader::readSensors).isInstanceOf(SourceUnavailableException.class);
         assertThat(wireMock.getAllServeEvents()).isEmpty();

@@ -1,5 +1,6 @@
 package nu.kson.portfolio.application.visitor;
 
+import nu.kson.portfolio.application.stats.LinkOpenListener;
 import nu.kson.portfolio.application.stats.VisitorIdentifier;
 import nu.kson.portfolio.application.visitor.port.in.VisitorCountUseCase;
 import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
@@ -15,16 +16,26 @@ public class VisitorService implements VisitorCountUseCase {
 
     private final VisitorCounter counter;
     private final VisitorIdentifier identifier;
+    private final LinkOpenListener links;
 
-    public VisitorService(VisitorCounter counter, VisitorIdentifier identifier) {
+    public VisitorService(VisitorCounter counter, VisitorIdentifier identifier, LinkOpenListener links) {
         this.counter = counter;
         this.identifier = identifier;
+        this.links = links;
+    }
+
+    public VisitorService(VisitorCounter counter, VisitorIdentifier identifier) {
+        this(counter, identifier, LinkOpenListener.NONE);
     }
 
     @Override
     public long registerVisit(ClientRequest request) {
         return identifier.identify(request)
-                .map(visitor -> counter.incrementIfFirstVisit(visitor.event(EventType.VISIT, EventTarget.SITE)))
+                .map(visitor -> {
+                    long total = counter.incrementIfFirstVisit(visitor.event(EventType.VISIT, EventTarget.SITE));
+                    links.visited(visitor);
+                    return total;
+                })
                 .orElseGet(counter::current);
     }
 

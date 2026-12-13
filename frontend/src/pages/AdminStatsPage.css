@@ -449,3 +449,76 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- Spårbara länkar ---------- */
+.st-links-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.st-links-head h2 {
+  margin-bottom: 0;
+}
+.st-links-count {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.st-link-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.st-link-form-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.st-link-form-foot .inbox-actions {
+  margin-left: auto;
+}
+.st-link-preview {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  word-break: break-all;
+}
+.st-link-warn {
+  font-size: 0.85rem;
+  color: var(--warn);
+}
+/* Fast höjd: listan scrollar i stället för att trycka ner resten av sidan. */
+.st-links-scroll {
+  max-height: 26rem;
+  overflow: auto;
+}
+.st-links-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding-top: 4px;
+}
+.st-link-unopened td:not(:last-child) {
+  opacity: 0.7;
+}
+.st-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.st-link-actions .inbox-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}

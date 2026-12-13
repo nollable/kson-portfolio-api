@@ -1,3 +1,4 @@
+import { trackClick } from '../../api/stats'
 import type { MapState } from './topology'
 import { Sprite } from './sprites'
 import { Pulse } from './Pulse'
@@ -73,7 +74,7 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
           className="hot"
           style={{ left: h.left, top: h.top }}
           aria-label={`Visa status för ${h.label}`}
-          onClick={() => setTipId(tipId === h.id ? null : h.id)}
+          onClick={() => { trackClick(`fun:map:${h.id}`); setTipId(tipId === h.id ? null : h.id) }}
           onMouseEnter={() => setTipId(h.id)}
           onMouseLeave={() => setTipId(null)}
           onFocus={() => setTipId(h.id)}
