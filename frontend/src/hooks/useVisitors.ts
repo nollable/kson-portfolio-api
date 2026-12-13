@@ -6,9 +6,15 @@ import { readRefCode } from '../api/refCode'
 
 const SESSION_KEY = 'kson:visit-counted'
 
+/** Dagens datum lokalt, YYYY-MM-DD. Flaggan gäller bara samma dag, så en gammal flik som öppnas igen räknas. */
+function today(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 /**
- * Räknar besöket en gång per flik (sessionStorage). En omladdning eller en ny sida i samma flik läser bara.
- * Flaggan sätts före anropet, så två anrop samtidigt (React StrictMode i dev) räknar ändå bara en gång.
+ * Räknar besöket en gång per flik och dag (sessionStorage). En omladdning eller en ny sida i samma flik samma dag
+ * läser bara. Flaggan sätts före anropet, så två anrop samtidigt (React StrictMode i dev) räknar ändå bara en gång.
  */
 function countOnce(): Promise<VisitorStats> {
   // Adminsidorna räknar inget besök, de läser bara totalen.
@@ -16,7 +22,7 @@ function countOnce(): Promise<VisitorStats> {
   // Kom besökaren via en spårbar länk skickas besöket alltid, så koden kommer fram även om fliken redan räknats.
   if (readRefCode()) {
     try {
-      sessionStorage.setItem(SESSION_KEY, '1')
+      sessionStorage.setItem(SESSION_KEY, today())
     } catch {
       // Se nedan.
     }
@@ -24,8 +30,8 @@ function countOnce(): Promise<VisitorStats> {
   }
   let counted = false
   try {
-    counted = sessionStorage.getItem(SESSION_KEY) === '1'
-    if (!counted) sessionStorage.setItem(SESSION_KEY, '1')
+    counted = sessionStorage.getItem(SESSION_KEY) === today()
+    if (!counted) sessionStorage.setItem(SESSION_KEY, today())
   } catch {
     // sessionStorage kan saknas (vissa privata lägen). Då räknas varje sidladdning.
   }
