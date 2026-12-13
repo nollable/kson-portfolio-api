@@ -5,6 +5,7 @@ import Footer from './components/layout/Footer'
 import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
 import Terminal from './components/terminal/Terminal'
+import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
 
 // Egen chunk: besökare laddar aldrig ner adminsidan.
 const AdminStatsPage = lazy(() => import('./pages/AdminStatsPage'))
@@ -16,6 +17,7 @@ const adminFallback = <p className="container muted">Laddar...</p>
 
 export default function App() {
   const [terminal, setTerminal] = useState(false)
+  useRefCodeCleanup()
   return (
     <>
       <Header onTerminal={() => setTerminal(true)} />

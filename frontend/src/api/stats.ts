@@ -1,13 +1,20 @@
 import { ApiError } from './client'
 import type { AdminStats } from './types'
 
+type EventKind = 'click' | 'pageview' | 'section'
+
+/** Adminsidorna skickar aldrig något. */
+function isAdminPage(): boolean {
+  return window.location.pathname.startsWith('/admin')
+}
+
 /**
- * Räknar ett klick. Backend räknar varje besökare max en gång per knapp och dag, och bara knappar som står
- * i stats.click-targets i application.yaml. sendBeacon hinner iväg även när länken lämnar sidan.
- * Fel sväljs: statistik får aldrig störa en knapp.
+ * Skickar en händelse till /api/events. sendBeacon hinner iväg även när en länk lämnar sidan.
+ * Fel sväljs: statistik får aldrig störa sidan.
  */
-export function trackClick(target: string): void {
-  const body = JSON.stringify({ target })
+function sendEvent(type: EventKind, target: string): void {
+  if (isAdminPage()) return
+  const body = JSON.stringify({ type, target })
   try {
     if (navigator.sendBeacon?.('/api/events', new Blob([body], { type: 'application/json' }))) return
   } catch {
@@ -19,6 +26,35 @@ export function trackClick(target: string): void {
     headers: { 'Content-Type': 'application/json' },
     keepalive: true,
   }).catch(() => {})
+}
+
+// Sidvisningar och sektioner skickas en gång per sidladdning. Backend räknar ändå bara en gång per dag,
+// det här sparar anrop när man går fram och tillbaka (och StrictMode kör effekter två gånger i dev).
+const sentOnce = new Set<string>()
+
+function sendOnce(type: EventKind, target: string): void {
+  const key = `${type}|${target}`
+  if (sentOnce.has(key)) return
+  sentOnce.add(key)
+  sendEvent(type, target)
+}
+
+/**
+ * Räknar ett klick. Backend räknar varje besökare max en gång per knapp och dag, och bara knappar som står
+ * i stats.click-targets i application.yaml.
+ */
+export function trackClick(target: string): void {
+  sendEvent('click', target)
+}
+
+/** Räknar en sidvisning: page:home eller page:projects:<slug>. */
+export function trackPageView(target: string): void {
+  sendOnce('pageview', target)
+}
+
+/** Räknar att en del av startsidan scrollats in i bild, efter sektionens id: section:kontakt. */
+export function trackSection(id: string): void {
+  sendOnce('section', `section:${id}`)
 }
 
 /** Status 401 betyder att Cloudflare Access-inloggningen saknas eller har gått ut. */
