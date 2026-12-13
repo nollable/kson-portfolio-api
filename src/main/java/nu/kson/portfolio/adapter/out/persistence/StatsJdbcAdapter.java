@@ -2,29 +2,46 @@ package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
+import nu.kson.portfolio.domain.stats.CampaignStats;
 import nu.kson.portfolio.domain.stats.DailyCount;
+import nu.kson.portfolio.domain.stats.HourCount;
 import nu.kson.portfolio.domain.stats.LabelCount;
+import nu.kson.portfolio.domain.stats.Location;
+import nu.kson.portfolio.domain.stats.PeriodTotals;
+import nu.kson.portfolio.domain.stats.RecentVisit;
+import nu.kson.portfolio.domain.stats.StatsDetails;
 import nu.kson.portfolio.domain.stats.StatsEvent;
 import nu.kson.portfolio.domain.stats.StatsSummary;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
+import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-/** Tables {@code stats_event} and {@code stats_salt} from Flyway V5, referrer from V6. */
+/** Tables {@code stats_event} and {@code stats_salt} from Flyway V5, referrer from V6, location and campaign from V9. */
 @Component
 public class StatsJdbcAdapter implements EventStore, DailySaltStore {
 
-    private static final int TOP_TARGETS = 30;
+    private static final int TOP = 30;
 
     private final JdbcClient jdbc;
+    private final String zone;
 
-    public StatsJdbcAdapter(DataSource dataSource) {
+    /** @param zone the statistics time zone, for the weekday and hour of visits */
+    public StatsJdbcAdapter(DataSource dataSource, @Value("${stats.zone:Europe/Stockholm}") String zone) {
         this.jdbc = JdbcClient.create(dataSource);
+        this.zone = zone;
     }
 
     @Override
@@ -44,22 +61,67 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .query((rs, n) -> new DailyCount(rs.getObject("day", LocalDate.class),
                         rs.getLong("visits"), rs.getLong("clicks")))
                 .list();
-        List<LabelCount> clicks = jdbc.sql("""
-                        select target as label, count(*) as total from stats_event
-                        where type = 'CLICK' and day between :from and :to
-                        group by target order by total desc, label limit :limit""")
-                .param("from", from).param("to", to).param("limit", TOP_TARGETS)
-                .query(StatsJdbcAdapter::labelCount)
-                .list();
         List<LabelCount> referrers = jdbc.sql("""
                         select coalesce(referrer, :direct) as label, count(*) as total from stats_event
                         where type = 'VISIT' and day between :from and :to
                         group by label order by total desc, label limit :limit""")
-                .param("direct", StatsSummary.DIRECT).param("from", from).param("to", to).param("limit", TOP_TARGETS)
+                .param("direct", StatsSummary.DIRECT).param("from", from).param("to", to).param("limit", TOP)
                 .query(StatsJdbcAdapter::labelCount)
                 .list();
-        return new StatsSummary(from, to, days, clicks,
-                visitSplit("os", from, to), visitSplit("browser", from, to), visitSplit("device", from, to), referrers);
+        StatsDetails details = new StatsDetails(targets("PAGEVIEW", from, to), targets("SECTION", from, to),
+                visitCounts("country", from, to), visitCounts("city || ', ' || coalesce(country, '?')", from, to),
+                campaigns(from, to), hours(from, to), totals(from, to), PeriodTotals.EMPTY, lastSeen());
+        return new StatsSummary(from, to, days, targets("CLICK", from, to),
+                visitSplit("os", from, to), visitSplit("browser", from, to), visitSplit("device", from, to),
+                referrers, details);
+    }
+
+    @Override
+    public PeriodTotals totals(LocalDate from, LocalDate to) {
+        return jdbc.sql("""
+                        select count(*) filter (where type = 'VISIT') as visits,
+                               count(*) filter (where type = 'CLICK') as clicks,
+                               count(distinct visitor_hash || day::text) filter (where type = 'CLICK') as clickers
+                        from stats_event where day between :from and :to""")
+                .param("from", from).param("to", to)
+                .query((rs, n) -> new PeriodTotals(rs.getLong("visits"), rs.getLong("clicks"), rs.getLong("clickers")))
+                .single();
+    }
+
+    @Override
+    public List<RecentVisit> recent(LocalDate from, int limit) {
+        return jdbc.sql("""
+                        select min(created_at) as first_seen, max(created_at) as last_seen,
+                               max(referrer) as referrer, max(campaign) as campaign,
+                               max(country) as country, max(region) as region, max(city) as city,
+                               max(os) as os, max(browser) as browser, max(device) as device,
+                               coalesce(array_agg(target order by created_at) filter (where type = 'PAGEVIEW'),
+                                        array[]::varchar[]) as pages,
+                               coalesce(array_agg(target order by created_at) filter (where type = 'SECTION'),
+                                        array[]::varchar[]) as sections,
+                               coalesce(array_agg(target order by created_at) filter (where type = 'CLICK'),
+                                        array[]::varchar[]) as clicks
+                        from stats_event where day >= :from
+                        group by visitor_hash, day
+                        order by last_seen desc limit :limit""")
+                .param("from", from).param("limit", limit)
+                .query((rs, n) -> new RecentVisit(instant(rs, "first_seen"), instant(rs, "last_seen"),
+                        rs.getString("referrer"), rs.getString("campaign"),
+                        new Location(rs.getString("country"), rs.getString("region"), rs.getString("city")),
+                        rs.getString("os"), rs.getString("browser"), rs.getString("device"),
+                        strings(rs.getArray("pages")), strings(rs.getArray("sections")), strings(rs.getArray("clicks"))))
+                .list();
+    }
+
+    /** type is one of the fixed names above, never user input. */
+    private List<LabelCount> targets(String type, LocalDate from, LocalDate to) {
+        return jdbc.sql("""
+                        select target as label, count(*) as total from stats_event
+                        where type = :type and day between :from and :to
+                        group by target order by total desc, label limit :limit""")
+                .param("type", type).param("from", from).param("to", to).param("limit", TOP)
+                .query(StatsJdbcAdapter::labelCount)
+                .list();
     }
 
     /** column is one of the fixed names above, never user input. */
@@ -72,8 +134,77 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .list();
     }
 
+    /** Like visitSplit, but leaves out visits where the label is unknown. expression is fixed, never user input. */
+    private List<LabelCount> visitCounts(String expression, LocalDate from, LocalDate to) {
+        return jdbc.sql("select label, count(*) as total from (select " + expression + " as label from stats_event "
+                        + "where type = 'VISIT' and day between :from and :to) v "
+                        + "where label is not null group by label order by total desc, label limit :limit")
+                .param("from", from).param("to", to).param("limit", TOP)
+                .query(StatsJdbcAdapter::labelCount)
+                .list();
+    }
+
+    private List<HourCount> hours(LocalDate from, LocalDate to) {
+        return jdbc.sql("""
+                        select extract(isodow from created_at at time zone :zone)::int as weekday,
+                               extract(hour from created_at at time zone :zone)::int as hour_of_day,
+                               count(*) as total
+                        from stats_event where type = 'VISIT' and day between :from and :to
+                        group by 1, 2 order by 1, 2""")
+                .param("zone", zone).param("from", from).param("to", to)
+                .query((rs, n) -> new HourCount(rs.getInt("weekday"), rs.getInt("hour_of_day"), rs.getLong("total")))
+                .list();
+    }
+
+    private List<CampaignStats> campaigns(LocalDate from, LocalDate to) {
+        Map<String, List<LabelCount>> clicks = new LinkedHashMap<>();
+        jdbc.sql("""
+                        select v.campaign, c.target as label, count(*) as total
+                        from stats_event v
+                        join stats_event c on c.visitor_hash = v.visitor_hash and c.day = v.day and c.type = 'CLICK'
+                        where v.type = 'VISIT' and v.campaign is not null and v.day between :from and :to
+                        group by v.campaign, c.target order by total desc, label""")
+                .param("from", from).param("to", to)
+                .query((rs, n) -> Map.entry(rs.getString("campaign"), labelCount(rs, n)))
+                .list()
+                .forEach(e -> clicks.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        return jdbc.sql("""
+                        select campaign, count(*) as visits, max(created_at) as last_visit,
+                               coalesce(array_agg(distinct coalesce(city, country))
+                                            filter (where coalesce(city, country) is not null),
+                                        array[]::varchar[]) as places
+                        from stats_event
+                        where type = 'VISIT' and campaign is not null and day between :from and :to
+                        group by campaign order by last_visit desc""")
+                .param("from", from).param("to", to)
+                .query((rs, n) -> new CampaignStats(rs.getString("campaign"), rs.getLong("visits"),
+                        instant(rs, "last_visit"), strings(rs.getArray("places")),
+                        clicks.getOrDefault(rs.getString("campaign"), List.of())))
+                .list();
+    }
+
+    private Instant lastSeen() {
+        // max() gives one row even in an empty table, with null: list() copes with that, single() might not.
+        List<Instant> rows = jdbc.sql("select max(created_at) as last_seen from stats_event")
+                .query((rs, n) -> instant(rs, "last_seen"))
+                .list();
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
     private static LabelCount labelCount(ResultSet rs, int rowNum) throws SQLException {
         return new LabelCount(rs.getString("label"), rs.getLong("total"));
+    }
+
+    private static Instant instant(ResultSet rs, String column) throws SQLException {
+        Timestamp ts = rs.getTimestamp(column);
+        return ts == null ? null : ts.toInstant();
+    }
+
+    private static List<String> strings(Array array) throws SQLException {
+        if (array == null) {
+            return List.of();
+        }
+        return Arrays.asList((String[]) array.getArray());
     }
 
     @Override

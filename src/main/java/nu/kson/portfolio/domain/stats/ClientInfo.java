@@ -16,7 +16,9 @@ public record ClientInfo(String os, String browser, String device, boolean bot) 
     public static final String TABLET = "tablet";
 
     private static final Pattern BOT = Pattern.compile(
-            "bot|crawl|spider|slurp|headless|lighthouse|curl|wget|python|java/|go-http|okhttp|axios|node-fetch|postman",
+            "bot|crawl|spider|slurp|headless|lighthouse|curl|wget|python|java/|go-http|okhttp|axios|node-fetch|postman"
+                    + "|preview|facebookexternalhit|whatsapp/|monitor|uptime|scan|httpclient"
+                    + "|feedfetcher|validator|phantom|selenium|puppeteer|playwright",
             Pattern.CASE_INSENSITIVE);
 
     public static ClientInfo fromUserAgent(String userAgent) {

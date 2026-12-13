@@ -1,8 +1,10 @@
 package nu.kson.portfolio.adapter.in.web;
 
-import nu.kson.portfolio.application.stats.port.in.RecordClickUseCase;
+import nu.kson.portfolio.application.stats.port.in.RecordEventUseCase;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.stats.ClientRequest;
+import nu.kson.portfolio.domain.stats.EventType;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,16 +17,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class EventControllerTest {
 
-    /** Accepts contact:github only, like a one-entry allow list. */
-    private static final class FakeClicks implements RecordClickUseCase {
+    /** Accepts contact:github and page:home only, like a small allow list. */
+    private static final class FakeClicks implements RecordEventUseCase {
+        EventType type;
         String target;
         ClientRequest request;
 
         @Override
-        public void recordClick(String target, ClientRequest request) {
-            if (!"contact:github".equals(target)) {
+        public void recordEvent(EventType type, String target, ClientRequest request) {
+            if (!"contact:github".equals(target) && !"page:home".equals(target)) {
                 throw new DomainValidationException("target", "Target is not tracked: " + target);
             }
+            this.type = type;
             this.target = target;
             this.request = request;
         }
@@ -42,6 +46,7 @@ class EventControllerTest {
                         .header("CF-Connecting-IP", "203.0.113.7")
                         .header("User-Agent", "Firefox/146.0"))
                 .andExpect(status().isNoContent());
+        assertThat(clicks.type).isEqualTo(EventType.CLICK);
         assertThat(clicks.target).isEqualTo("contact:github");
         assertThat(clicks.request).isEqualTo(new ClientRequest("203.0.113.7", "Firefox/146.0"));
     }
@@ -58,5 +63,43 @@ class EventControllerTest {
     void aMissingBodyGives400() throws Exception {
         mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theTypeIsPassedOn() throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"pageview\",\"target\":\"page:home\"}"))
+                .andExpect(status().isNoContent());
+        assertThat(clicks.type).isEqualTo(EventType.PAGEVIEW);
+    }
+
+    @Test
+    void anUnknownTypeOrAVisitGives400() throws Exception {
+        for (String type : new String[]{"visit", "hover"}) {
+            mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"type\":\"" + type + "\",\"target\":\"page:home\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.field").value("type"));
+        }
+    }
+
+    @Test
+    void theLocationComesFromCloudflare() throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"target\":\"contact:github\"}")
+                .header("CF-IPCountry", "SE")
+                .header("cf-region", "Stockholm County")
+                .header("cf-ipcity", "Stockholm"));
+        assertThat(clicks.request.location().country()).isEqualTo("SE");
+        assertThat(clicks.request.location().region()).isEqualTo("Stockholm County");
+        assertThat(clicks.request.location().city()).isEqualTo("Stockholm");
+    }
+
+    @Test
+    void theAccessCookieMarksTheSiteOwner() throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"target\":\"contact:github\"}")
+                .cookie(new Cookie("CF_Authorization", "x")));
+        assertThat(clicks.request.admin()).isTrue();
     }
 }

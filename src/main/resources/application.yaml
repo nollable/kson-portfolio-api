@@ -78,7 +78,7 @@ deploys:
     token: ${GITHUB_TOKEN:}
     timeout: 3s
 
-# Besök och klick. Dygnet (dedup och dagssaltet) räknas i zone. Bara click-targets räknas,
+# Besök, klick, sidvisningar och sektioner. Dygnet (dedup och dagssaltet) räknas i zone. Bara click-targets räknas,
 # * i slutet släpper igenom ett helt prefix. Lägg till här när en ny knapp ska räknas.
 stats:
   zone: Europe/Stockholm
@@ -94,6 +94,17 @@ stats:
     - hero:github
     - header:terminal
     - project:*
+  # Sidvisningar: / är page:home, /projects/kson-rental är page:projects:kson-rental. Admin räknas aldrig.
+  page-targets:
+    - page:home
+    - page:projects:*
+  # Delarna av startsidan, efter id:t på sektionen. Räknas när de scrollas in i bild.
+  section-targets:
+    - section:om
+    - section:projekt
+    - section:homelab
+    - section:karta
+    - section:kontakt
 
 # Kontaktformuläret. Max rate-limit meddelanden per IP och rate-window (glidande fönster, bara i minnet).
 # Turnstile kontrolleras bara om TURNSTILE_SECRET är satt.

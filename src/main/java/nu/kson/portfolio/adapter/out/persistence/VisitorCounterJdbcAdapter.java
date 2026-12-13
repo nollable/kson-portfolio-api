@@ -27,9 +27,11 @@ public class VisitorCounterJdbcAdapter implements VisitorCounter {
 
     @Override
     public long incrementIfFirstVisit(StatsEvent visit) {
-        return StatsEventSql.bind(jdbc.sql(INCREMENT_IF_FIRST), visit)
+        long total = StatsEventSql.bind(jdbc.sql(INCREMENT_IF_FIRST), visit)
                 .query(Long.class)
                 .single();
+        StatsEventSql.attachCampaign(jdbc, visit);
+        return total;
     }
 
     @Override

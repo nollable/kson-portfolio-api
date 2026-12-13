@@ -31,12 +31,13 @@ public class VisitorController {
                 .body(new VisitorResponse(visitors.currentCount()));
     }
 
-    @Operation(summary = "Count the visit, at most once per visitor and day, and return the count. ref is document.referrer, reduced to a host before it is stored")
+    @Operation(summary = "Count the visit, at most once per visitor and day, and return the count. ref is document.referrer, reduced to a host before it is stored. c is the code of a tracked link (kson.nu/?r=volvo)")
     @PostMapping
     public ResponseEntity<VisitorResponse> register(HttpServletRequest request,
-                                                    @RequestParam(value = "ref", required = false) String ref) {
+                                                    @RequestParam(value = "ref", required = false) String ref,
+                                                    @RequestParam(value = "c", required = false) String campaign) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(new VisitorResponse(visitors.registerVisit(ClientRequests.from(request, ref))));
+                .body(new VisitorResponse(visitors.registerVisit(ClientRequests.from(request, ref, campaign))));
     }
 }

@@ -41,7 +41,11 @@ class ClientInfoTest {
             "curl/8.11.0",
             "python-requests/2.32.3",
             "Wget/1.25.0",
-            "Java/25"})
+            "Java/25",
+            "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+            "WhatsApp/2.24.1.6 A",
+            "Mozilla/5.0 (compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36 Playwright/1.50"})
     void recognisesBots(String userAgent) {
         assertThat(ClientInfo.fromUserAgent(userAgent).bot()).isTrue();
     }

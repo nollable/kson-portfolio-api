@@ -1,6 +1,8 @@
 package nu.kson.portfolio.support;
 
 import nu.kson.portfolio.application.stats.port.out.EventStore;
+import nu.kson.portfolio.domain.stats.PeriodTotals;
+import nu.kson.portfolio.domain.stats.RecentVisit;
 import nu.kson.portfolio.domain.stats.StatsEvent;
 import nu.kson.portfolio.domain.stats.StatsSummary;
 
@@ -15,6 +17,11 @@ public class InMemoryEventStore implements EventStore {
     public final List<StatsEvent> events = new ArrayList<>();
     public LocalDate summarizedFrom;
     public LocalDate summarizedTo;
+    public LocalDate totalsFrom;
+    public LocalDate totalsTo;
+    public LocalDate recentFrom;
+    public int recentLimit;
+    public PeriodTotals totals = new PeriodTotals(4, 3, 2);
 
     @Override
     public boolean record(StatsEvent event) {
@@ -33,5 +40,19 @@ public class InMemoryEventStore implements EventStore {
         summarizedFrom = Objects.requireNonNull(from);
         summarizedTo = Objects.requireNonNull(to);
         return new StatsSummary(from, to, List.of(), List.of(), List.of(), List.of(), List.of());
+    }
+
+    @Override
+    public PeriodTotals totals(LocalDate from, LocalDate to) {
+        totalsFrom = Objects.requireNonNull(from);
+        totalsTo = Objects.requireNonNull(to);
+        return totals;
+    }
+
+    @Override
+    public List<RecentVisit> recent(LocalDate from, int limit) {
+        recentFrom = Objects.requireNonNull(from);
+        recentLimit = limit;
+        return List.of();
     }
 }

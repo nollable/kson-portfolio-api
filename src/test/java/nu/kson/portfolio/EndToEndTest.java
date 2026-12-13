@@ -175,4 +175,37 @@ class EndToEndTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void aPageViewWithALocationShowsUpInTheDetailsAndRecentVisits() throws Exception {
+        String ip = randomIp();
+        mockMvc.perform(post("/api/visitors").param("c", "e2e")
+                        .header("CF-Connecting-IP", ip).header("User-Agent", TestUserAgents.FIREFOX_LINUX)
+                        .header("CF-IPCountry", "SE").header("cf-ipcity", "Stockholm"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"pageview\",\"target\":\"page:home\"}")
+                        .header("CF-Connecting-IP", ip).header("User-Agent", TestUserAgents.FIREFOX_LINUX)
+                        .header("CF-IPCountry", "SE").header("cf-ipcity", "Stockholm"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/admin/stats").param("days", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.details.pages[?(@.label == 'page:home')]").exists())
+                .andExpect(jsonPath("$.details.cities[?(@.label == 'Stockholm, SE')]").exists())
+                .andExpect(jsonPath("$.details.campaigns[?(@.code == 'e2e')]").exists());
+        mockMvc.perform(get("/api/admin/stats/recent"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.campaign == 'e2e')].city").value("Stockholm"));
+    }
+
+    @Test
+    void theSiteOwnerIsNotCounted() throws Exception {
+        String ip = randomIp();
+        long before = postVisit(randomIp(), TestUserAgents.FIREFOX_LINUX);
+        String body = mockMvc.perform(post("/api/visitors").header("CF-Connecting-IP", ip)
+                        .header("User-Agent", TestUserAgents.FIREFOX_LINUX)
+                        .cookie(new jakarta.servlet.http.Cookie("CF_Authorization", "x")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(Long.parseLong(body.replaceAll("\\D", ""))).isEqualTo(before);
+    }
 }
