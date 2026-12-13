@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getVisitors, registerVisit } from '../api/client'
 import type { VisitorStats } from '../api/client'
+import { readRefCode } from '../api/refCode'
 
 const SESSION_KEY = 'kson:visit-counted'
 
@@ -10,6 +11,17 @@ const SESSION_KEY = 'kson:visit-counted'
  * Flaggan sätts före anropet, så två anrop samtidigt (React StrictMode i dev) räknar ändå bara en gång.
  */
 function countOnce(): Promise<VisitorStats> {
+  // Adminsidorna räknar inget besök, de läser bara totalen.
+  if (window.location.pathname.startsWith('/admin')) return getVisitors()
+  // Kom besökaren via en spårbar länk skickas besöket alltid, så koden kommer fram även om fliken redan räknats.
+  if (readRefCode()) {
+    try {
+      sessionStorage.setItem(SESSION_KEY, '1')
+    } catch {
+      // Se nedan.
+    }
+    return registerVisit()
+  }
   let counted = false
   try {
     counted = sessionStorage.getItem(SESSION_KEY) === '1'

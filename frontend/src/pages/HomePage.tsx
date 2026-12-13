@@ -14,8 +14,13 @@ import DefendGame from '../components/fx/DefendGame'
 import { useKonami, useTimedFlag, ROBOT_MS } from '../fx/konami'
 import { useOverclock, applyOverclock, OVERCLOCK_TARGET } from '../fx/overclock'
 import { useDefendGame } from '../fx/game'
+import { usePageView, useSectionViews } from '../hooks/useTracking'
+
+const TRACKED_SECTIONS = ['karta', 'projekt', 'homelab', 'om', 'kontakt'] as const
 
 export default function HomePage() {
+  usePageView('page:home')
+  useSectionViews(TRACKED_SECTIONS)
   const { data, isPending, error } = useHomelab()
   const [sim, setSim] = useState<Simulation>({})
   const toggle = (id: string) => setSim((s) => ({ ...s, [id]: !s[id] }))

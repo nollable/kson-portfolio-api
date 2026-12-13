@@ -1,10 +1,13 @@
 import { Link, useParams } from 'react-router'
 import { useProject } from '../hooks/useProject'
 import ProjectDetail from '../components/projects/ProjectDetail'
+import { usePageView } from '../hooks/useTracking'
 
 export default function ProjectPage() {
   const { slug = '' } = useParams()
   const s = useProject(slug)
+  // Räknas först när projektet finns, så felstavade adresser inte skickas.
+  usePageView(s.project ? `page:projects:${s.project.slug}` : null)
 
   if (s.notFound) return (
     <div className="project-state">

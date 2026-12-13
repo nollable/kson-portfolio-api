@@ -1,4 +1,5 @@
 import type { CvStatus, DeployHistory, HomelabSummary, Project, UptimeResponse, VisitorCount } from './types'
+import { readRefCode } from './refCode'
 
 export class ApiError extends Error {
   readonly status: number
@@ -51,9 +52,16 @@ export function parseServerTiming(header: string | null): number | null {
 }
 
 async function visitors(method: 'GET' | 'POST'): Promise<VisitorStats> {
-  // Vid besöket skickas varifrån besökaren kom. Backend sparar bara domänen, t.ex. linkedin.com.
-  const ref = method === 'POST' && document.referrer ? `?ref=${encodeURIComponent(document.referrer)}` : ''
-  const res = await fetch(`/api/visitors${ref}`, { method, headers: { Accept: 'application/json' } })
+  // Vid besöket skickas varifrån besökaren kom (backend sparar bara domänen, t.ex. linkedin.com)
+  // och koden från en spårbar länk, ?r=volvo.
+  const params = new URLSearchParams()
+  if (method === 'POST') {
+    if (document.referrer) params.set('ref', document.referrer)
+    const code = readRefCode()
+    if (code) params.set('c', code)
+  }
+  const query = params.toString()
+  const res = await fetch(`/api/visitors${query ? `?${query}` : ''}`, { method, headers: { Accept: 'application/json' } })
   if (!res.ok) {
     throw new ApiError(res.status, `${res.status} ${res.statusText} (/api/visitors)`)
   }
