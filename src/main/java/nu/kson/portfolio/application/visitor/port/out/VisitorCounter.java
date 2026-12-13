@@ -10,5 +10,8 @@ public interface VisitorCounter {
      */
     long incrementIfFirstVisit(StatsEvent visit);
 
+    /** Stores a LINK_OPEN event, once per link, tab session and day. Does not touch the total. */
+    void recordLinkOpen(StatsEvent open);
+
     long current();
 }

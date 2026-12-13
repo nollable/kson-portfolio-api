@@ -1,5 +1,6 @@
 import { ApiError } from './client'
 import type { AdminStats, RecentVisit } from './types'
+import { sessionId } from './session'
 
 type EventKind = 'click' | 'pageview' | 'section'
 
@@ -14,7 +15,7 @@ function isAdminPage(): boolean {
  */
 function sendEvent(type: EventKind, target: string): void {
   if (isAdminPage()) return
-  const body = JSON.stringify({ type, target })
+  const body = JSON.stringify({ type, target, session: sessionId() })
   try {
     if (navigator.sendBeacon?.('/api/events', new Blob([body], { type: 'application/json' }))) return
   } catch {
@@ -28,7 +29,7 @@ function sendEvent(type: EventKind, target: string): void {
   }).catch(() => {})
 }
 
-// Sidvisningar och sektioner skickas en gång per sidladdning. Backend räknar ändå bara en gång per dag,
+// Sidvisningar och sektioner skickas en gång per sidladdning. Backend räknar ändå bara en gång per flik och dag,
 // det här sparar anrop när man går fram och tillbaka (och StrictMode kör effekter två gånger i dev).
 const sentOnce = new Set<string>()
 
@@ -40,7 +41,7 @@ function sendOnce(type: EventKind, target: string): void {
 }
 
 /**
- * Räknar ett klick. Backend räknar varje besökare max en gång per knapp och dag, och bara knappar som står
+ * Räknar ett klick. Backend räknar varje flik max en gång per knapp och dag, och bara knappar som står
  * i stats.click-targets i application.yaml.
  */
 export function trackClick(target: string): void {
@@ -75,5 +76,5 @@ async function adminGet<T>(path: string): Promise<T> {
 /** Statistiken för de senaste days dagarna, i dag inräknad. Backend tillåter max 90. */
 export const getAdminStats = (days: number) => adminGet<AdminStats>(`/api/admin/stats?days=${days}`)
 
-/** De senaste besöken, en per besökare och dag, nyast först. */
+/** De senaste besöken, ett per flik och dag (utan flik-id: per IP och dag), nyast först. */
 export const getRecentVisits = (limit: number) => adminGet<RecentVisit[]>(`/api/admin/stats/recent?limit=${limit}`)

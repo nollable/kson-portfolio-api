@@ -66,6 +66,14 @@ class EventControllerTest {
     }
 
     @Test
+    void theSessionIsPassedOn() throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"target\":\"contact:github\",\"session\":\"0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b\"}"))
+                .andExpect(status().isNoContent());
+        assertThat(clicks.request.session()).isEqualTo("0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b");
+    }
+
+    @Test
     void theTypeIsPassedOn() throws Exception {
         mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"pageview\",\"target\":\"page:home\"}"))

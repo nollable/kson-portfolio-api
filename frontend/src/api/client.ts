@@ -1,5 +1,6 @@
 import type { CvStatus, DeployHistory, HomelabSummary, Project, UptimeResponse, VisitorCount } from './types'
 import { readRefCode } from './refCode'
+import { sessionId } from './session'
 
 export class ApiError extends Error {
   readonly status: number
@@ -59,6 +60,8 @@ async function visitors(method: 'GET' | 'POST'): Promise<VisitorStats> {
     if (document.referrer) params.set('ref', document.referrer)
     const code = readRefCode()
     if (code) params.set('c', code)
+    const session = sessionId()
+    if (session) params.set('s', session)
   }
   const query = params.toString()
   const res = await fetch(`/api/visitors${query ? `?${query}` : ''}`, { method, headers: { Accept: 'application/json' } })

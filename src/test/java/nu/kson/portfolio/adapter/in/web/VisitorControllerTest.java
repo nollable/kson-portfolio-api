@@ -92,6 +92,14 @@ class VisitorControllerTest {
     }
 
     @Test
+    void theSessionIsCheckedAndAnInvalidOneIsDropped() throws Exception {
+        mockMvc.perform(post("/api/visitors").param("s", "0F8E2C1A-7B3D-4E5F-9A6B-1C2D3E4F5A6B"));
+        assertThat(visitors.last.session()).isEqualTo("0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b");
+        mockMvc.perform(post("/api/visitors").param("s", "<script>"));
+        assertThat(visitors.last.session()).isNull();
+    }
+
+    @Test
     void anEncodedCityIsDecoded() throws Exception {
         mockMvc.perform(post("/api/visitors").header("CF-IPCountry", "SE").header("cf-ipcity", "G%C3%B6teborg"));
         assertThat(visitors.last.location().city()).isEqualTo("Göteborg");

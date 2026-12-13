@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Import;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import static nu.kson.portfolio.support.TestStatsEvents.FIREFOX_LINUX;
 import static nu.kson.portfolio.support.TestStatsEvents.visitor;
@@ -50,8 +51,14 @@ class TrackedLinkJdbcAdapterTest {
 
     private void visitAndClick(String code, String target) {
         String v = visitor();
-        events.record(new StatsEvent(EventType.VISIT, EventTarget.SITE, v, FIREFOX_LINUX, DAY, AT, null, code, STOCKHOLM));
+        events.record(new StatsEvent(EventType.VISIT, EventTarget.SITE, v, FIREFOX_LINUX, DAY, AT, null, null, STOCKHOLM));
+        events.record(open(code, v, DAY, AT, null));
         events.record(new StatsEvent(EventType.CLICK, EventTarget.of(target), v, FIREFOX_LINUX, DAY, AT, null, null, STOCKHOLM));
+    }
+
+    private static StatsEvent open(String code, String visitor, LocalDate day, Instant at, String session) {
+        return new StatsEvent(EventType.LINK_OPEN, EventTarget.of("link:" + code), visitor, FIREFOX_LINUX, day, at,
+                null, code, STOCKHOLM, session);
     }
 
     @Test
@@ -93,9 +100,27 @@ class TrackedLinkJdbcAdapterTest {
         visitAndClick(code, "contact:cv");
         visitAndClick(code, "contact:github");
         String later = visitor();
-        events.record(new StatsEvent(EventType.VISIT, EventTarget.SITE, later, FIREFOX_LINUX, DAY.plusDays(3),
-                AT.plusSeconds(3 * 86_400), null, code, STOCKHOLM));
+        events.record(open(code, later, DAY.plusDays(3), AT.plusSeconds(3 * 86_400), null));
         assertThat(find(code).days()).containsExactly(new DayVisits(DAY, 2), new DayVisits(DAY.plusDays(3), 1));
+    }
+
+    @Test
+    void theLastVisitIsWhenTheLinkWasOpenedAndOnlyThatTabsLaterClicksCount() {
+        String code = code();
+        String home = visitor();
+        String mine = UUID.randomUUID().toString();
+        String hers = UUID.randomUUID().toString();
+        links.save(new TrackedLink(code, "Codento", null, DAY, AT));
+        events.record(new StatsEvent(EventType.VISIT, EventTarget.SITE, home, FIREFOX_LINUX, DAY, AT, null, null,
+                STOCKHOLM, mine));
+        events.record(new StatsEvent(EventType.CLICK, EventTarget.of("contact:terminal"), home, FIREFOX_LINUX, DAY,
+                AT.plusSeconds(60), null, null, STOCKHOLM, mine));
+        Instant opened = AT.plusSeconds(6 * 3600);
+        events.record(open(code, home, DAY, opened, hers));
+        TrackedLinkStats s = find(code);
+        assertThat(s.visits()).isEqualTo(1);
+        assertThat(s.lastVisit()).isEqualTo(opened);
+        assertThat(s.clicks()).isEmpty();
     }
 
     @Test

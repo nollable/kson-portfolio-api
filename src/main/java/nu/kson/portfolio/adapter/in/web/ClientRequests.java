@@ -6,6 +6,7 @@ import nu.kson.portfolio.domain.stats.Campaign;
 import nu.kson.portfolio.domain.stats.ClientRequest;
 import nu.kson.portfolio.domain.stats.Location;
 import nu.kson.portfolio.domain.stats.Referrer;
+import nu.kson.portfolio.domain.stats.SessionId;
 import org.springframework.http.HttpHeaders;
 
 /**
@@ -40,6 +41,11 @@ final class ClientRequests {
      * @param campaign the r in kson.nu/?r=volvo, checked by {@link Campaign}
      */
     static ClientRequest from(HttpServletRequest request, String referrer, String campaign) {
+        return from(request, referrer, campaign, null);
+    }
+
+    /** @param session the tab session from the browser, checked by {@link SessionId}; invalid means none */
+    static ClientRequest from(HttpServletRequest request, String referrer, String campaign, String session) {
         String ip = request.getHeader(CF_CONNECTING_IP);
         if (ip == null || ip.isBlank()) {
             ip = request.getRemoteAddr();
@@ -48,7 +54,7 @@ final class ClientRequests {
                 request.getHeader(CF_CITY));
         return new ClientRequest(ip == null ? "" : ip.trim(), request.getHeader(HttpHeaders.USER_AGENT),
                 Referrer.sourceOf(referrer, request.getServerName()), Campaign.of(campaign), location,
-                hasAccessCookie(request));
+                hasAccessCookie(request), SessionId.of(session));
     }
 
     private static boolean hasAccessCookie(HttpServletRequest request) {

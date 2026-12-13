@@ -32,6 +32,11 @@ class WeeklyReportServiceTest {
         }
 
         @Override
+        public void recordLinkOpen(StatsEvent open) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public long current() {
             return 1234;
         }
