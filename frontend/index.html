@@ -7,15 +7,116 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
     />
-    <title>kson.nu · fullstack-utvecklare</title>
+    <title>
+      Andreas Karlsson · Fullstack-utvecklare (Java, C#/.NET, React) · kson.nu
+    </title>
     <meta
       name="description"
-      content="Den bästa! (Java, Spring Boot, C#, .NET, React) som självhostar allt på egen hårdvara. Projekt och live-status från homelabbsen."
+      content="Andreas Karlsson, fullstack-utvecklare i Stockholm som skriver Java/Spring Boot, C#/.NET och React. Självhostar allt på egen hårdvara: projekt, homelab och live-status."
     />
+    <link rel="canonical" href="https://kson.nu/" />
     <meta name="theme-color" content="#0b0f17" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="kson.nu" />
+    <meta property="og:url" content="https://kson.nu/" />
+    <meta
+      property="og:title"
+      content="Andreas Karlsson · Fullstack-utvecklare"
+    />
+    <meta
+      property="og:description"
+      content="Java/Spring Boot, C#/.NET och React. Portfolio som körs på en Raspberry Pi hemma, med projekt och live-status från homelabbet."
+    />
+    <meta property="og:locale" content="sv_SE" />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Andreas Karlsson",
+        "jobTitle": "Fullstack-utvecklare",
+        "url": "https://kson.nu/",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Stockholm",
+          "addressCountry": "SE"
+        },
+        "knowsAbout": [
+          "Java",
+          "Spring Boot",
+          "C#",
+          ".NET",
+          "React",
+          "TypeScript",
+          "Linux",
+          "Docker",
+          "Kubernetes",
+          "CI/CD",
+          "Python",
+          "Rust"
+        ],
+        "sameAs": [
+          "https://github.com/nollable",
+          "https://www.linkedin.com/in/andreas-karlsson-se/"
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Statisk version för sökmotorer och AI-agenter som inte kör JavaScript. React ersätter detta vid start. -->
+      <main
+        style="
+          max-width: 720px;
+          margin: 64px auto;
+          padding: 0 20px;
+          color: #e6edf6;
+          font-family: system-ui, sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <h1>Andreas Karlsson · Fullstack-utvecklare</h1>
+        <p>
+          Utvecklare i Stockholm som skriver Java, C#/.NET och React, med extra
+          intresse för där koden möter driften: Linux, containrar, CI/CD och
+          egen infrastruktur. Bakgrund i automation och industrirobotar. Den här
+          sidan körs på en Raspberry Pi hemma, med projekt och live-status från
+          homelabbet.
+        </p>
+        <h2>Projekt</h2>
+        <ul>
+          <li>
+            <a href="https://rental.kson.nu/" style="color: #7ee2a8"
+              >kson rental</a
+            >: uthyrningssajt, självhostad
+          </li>
+          <li>
+            <a
+              href="https://github.com/nollable/kson-portfolio-api"
+              style="color: #7ee2a8"
+              >kson-portfolio-api</a
+            >: den här sidan, Spring Boot 4 + React
+          </li>
+        </ul>
+        <h2>Kontakt</h2>
+        <ul>
+          <li>
+            <a href="https://github.com/nollable" style="color: #7ee2a8"
+              >GitHub</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.linkedin.com/in/andreas-karlsson-se/"
+              style="color: #7ee2a8"
+              >LinkedIn</a
+            >
+          </li>
+        </ul>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

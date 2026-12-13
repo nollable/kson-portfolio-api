@@ -1945,7 +1945,11 @@ body {
   display: block;
 }
 .dep-ago {
-  font-size: 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.dep.sel .dep-ago {
+  color: var(--text);
 }
 .crash {
   transform: rotate(90deg);
