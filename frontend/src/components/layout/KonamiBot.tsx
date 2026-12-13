@@ -1,3 +1,4 @@
+import { trackClick } from '../../api/stats'
 import { triggerKonami } from '../../fx/konami'
 
 const KEYS = ['↑', '↑', '↓', '↓', '←', '→', '←', '→', 'B', 'A']
@@ -8,7 +9,7 @@ export default function KonamiBot() {
     <button
       type="button"
       className="kbot"
-      onClick={triggerKonami}
+      onClick={() => { trackClick('fun:robot:header'); triggerKonami() }}
       aria-label="Påskägg: väck robotarmen (konami-koden)"
     >
       <svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true" shapeRendering="crispEdges">

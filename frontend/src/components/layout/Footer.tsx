@@ -1,3 +1,4 @@
+import { trackClick } from '../../api/stats'
 import { triggerKonami } from '../../fx/konami'
 import FooterStats from './FooterStats'
 
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className="container">
         <span>kson.nu · React + Spring Boot</span>
         <FooterStats />
-        <button type="button" className="konami" onClick={triggerKonami} aria-label="Konami-kod: robotarmen">{'\u2191\u2191\u2193\u2193\u2190\u2192\u2190\u2192BA'}</button>
+        <button type="button" className="konami" onClick={() => { trackClick('fun:robot:footer'); triggerKonami() }} aria-label="Konami-kod: robotarmen">{'\u2191\u2191\u2193\u2193\u2190\u2192\u2190\u2192BA'}</button>
       </div>
     </footer>
   )

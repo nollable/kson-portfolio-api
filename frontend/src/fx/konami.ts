@@ -1,5 +1,6 @@
 // Given fil (fas 2): Konami-koden och en flagga som slår av sig själv. Ändra inte i tasks.
 import { useEffect, useRef, useState } from 'react'
+import { trackClick } from '../api/stats'
 
 const SEQUENCE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
 const EVENT = 'kson:konami'
@@ -28,6 +29,7 @@ export function useKonami(onTrigger: () => void): void {
       else index = key === SEQUENCE[0] ? 1 : 0
       if (index === SEQUENCE.length) {
         index = 0
+        trackClick('fun:robot:keys')
         callback.current()
       }
     }

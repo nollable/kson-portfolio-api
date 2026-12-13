@@ -1,3 +1,4 @@
+import { trackClick } from '../../api/stats'
 import { simulationTargets, type Simulation } from './topology'
 
 interface MapControlsProps {
@@ -18,14 +19,14 @@ export default function MapControls({ sim, onToggle, overclocking, overclockDisa
     <div className="map-controls">
       <span className="label">Testa avbrott:</span>
       {targets.map((t) => (
-        <button key={t.id} type="button" className="tog" aria-pressed={!!sim[t.id]} onClick={() => onToggle(t.id)}>
+        <button key={t.id} type="button" className="tog" aria-pressed={!!sim[t.id]} onClick={() => { if (!sim[t.id]) trackClick(`fun:unplug:${t.id}`); onToggle(t.id) }}>
           {sim[t.id] ? 'Koppla in ' : 'Dra ur '}{t.label}
         </button>
       ))}
-      <button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={onOverclock}>
+      <button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={() => { trackClick('fun:overclock'); onOverclock() }}>
         Överklocka Pi 5
       </button>
-      <button type="button" className="tog" aria-pressed={playing} disabled={playDisabled} onClick={onPlay}>
+      <button type="button" className="tog" aria-pressed={playing} disabled={playDisabled} onClick={() => { trackClick('fun:game:play'); onPlay() }}>
         Spela: Skydda routern
       </button>
     </div>

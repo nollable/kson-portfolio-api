@@ -27,6 +27,22 @@ const CLICK_NAMES: Record<string, string> = {
   'hero:projects': 'Se projekten (toppen)',
   'hero:github': 'GitHub (toppen)',
   'header:terminal': 'Terminalen',
+  'fun:game:play': 'Startade spelet',
+  'fun:game:over': 'Spelade klart',
+  'fun:game:again': 'Spelade igen',
+  'fun:overclock': 'Överklockade Pi 5',
+  'fun:unplug:homelab-pi5': 'Drog ur Pi 5',
+  'fun:unplug:ha-pi4': 'Drog ur HA Pi4',
+  'fun:unplug:router': 'Drog ur routern',
+  'fun:map:you': 'Kartan: Du',
+  'fun:map:cloudflare': 'Kartan: Cloudflare',
+  'fun:map:router': 'Kartan: Router',
+  'fun:map:homelab-pi5': 'Kartan: Pi 5',
+  'fun:map:ha-pi4': 'Kartan: HA Pi4',
+  'fun:avatar': 'Klickade på figuren',
+  'fun:robot:header': 'Roboten i headern',
+  'fun:robot:footer': 'Roboten i footern',
+  'fun:robot:keys': 'Skrev konami-koden',
 }
 
 const KIND_NAMES: Record<string, string> = { demo: 'demo', repo: 'repo' }
@@ -107,7 +123,7 @@ export interface ClickItem {
 }
 
 export interface ClickGroup {
-  name: 'Kontakt' | 'Projekt' | 'Övrigt'
+  name: 'Kontakt' | 'Projekt' | 'Detaljer' | 'Övrigt'
   total: number
   items: ClickItem[]
 }
@@ -115,10 +131,11 @@ export interface ClickGroup {
 const sum = (items: { count: number }[]) => items.reduce((s, i) => s + i.count, 0)
 const byCount = (a: ClickItem, b: ClickItem) => b.count - a.count || a.label.localeCompare(b.label, 'sv')
 
-/** Kontakt, Projekt (demo och repo ihop per projekt) och Övrigt. Tomma grupper tas bort. */
+/** Kontakt, Projekt (demo och repo ihop per projekt), Detaljer (småsakerna, fun:*) och Övrigt. Tomma grupper tas bort. */
 export function groupClicks(clicks: StatsCount[], titleOf: TitleOf): ClickGroup[] {
   const contact: ClickItem[] = []
   const other: ClickItem[] = []
+  const fun: ClickItem[] = []
   const projects = new Map<string, { count: number; kinds: Map<string, number> }>()
 
   for (const c of clicks) {
@@ -130,7 +147,7 @@ export function groupClicks(clicks: StatsCount[], titleOf: TitleOf): ClickGroup[
       projects.set(project.slug, p)
     } else {
       const item = { key: c.label, label: clickName(c.label, titleOf), count: c.count }
-      ;(c.label.startsWith('contact:') ? contact : other).push(item)
+      ;(c.label.startsWith('contact:') ? contact : c.label.startsWith('fun:') ? fun : other).push(item)
     }
   }
 
@@ -144,6 +161,7 @@ export function groupClicks(clicks: StatsCount[], titleOf: TitleOf): ClickGroup[
   const groups: ClickGroup[] = [
     { name: 'Kontakt', total: sum(contact), items: contact.sort(byCount) },
     { name: 'Projekt', total: sum(projectItems), items: projectItems.sort(byCount) },
+    { name: 'Detaljer', total: sum(fun), items: fun.sort(byCount) },
     { name: 'Övrigt', total: sum(other), items: other.sort(byCount) },
   ]
   return groups.filter((g) => g.items.length > 0)
@@ -240,3 +258,30 @@ export function topShares(counts: StatsCount[], n: number): { label: string; sha
   const rest = sum(sorted.slice(n))
   return rest > 0 ? [...top, { label: 'Övriga', share: rest / total }] : top
 }
+
+// ---------- Spårbara länkar ----------
+
+/** Backendens Campaign.MAX_LENGTH. */
+export const LINK_CODE_MAX = 32
+export const LINK_CODE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** "Svenskt Näringsliv" blir "svenskt-naringsliv": små bokstäver, å/ä/ö utan prickar, allt annat bindestreck. */
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/** Koden enligt mallen: företag, och roll om den finns. Kapas vid ett bindestreck så att den ryms. */
+export function linkCode(company: string, role: string): string {
+  const full = [slugify(company), slugify(role)].filter(Boolean).join('-')
+  if (full.length <= LINK_CODE_MAX) return full
+  const cut = full.slice(0, LINK_CODE_MAX + 1)
+  const at = cut.lastIndexOf('-')
+  return (at > 0 ? cut.slice(0, at) : full.slice(0, LINK_CODE_MAX)).replace(/-+$/, '')
+}
+
+export const linkUrl = (code: string) => `https://kson.nu/?r=${code}`

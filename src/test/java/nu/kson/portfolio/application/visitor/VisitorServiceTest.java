@@ -84,4 +84,16 @@ class VisitorServiceTest {
     void currentDoesNotCount() {
         assertThat(service.currentCount()).isEqualTo(41);
     }
+
+    @Test
+    void everyCountedVisitIsPassedToTheLinks() {
+        java.util.List<String> seen = new java.util.ArrayList<>();
+        VisitorService withLinks = new VisitorService(counter,
+                new VisitorIdentifier(new InMemorySaltStore(), clock, ZoneId.of("Europe/Stockholm")),
+                v -> seen.add(String.valueOf(v.campaign())));
+        withLinks.registerVisit(new ClientRequest("203.0.113.9", FIREFOX_LINUX, null, "volvo",
+                nu.kson.portfolio.domain.stats.Location.UNKNOWN, false));
+        withLinks.registerVisit(new ClientRequest("203.0.113.9", GOOGLEBOT));
+        assertThat(seen).containsExactly("volvo");
+    }
 }
