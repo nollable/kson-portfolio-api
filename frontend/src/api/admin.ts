@@ -129,3 +129,14 @@ export const saveTrackedLink = (code: string, input: TrackedLinkInput) =>
 
 /** Tar bort länken. Besöken finns kvar i statistiken, utan koden. */
 export const deleteTrackedLink = (code: string) => adminRequest<void>(linkPath(code), { method: 'DELETE' })
+
+/** Svaret när veckorapporten skickas. sent är false när mejl inte är konfigurerat på servern. */
+export interface WeeklyReportResult {
+  from: string
+  to: string
+  sent: boolean
+}
+
+/** Mejlar rapporten för senaste hela veckan nu, samma som går ut måndagar kl 08. */
+export const sendWeeklyReport = () =>
+  adminRequest<WeeklyReportResult>('/api/admin/stats/weekly-report', { method: 'POST' })

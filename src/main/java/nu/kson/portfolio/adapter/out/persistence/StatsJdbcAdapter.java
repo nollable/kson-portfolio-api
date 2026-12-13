@@ -4,6 +4,7 @@ import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
 import nu.kson.portfolio.domain.stats.CampaignStats;
 import nu.kson.portfolio.domain.stats.DailyCount;
+import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.HourCount;
 import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.Location;
@@ -29,7 +30,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Tables {@code stats_event} and {@code stats_salt} from Flyway V5, referrer from V6, location and campaign from V9. */
+/**
+ * Tables {@code stats_event} and {@code stats_salt} from Flyway V5, referrer from V6, location and campaign from V9.
+ * The period totals also count {@code contact_message} (V8).
+ */
 @Component
 public class StatsJdbcAdapter implements EventStore, DailySaltStore {
 
@@ -70,7 +74,7 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .list();
         StatsDetails details = new StatsDetails(targets("PAGEVIEW", from, to), targets("SECTION", from, to),
                 visitCounts("country", from, to), visitCounts("city || ', ' || coalesce(country, '?')", from, to),
-                campaigns(from, to), hours(from, to), totals(from, to), PeriodTotals.EMPTY, lastSeen());
+                campaigns(from, to), hours(from, to), totals(from, to), PeriodTotals.EMPTY, lastSeen(), bestDay());
         return new StatsSummary(from, to, days, targets("CLICK", from, to),
                 visitSplit("os", from, to), visitSplit("browser", from, to), visitSplit("device", from, to),
                 referrers, details);
@@ -81,10 +85,13 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
         return jdbc.sql("""
                         select count(*) filter (where type = 'VISIT') as visits,
                                count(*) filter (where type = 'CLICK') as clicks,
-                               count(distinct visitor_hash || day::text) filter (where type = 'CLICK') as clickers
+                               count(distinct visitor_hash || day::text) filter (where type = 'CLICK') as clickers,
+                               (select count(*) from contact_message
+                                where (received_at at time zone :zone)::date between :from and :to) as messages
                         from stats_event where day between :from and :to""")
-                .param("from", from).param("to", to)
-                .query((rs, n) -> new PeriodTotals(rs.getLong("visits"), rs.getLong("clicks"), rs.getLong("clickers")))
+                .param("from", from).param("to", to).param("zone", zone)
+                .query((rs, n) -> new PeriodTotals(rs.getLong("visits"), rs.getLong("clicks"), rs.getLong("clickers"),
+                        rs.getLong("messages")))
                 .single();
     }
 
@@ -187,6 +194,16 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
         // max() gives one row even in an empty table, with null: list() copes with that, single() might not.
         List<Instant> rows = jdbc.sql("select max(created_at) as last_seen from stats_event")
                 .query((rs, n) -> instant(rs, "last_seen"))
+                .list();
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    /** The day with the most visitors ever. On a tie the latest such day wins. */
+    private DayVisits bestDay() {
+        List<DayVisits> rows = jdbc.sql("""
+                        select day, count(*) as visits from stats_event where type = 'VISIT'
+                        group by day order by visits desc, day desc limit 1""")
+                .query((rs, n) -> new DayVisits(rs.getObject("day", LocalDate.class), rs.getLong("visits")))
                 .list();
         return rows.isEmpty() ? null : rows.get(0);
     }

@@ -3,6 +3,7 @@ package nu.kson.portfolio.adapter.out.persistence;
 import nu.kson.portfolio.TestcontainersConfiguration;
 import nu.kson.portfolio.domain.stats.EventTarget;
 import nu.kson.portfolio.domain.stats.EventType;
+import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.Location;
 import nu.kson.portfolio.domain.stats.StatsEvent;
@@ -83,6 +84,18 @@ class TrackedLinkJdbcAdapterTest {
         assertThat(s.visits()).isEqualTo(1);
         assertThat(s.places()).containsExactly("Stockholm");
         assertThat(s.clicks()).containsExactly(new LabelCount("contact:cv", 1));
+    }
+
+    @Test
+    void listsTheVisitsPerDaySoAReturnShows() {
+        String code = code();
+        links.save(new TrackedLink(code, "Ericsson", null, DAY, AT));
+        visitAndClick(code, "contact:cv");
+        visitAndClick(code, "contact:github");
+        String later = visitor();
+        events.record(new StatsEvent(EventType.VISIT, EventTarget.SITE, later, FIREFOX_LINUX, DAY.plusDays(3),
+                AT.plusSeconds(3 * 86_400), null, code, STOCKHOLM));
+        assertThat(find(code).days()).containsExactly(new DayVisits(DAY, 2), new DayVisits(DAY.plusDays(3), 1));
     }
 
     @Test

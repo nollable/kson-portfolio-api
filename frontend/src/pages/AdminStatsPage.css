@@ -88,7 +88,7 @@
 }
 .st-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 16px;
 }
 .st-kpi .admin-total {
@@ -521,4 +521,39 @@
   padding: 4px 10px;
   font-size: 0.8rem;
   white-space: nowrap;
+}
+
+/* Veckorapporten */
+.st-report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+}
+
+/* Spårbara länkar: en ruta per dag sedan utskicket */
+.st-ldays {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+.st-ldays-strip {
+  display: flex;
+  gap: 2px;
+}
+.st-ldays-strip span {
+  width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--border, rgba(127, 127, 127, 0.25));
+}
+.st-ldays-strip span.on {
+  background: var(--accent);
+}
+.st-ldays-back {
+  color: var(--accent);
+  font-weight: 600;
 }

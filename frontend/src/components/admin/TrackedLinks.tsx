@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError, deleteTrackedLink, listTrackedLinks, saveTrackedLink } from '../../api/admin'
-import type { TrackedLink } from '../../api/types'
+import type { DayVisits, TrackedLink } from '../../api/types'
 import {
   LINK_CODE_MAX,
   LINK_CODE_PATTERN,
@@ -30,6 +30,47 @@ interface Draft {
 }
 
 const EMPTY: Draft = { company: '', role: '', sentOn: today(), code: null, editing: null }
+
+/** Hur många dagar remsan visar som mest. Äldre dagar räknas ändå med i "återkom". */
+const STRIP_DAYS = 21
+const DAY_MS = 86_400_000
+
+/** "2026-12-13" plus n dagar, räknat i UTC så att sommartid inte flyttar datumet. */
+function addDays(day: string, n: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10)
+}
+
+/**
+ * En ruta per dag från utskicket (eller när länken skapades) till idag. Fylld ruta = besök den dagen.
+ * Besök på flera olika dagar betyder att någon gick tillbaka till sidan, den viktigaste signalen.
+ */
+function LinkDays({ link }: { link: TrackedLink }) {
+  const end = today()
+  const first = link.sentOn ?? link.createdAt.slice(0, 10)
+  const span = Math.max(1, Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${first}T00:00:00Z`)) / DAY_MS) + 1)
+  const shown = Math.min(span, STRIP_DAYS)
+  const start = addDays(end, -(shown - 1))
+  const byDay = new Map(link.days.map((d: DayVisits) => [d.day, d.visits]))
+  const cells = Array.from({ length: shown }, (_, i) => {
+    const day = addDays(start, i)
+    return { day, visits: byDay.get(day) ?? 0 }
+  })
+  const distinct = link.days.length
+  if (link.visits === 0) return <span className="muted">–</span>
+  return (
+    <div className="st-ldays">
+      <div className="st-ldays-strip" aria-hidden="true">
+        {cells.map((c) => (
+          <span key={c.day} className={c.visits ? 'on' : undefined}
+            title={`${shortDate(c.day)}: ${c.visits} besök`} />
+        ))}
+      </div>
+      <span className={distinct > 1 ? 'st-ldays-back' : 'muted'}>
+        {distinct > 1 ? `återkom, ${distinct} dagar` : '1 dag'}
+      </span>
+    </div>
+  )
+}
 
 /**
  * Spårbara länkar: skapa en per ansökan, se vilka som öppnats och ta bort de som inte behövs.
@@ -182,6 +223,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
                 <th>Skickad</th>
                 <th className="num">Besök</th>
                 <th>Senast</th>
+                <th>Dagar</th>
                 <th>Stad</th>
                 <th>Klickade på</th>
                 <th aria-label="Åtgärder" />
@@ -200,6 +242,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
                   <td title={l.lastVisit ? clock(l.lastVisit) : undefined}>
                     {l.lastVisit ? relativeTime(l.lastVisit, now) : <span className="muted">inte öppnad</span>}
                   </td>
+                  <td><LinkDays link={l} /></td>
                   <td>{l.places.length ? l.places.join(', ') : '–'}</td>
                   <td>
                     {l.clicks.length === 0 ? (

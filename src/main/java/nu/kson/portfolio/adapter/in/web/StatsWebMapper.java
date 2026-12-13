@@ -1,5 +1,6 @@
 package nu.kson.portfolio.adapter.in.web;
 
+import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.PeriodTotals;
 import nu.kson.portfolio.domain.stats.RecentVisit;
@@ -32,11 +33,16 @@ final class StatsWebMapper {
                 d.campaigns().stream().map(c -> new StatsResponse.Campaign(c.code(), c.visits(), c.lastVisit(),
                         c.places(), counts(c.clicks()))).toList(),
                 d.hours().stream().map(h -> new StatsResponse.Hour(h.weekday(), h.hour(), h.count())).toList(),
-                totals(d.current()), totals(d.previous()), d.lastSeen());
+                totals(d.current()), totals(d.previous()), d.lastSeen(), dayVisits(d.bestDay()));
     }
 
     private static StatsResponse.Totals totals(PeriodTotals t) {
-        return new StatsResponse.Totals(t.visits(), t.clicks(), t.clickers());
+        return new StatsResponse.Totals(t.visits(), t.clicks(), t.clickers(), t.messages());
+    }
+
+    /** Null stays null. */
+    static StatsResponse.DayVisits dayVisits(DayVisits d) {
+        return d == null ? null : new StatsResponse.DayVisits(d.day(), d.visits());
     }
 
     private static List<StatsResponse.Count> counts(List<LabelCount> labels) {

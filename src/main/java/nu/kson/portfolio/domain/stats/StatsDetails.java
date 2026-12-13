@@ -15,13 +15,14 @@ import java.util.List;
  * @param current   totals for the period
  * @param previous  totals for the period just before, as long as this one
  * @param lastSeen  the latest event of any kind ever, null before the first
+ * @param bestDay   the day with the most visitors ever, null before the first visit
  */
 public record StatsDetails(List<LabelCount> pages, List<LabelCount> sections, List<LabelCount> countries,
                            List<LabelCount> cities, List<CampaignStats> campaigns, List<HourCount> hours,
-                           PeriodTotals current, PeriodTotals previous, Instant lastSeen) {
+                           PeriodTotals current, PeriodTotals previous, Instant lastSeen, DayVisits bestDay) {
 
     public static final StatsDetails EMPTY = new StatsDetails(List.of(), List.of(), List.of(), List.of(), List.of(),
-            List.of(), PeriodTotals.EMPTY, PeriodTotals.EMPTY, null);
+            List.of(), PeriodTotals.EMPTY, PeriodTotals.EMPTY, null, null);
 
     public StatsDetails {
         pages = List.copyOf(pages);
@@ -34,7 +35,14 @@ public record StatsDetails(List<LabelCount> pages, List<LabelCount> sections, Li
         previous = previous == null ? PeriodTotals.EMPTY : previous;
     }
 
+    /** Without the best day. */
+    public StatsDetails(List<LabelCount> pages, List<LabelCount> sections, List<LabelCount> countries,
+                        List<LabelCount> cities, List<CampaignStats> campaigns, List<HourCount> hours,
+                        PeriodTotals current, PeriodTotals previous, Instant lastSeen) {
+        this(pages, sections, countries, cities, campaigns, hours, current, previous, lastSeen, null);
+    }
+
     public StatsDetails withPrevious(PeriodTotals totals) {
-        return new StatsDetails(pages, sections, countries, cities, campaigns, hours, current, totals, lastSeen);
+        return new StatsDetails(pages, sections, countries, cities, campaigns, hours, current, totals, lastSeen, bestDay);
     }
 }

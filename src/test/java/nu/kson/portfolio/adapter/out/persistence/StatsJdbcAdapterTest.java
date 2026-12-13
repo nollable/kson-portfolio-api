@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
 import nu.kson.portfolio.domain.stats.DailyCount;
+import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.EventTarget;
 import nu.kson.portfolio.domain.stats.EventType;
 import nu.kson.portfolio.domain.stats.StatsEvent;
@@ -16,8 +17,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+import javax.sql.DataSource;
 
 import java.time.Instant;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
 import java.time.ZoneOffset;
@@ -39,11 +44,40 @@ class StatsJdbcAdapterTest {
 
     private final StatsJdbcAdapter adapter;
     private final VisitorCounterJdbcAdapter counter;
+    private final JdbcClient jdbc;
 
     @Autowired
-    StatsJdbcAdapterTest(StatsJdbcAdapter adapter, VisitorCounterJdbcAdapter counter) {
+    StatsJdbcAdapterTest(StatsJdbcAdapter adapter, VisitorCounterJdbcAdapter counter, DataSource dataSource) {
         this.adapter = adapter;
         this.counter = counter;
+        this.jdbc = JdbcClient.create(dataSource);
+    }
+
+    private void contactMessage(String receivedAt) {
+        jdbc.sql("""
+                        insert into contact_message (name, email, subject, message, received_at)
+                        values ('Test', 'test@example.com', 'Hej', 'Meddelande', :at)""")
+                .param("at", Timestamp.from(Instant.parse(receivedAt)))
+                .update();
+    }
+
+    @Test
+    void totalsCountContactMessagesOnTheirDayInTheStatsZone() {
+        LocalDate day = LocalDate.of(2008, 6, 10);
+        contactMessage("2008-06-10T21:30:00Z"); // 23:30 i Stockholm, samma dag
+        contactMessage("2008-06-10T22:30:00Z"); // 00:30 i Stockholm, nästa dag
+        assertThat(adapter.totals(day, day).messages()).isEqualTo(1);
+        assertThat(adapter.totals(day.plusDays(1), day.plusDays(1)).messages()).isEqualTo(1);
+        assertThat(adapter.totals(day, day.plusDays(1)).messages()).isEqualTo(2);
+    }
+
+    @Test
+    void theBestDayIsTheDayWithTheMostVisitorsEver() {
+        LocalDate day = LocalDate.of(2009, 7, 7);
+        for (int i = 0; i < 60; i++) {
+            adapter.record(visit(visitor(), day, FIREFOX_LINUX));
+        }
+        assertThat(adapter.summarize(day, day).details().bestDay()).isEqualTo(new DayVisits(day, 60));
     }
 
     @Test
