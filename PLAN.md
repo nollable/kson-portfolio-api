@@ -949,7 +949,7 @@ Read the files under **Read:** first and write in the same style.
 
 ---
 
-### [ ] T38: ReceivedContactMessage
+### [x] T38: ReceivedContactMessage
 SPEC: none, the contract is below
 **Files:**
 - `src/main/java/nu/kson/portfolio/domain/contact/ReceivedContactMessage.java`
