@@ -2245,3 +2245,129 @@ body {
 .uptime-bar:hover {
   opacity: 0.7;
 }
+
+/* =====================================================================
+   Fas 6: kontaktformuläret
+   ===================================================================== */
+
+/* ---------- Kontaktformuläret i kontaktkortet (F36, F37) ---------- */
+.cf {
+  padding: 18px 20px 0;
+  display: grid;
+  gap: 12px;
+}
+.cf-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cf-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cf-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--muted);
+}
+.cf-optional {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+}
+.cf-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px; /* 16 px så att iOS inte zoomar */
+}
+textarea.cf-input {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.cf-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cf-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.cf-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+.cf-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.cf-count.is-over {
+  color: var(--danger);
+}
+/* Honeypot: utanför skärmen i stället för display:none, som en del botar känner igen. */
+.cf-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.cf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.cf-actions .px-btn {
+  min-height: 44px;
+  padding: 9px 18px;
+}
+.cf-actions .px-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.cf-direct {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.cf-status {
+  font-size: 0.9rem;
+}
+.cf-status.is-error {
+  color: var(--danger);
+}
+.cf-thanks {
+  margin: 18px 20px 0;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-dark);
+  border-radius: 10px;
+}
+.cf-thanks h4 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--accent);
+}
+.cf-thanks .px-btn {
+  justify-self: start;
+}
+@media (max-width: 480px) {
+  .cf-row {
+    grid-template-columns: 1fr;
+  }
+}

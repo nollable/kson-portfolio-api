@@ -159,3 +159,31 @@ export interface NodeUptime {
 export interface UptimeResponse {
   nodes: NodeUptime[]
 }
+
+// Given fil (fas 6): kontaktformuläret och inkorgen. Ändra inte i tasks.
+
+/** Kontaktformulärets fält, POST /api/contact. website är honeypot-fältet och ska alltid skickas tomt. */
+export interface ContactInput {
+  name: string
+  email: string
+  subject: string
+  message: string
+  company: string
+  website: string
+}
+
+/** Fälten som valideras och visas med felmeddelande. */
+export type ContactField = 'name' | 'email' | 'subject' | 'message' | 'company'
+
+/** Ett meddelande i admininkorgen, GET /api/admin/contact-messages (nyast först). */
+export interface ContactMessageItem {
+  id: number
+  name: string
+  email: string
+  subject: string
+  message: string
+  company: string | null
+  /** ISO-tid, t.ex. 2026-12-13T10:00:00Z */
+  receivedAt: string
+  read: boolean
+}
