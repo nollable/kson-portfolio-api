@@ -1,5 +1,5 @@
 import { ApiError } from './client'
-import type { AdminStats } from './types'
+import type { AdminStats, RecentVisit } from './types'
 
 type EventKind = 'click' | 'pageview' | 'section'
 
@@ -57,10 +57,11 @@ export function trackSection(id: string): void {
   sendOnce('section', `section:${id}`)
 }
 
-/** Status 401 betyder att Cloudflare Access-inloggningen saknas eller har gått ut. */
-export async function getAdminStats(days: number): Promise<AdminStats> {
-  const path = `/api/admin/stats?days=${days}`
-  // Utan inloggning svarar Access med en redirect till inloggningssidan. Den ska inte följas av fetch.
+/**
+ * GET mot /api/admin. Status 401 betyder att Cloudflare Access-inloggningen saknas eller har gått ut.
+ * Utan inloggning svarar Access med en redirect till inloggningssidan. Den ska inte följas av fetch.
+ */
+async function adminGet<T>(path: string): Promise<T> {
   const res = await fetch(path, { headers: { Accept: 'application/json' }, redirect: 'manual' })
   if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
     throw new ApiError(401, 'Inte inloggad')
@@ -68,5 +69,11 @@ export async function getAdminStats(days: number): Promise<AdminStats> {
   if (!res.ok) {
     throw new ApiError(res.status, `${res.status} ${res.statusText} (${path})`)
   }
-  return res.json() as Promise<AdminStats>
+  return res.json() as Promise<T>
 }
+
+/** Statistiken för de senaste days dagarna, i dag inräknad. Backend tillåter max 90. */
+export const getAdminStats = (days: number) => adminGet<AdminStats>(`/api/admin/stats?days=${days}`)
+
+/** De senaste besöken, en per besökare och dag, nyast först. */
+export const getRecentVisits = (limit: number) => adminGet<RecentVisit[]>(`/api/admin/stats/recent?limit=${limit}`)
