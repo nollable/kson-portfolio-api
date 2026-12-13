@@ -177,6 +177,26 @@ class StatsJdbcAdapterTest {
     }
 
     @Test
+    void placesCountTabSessionsAlsoWithoutTheirOwnVisit() {
+        LocalDate day = LocalDate.of(2005, 4, 11);
+        String sameIp = visitor();
+        String reopened = visitor();
+        String chrome = session();
+        String edge = session();
+        // Two browsers on one IP: only the first gets a VISIT, both are visits from Stockholm.
+        adapter.record(event(EventType.VISIT, null, sameIp, day, 8, null, STOCKHOLM, chrome));
+        adapter.record(event(EventType.PAGEVIEW, "page:home", sameIp, day, 8, null, STOCKHOLM, chrome));
+        adapter.record(event(EventType.PAGEVIEW, "page:home", sameIp, day, 9, null, STOCKHOLM, edge));
+        // A tab reopened on a later day sends no VISIT, only its page view.
+        adapter.record(event(EventType.PAGEVIEW, "page:home", reopened, day, 10, null, OSLO, session()));
+
+        StatsDetails details = adapter.summarize(day, day).details();
+
+        assertThat(details.countries()).containsExactly(new LabelCount("SE", 2), new LabelCount("NO", 1));
+        assertThat(details.cities()).containsExactly(new LabelCount("Stockholm, SE", 2), new LabelCount("Oslo, NO", 1));
+    }
+
+    @Test
     void summarizesPagesSectionsPlacesAndHours() {
         LocalDate day = LocalDate.of(2005, 3, 7); // a Monday
         String a = visitor();

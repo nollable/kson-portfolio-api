@@ -141,10 +141,16 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .list();
     }
 
-    /** Like visitSplit, but leaves out visits where the label is unknown. expression is fixed, never user input. */
+    /**
+     * Visits per place, counted per tab session and day like {@link #recent}, not per VISIT row: a VISIT is only
+     * stored once per IP and day and only on a tab's first load, so a second browser on the same IP or a tab
+     * reopened on a later day would be left out. Sessions where the label is unknown are left out.
+     * expression is fixed, never user input.
+     */
     private List<LabelCount> visitCounts(String expression, LocalDate from, LocalDate to) {
-        return jdbc.sql("select label, count(*) as total from (select " + expression + " as label from stats_event "
-                        + "where type = 'VISIT' and day between :from and :to) v "
+        return jdbc.sql("select label, count(*) as total from (select max(" + expression + ") as label "
+                        + "from stats_event where day between :from and :to "
+                        + "group by coalesce(session_id, visitor_hash), day) v "
                         + "where label is not null group by label order by total desc, label limit :limit")
                 .param("from", from).param("to", to).param("limit", TOP)
                 .query(StatsJdbcAdapter::labelCount)
