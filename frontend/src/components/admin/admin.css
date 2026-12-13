@@ -132,3 +132,27 @@
   border-color: var(--danger);
   color: var(--danger);
 }
+
+/* ---------- Mobil (alla adminsidor) ---------- */
+.admin > *,
+.admin-card {
+  min-width: 0;
+}
+.admin-nav {
+  overflow-x: auto;
+}
+.admin-nav a {
+  white-space: nowrap;
+}
+.admin-range {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .admin {
+    padding-top: 24px;
+    gap: 20px;
+  }
+  .admin-card {
+    padding: 16px;
+  }
+}

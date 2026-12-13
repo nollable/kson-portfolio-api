@@ -1,6 +1,8 @@
 /* Bara adminsidan. Laddas med sidan (lazy), inte med resten av sajten. */
 .admin {
-  padding: 48px 0 80px;
+  /* Bara topp/botten: sidopaddingen kommer från .container. */
+  padding-top: 48px;
+  padding-bottom: 80px;
   display: grid;
   gap: 28px;
 }
@@ -556,4 +558,29 @@
 .st-ldays-back {
   color: var(--accent);
   font-weight: 600;
+}
+
+/* ---------- Mobil ---------- */
+/* Gridbarn får krympa, annars trycker breda tabeller/heatmap ut hela sidan. */
+.st-feed-grid > *,
+.st-two > *,
+.st-side > *,
+.st-kpis > * {
+  min-width: 0;
+}
+.st-two {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+@media (max-width: 600px) {
+  .st-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .st-kpi .admin-total {
+    flex-wrap: wrap;
+    font-size: 1.8rem;
+  }
+  .st-links-head {
+    flex-wrap: wrap;
+  }
 }
