@@ -975,7 +975,7 @@ and use `Instant.parse("2026-12-13T10:00:00Z")` as receivedAt.
 
 ---
 
-### [ ] T39: The inbox use case
+### [x] T39: The inbox use case
 SPEC: none, the contract is below
 **Files:**
 - `src/main/java/nu/kson/portfolio/application/contact/port/in/ContactInboxUseCase.java`
