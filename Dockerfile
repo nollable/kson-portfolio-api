@@ -1,5 +1,6 @@
 # Backend: bygg med Maven, kör på en slank JRE. Fungerar för både amd64 och arm64 (Pi 5).
-FROM eclipse-temurin:25-jdk AS build
+# Maven körs på byggmaskinens egen arkitektur (ingen QEMU-emulering i CI): jar-filen är densamma för alla processorer.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk AS build
 WORKDIR /app
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
