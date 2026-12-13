@@ -195,13 +195,15 @@ export type Trend = 'up' | 'down' | 'flat' | 'none'
 export interface Delta {
   text: string
   trend: Trend
+  /** Ersätter jämförelsetexten när siffran behöver förklaras, t.ex. att förra perioden var tom. */
+  note?: string
 }
 
 /** Procentuell förändring. prev null = går inte att jämföra. */
 export function relativeDelta(cur: number, prev: number | null): Delta {
-  if (prev === null) return { text: '–', trend: 'none' }
+  if (prev === null) return { text: '–', trend: 'none', note: 'går inte att jämföra' }
   if (cur === prev) return { text: '±0 %', trend: 'flat' }
-  if (prev === 0) return { text: 'ny', trend: 'up' }
+  if (prev === 0) return { text: 'ny', trend: 'up', note: 'inga alls perioden innan' }
   const pct = Math.round(((cur - prev) / prev) * 100)
   if (pct === 0) return { text: '±0 %', trend: 'flat' }
   return { text: `${pct > 0 ? '+' : '−'}${Math.abs(pct)} %`, trend: pct > 0 ? 'up' : 'down' }
@@ -209,7 +211,7 @@ export function relativeDelta(cur: number, prev: number | null): Delta {
 
 /** Andelar (0-1) jämförs i procentenheter. */
 export function pointDelta(cur: number | null, prev: number | null): Delta {
-  if (cur === null || prev === null) return { text: '–', trend: 'none' }
+  if (cur === null || prev === null) return { text: '–', trend: 'none', note: 'inga besök att jämföra med' }
   const pe = Math.round((cur - prev) * 100)
   if (pe === 0) return { text: '±0 p.e.', trend: 'flat' }
   return { text: `${pe > 0 ? '+' : '−'}${Math.abs(pe)} p.e.`, trend: pe > 0 ? 'up' : 'down' }
