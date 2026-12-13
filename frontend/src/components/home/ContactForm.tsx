@@ -1,12 +1,28 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import { CONTACT_LIMITS, ContactApiError, sendContact } from '../../api/contact'
 import { trackClick } from '../../api/stats'
 import type { ContactField, ContactInput } from '../../api/types'
 import { EMPTY_CONTACT, validateContact } from './contactValidation'
+import thumbs from '../../assets/me-thumbs.png'
+import thumbsBlink from '../../assets/me-thumbs-blink.png'
+
+/** Pixelkonfetti: 14 bitar runt figuren, med riktning, avstånd och färg som CSS-variabler. */
+const CONFETTI = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2 - Math.PI / 2
+  const distance = 70 + (i % 3) * 22
+  return {
+    '--x': `${Math.round(Math.cos(angle) * distance)}px`,
+    '--y': `${Math.round(Math.sin(angle) * distance * 0.8)}px`,
+    '--r': `${(i % 2 ? 1 : -1) * (90 + i * 20)}deg`,
+    '--c': ['var(--accent)', 'var(--lan)', 'var(--warn)', 'var(--danger)'][i % 4],
+  } as CSSProperties
+})
 
 interface ContactFormProps {
   directEmail: string
+  /** Visar en Stäng-knapp i tack-läget när formuläret ligger i en ruta. */
+  onClose?: () => void
 }
 
 type Status = 'idle' | 'sending' | 'sent'
@@ -65,7 +81,7 @@ function Field({ field, label, values, error, onChange, onBlur, type = 'text', a
 }
 
 /** Kontaktformuläret: validering medan man skriver, skickar-läge och tack-läge. */
-export default function ContactForm({ directEmail }: ContactFormProps) {
+export default function ContactForm({ directEmail, onClose }: ContactFormProps) {
   const [values, setValues] = useState<ContactInput>(EMPTY_CONTACT)
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({})
   const [tried, setTried] = useState(false)
@@ -106,11 +122,35 @@ export default function ContactForm({ directEmail }: ContactFormProps) {
   if (status === 'sent') {
     return (
       <div className="cf-thanks" role="status">
-        <h4>Tack!</h4>
-        <p>Meddelandet är skickat. Jag svarar så snart jag kan, oftast samma dag.</p>
-        <button type="button" className="px-btn" onClick={reset}>
-          Skriv ett till
-        </button>
+        <div className="cf-cheer" aria-hidden="true">
+          {CONFETTI.map((style, i) => (
+            <span key={i} className="cf-confetti" style={style} />
+          ))}
+          <div className="cf-cheer-figure">
+            <img src={thumbs} alt="" width={128} height={128} />
+            <img src={thumbsBlink} alt="" width={128} height={128} className="cf-cheer-blink" />
+          </div>
+          <p className="cf-cheer-bubble">Tack! Hörs snart!</p>
+        </div>
+        <h4>Meddelandet är skickat</h4>
+        <p>Jag svarar så snart jag kan, oftast samma dag.</p>
+        <div className="cf-actions">
+          {onClose && (
+            <button
+              type="button"
+              className="px-btn primary"
+              onClick={() => {
+                onClose()
+                reset()
+              }}
+            >
+              Stäng
+            </button>
+          )}
+          <button type="button" className="px-btn" onClick={reset}>
+            Skriv ett till
+          </button>
+        </div>
       </div>
     )
   }

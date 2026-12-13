@@ -85,6 +85,7 @@ stats:
   max-days: 90
   click-targets:
     - contact:email
+    - contact:form
     - contact:copy-email
     - contact:linkedin
     - contact:github

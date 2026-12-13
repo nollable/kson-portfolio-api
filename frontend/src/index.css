@@ -2371,3 +2371,162 @@ textarea.cf-input {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Formuläret i en ruta (dialog) ---------- */
+.cf-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 64px #000c;
+}
+.cf-dialog::backdrop {
+  background: #05080dcc;
+}
+body:has(.cf-dialog[open]) {
+  overflow: hidden;
+}
+.cf-dialog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px 6px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--muted);
+}
+.cf-dialog-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+.cf-dialog-close:hover {
+  color: var(--text);
+}
+.cf-dialog-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.cf-dialog .cf {
+  padding: 20px;
+}
+.cf-dialog textarea.cf-input {
+  min-height: 240px;
+}
+.cf-dialog .cf-thanks {
+  margin: 20px;
+}
+@media (max-width: 480px) {
+  .cf-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* ---------- Tack-figuren: pixel-Andreas hoppar upp med konfetti ---------- */
+.cf-thanks {
+  justify-items: center;
+  text-align: center;
+}
+.cf-cheer {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+.cf-cheer-figure {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  animation: cf-rise 0.6s steps(6) both, px-bob 1.2s steps(2) 0.6s infinite;
+}
+.cf-cheer-figure img {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 1px #ffffff30);
+}
+.cf-cheer-blink {
+  opacity: 0;
+  animation: cf-blink 3.4s steps(1) 1s infinite;
+}
+.cf-cheer-bubble {
+  position: relative;
+  order: -1;
+  padding: 6px 12px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  box-shadow: 0 0 0 2px var(--text), 4px 4px 0 2px #000a;
+  animation: cf-pop 0.3s steps(3) 0.5s both;
+}
+.cf-cheer-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  border: 6px solid transparent;
+  border-top-color: var(--text);
+  border-left-color: var(--text);
+}
+.cf-confetti {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 6px;
+  height: 6px;
+  background: var(--c);
+  opacity: 0;
+  animation: cf-burst 0.9s steps(9) 0.35s both;
+}
+@keyframes cf-rise {
+  0% { transform: translateY(60px) scale(0.4); opacity: 0; }
+  60% { transform: translateY(-12px) scale(1.08); opacity: 1; }
+  80% { transform: translateY(3px) scale(0.97); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes cf-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes cf-burst {
+  0% { transform: translate(-50%, -50%); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); opacity: 0; }
+}
+@keyframes cf-blink {
+  0%, 92% { opacity: 0; }
+  94%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Mindre rörelse: figuren och bubblan står still, ingen konfetti. */
+@media (prefers-reduced-motion: reduce) {
+  .cf-cheer-figure,
+  .cf-cheer-bubble,
+  .cf-cheer-blink {
+    animation: none;
+  }
+  .cf-confetti {
+    display: none;
+  }
+}
