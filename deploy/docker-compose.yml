@@ -30,6 +30,14 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       HA_TOKEN: ${HA_TOKEN:-}
       HOMELAB_HOMEASSISTANT_BASEURL: ${HA_URL:-http://192.168.0.227:8123}
+      # Kontaktformuläret: SMTP (Resend) och adresser. Tomt = meddelandena sparas bara, inget mejl.
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      CONTACT_TO: ${CONTACT_TO:-}
+      CONTACT_FROM: ${CONTACT_FROM:-}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
     volumes:
       - images:/data/images
       - cv:/data/cv

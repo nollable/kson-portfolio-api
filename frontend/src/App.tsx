@@ -10,6 +10,7 @@ import Terminal from './components/terminal/Terminal'
 const AdminStatsPage = lazy(() => import('./pages/AdminStatsPage'))
 const AdminProjectsPage = lazy(() => import('./pages/AdminProjectsPage'))
 const AdminProjectEditPage = lazy(() => import('./pages/AdminProjectEditPage'))
+const AdminInboxPage = lazy(() => import('./pages/AdminInboxPage'))
 
 const adminFallback = <p className="container muted">Laddar...</p>
 
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/projects/:slug" element={<div className="container"><ProjectPage /></div>} />
           <Route path="/admin" element={<Navigate to="/admin/stats" replace />} />
           <Route path="/admin/stats" element={<Suspense fallback={adminFallback}><AdminStatsPage /></Suspense>} />
+          <Route path="/admin/inbox" element={<Suspense fallback={adminFallback}><AdminInboxPage /></Suspense>} />
           <Route path="/admin/projects" element={<Suspense fallback={adminFallback}><AdminProjectsPage /></Suspense>} />
           <Route path="/admin/projects/new" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />
           <Route path="/admin/projects/:slug" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />

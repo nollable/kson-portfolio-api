@@ -1910,3 +1910,341 @@ git push -u origin feature/fas5
 Claude kollar staplarna och CV-knappen på mobilbredd, adminsidan utan inloggning och med API:t nere, att en fil som
 inte är en PDF stoppas, och att referrern bara sparar domänen. Sedan PR och merge. Efter deployen: ladda upp CV:t
 på kson.nu/admin/projects, eftersom CV-volymen på Pi:n börjar tom.
+
+---
+
+# Fas 6: kontaktformuläret och inkorgen (F35–F40)
+
+> **Klart:** F35–F39 skrevs till slut av Claude direkt (13 dec), inte av modellen. Valideringen ligger i
+> `contactValidation.ts` i stället för `contactForm.ts`, eftersom det namnet krockar med `ContactForm.tsx` på Windows.
+> Kvar är bara F40, granskningen.
+
+Mål: kontaktkortet får ett formulär i stället för mejllänken (med en liten "mejla direkt"-länk kvar), och adminsidan
+får en inkorg där meddelandena går att läsa, markera som lästa eller olästa och ta bort.
+Kör som i fas 5: `/drop`, `/clear`, `/model`, sedan `/add`- och `/read-only`-raderna en i taget, och sist prompten.
+
+**Nytt i den här fasen: ingen färdig markup.** Prompterna beskriver mål, kontrakt (props, typer, funktioner, klasser och
+exakta svenska texter) och vilka filer som rörs, men inte JSX:en. Modellen skriver koden själv. Regel 6 i AGENTS-frontend.md
+(kopiera Markup-blocket) gäller alltså inte här, det står också i varje prompt. Fastnar en task två gånger: `git diff > frontend\docs\stuck.diff`
+och ta med den till Claude.
+
+**Hur formuläret fungerar:** `POST /api/contact` validerar samma sak som formuläret, sparar meddelandet i tabellen
+`contact_message` och mejlar det (bara på Pi:n, där `MAIL_*` och `CONTACT_*` finns i `.env`). Fältet `website` är en
+honeypot: människor ser det inte, botar fyller i det och får ett vanligt "tack" utan att något sparas. Samma IP får skicka
+3 meddelanden i timmen, sedan svarar backend 429.
+
+**Nya givna filer (skrivna i förväg, ska inte ändras av modellen):**
+
+- Backend (Claude): `POST /api/contact` med validering, honeypot, rate limit, valfri Turnstile, lagring (`V8__create_contact_message.sql`)
+  och mejl via SMTP, plus tester. Inkorgens endpoints byggs av backend-loopen, T38–T41 i `PLAN.md`.
+- Frontend: `src/api/contact.ts` (`sendContact`, `ContactApiError`, `CONTACT_LIMITS`), `ContactInput`, `ContactField` och
+  `ContactMessageItem` i `src/api/types.ts`, `listContactMessages`, `setContactMessageRead` och `deleteContactMessage` i
+  `src/api/admin.ts`, sektionen "Fas 6" i `src/index.css` och "Kontaktinkorgen" i `src/components/admin/admin.css`.
+
+---
+
+## Fas 6 · Förberedelser (du, ingen modell)
+
+Kör allt i en vanlig PowerShell, inte i aider. Ett kommando i taget.
+
+**1. Branchen.** Filerna ligger ocommittade på `main`. Flytta dem till en egen branch:
+
+```
+cd C:\dev\kson-portfolio-api
+git switch -c feature/kontaktformular
+git status
+```
+
+Ignorera `M` på filer du inte har rört (CRLF-brus, t.ex. `frontend/index.html`). Nytt ska vara Java-filerna under
+`contact`, `mail` och `turnstile`, `V8__create_contact_message.sql`, `pom.xml`, `application.yaml`, `deploy/`,
+`frontend/src/api/contact.ts` och planerna.
+
+**2. Två commits.**
+
+```
+git add pom.xml src deploy PLAN.md
+git commit -m "Backend: kontaktformular med validering, honeypot, rate limit, lagring och mejl"
+git add frontend/src/api frontend/src/index.css frontend/src/components/admin/admin.css frontend/docs/PLAN-frontend.md
+git commit -m "Frontend fas 6: givna filer (sendContact, typer, admin-API, CSS) och plan F35-F40"
+git status
+```
+
+**3. Bygg backenden.** Docker Desktop ska vara igång.
+
+```
+.\mvnw.cmd -B verify
+```
+
+Sist ska det stå `BUILD SUCCESS`. Annars: kopiera från första `[ERROR]` och nedåt och klistra in till Claude.
+Koden är skriven utan att ha kunnat byggas (ingen Java 25 hos Claude), så räkna med en rättningsrunda.
+Gå inte vidare förrän bygget är grönt.
+
+**4. Backend-loopen (T38–T41).** Kör den när bygget är grönt. Den vägrar köra på `main`, men den här branchen går bra.
+
+```
+powershell -ExecutionPolicy Bypass -File .\run-loop.ps1
+```
+
+Vänta tills loopen är klar med T41 innan du börjar på F35. Kör aldrig aider i repot samtidigt som loopen:
+loopen städar arbetsytan och underkänner ändringar i filer utanför sin task.
+
+**5. Starta om API:t i IntelliJ.** Flyway kör V8 själv. Prova formuläret utan frontend:
+
+```
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/contact -ContentType 'application/json' -Body '{"name":"Test","email":"test@example.com","subject":"Hej","message":"Provar formuläret"}'
+```
+
+Inget svar betyder 204, alltså rätt. I IntelliJ-loggen står `Mail is not configured, contact message 1 is only stored`.
+Kör kommandot fyra gånger till: den fjärde ger `(429) Too Many Requests`. Starta om API:t för att nollställa.
+När T41 är klar visar `curl.exe -s http://localhost:8080/api/admin/contact-messages` meddelandena.
+
+**6.** `npm run dev` behöver inte startas om.
+
+---
+
+## F35 · Valideringen av formuläret
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/components/home/contactForm.ts
+/read-only frontend/src/api/contact.ts frontend/src/api/types.ts
+```
+
+**Prompt:**
+
+````
+{
+There is no Markup block in this task. Write the code yourself from this contract.
+
+Create frontend/src/components/home/contactForm.ts (no JSX, no React) with two named exports:
+
+1) export const EMPTY_CONTACT: ContactInput, with every field as the empty string ''.
+
+2) export function validateContact(input: ContactInput): Partial<Record<ContactField, string>>
+- Returns an object with one Swedish error text per invalid field, and no key for a valid field. An empty object means valid.
+- Trim each value before checking it. Use CONTACT_LIMITS from '../../api/contact' for the max lengths.
+- name: empty gives 'Fyll i ditt namn.', too long gives `Max ${CONTACT_LIMITS.name} tecken.`
+- email: empty gives 'Fyll i din e-postadress.', too long gives `Max ${CONTACT_LIMITS.email} tecken.`,
+  not matching the pattern below gives 'Det ser inte ut som en e-postadress.'
+- subject: empty gives 'Fyll i ett ämne.', too long gives `Max ${CONTACT_LIMITS.subject} tecken.`
+- message: empty gives 'Skriv ett meddelande.', too long gives `Max ${CONTACT_LIMITS.message} tecken.`
+- company is optional: only too long gives `Max ${CONTACT_LIMITS.company} tecken.`
+- website (the honeypot) is never validated.
+- The email pattern must be exactly this one, because the backend uses the same rule:
+  /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]{2,}$/
+
+Imports: import { CONTACT_LIMITS } from '../../api/contact' and import type { ContactField, ContactInput } from '../../api/types'.
+}
+````
+
+**Klart när:** bygget är grönt. Syns i F36.
+**Efter:** kontrollera att regexen står exakt som ovan, med `[\]` och `\\` kvar. Modellerna brukar tappa bakåtsnedstreck.
+**Commit:** `Frontend: validering av kontaktformuläret`
+
+---
+
+## F36 · Formulärkomponenten
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/components/home/ContactForm.tsx
+/read-only frontend/src/components/home/contactForm.ts frontend/src/api/contact.ts frontend/src/api/types.ts frontend/src/index.css
+```
+
+**Prompt:**
+
+````
+{
+There is no Markup block in this task. Write the code yourself from this contract. Use only the cf-* classes from the
+"Fas 6" section of frontend/src/index.css, plus px-btn and primary which already exist.
+
+Create frontend/src/components/home/ContactForm.tsx, default export ContactForm,
+props interface ContactFormProps { directEmail: string }.
+
+Goal: a contact form with validation while typing, a sending state and a thank-you state.
+
+State:
+- the values (start with EMPTY_CONTACT from './contactForm')
+- which fields the visitor has left at least once (touched), and whether a submit has been tried
+- status: 'idle' | 'sending' | 'sent', and an error text string or null for the whole form
+
+Validation: errors = validateContact(values) from './contactForm', computed on every render.
+Show a field's error only when that field is touched or a submit has been tried.
+
+Structure, top to bottom, inside <form className="cf" noValidate onSubmit={...}>:
+- <div className="cf-row"> with two fields: Namn (name, autoComplete="name") and E-post (email, type="email", autoComplete="email")
+- <div className="cf-row"> with two fields: Ämne (subject) and Företag (company, autoComplete="organization", optional)
+- one field Meddelande (message) as a <textarea rows={6}>
+- the honeypot, see below
+- <div className="cf-actions"> with the submit button and the direct mail link
+- the form error, if any: <p className="cf-status is-error" role="alert">{error}</p>
+
+Each field is <div className="cf-field"> containing:
+- <label className="cf-label" htmlFor={id}> with the label text. For Företag, add <span className="cf-optional">valfritt</span> inside the label.
+  For Meddelande, add <span className={...}> with class "cf-count", plus " is-over" when too long, showing `${values.message.length} / 5000` (use CONTACT_LIMITS.message).
+- the input or textarea with className="cf-input", id, name, value, onChange, onBlur (marks touched), maxLength = the limit from CONTACT_LIMITS plus 50,
+  aria-invalid={shown error ? true : undefined} and aria-describedby pointing to the error's id when an error is shown
+- the error, when shown: <span className="cf-error" id={...}>{text}</span>
+Use ids starting with "cf-", for example "cf-name" and "cf-name-error".
+
+Honeypot: <div className="cf-hp" aria-hidden="true"> with <label htmlFor="cf-website">Webbplats</label> and
+<input id="cf-website" name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={...} />.
+
+Submit button: <button type="submit" className="px-btn primary" disabled={status === 'sending'}>, text 'Skickar...' while sending, otherwise 'Skicka meddelande'.
+Direct link: <a className="cf-direct" href={`mailto:${directEmail}`} onClick={() => trackClick('contact:email')}>eller mejla direkt</a>,
+with import { trackClick } from '../../api/stats'.
+
+Submit: preventDefault, mark the submit as tried, stop if errors has any key. Otherwise set status 'sending', clear the error,
+await sendContact(values) from '../../api/contact'. On success set status 'sent'. On failure set status back to 'idle' and set the error
+to err.message when err is a ContactApiError, otherwise 'Kunde inte skicka just nu. Försök igen senare, eller mejla direkt.'
+
+When status is 'sent', render this instead of the form:
+<div className="cf-thanks" role="status"> with <h4>Tack!</h4>, <p>Meddelandet är skickat. Jag svarar så snart jag kan, oftast samma dag.</p>
+and <button type="button" className="px-btn"> 'Skriv ett till' that resets values, touched, the tried flag, the error and status.
+
+Imports: React's useState, import type { ContactField, ContactInput } from '../../api/types'. Keep the file under about 170 lines.
+}
+````
+
+**Klart när:** bygget är grönt. Syns i F37.
+**Commit:** `Frontend: kontaktformuläret`
+
+---
+
+## F37 · Formuläret i kontaktkortet
+
+**Modell:** `/model ollama_chat/gemma4:12b`
+
+```
+/add frontend/src/components/home/ContactCard.tsx
+/read-only frontend/src/components/home/ContactForm.tsx
+```
+
+**Prompt:**
+
+````
+{
+There is no Markup block in this task.
+
+Edit frontend/src/components/home/ContactCard.tsx:
+- Import ContactForm from './ContactForm'
+- Render <ContactForm directEmail={EMAIL} /> directly after the closing </dl> of className="contact-facts", before <div className="contact-actions">
+- Remove the <a className="px-btn primary" ...>Skicka mejl</a> link from contact-actions. The form has its own direct mail link now.
+- Keep the CV, "Kopiera e-post", LinkedIn and GitHub buttons exactly as they are.
+Keep everything else.
+}
+````
+
+**Klart när:** på http://localhost:5173 har kontaktkortet ett formulär under faktarutan. Klicka "Skicka meddelande" med tomma
+fält: fyra röda fel (namn, e-post, ämne, meddelande), inget skickas. Skriv `anna@` i e-post och klicka utanför: "Det ser inte ut
+som en e-postadress." Fyll i allt och skicka: knappen visar "Skickar..." och sedan "Tack!". "Skriv ett till" ger ett tomt formulär.
+Den fjärde gången inom en timme kommer det röda felet om att försöka igen om 60 min. Räknaren under Meddelande blir röd över 5000.
+"eller mejla direkt" öppnar mejlprogrammet. På mobilbredd ligger fälten under varandra.
+**Commit:** `Frontend: formuläret i kontaktkortet`
+
+---
+
+## F38 · Inkorgen i admin
+
+Kräver att backend-loopen har klarat T41.
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/pages/AdminInboxPage.tsx
+/read-only frontend/src/pages/AdminStatsPage.tsx frontend/src/components/admin/AdminError.tsx frontend/src/components/admin/admin.css frontend/src/api/admin.ts frontend/src/api/types.ts
+```
+
+**Prompt:**
+
+````
+{
+There is no Markup block in this task. Write the code yourself from this contract. Use only the admin-* and inbox-* classes
+from frontend/src/components/admin/admin.css, plus eyebrow and muted. Follow AdminStatsPage for the page frame.
+
+Create frontend/src/pages/AdminInboxPage.tsx, default export AdminInboxPage.
+
+Goal: the admin can read contact messages, mark them read or unread, reply by mail and delete them.
+
+Data:
+- useQuery with queryKey ['contact-messages'], queryFn listContactMessages, retry: false, from '../api/admin'.
+- Two useMutation from @tanstack/react-query: one calling setContactMessageRead(id, read), one calling deleteContactMessage(id).
+  Both invalidate ['contact-messages'] with useQueryClient().invalidateQueries on success.
+- Delete asks first with window.confirm('Ta bort meddelandet från ' + name + '? Det går inte att ångra.').
+
+Page frame, like AdminStatsPage: <div className="container admin">, <AdminNav />, <div className="admin-head"> with
+<span className="eyebrow">Admin</span> and <h1>Inkorg</h1>, and next to it <p className="muted"> with `${unread} olästa av ${total}`.
+Errors: <AdminError error={error} what="hämta meddelandena" />, and for a failed mutation <AdminError error={...} what="spara ändringen" />.
+While loading: <p className="muted">Hämtar meddelanden...</p>. With no messages: <p className="muted">Inga meddelanden än.</p>
+
+Each message is an <li> in <ul className="inbox">, className "inbox-item" plus " is-unread" when read is false, containing:
+- <div className="inbox-head"> with <span className="inbox-subject">{subject}</span> and <time className="inbox-meta" dateTime={receivedAt}>
+  showing the time with new Date(receivedAt).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' })
+- <div className="inbox-meta"> with the name, then ' · ', then the email, and when company is not null ' · ' and the company
+- <p className="inbox-body">{message}</p>
+- <div className="inbox-actions"> with three controls, all with className="inbox-btn":
+  a link 'Svara' with href `mailto:${email}?subject=${encodeURIComponent('Re: ' + subject)}`,
+  a button 'Markera som läst' or 'Markera som oläst' (depending on read) that toggles read,
+  a button 'Ta bort' with className "inbox-btn danger".
+  Disable the two buttons while either mutation is pending.
+
+Imports: AdminNav from '../components/admin/AdminNav', AdminError from '../components/admin/AdminError',
+import type { ContactMessageItem } from '../api/types' if you need the type. No CSS import: AdminNav already imports admin.css.
+}
+````
+
+**Klart när:** bygget är grönt. Syns i F39.
+**Commit:** `Frontend: inkorgen i admin`
+
+---
+
+## F39 · Inkorgen i menyn och routern
+
+**Modell:** `/model ollama_chat/qwen3-coder:30b`
+
+```
+/add frontend/src/App.tsx frontend/src/components/admin/AdminNav.tsx
+/read-only frontend/src/pages/AdminInboxPage.tsx frontend/src/api/admin.ts
+```
+
+**Prompt:**
+
+````
+{
+There is no Markup block in this task.
+
+1) Edit frontend/src/App.tsx:
+- Load AdminInboxPage lazily from './pages/AdminInboxPage', exactly like AdminStatsPage is loaded.
+- Add a route for "/admin/inbox", directly after the "/admin/stats" route, wrapped in <Suspense fallback={adminFallback}> like the others.
+
+2) Edit frontend/src/components/admin/AdminNav.tsx:
+- Add a third <NavLink to="/admin/inbox"> after "Projekt", with the text 'Inkorg'.
+- Use useQuery with queryKey ['contact-messages'], queryFn listContactMessages from '../../api/admin', retry: false, staleTime: 60_000.
+- Count the messages where read is false. When the count is above 0, add <span className="inbox-badge">{count}</span> inside the Inkorg link, after the text.
+Keep everything else.
+}
+````
+
+**Klart när:** på http://localhost:5173/admin finns fliken "Inkorg" med en grön siffra för antalet olästa. Inkorgen visar
+meddelandena från F37, nyast först, olästa med grön kant till vänster. "Markera som läst" tar bort kanten och sänker siffran
+i fliken, "Markera som oläst" ger tillbaka den. "Svara" öppnar mejlprogrammet med "Re: <ämne>". "Ta bort" frågar först och tar
+sedan bort meddelandet. Stäng av API:t och ladda om: ett rött fel, ingen krasch.
+**Commit:** `Frontend: inkorgen i menyn`
+
+---
+
+## F40 · Granskning av fas 6 (Claude)
+
+Pusha branchen och be Claude granska:
+
+```
+git push -u origin feature/kontaktformular
+```
+
+Claude kollar formuläret på mobilbredd, tangentbord och skärmläsare (labels, aria-invalid, felen), honeypoten, 429-läget,
+inkorgen utan inloggning och med API:t nere, och att backend-loopens kod följer kontraktet. Sedan PR och merge.
+Före deployen: lägg in `MAIL_*` och `CONTACT_*` i `~/kson-portfolio-api/deploy/.env` på Pi:n, och hämta den nya
+`docker-compose.yml` (den skickar variablerna till api-tjänsten). Efter deployen: skicka ett test från kson.nu och kolla
+att mejlet kommer fram och att Svara går till avsändaren.

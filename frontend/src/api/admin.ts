@@ -1,5 +1,5 @@
 import { ApiError } from './client'
-import type { CvStatus, Project, ProjectInput, RepoSuggestion } from './types'
+import type { ContactMessageItem, CvStatus, Project, ProjectInput, RepoSuggestion } from './types'
 
 /** Fel från backend som ProblemDetail. field pekar ut formulärfältet när backend vet vilket det är. */
 export class AdminApiError extends ApiError {
@@ -96,3 +96,16 @@ export function toInput(project: Project): ProjectInput {
     imageUrl: project.imageUrl,
   }
 }
+
+// Given fil (fas 6): kontaktinkorgen. Ändra inte i tasks.
+const contactPath = (id: number) => `/api/admin/contact-messages/${id}`
+
+/** Alla meddelanden, nyast först. */
+export const listContactMessages = () => adminRequest<ContactMessageItem[]>('/api/admin/contact-messages')
+
+/** Markerar som läst (true) eller oläst (false). 404 om meddelandet inte finns. */
+export const setContactMessageRead = (id: number, read: boolean) =>
+  adminRequest<void>(`${contactPath(id)}/read`, json('PUT', { read }))
+
+/** Tar bort meddelandet för gott. 404 om det inte finns. */
+export const deleteContactMessage = (id: number) => adminRequest<void>(contactPath(id), { method: 'DELETE' })

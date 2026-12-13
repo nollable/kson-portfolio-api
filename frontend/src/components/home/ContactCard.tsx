@@ -5,6 +5,7 @@ import armsBlink from '../../assets/me-arms-blink.png'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import { CV_URL, useCvAvailable } from '../../hooks/useCv'
+import ContactDialog from './ContactDialog'
 
 const EMAIL = 'Andreas.Karlsson.89@hotmail.com'
 
@@ -31,6 +32,7 @@ export default function ContactCard() {
   const [line, setLine] = useState(0)
   const [count, setCount] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [formOpen, setFormOpen] = useState(false)
   const cv = useCvAvailable()
 
   // Blinka med slumpat intervall, som en riktig människa.
@@ -132,9 +134,16 @@ export default function ContactCard() {
       </dl>
 
       <div className="contact-actions">
-        <a className="px-btn primary" href={`mailto:${EMAIL}`} onClick={() => trackClick('contact:email')}>
-          Skicka mejl
-        </a>
+        <button
+          type="button"
+          className="px-btn primary"
+          onClick={() => {
+            trackClick('contact:form')
+            setFormOpen(true)
+          }}
+        >
+          Skicka meddelande
+        </button>
         {cv && (
           <a className="px-btn" href={CV_URL} target="_blank" rel="noreferrer" onClick={() => trackClick('contact:cv')}>
             Ladda ner CV
@@ -154,6 +163,7 @@ export default function ContactCard() {
           GitHub
         </a>
       </div>
+      <ContactDialog open={formOpen} onClose={() => setFormOpen(false)} directEmail={EMAIL} />
     </div>
   )
 }
