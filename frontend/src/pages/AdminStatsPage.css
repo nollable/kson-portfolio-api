@@ -88,32 +88,72 @@
 .admin-card h3 {
   font-size: 0.85rem;
 }
+.st-kpi-groups {
+  display: grid;
+  gap: 20px;
+}
+.st-kpi-group-head {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
 .st-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
+}
+.st-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st-kpi-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 0;
 }
 .st-kpi .admin-total {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  line-height: 1.1;
 }
 .st-kpi-sub {
   font-family: var(--font-body);
   font-size: 0.85rem;
   color: var(--muted);
 }
+.st-kpi-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
 .st-delta {
-  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--muted);
 }
 .st-trend {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
 }
 .st-trend.up {
   color: var(--accent);
+  background: var(--accent-bg);
 }
 .st-trend.down {
   color: var(--warn);
@@ -402,6 +442,8 @@
   font-weight: 600;
   color: var(--text-2);
   margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 0.75rem;
@@ -409,6 +451,9 @@
 .st-group-head span {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .st-detail {
   font-size: 0.8rem;
@@ -575,6 +620,9 @@
   .st-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  .st-kpi-hint {
+    display: none;
   }
   .st-kpi .admin-total {
     flex-wrap: wrap;

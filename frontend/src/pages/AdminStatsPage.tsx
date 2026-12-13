@@ -1,8 +1,20 @@
-import { type CSSProperties, useEffect, useMemo, useState } from 'react'
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { listAdminProjects, sendWeeklyReport } from '../api/admin'
 import { getAdminStats, getRecentVisits } from '../api/stats'
-import type { AdminStats, RecentVisit, StatsCount, StatsDay, StatsHour } from '../api/types'
+import type {
+  AdminStats,
+  RecentVisit,
+  StatsCount,
+  StatsDay,
+  StatsHour,
+} from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import TrackedLinks from '../components/admin/TrackedLinks'
@@ -65,15 +77,22 @@ export default function AdminStatsPage() {
     retry: false,
     refetchInterval: 60_000,
   })
-  const projects = useQuery({ queryKey: ['admin-projects'], queryFn: listAdminProjects, retry: false })
+  const projects = useQuery({
+    queryKey: ['admin-projects'],
+    queryFn: listAdminProjects,
+    retry: false,
+  })
 
   const titleOf = useMemo<TitleOf>(() => {
-    const titles = new Map((projects.data ?? []).map((p) => [p.slug, p.title]))
-    return (slug) => titles.get(slug) ?? slug
+    const titles = new Map((projects.data ?? []).map(p => [p.slug, p.title]))
+    return slug => titles.get(slug) ?? slug
   }, [projects.data])
 
   const data = stats.data
-  const previousClicks = canCompare && double.data && data ? subtract(double.data.clicks, data.clicks) : null
+  const previousClicks =
+    canCompare && double.data && data
+      ? subtract(double.data.clicks, data.clicks)
+      : null
 
   return (
     <div className="container admin">
@@ -84,16 +103,25 @@ export default function AdminStatsPage() {
           <h1>Statistik</h1>
         </div>
         <div className="admin-range" role="group" aria-label="Period">
-          {RANGES.map((r) => (
-            <button key={r} type="button" aria-pressed={days === r} onClick={() => setDays(r)}>
+          {RANGES.map(r => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={days === r}
+              onClick={() => setDays(r)}
+            >
               {r} dagar
             </button>
           ))}
         </div>
       </div>
 
-      {stats.error && <AdminError error={stats.error} what="hämta statistiken" />}
-      {stats.isPending && !stats.error && <p className="muted">Hämtar statistik...</p>}
+      {stats.error && (
+        <AdminError error={stats.error} what="hämta statistiken" />
+      )}
+      {stats.isPending && !stats.error && (
+        <p className="muted">Hämtar statistik...</p>
+      )}
 
       {data && (
         <>
@@ -109,12 +137,28 @@ export default function AdminStatsPage() {
           <TrackedLinks titleOf={titleOf} now={now} />
 
           <div className="st-feed-grid">
-            <RecentFeed visits={recent.data} error={recent.error} titleOf={titleOf} now={now} />
+            <RecentFeed
+              visits={recent.data}
+              error={recent.error}
+              titleOf={titleOf}
+              now={now}
+            />
             <div className="st-side">
-              <ScrollDepth sections={data.details.sections} pages={data.details.pages} />
-              <CountCard title="Sidvisningar" counts={data.details.pages} label={(l) => pageName(l, titleOf)}
-                empty="Inga sidvisningar än." />
-              <Places countries={data.details.countries} cities={data.details.cities} referrers={data.referrers} />
+              <ScrollDepth
+                sections={data.details.sections}
+                pages={data.details.pages}
+              />
+              <CountCard
+                title="Sidvisningar"
+                counts={data.details.pages}
+                label={l => pageName(l, titleOf)}
+                empty="Inga sidvisningar än."
+              />
+              <Places
+                countries={data.details.countries}
+                cities={data.details.cities}
+                referrers={data.referrers}
+              />
             </div>
           </div>
 
@@ -122,7 +166,11 @@ export default function AdminStatsPage() {
 
           <div className="st-two">
             <Clicks clicks={data.clicks} titleOf={titleOf} />
-            <Tech os={data.os} browsers={data.browsers} devices={data.devices} />
+            <Tech
+              os={data.os}
+              browsers={data.browsers}
+              devices={data.devices}
+            />
           </div>
         </>
       )}
@@ -142,13 +190,24 @@ function useNow(intervalMs: number): number {
 
 /** Klick per knapp i a minus b. Används för att få fram förra perioden ur dubbla perioden. */
 function subtract(a: StatsCount[], b: StatsCount[]): StatsCount[] {
-  const minus = new Map(b.map((c) => [c.label, c.count]))
-  return a.map((c) => ({ label: c.label, count: Math.max(0, c.count - (minus.get(c.label) ?? 0)) }))
+  const minus = new Map(b.map(c => [c.label, c.count]))
+  return a.map(c => ({
+    label: c.label,
+    count: Math.max(0, c.count - (minus.get(c.label) ?? 0)),
+  }))
 }
 
 // ---------- Nyckeltal ----------
 
-function Kpis({ data, days, previousClicks }: { data: AdminStats; days: number; previousClicks: StatsCount[] | null }) {
+function Kpis({
+  data,
+  days,
+  previousClicks,
+}: {
+  data: AdminStats
+  days: number
+  previousClicks: StatsCount[] | null
+}) {
   const { current, previous } = data.details
   const rate = ratio(current.clickers, current.visits)
   const prevRate = ratio(previous.clickers, previous.visits)
@@ -162,41 +221,113 @@ function Kpis({ data, days, previousClicks }: { data: AdminStats; days: number; 
   const yesterday = data.days.at(-2)
   const best = data.details.bestDay
 
+  const period = `senaste ${days} dagarna`
+  const noCompare = previousClicks ? vs : 'ingen jämförelse för 90 dagar'
+
   return (
-    <div className="st-kpis">
-      <Kpi title="Totalt sedan start" value={total === undefined ? '–' : total.toLocaleString('sv-SE')}
-        delta={{ text: `+${current.visits}`, trend: current.visits > 0 ? 'up' : 'flat' }}
-        vs={`senaste ${days} dagarna`} />
-      <Kpi title="Idag" value={String(today?.visits ?? 0)}
-        sub={best ? `rekord ${best.visits}` : undefined}
-        delta={{ text: `igår ${yesterday?.visits ?? 0}`, trend: 'none' }}
-        vs={best ? `rekordet ${shortDay(best.day)}` : ''} />
-      <Kpi title="Besökare" value={String(current.visits)} delta={relativeDelta(current.visits, previous.visits)}
-        vs={vs} />
-      <Kpi title="Klickade på något" value={percent(rate)} sub={`${current.clickers} av ${current.visits}`}
-        delta={pointDelta(rate, prevRate)} vs={vs} />
-      <Kpi title="Meddelanden" value={String(current.messages)}
-        delta={relativeDelta(current.messages, previous.messages)} vs={vs} />
-      <Kpi title="Kontaktklick" value={String(contact)}
-        delta={relativeDelta(contact, previousClicks ? contactClicks(previousClicks) : null)}
-        vs={previousClicks ? vs : 'ingen jämförelse för 90 dagar'} />
-      <Kpi title="CV-nedladdningar" value={String(cv)}
-        delta={relativeDelta(cv, previousClicks ? cvDownloads(previousClicks) : null)}
-        vs={previousClicks ? vs : 'ingen jämförelse för 90 dagar'} />
+    <div className="st-kpi-groups">
+      <KpiGroup title="Besök">
+        <Kpi
+          title="Totalt sedan start"
+          value={total === undefined ? '–' : total.toLocaleString('sv-SE')}
+          hint="Alla besök sedan sidan gick live."
+          delta={{
+            text: `+${current.visits}`,
+            trend: current.visits > 0 ? 'up' : 'flat',
+          }}
+          vs={period}
+        />
+        <Kpi
+          title="Idag"
+          value={String(today?.visits ?? 0)}
+          hint="Besök hittills i dag, räknat från midnatt."
+          delta={{ text: `igår ${yesterday?.visits ?? 0}`, trend: 'none' }}
+          vs={best ? `rekord ${best.visits} (${shortDay(best.day)})` : ''}
+        />
+        <Kpi
+          title="Besökare"
+          value={String(current.visits)}
+          hint={`Unika besökare ${period}. Samma person räknas en gång per dag.`}
+          delta={relativeDelta(current.visits, previous.visits)}
+          vs={vs}
+        />
+        <Kpi
+          title="Klickade på något"
+          value={percent(rate)}
+          sub={`${current.clickers} av ${current.visits}`}
+          hint="Andel besökare som klickade på minst en sak, inte bara tittade."
+          delta={pointDelta(rate, prevRate)}
+          vs={vs}
+        />
+      </KpiGroup>
+      <KpiGroup title="Kontakt">
+        <Kpi
+          title="Meddelanden"
+          value={String(current.messages)}
+          hint="Skickade via kontaktformuläret."
+          delta={relativeDelta(current.messages, previous.messages)}
+          vs={vs}
+        />
+        <Kpi
+          title="Kontaktklick"
+          value={String(contact)}
+          hint="Klick på mejl, LinkedIn, GitHub och formuläret."
+          delta={relativeDelta(
+            contact,
+            previousClicks ? contactClicks(previousClicks) : null
+          )}
+          vs={noCompare}
+        />
+        <Kpi
+          title="CV-nedladdningar"
+          value={String(cv)}
+          hint="Gånger någon öppnat eller laddat ner CV:t."
+          delta={relativeDelta(
+            cv,
+            previousClicks ? cvDownloads(previousClicks) : null
+          )}
+          vs={noCompare}
+        />
+      </KpiGroup>
     </div>
   )
 }
 
-function Kpi({ title, value, sub, delta, vs }: { title: string; value: string; sub?: string; delta: Delta; vs: string }) {
+function KpiGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="admin-card st-kpi">
-      <h2>{title}</h2>
+    <section className="st-kpi-group">
+      <h2 className="st-kpi-group-head">{title}</h2>
+      <div className="st-kpis">{children}</div>
+    </section>
+  )
+}
+
+function Kpi({
+  title,
+  value,
+  sub,
+  hint,
+  delta,
+  vs,
+}: {
+  title: string
+  value: string
+  sub?: string
+  hint: string
+  delta: Delta
+  vs: string
+}) {
+  return (
+    <div className="admin-card st-kpi" title={hint}>
+      <h3 className="st-kpi-title">{title}</h3>
       <div className="admin-total">
         {value}
         {sub && <span className="st-kpi-sub">{sub}</span>}
       </div>
+      <p className="st-kpi-hint">{hint}</p>
       <div className="st-delta">
-        <span className={`st-trend ${delta.trend}`}>{delta.text}</span> {vs}
+        <span className={`st-trend ${delta.trend}`}>{delta.text}</span>
+        <span>{delta.note ?? vs}</span>
       </div>
     </div>
   )
@@ -210,7 +341,12 @@ function WeeklyReportButton() {
   const r = send.data
   return (
     <p className="st-report">
-      <button type="button" className="inbox-btn" disabled={send.isPending} onClick={() => send.mutate()}>
+      <button
+        type="button"
+        className="inbox-btn"
+        disabled={send.isPending}
+        onClick={() => send.mutate()}
+      >
         {send.isPending ? 'Skickar...' : 'Mejla veckorapporten nu'}
       </button>
       <span className="muted">
@@ -230,18 +366,29 @@ function WeeklyReportButton() {
 
 function latest(visits: RecentVisit[]): RecentVisit | undefined {
   return visits.reduce<RecentVisit | undefined>(
-    (best, v) => (!best || Date.parse(v.lastSeen) > Date.parse(best.lastSeen) ? v : best), undefined)
+    (best, v) =>
+      !best || Date.parse(v.lastSeen) > Date.parse(best.lastSeen) ? v : best,
+    undefined
+  )
 }
 
-function LastVisit({ visits, now }: { visits: RecentVisit[] | undefined; now: number }) {
+function LastVisit({
+  visits,
+  now,
+}: {
+  visits: RecentVisit[] | undefined
+  now: number
+}) {
   if (!visits) return null
   const v = latest(visits)
   if (!v) return <p className="st-last muted">Inga besök än.</p>
   return (
     <p className="st-last">
       <span className="st-pulse" aria-hidden="true" />
-      Senaste besök: <strong title={clock(v.lastSeen)}>{relativeTime(v.lastSeen, now)}</strong>
-      <span className="st-dot">·</span>{placeOf(v)}
+      Senaste besök:{' '}
+      <strong title={clock(v.lastSeen)}>{relativeTime(v.lastSeen, now)}</strong>
+      <span className="st-dot">·</span>
+      {placeOf(v)}
       <span className="st-dot">·</span>via {sourceOf(v)}
     </p>
   )
@@ -250,7 +397,7 @@ function LastVisit({ visits, now }: { visits: RecentVisit[] | undefined; now: nu
 // ---------- Diagram ----------
 
 function VisitorChart({ days }: { days: StatsDay[] }) {
-  const max = Math.max(0, ...days.map((d) => d.visits))
+  const max = Math.max(0, ...days.map(d => d.visits))
   const ticks = yTicks(max)
   const top = ticks[ticks.length - 1]
   const pct = (n: number) => `${(n / top) * 100}%`
@@ -261,19 +408,32 @@ function VisitorChart({ days }: { days: StatsDay[] }) {
   return (
     <div className="st-chart">
       <div className="st-yaxis" aria-hidden="true">
-        {ticks.map((t) => (
-          <span key={t} style={{ bottom: pct(t) }}>{t}</span>
+        {ticks.map(t => (
+          <span key={t} style={{ bottom: pct(t) }}>
+            {t}
+          </span>
         ))}
       </div>
       <div className="st-plot">
-        {ticks.map((t) => (
-          <span key={t} className="st-grid" style={{ bottom: pct(t) }} aria-hidden="true" />
+        {ticks.map(t => (
+          <span
+            key={t}
+            className="st-grid"
+            style={{ bottom: pct(t) }}
+            aria-hidden="true"
+          />
         ))}
         <div className="st-bars">
           {days.map((d, i) => (
-            <div key={d.day} className="st-col" title={`${shortDay(d.day)}: ${d.visits} besökare`}>
+            <div
+              key={d.day}
+              className="st-col"
+              title={`${shortDay(d.day)}: ${d.visits} besökare`}
+            >
               <span className="st-bar" style={{ height: pct(d.visits) }} />
-              {labelled(i) && <span className="st-xlabel">{shortDay(d.day)}</span>}
+              {labelled(i) && (
+                <span className="st-xlabel">{shortDay(d.day)}</span>
+              )}
             </div>
           ))}
         </div>
@@ -284,7 +444,12 @@ function VisitorChart({ days }: { days: StatsDay[] }) {
 
 // ---------- Senaste besöken ----------
 
-function RecentFeed({ visits, error, titleOf, now }: {
+function RecentFeed({
+  visits,
+  error,
+  titleOf,
+  now,
+}: {
   visits: RecentVisit[] | undefined
   error: Error | null
   titleOf: TitleOf
@@ -298,27 +463,39 @@ function RecentFeed({ visits, error, titleOf, now }: {
       {visits && visits.length === 0 && <p className="muted">Inga besök än.</p>}
       {visits && visits.length > 0 && (
         <ol className="st-feed">
-          {visits.map((v) => (
-            <li key={`${v.firstSeen}|${v.lastSeen}|${v.city}|${v.os}|${v.browser}`} className="st-visit">
+          {visits.map(v => (
+            <li
+              key={`${v.firstSeen}|${v.lastSeen}|${v.city}|${v.os}|${v.browser}`}
+              className="st-visit"
+            >
               <div className="st-visit-head">
                 <strong>{placeOf(v)}</strong>
-                <span className="muted" title={clock(v.firstSeen)}>{relativeTime(v.firstSeen, now)}</span>
+                <span className="muted" title={clock(v.firstSeen)}>
+                  {relativeTime(v.firstSeen, now)}
+                </span>
               </div>
               <div className="st-visit-meta muted">
                 via {sourceOf(v)}
                 {(v.os || v.browser || v.device) && (
-                  <> · {[v.os, v.browser, v.device].filter(Boolean).join(' / ')}</>
+                  <>
+                    {' '}
+                    · {[v.os, v.browser, v.device].filter(Boolean).join(' / ')}
+                  </>
                 )}
               </div>
               {v.pages.length > 0 && (
                 <ul className="st-chips">
-                  {v.pages.map((p) => <li key={p}>{pageName(p, titleOf)}</li>)}
+                  {v.pages.map(p => (
+                    <li key={p}>{pageName(p, titleOf)}</li>
+                  ))}
                 </ul>
               )}
               <DepthMeter sections={v.sections} />
               {v.clicks.length > 0 && (
                 <ul className="st-chips clicks">
-                  {v.clicks.map((c) => <li key={c}>{clickName(c, titleOf)}</li>)}
+                  {v.clicks.map(c => (
+                    <li key={c}>{clickName(c, titleOf)}</li>
+                  ))}
                 </ul>
               )}
             </li>
@@ -332,11 +509,16 @@ function RecentFeed({ visits, error, titleOf, now }: {
 /** Fem segment, ett per del av startsidan, fyllda fram till den djupaste besökaren nådde. */
 function DepthMeter({ sections }: { sections: string[] }) {
   const depth = scrollDepth(sections)
-  const reached = depth === 0 ? 'scrollade inte' : `nådde ${sectionName(SECTION_ORDER[depth - 1])}`
+  const reached =
+    depth === 0
+      ? 'scrollade inte'
+      : `nådde ${sectionName(SECTION_ORDER[depth - 1])}`
   return (
     <div className="st-depth" title={reached}>
       <span className="st-depth-bar" aria-hidden="true">
-        {SECTION_ORDER.map((id, i) => <i key={id} className={i < depth ? 'on' : undefined} />)}
+        {SECTION_ORDER.map((id, i) => (
+          <i key={id} className={i < depth ? 'on' : undefined} />
+        ))}
       </span>
       <span className="muted">{reached}</span>
     </div>
@@ -346,9 +528,17 @@ function DepthMeter({ sections }: { sections: string[] }) {
 // ---------- Scroll, sidor, platser ----------
 
 /** Andel av startsidans besökare som scrollade fram till varje del. */
-function ScrollDepth({ sections, pages }: { sections: StatsCount[]; pages: StatsCount[] }) {
-  const home = pages.find((p) => p.label === 'page:home')?.count ?? 0
-  const byId = new Map(sections.map((s) => [s.label.replace(/^section:/, ''), s.count]))
+function ScrollDepth({
+  sections,
+  pages,
+}: {
+  sections: StatsCount[]
+  pages: StatsCount[]
+}) {
+  const home = pages.find(p => p.label === 'page:home')?.count ?? 0
+  const byId = new Map(
+    sections.map(s => [s.label.replace(/^section:/, ''), s.count])
+  )
   const base = Math.max(home, ...byId.values(), 0)
   return (
     <section className="admin-card">
@@ -357,13 +547,15 @@ function ScrollDepth({ sections, pages }: { sections: StatsCount[]; pages: Stats
         <p className="muted">Ingen data än.</p>
       ) : (
         <ul className="admin-list">
-          {SECTION_ORDER.map((id) => {
+          {SECTION_ORDER.map(id => {
             const n = byId.get(id) ?? 0
             return (
               <li key={id} className="admin-row">
                 <span className="label">{sectionName(id)}</span>
                 <span className="count">{percent(n / base)}</span>
-                <span className="admin-meter" aria-hidden="true"><span style={{ width: `${(n / base) * 100}%` }} /></span>
+                <span className="admin-meter" aria-hidden="true">
+                  <span style={{ width: `${(n / base) * 100}%` }} />
+                </span>
               </li>
             )
           })}
@@ -373,7 +565,13 @@ function ScrollDepth({ sections, pages }: { sections: StatsCount[]; pages: Stats
   )
 }
 
-function CountCard({ title, counts, label, empty, limit = 8 }: {
+function CountCard({
+  title,
+  counts,
+  label,
+  empty,
+  limit = 8,
+}: {
   title: string
   counts: StatsCount[]
   label: (l: string) => string
@@ -381,7 +579,7 @@ function CountCard({ title, counts, label, empty, limit = 8 }: {
   limit?: number
 }) {
   const shown = counts.slice(0, limit)
-  const max = Math.max(1, ...shown.map((c) => c.count))
+  const max = Math.max(1, ...shown.map(c => c.count))
   return (
     <section className="admin-card">
       <h2>{title}</h2>
@@ -389,11 +587,13 @@ function CountCard({ title, counts, label, empty, limit = 8 }: {
         <p className="muted">{empty}</p>
       ) : (
         <ul className="admin-list">
-          {shown.map((c) => (
+          {shown.map(c => (
             <li key={c.label} className="admin-row">
               <span className="label">{label(c.label)}</span>
               <span className="count">{c.count}</span>
-              <span className="admin-meter" aria-hidden="true"><span style={{ width: `${(c.count / max) * 100}%` }} /></span>
+              <span className="admin-meter" aria-hidden="true">
+                <span style={{ width: `${(c.count / max) * 100}%` }} />
+              </span>
             </li>
           ))}
         </ul>
@@ -402,7 +602,15 @@ function CountCard({ title, counts, label, empty, limit = 8 }: {
   )
 }
 
-function Places({ countries, cities, referrers }: { countries: StatsCount[]; cities: StatsCount[]; referrers: StatsCount[] }) {
+function Places({
+  countries,
+  cities,
+  referrers,
+}: {
+  countries: StatsCount[]
+  cities: StatsCount[]
+  referrers: StatsCount[]
+}) {
   const [tab, setTab] = useState<'city' | 'country' | 'source'>('city')
   const lists = {
     city: { counts: cities, label: cityLabel },
@@ -411,26 +619,46 @@ function Places({ countries, cities, referrers }: { countries: StatsCount[]; cit
   }
   const { counts, label } = lists[tab]
   const shown = counts.slice(0, 8)
-  const max = Math.max(1, ...shown.map((c) => c.count))
+  const max = Math.max(1, ...shown.map(c => c.count))
   return (
     <section className="admin-card">
       <div className="st-card-head">
         <h2>Varifrån</h2>
         <div className="st-tabs" role="group" aria-label="Visa">
-          <button type="button" aria-pressed={tab === 'city'} onClick={() => setTab('city')}>Stad</button>
-          <button type="button" aria-pressed={tab === 'country'} onClick={() => setTab('country')}>Land</button>
-          <button type="button" aria-pressed={tab === 'source'} onClick={() => setTab('source')}>Källa</button>
+          <button
+            type="button"
+            aria-pressed={tab === 'city'}
+            onClick={() => setTab('city')}
+          >
+            Stad
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === 'country'}
+            onClick={() => setTab('country')}
+          >
+            Land
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === 'source'}
+            onClick={() => setTab('source')}
+          >
+            Källa
+          </button>
         </div>
       </div>
       {shown.length === 0 ? (
         <p className="muted">Ingen data än.</p>
       ) : (
         <ul className="admin-list">
-          {shown.map((c) => (
+          {shown.map(c => (
             <li key={c.label} className="admin-row">
               <span className="label">{label(c.label)}</span>
               <span className="count">{c.count}</span>
-              <span className="admin-meter" aria-hidden="true"><span style={{ width: `${(c.count / max) * 100}%` }} /></span>
+              <span className="admin-meter" aria-hidden="true">
+                <span style={{ width: `${(c.count / max) * 100}%` }} />
+              </span>
             </li>
           ))}
         </ul>
@@ -445,17 +673,27 @@ const WEEKDAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön']
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 
 function Heatmap({ hours }: { hours: StatsHour[] }) {
-  const counts = new Map(hours.map((h) => [`${h.weekday}-${h.hour}`, h.count]))
-  const max = Math.max(1, ...hours.map((h) => h.count))
+  const counts = new Map(hours.map(h => [`${h.weekday}-${h.hour}`, h.count]))
+  const max = Math.max(1, ...hours.map(h => h.count))
   return (
     <section className="admin-card">
       <h2>När de besöker</h2>
       <div className="st-heat-wrap">
         <div className="st-heat">
           <span />
-          {HOURS.map((h) => <span key={h} className="st-heat-hour">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>)}
+          {HOURS.map(h => (
+            <span key={h} className="st-heat-hour">
+              {h % 3 === 0 ? String(h).padStart(2, '0') : ''}
+            </span>
+          ))}
           {WEEKDAYS.map((name, d) => (
-            <HeatRow key={name} name={name} weekday={d + 1} counts={counts} max={max} />
+            <HeatRow
+              key={name}
+              name={name}
+              weekday={d + 1}
+              counts={counts}
+              max={max}
+            />
           ))}
         </div>
       </div>
@@ -463,16 +701,30 @@ function Heatmap({ hours }: { hours: StatsHour[] }) {
   )
 }
 
-function HeatRow({ name, weekday, counts, max }: { name: string; weekday: number; counts: Map<string, number>; max: number }) {
+function HeatRow({
+  name,
+  weekday,
+  counts,
+  max,
+}: {
+  name: string
+  weekday: number
+  counts: Map<string, number>
+  max: number
+}) {
   return (
     <>
       <span className="st-heat-day">{name}</span>
-      {HOURS.map((h) => {
+      {HOURS.map(h => {
         const n = counts.get(`${weekday}-${h}`) ?? 0
         const strength = n === 0 ? 0 : 20 + Math.round((n / max) * 80)
         return (
-          <span key={h} className="st-heat-cell" style={{ '--heat': `${strength}%` } as CSSProperties}
-            title={`${name} ${String(h).padStart(2, '0')}–${String((h + 1) % 24).padStart(2, '0')}: ${n} besök`} />
+          <span
+            key={h}
+            className="st-heat-cell"
+            style={{ '--heat': `${strength}%` } as CSSProperties}
+            title={`${name} ${String(h).padStart(2, '0')}–${String((h + 1) % 24).padStart(2, '0')}: ${n} besök`}
+          />
         )
       })}
     </>
@@ -481,9 +733,15 @@ function HeatRow({ name, weekday, counts, max }: { name: string; weekday: number
 
 // ---------- Klick ----------
 
-function Clicks({ clicks, titleOf }: { clicks: StatsCount[]; titleOf: TitleOf }) {
+function Clicks({
+  clicks,
+  titleOf,
+}: {
+  clicks: StatsCount[]
+  titleOf: TitleOf
+}) {
   const groups = groupClicks(clicks, titleOf)
-  const max = Math.max(1, ...groups.flatMap((g) => g.items.map((i) => i.count)))
+  const max = Math.max(1, ...groups.flatMap(g => g.items.map(i => i.count)))
   return (
     <section className="admin-card">
       <h2>Klick</h2>
@@ -491,17 +749,25 @@ function Clicks({ clicks, titleOf }: { clicks: StatsCount[]; titleOf: TitleOf })
         <p className="muted">Inga klick än.</p>
       ) : (
         <div className="st-groups">
-          {groups.map((g) => (
+          {groups.map(g => (
             <div key={g.name}>
-              <h3 className="st-group-head">{g.name}<span>{g.total}</span></h3>
+              <h3 className="st-group-head">
+                {g.name}
+                <span>{g.total} klick totalt</span>
+              </h3>
               <ul className="admin-list">
-                {g.items.map((i) => (
+                {g.items.map(i => (
                   <li key={i.key} className="admin-row">
                     <span className="label">
-                      {i.label}{i.detail && <span className="muted st-detail"> {i.detail}</span>}
+                      {i.label}
+                      {i.detail && (
+                        <span className="muted st-detail"> {i.detail}</span>
+                      )}
                     </span>
                     <span className="count">{i.count}</span>
-                    <span className="admin-meter" aria-hidden="true"><span style={{ width: `${(i.count / max) * 100}%` }} /></span>
+                    <span className="admin-meter" aria-hidden="true">
+                      <span style={{ width: `${(i.count / max) * 100}%` }} />
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -515,7 +781,15 @@ function Clicks({ clicks, titleOf }: { clicks: StatsCount[]; titleOf: TitleOf })
 
 // ---------- OS, webbläsare, enhet ----------
 
-function Tech({ os, browsers, devices }: { os: StatsCount[]; browsers: StatsCount[]; devices: StatsCount[] }) {
+function Tech({
+  os,
+  browsers,
+  devices,
+}: {
+  os: StatsCount[]
+  browsers: StatsCount[]
+  devices: StatsCount[]
+}) {
   const columns = [
     { title: 'OS', rows: topShares(os, 4) },
     { title: 'Webbläsare', rows: topShares(browsers, 4) },
@@ -525,14 +799,14 @@ function Tech({ os, browsers, devices }: { os: StatsCount[]; browsers: StatsCoun
     <section className="admin-card">
       <h2>Teknik</h2>
       <div className="st-tech">
-        {columns.map((col) => (
+        {columns.map(col => (
           <div key={col.title}>
             <h3 className="st-group-head">{col.title}</h3>
             {col.rows.length === 0 ? (
               <p className="muted">–</p>
             ) : (
               <ul className="st-tech-list">
-                {col.rows.map((r) => (
+                {col.rows.map(r => (
                   <li key={r.label}>
                     <span className="label">{r.label}</span>
                     <span className="count">{percent(r.share)}</span>
