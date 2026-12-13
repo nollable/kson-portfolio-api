@@ -5,6 +5,7 @@ import armsBlink from '../../assets/me-arms-blink.png'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import { CV_URL, useCvAvailable } from '../../hooks/useCv'
+import ContactForm from './ContactForm'
 
 const EMAIL = 'Andreas.Karlsson.89@hotmail.com'
 
@@ -131,10 +132,9 @@ export default function ContactCard() {
         ))}
       </dl>
 
+      <ContactForm directEmail={EMAIL} />
+
       <div className="contact-actions">
-        <a className="px-btn primary" href={`mailto:${EMAIL}`} onClick={() => trackClick('contact:email')}>
-          Skicka mejl
-        </a>
         {cv && (
           <a className="px-btn" href={CV_URL} target="_blank" rel="noreferrer" onClick={() => trackClick('contact:cv')}>
             Ladda ner CV

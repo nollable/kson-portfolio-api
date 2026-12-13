@@ -1915,6 +1915,10 @@ på kson.nu/admin/projects, eftersom CV-volymen på Pi:n börjar tom.
 
 # Fas 6: kontaktformuläret och inkorgen (F35–F40)
 
+> **Klart:** F35–F39 skrevs till slut av Claude direkt (13 dec), inte av modellen. Valideringen ligger i
+> `contactValidation.ts` i stället för `contactForm.ts`, eftersom det namnet krockar med `ContactForm.tsx` på Windows.
+> Kvar är bara F40, granskningen.
+
 Mål: kontaktkortet får ett formulär i stället för mejllänken (med en liten "mejla direkt"-länk kvar), och adminsidan
 får en inkorg där meddelandena går att läsa, markera som lästa eller olästa och ta bort.
 Kör som i fas 5: `/drop`, `/clear`, `/model`, sedan `/add`- och `/read-only`-raderna en i taget, och sist prompten.
