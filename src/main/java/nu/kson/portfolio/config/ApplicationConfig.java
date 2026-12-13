@@ -1,5 +1,10 @@
 package nu.kson.portfolio.config;
 
+import nu.kson.portfolio.application.contact.ContactRateLimiter;
+import nu.kson.portfolio.application.contact.ContactService;
+import nu.kson.portfolio.application.contact.port.out.ContactMessageStore;
+import nu.kson.portfolio.application.contact.port.out.ContactNotifier;
+import nu.kson.portfolio.application.contact.port.out.HumanVerifier;
 import nu.kson.portfolio.application.deploy.DeployHistoryService;
 import nu.kson.portfolio.application.deploy.port.out.DeployReader;
 import nu.kson.portfolio.application.cv.CvService;
@@ -92,5 +97,13 @@ public class ApplicationConfig {
     @Bean
     public DeployHistoryService deployHistoryService(DeployReader reader, Clock clock, DeployProperties properties) {
         return new DeployHistoryService(reader, clock, properties.cacheTtl());
+    }
+
+    /** The rate limiter lives in memory, so there must be exactly one: it is created here, with the service. */
+    @Bean
+    public ContactService contactService(ContactMessageStore store, ContactNotifier notifier, HumanVerifier verifier,
+                                         Clock clock, ContactProperties properties) {
+        return new ContactService(store, notifier, verifier,
+                new ContactRateLimiter(properties.rateLimit(), properties.rateWindow(), clock), clock);
     }
 }

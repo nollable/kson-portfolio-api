@@ -9,6 +9,18 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  # Kontaktformulärets mejl (Resend på Pi:n). Utan MAIL_HOST/CONTACT_TO/CONTACT_FROM sparas meddelandena bara.
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.ssl.enable]": true
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
   mvc:
     problemdetails:
       enabled: true
@@ -25,6 +37,10 @@ springdoc:
     path: /swagger-ui.html
 
 management:
+  # Ingen SMTP-anslutning vid varje hälsokontroll: ett tillfälligt fel hos Resend ska inte göra API:t DOWN.
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -77,6 +93,19 @@ stats:
     - hero:github
     - header:terminal
     - project:*
+
+# Kontaktformuläret. Max rate-limit meddelanden per IP och rate-window (glidande fönster, bara i minnet).
+# Turnstile kontrolleras bara om TURNSTILE_SECRET är satt.
+contact:
+  rate-limit: 3
+  rate-window: 1h
+  mail:
+    to: ${CONTACT_TO:}
+    from: ${CONTACT_FROM:}
+    subject-prefix: "[kson.nu] "
+  turnstile:
+    secret: ${TURNSTILE_SECRET:}
+    timeout: 5s
 
 homelab:
   cache-ttl: 30s

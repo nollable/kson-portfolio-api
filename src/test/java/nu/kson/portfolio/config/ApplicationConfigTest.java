@@ -1,6 +1,7 @@
 package nu.kson.portfolio.config;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.application.contact.port.in.SendContactMessageUseCase;
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
 import nu.kson.portfolio.application.project.port.in.ProjectAdminUseCase;
 import nu.kson.portfolio.application.project.port.in.ProjectQueryUseCase;
@@ -45,6 +46,12 @@ class ApplicationConfigTest {
         assertThat(context.getBean(RecordClickUseCase.class)).isNotNull();
         assertThat(context.getBean(StatsQueryUseCase.class)).isNotNull();
         assertThat(context.getBean(StatsProperties.class).clickTargets()).contains("contact:github", "project:*");
+    }
+
+    @Test
+    void contactUseCaseBeanExists() {
+        assertThat(context.getBean(SendContactMessageUseCase.class)).isNotNull();
+        assertThat(context.getBean(ContactProperties.class).rateLimit()).isEqualTo(3);
     }
 
     @Test

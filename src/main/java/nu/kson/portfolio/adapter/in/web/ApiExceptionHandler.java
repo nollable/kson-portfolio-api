@@ -1,5 +1,7 @@
 package nu.kson.portfolio.adapter.in.web;
 
+import nu.kson.portfolio.application.contact.ContactRateLimitedException;
+import nu.kson.portfolio.application.contact.HumanVerificationFailedException;
 import nu.kson.portfolio.application.cv.CvNotFoundException;
 import nu.kson.portfolio.application.project.ProjectNotFoundException;
 import nu.kson.portfolio.application.project.ProjectVersionConflictException;
@@ -9,6 +11,7 @@ import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -78,6 +81,26 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "GitHub could not be reached. Try again in a while.");
         problem.setTitle("Bad gateway");
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(problem);
+    }
+
+    /** Retry-After in whole seconds, rounded up, so the client never retries a moment too early. */
+    @ExceptionHandler(ContactRateLimitedException.class)
+    public ResponseEntity<ProblemDetail> handleRateLimited(ContactRateLimitedException ex) {
+        long seconds = Math.max(1, (ex.getRetryAfter().toMillis() + 999) / 1000);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problem.setTitle("Too many requests");
+        problem.setProperty("retryAfterSeconds", seconds);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(problem);
+    }
+
+    @ExceptionHandler(HumanVerificationFailedException.class)
+    public ResponseEntity<ProblemDetail> handleHumanVerification(HumanVerificationFailedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Verification failed");
+        problem.setProperty("field", "turnstile");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
     }
 
     /** Anything else is a bug: log it with the stack trace, and never send its message to the client. */

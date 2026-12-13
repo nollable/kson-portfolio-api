@@ -936,3 +936,148 @@ SPEC: section 3.8
   ```
 - `HomelabController`: `@Tag` description becomes `Live status from Home Assistant, Prometheus and Glances, cached.` and the `@Operation` summary becomes `Homelab status, sensors, cluster and nodes. Always 200, OFFLINE when sources are down`.
 - `application.yaml`: add the `homelab.glances` block from SPEC section 3.8 at the end of the `homelab` block. Keep everything that is already there.
+
+---
+
+# Contact inbox (T38–T41)
+
+The contact form already exists (written by Claude): `POST /api/contact` validates in `domain/contact/ContactMessage`,
+stores rows in `contact_message` (Flyway V8) through `ContactMessageJdbcAdapter`, and mails them.
+These tasks add the admin inbox on top: list, read/unread and delete. No new migration: V8 already has `read_at`.
+There is no skeleton and no reference code. The contract in each task (names, signatures, URLs) is exact; the code is yours.
+Read the files under **Read:** first and write in the same style.
+
+---
+
+### [ ] T38: ReceivedContactMessage
+SPEC: none, the contract is below
+**Files:**
+- `src/main/java/nu/kson/portfolio/domain/contact/ReceivedContactMessage.java`
+- `src/test/java/nu/kson/portfolio/domain/contact/ReceivedContactMessageTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/domain/contact/ContactMessage.java`
+- `src/main/java/nu/kson/portfolio/domain/DomainValidationException.java`
+- `src/test/java/nu/kson/portfolio/domain/contact/ContactMessageTest.java`
+
+**Contract:** `public record ReceivedContactMessage(long id, ContactMessage message, Instant receivedAt, Instant readAt)`,
+validated in the compact constructor, plus `public boolean read()` that returns `readAt != null`. Plain Java only (domain rule).
+In the tests, build the ContactMessage with `new ContactMessage("Anna", "anna@example.com", "Hej", "Text", null)`
+and use `Instant.parse("2026-12-13T10:00:00Z")` as receivedAt.
+
+**Behaviours (one test each):**
+- a valid message with readAt null is created and `read()` is false
+- with readAt one minute after receivedAt, `read()` is true
+- id 0 throws DomainValidationException with `getField()` = `id`
+- a null message throws DomainValidationException with `getField()` = `message`
+- a null receivedAt throws DomainValidationException with `getField()` = `receivedAt`
+- readAt one second before receivedAt throws DomainValidationException with `getField()` = `readAt`
+
+---
+
+### [ ] T39: The inbox use case
+SPEC: none, the contract is below
+**Files:**
+- `src/main/java/nu/kson/portfolio/application/contact/port/in/ContactInboxUseCase.java`
+- `src/main/java/nu/kson/portfolio/application/contact/port/out/ContactInbox.java`
+- `src/main/java/nu/kson/portfolio/application/contact/ContactMessageNotFoundException.java`
+- `src/main/java/nu/kson/portfolio/application/contact/ContactInboxService.java`
+- `src/test/java/nu/kson/portfolio/application/contact/ContactInboxServiceTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/application/contact/ContactService.java`
+- `src/main/java/nu/kson/portfolio/application/project/ProjectNotFoundException.java`
+- `src/main/java/nu/kson/portfolio/domain/contact/ReceivedContactMessage.java`
+- `src/test/java/nu/kson/portfolio/application/contact/ContactServiceTest.java`
+
+**Contract:**
+- `ContactInboxUseCase` (interface): `List<ReceivedContactMessage> list()`, `void markRead(long id, boolean read)`, `void delete(long id)`.
+- `ContactInbox` (interface, outbound port): `List<ReceivedContactMessage> findAll()` (newest first),
+  `boolean setReadAt(long id, Instant readAt)` (null means unread; false when no row has that id),
+  `boolean delete(long id)` (false when no row has that id).
+- `ContactMessageNotFoundException extends RuntimeException`: constructor `(long id)`, message `"Contact message not found: " + id`.
+- `ContactInboxService implements ContactInboxUseCase`: constructor `(ContactInbox inbox, Clock clock)`, no Spring annotations.
+  `markRead(id, true)` stores `clock.instant()`, `markRead(id, false)` stores null. When the port returns false, throw ContactMessageNotFoundException.
+- In the test: a small fake ContactInbox as a private static class inside the test, and `Clock.fixed(Instant.parse("2026-12-13T12:00:00Z"), ZoneOffset.UTC)`.
+
+**Behaviours (one test each):**
+- list returns exactly what findAll returns, in the same order
+- markRead(7, true) calls setReadAt(7, 2026-12-13T12:00:00Z)
+- markRead(7, false) calls setReadAt(7, null)
+- markRead on an id the inbox does not have throws ContactMessageNotFoundException
+- delete(7) calls the port's delete(7)
+- delete on an id the inbox does not have throws ContactMessageNotFoundException
+
+---
+
+### [ ] T40: The inbox in Postgres
+SPEC: none, the contract is below
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/out/persistence/ContactInboxJdbcAdapter.java`
+- `src/main/java/nu/kson/portfolio/config/ApplicationConfig.java`
+- `src/test/java/nu/kson/portfolio/adapter/out/persistence/ContactInboxJdbcAdapterTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/out/persistence/ContactMessageJdbcAdapter.java`
+- `src/main/resources/db/migration/V8__create_contact_message.sql`
+- `src/main/java/nu/kson/portfolio/application/contact/port/out/ContactInbox.java`
+- `src/test/java/nu/kson/portfolio/adapter/out/persistence/ContactMessageJdbcAdapterTest.java`
+
+**Contract:**
+- `ContactInboxJdbcAdapter implements ContactInbox`, `@Component`, constructor `(DataSource dataSource)` with `JdbcClient.create(dataSource)`, like ContactMessageJdbcAdapter.
+- findAll: every row as a ReceivedContactMessage, `order by received_at desc, id desc`. `company` may be null, `read_at` may be null.
+  Convert timestamps with `Timestamp.from(...)` when writing and `rs.getTimestamp(...).toInstant()` when reading (check for null on read_at).
+- setReadAt and delete: one update/delete statement each, return `affected rows == 1`.
+- `ApplicationConfig`: add one `@Bean public ContactInboxService contactInboxService(ContactInbox inbox, Clock clock)`. Change nothing else in the file.
+- The test is `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, constructor injection of `ContactInboxJdbcAdapter` and
+  `ContactMessageJdbcAdapter`. Create rows with `ContactMessageJdbcAdapter.save(...)`. Other tests also write to the table,
+  so never assert the total count: find your own rows by the id that save returned.
+
+**Behaviours (one test each):**
+- findAll contains a saved message with all fields, receivedAt and `read()` false
+- a message received at 11:00 comes before one received at 10:00 the same day in findAll
+- setReadAt(id, an instant) returns true and findAll then shows that readAt
+- setReadAt(id, null) after it was read returns true and the message is unread again
+- setReadAt on id `Long.MAX_VALUE` returns false
+- delete(id) returns true and the message is gone from findAll
+- delete on id `Long.MAX_VALUE` returns false
+
+---
+
+### [ ] T41: Admin endpoints for the inbox
+SPEC: none, the contract is below
+**Files:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ContactMessageResponse.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ContactReadRequest.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/AdminContactController.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ApiExceptionHandler.java`
+- `src/test/java/nu/kson/portfolio/adapter/in/web/AdminContactControllerTest.java`
+
+**Read:**
+- `src/main/java/nu/kson/portfolio/adapter/in/web/AdminStatsController.java`
+- `src/main/java/nu/kson/portfolio/adapter/in/web/ContactController.java`
+- `src/main/java/nu/kson/portfolio/application/contact/port/in/ContactInboxUseCase.java`
+- `src/test/java/nu/kson/portfolio/adapter/in/web/ContactControllerTest.java`
+
+**Contract:**
+- Base path `/api/admin/contact-messages` (behind Cloudflare Access like all of /api/admin). Swagger tag `"Admin: Contact"`.
+- `GET` → 200, a JSON array of `ContactMessageResponse`, in the order the use case returns, header `Cache-Control: no-store`.
+- `ContactMessageResponse` is a record `(long id, String name, String email, String subject, String message, String company, Instant receivedAt, boolean read)`
+  with `static ContactMessageResponse from(ReceivedContactMessage m)`. The frontend type `ContactMessageItem` in `frontend/src/api/types.ts` has the same fields.
+- `PUT /{id}/read` with body `{"read": true}` or `{"read": false}` → 204. `ContactReadRequest` is a record `(Boolean read)`;
+  when read is null the controller throws `new DomainValidationException("read", "read is required")`.
+- `DELETE /{id}` → 204.
+- `ApiExceptionHandler`: one new handler for ContactMessageNotFoundException → 404 ProblemDetail with title `"Not found"`,
+  written exactly like the existing handleCvNotFound. Change nothing else in the file.
+- The test uses `MockMvcBuilders.standaloneSetup(new AdminContactController(fake)).setControllerAdvice(new ApiExceptionHandler())`,
+  with a fake ContactInboxUseCase inside the test that throws ContactMessageNotFoundException for id 404.
+
+**Behaviours (one test each):**
+- GET returns 200 with `$[0].id`, `$[0].subject`, `$[0].read` = false and `$[0].receivedAt` = `2026-12-13T10:00:00Z`
+- GET has `Cache-Control` containing `no-store`
+- PUT /7/read with `{"read":true}` returns 204 and calls markRead(7, true)
+- PUT /7/read with `{"read":false}` returns 204 and calls markRead(7, false)
+- PUT /7/read with `{}` returns 400 with `$.field` = `read`
+- PUT /404/read returns 404 with `$.title` = `Not found`
+- DELETE /7 returns 204 and calls delete(7)
+- DELETE /404 returns 404
