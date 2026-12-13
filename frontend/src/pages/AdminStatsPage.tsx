@@ -1,11 +1,12 @@
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { listAdminProjects } from '../api/admin'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { listAdminProjects, sendWeeklyReport } from '../api/admin'
 import { getAdminStats, getRecentVisits } from '../api/stats'
 import type { AdminStats, RecentVisit, StatsCount, StatsDay, StatsHour } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import TrackedLinks from '../components/admin/TrackedLinks'
+import { useVisitors } from '../hooks/useVisitors'
 import {
   SECTION_ORDER,
   type Delta,
@@ -96,6 +97,7 @@ export default function AdminStatsPage() {
 
       {data && (
         <>
+          <WeeklyReportButton />
           <Kpis data={data} days={days} previousClicks={previousClicks} />
           <LastVisit visits={recent.data} now={now} />
 
@@ -153,13 +155,28 @@ function Kpis({ data, days, previousClicks }: { data: AdminStats; days: number; 
   const contact = contactClicks(data.clicks)
   const cv = cvDownloads(data.clicks)
   const vs = `mot förra ${days} dagarna`
+  // Samma siffra som i footern. Delar cache med den (queryKey ['visitors']), så inget extra anrop.
+  const total = useVisitors().data?.count
+  // Dagarna kommer utan luckor och slutar idag.
+  const today = data.days.at(-1)
+  const yesterday = data.days.at(-2)
+  const best = data.details.bestDay
 
   return (
     <div className="st-kpis">
+      <Kpi title="Totalt sedan start" value={total === undefined ? '–' : total.toLocaleString('sv-SE')}
+        delta={{ text: `+${current.visits}`, trend: current.visits > 0 ? 'up' : 'flat' }}
+        vs={`senaste ${days} dagarna`} />
+      <Kpi title="Idag" value={String(today?.visits ?? 0)}
+        sub={best ? `rekord ${best.visits}` : undefined}
+        delta={{ text: `igår ${yesterday?.visits ?? 0}`, trend: 'none' }}
+        vs={best ? `rekordet ${shortDay(best.day)}` : ''} />
       <Kpi title="Besökare" value={String(current.visits)} delta={relativeDelta(current.visits, previous.visits)}
         vs={vs} />
       <Kpi title="Klickade på något" value={percent(rate)} sub={`${current.clickers} av ${current.visits}`}
         delta={pointDelta(rate, prevRate)} vs={vs} />
+      <Kpi title="Meddelanden" value={String(current.messages)}
+        delta={relativeDelta(current.messages, previous.messages)} vs={vs} />
       <Kpi title="Kontaktklick" value={String(contact)}
         delta={relativeDelta(contact, previousClicks ? contactClicks(previousClicks) : null)}
         vs={previousClicks ? vs : 'ingen jämförelse för 90 dagar'} />
@@ -182,6 +199,30 @@ function Kpi({ title, value, sub, delta, vs }: { title: string; value: string; s
         <span className={`st-trend ${delta.trend}`}>{delta.text}</span> {vs}
       </div>
     </div>
+  )
+}
+
+// ---------- Veckorapport ----------
+
+/** Skickar måndagsrapporten direkt, för att testa mejlet eller få veckan på en gång. */
+function WeeklyReportButton() {
+  const send = useMutation({ mutationFn: sendWeeklyReport })
+  const r = send.data
+  return (
+    <p className="st-report">
+      <button type="button" className="inbox-btn" disabled={send.isPending} onClick={() => send.mutate()}>
+        {send.isPending ? 'Skickar...' : 'Mejla veckorapporten nu'}
+      </button>
+      <span className="muted">
+        {send.error
+          ? `Kunde inte skicka: ${send.error.message}`
+          : r
+            ? r.sent
+              ? `Skickad: ${shortDay(r.from)} – ${shortDay(r.to)}.`
+              : 'Mejl är inte konfigurerat på servern (CONTACT_TO, CONTACT_FROM, MAIL_HOST).'
+            : 'Går ut automatiskt måndagar kl 08 med förra veckan.'}
+      </span>
+    </p>
   )
 }
 

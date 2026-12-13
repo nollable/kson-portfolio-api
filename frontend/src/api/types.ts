@@ -143,6 +143,14 @@ export interface StatsTotals {
   visits: number
   clicks: number
   clickers: number
+  /** Meddelanden via kontaktformuläret. */
+  messages: number
+}
+
+/** Besökare en dag, en gång per besökare. */
+export interface DayVisits {
+  day: string
+  visits: number
 }
 
 /** weekday 1 = måndag till 7 = söndag, hour 0-23 i statistikens tidszon. Timmar utan besök saknas. */
@@ -174,6 +182,8 @@ export interface StatsDetails {
   previous: StatsTotals
   /** Senaste händelsen av något slag, null innan den första. */
   lastSeen: string | null
+  /** Dagen med flest besökare någonsin, null innan första besöket. */
+  bestDay: DayVisits | null
 }
 
 // Speglar RecentVisitResponse.java. En besökares dag, nyast först. Allt utom tiderna och listorna kan vara null.
@@ -257,6 +267,8 @@ export interface TrackedLink {
   lastVisit: string | null
   places: string[]
   clicks: StatsCount[]
+  /** Besökare per dag via länken, äldst först. Dagar utan besök saknas. */
+  days: DayVisits[]
 }
 
 export interface TrackedLinkInput {

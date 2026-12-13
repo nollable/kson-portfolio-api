@@ -1,6 +1,7 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.application.stats.port.out.TrackedLinkStore;
+import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.TrackedLink;
 import nu.kson.portfolio.domain.stats.TrackedLinkStats;
@@ -47,6 +48,15 @@ public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
                         new LabelCount(rs.getString("label"), rs.getLong("total"))))
                 .list()
                 .forEach(e -> clicks.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        Map<String, List<DayVisits>> days = new HashMap<>();
+        jdbc.sql("""
+                        select campaign, day, count(*) as visits from stats_event
+                        where type = 'VISIT' and campaign is not null
+                        group by campaign, day order by campaign, day""")
+                .query((rs, n) -> Map.entry(rs.getString("campaign"),
+                        new DayVisits(rs.getObject("day", LocalDate.class), rs.getLong("visits"))))
+                .list()
+                .forEach(e -> days.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
         return jdbc.sql("""
                         select l.code, l.company, l.role, l.sent_on, l.created_at,
                                count(v.visitor_hash) as visits, max(v.created_at) as last_visit,
@@ -58,7 +68,8 @@ public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
                         group by l.code
                         order by greatest(max(v.created_at), l.created_at) desc, l.code""")
                 .query((rs, n) -> new TrackedLinkStats(link(rs), rs.getLong("visits"), instant(rs, "last_visit"),
-                        strings(rs.getArray("places")), clicks.getOrDefault(rs.getString("code"), List.of())))
+                        strings(rs.getArray("places")), clicks.getOrDefault(rs.getString("code"), List.of()),
+                        days.getOrDefault(rs.getString("code"), List.of())))
                 .list();
     }
 

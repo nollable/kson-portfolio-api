@@ -53,6 +53,7 @@ public class AdminLinkController {
     private static TrackedLinkResponse toResponse(TrackedLinkStats s) {
         return new TrackedLinkResponse(s.link().code(), s.link().company(), s.link().role(), s.link().sentOn(),
                 s.link().createdAt(), s.visits(), s.lastVisit(), s.places(),
-                s.clicks().stream().map(c -> new StatsResponse.Count(c.label(), c.count())).toList());
+                s.clicks().stream().map(c -> new StatsResponse.Count(c.label(), c.count())).toList(),
+                s.days().stream().map(StatsWebMapper::dayVisits).toList());
     }
 }

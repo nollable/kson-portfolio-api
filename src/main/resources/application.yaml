@@ -83,6 +83,11 @@ deploys:
 stats:
   zone: Europe/Stockholm
   max-days: 90
+  # Veckorapporten mejlas till contact.mail.to måndagar kl 08 (stats.zone). Av med WEEKLY_REPORT_ENABLED=false.
+  weekly-report:
+    enabled: ${WEEKLY_REPORT_ENABLED:true}
+    cron: "0 0 8 * * MON"
+    admin-url: https://kson.nu/admin/stats
   click-targets:
     - contact:email
     - contact:form

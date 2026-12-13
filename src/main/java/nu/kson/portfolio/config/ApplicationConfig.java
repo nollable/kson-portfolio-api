@@ -29,10 +29,12 @@ import nu.kson.portfolio.application.stats.StatsService;
 import nu.kson.portfolio.application.stats.TargetAllowList;
 import nu.kson.portfolio.application.stats.TrackedLinkService;
 import nu.kson.portfolio.application.stats.VisitorIdentifier;
+import nu.kson.portfolio.application.stats.WeeklyReportService;
 import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
 import nu.kson.portfolio.application.stats.port.out.LinkOpenedNotifier;
 import nu.kson.portfolio.application.stats.port.out.TrackedLinkStore;
+import nu.kson.portfolio.application.stats.port.out.WeeklyReportSender;
 import nu.kson.portfolio.application.visitor.VisitorService;
 import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
 import nu.kson.portfolio.domain.stats.EventType;
@@ -110,6 +112,13 @@ public class ApplicationConfig {
                 EventType.PAGEVIEW, properties.pageTargets(),
                 EventType.SECTION, properties.sectionTargets()));
         return new StatsService(identifier, events, clock, properties.zoneId(), allowList, properties.maxDays());
+    }
+
+    /** Mailed on Mondays by WeeklyReportScheduler, or on demand from the admin page. */
+    @Bean
+    public WeeklyReportService weeklyReportService(EventStore events, VisitorCounter visitors, WeeklyReportSender sender,
+                                                   Clock clock, StatsProperties properties) {
+        return new WeeklyReportService(events, visitors, sender, clock, properties.zoneId());
     }
 
     @Bean

@@ -7,6 +7,7 @@ import nu.kson.portfolio.application.project.port.in.ProjectAdminUseCase;
 import nu.kson.portfolio.application.project.port.in.ProjectQueryUseCase;
 import nu.kson.portfolio.application.stats.port.in.RecordClickUseCase;
 import nu.kson.portfolio.application.stats.port.in.StatsQueryUseCase;
+import nu.kson.portfolio.application.stats.port.in.WeeklyReportUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -45,6 +46,7 @@ class ApplicationConfigTest {
     void statsUseCaseBeansExist() {
         assertThat(context.getBean(RecordClickUseCase.class)).isNotNull();
         assertThat(context.getBean(StatsQueryUseCase.class)).isNotNull();
+        assertThat(context.getBean(WeeklyReportUseCase.class)).isNotNull();
         assertThat(context.getBean(StatsProperties.class).clickTargets()).contains("contact:github", "project:*");
     }
 
