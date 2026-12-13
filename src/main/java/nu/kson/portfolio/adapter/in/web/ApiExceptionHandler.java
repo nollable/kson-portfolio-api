@@ -1,5 +1,6 @@
 package nu.kson.portfolio.adapter.in.web;
 
+import nu.kson.portfolio.application.contact.ContactMessageNotFoundException;
 import nu.kson.portfolio.application.contact.ContactRateLimitedException;
 import nu.kson.portfolio.application.contact.HumanVerificationFailedException;
 import nu.kson.portfolio.application.cv.CvNotFoundException;
@@ -62,6 +63,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(CvNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleCvNotFound(CvNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    @ExceptionHandler(ContactMessageNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleContactMessageNotFound(ContactMessageNotFoundException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Not found");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);

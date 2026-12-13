@@ -1054,7 +1054,7 @@ The test class is given (see **Given tests:**). Do not create or change it.
 
 ---
 
-### [ ] T41: Admin endpoints for the inbox
+### [x] T41: Admin endpoints for the inbox
 SPEC: none, the contract is below
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/in/web/ContactMessageResponse.java`
