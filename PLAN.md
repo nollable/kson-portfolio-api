@@ -1010,7 +1010,7 @@ SPEC: none, the contract is below
 
 ---
 
-### [ ] T40: The inbox in Postgres
+### [x] T40: The inbox in Postgres
 SPEC: none, the contract is below
 **Files:**
 - `src/main/java/nu/kson/portfolio/adapter/out/persistence/ContactInboxJdbcAdapter.java`

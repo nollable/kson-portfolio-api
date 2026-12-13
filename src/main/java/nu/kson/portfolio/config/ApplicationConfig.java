@@ -1,7 +1,9 @@
 package nu.kson.portfolio.config;
 
+import nu.kson.portfolio.application.contact.ContactInboxService;
 import nu.kson.portfolio.application.contact.ContactRateLimiter;
 import nu.kson.portfolio.application.contact.ContactService;
+import nu.kson.portfolio.application.contact.port.out.ContactInbox;
 import nu.kson.portfolio.application.contact.port.out.ContactMessageStore;
 import nu.kson.portfolio.application.contact.port.out.ContactNotifier;
 import nu.kson.portfolio.application.contact.port.out.HumanVerifier;
@@ -105,5 +107,10 @@ public class ApplicationConfig {
                                          Clock clock, ContactProperties properties) {
         return new ContactService(store, notifier, verifier,
                 new ContactRateLimiter(properties.rateLimit(), properties.rateWindow(), clock), clock);
+    }
+
+    @Bean
+    public ContactInboxService contactInboxService(ContactInbox inbox, Clock clock) {
+        return new ContactInboxService(inbox, clock);
     }
 }
