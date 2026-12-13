@@ -26,16 +26,19 @@ import nu.kson.portfolio.application.project.RepoSuggestionService;
 import nu.kson.portfolio.application.project.port.out.ProjectRepository;
 import nu.kson.portfolio.application.project.port.out.RepoInfoReader;
 import nu.kson.portfolio.application.stats.StatsService;
+import nu.kson.portfolio.application.stats.TargetAllowList;
 import nu.kson.portfolio.application.stats.VisitorIdentifier;
 import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
 import nu.kson.portfolio.application.visitor.VisitorService;
 import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
+import nu.kson.portfolio.domain.stats.EventType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.Map;
 import java.util.UUID;
 
 @Configuration
@@ -93,7 +96,11 @@ public class ApplicationConfig {
 
     @Bean
     public StatsService statsService(VisitorIdentifier identifier, EventStore events, Clock clock, StatsProperties properties) {
-        return new StatsService(identifier, events, clock, properties.zoneId(), properties.clickTargets(), properties.maxDays());
+        TargetAllowList allowList = new TargetAllowList(Map.of(
+                EventType.CLICK, properties.clickTargets(),
+                EventType.PAGEVIEW, properties.pageTargets(),
+                EventType.SECTION, properties.sectionTargets()));
+        return new StatsService(identifier, events, clock, properties.zoneId(), allowList, properties.maxDays());
     }
 
     @Bean

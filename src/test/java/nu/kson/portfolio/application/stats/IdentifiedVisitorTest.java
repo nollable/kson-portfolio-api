@@ -3,6 +3,7 @@ package nu.kson.portfolio.application.stats;
 import nu.kson.portfolio.domain.stats.ClientInfo;
 import nu.kson.portfolio.domain.stats.EventTarget;
 import nu.kson.portfolio.domain.stats.EventType;
+import nu.kson.portfolio.domain.stats.Location;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -24,5 +25,14 @@ class IdentifiedVisitorTest {
     @Test
     void aClickDoesNot() {
         assertThat(VISITOR.event(EventType.CLICK, EventTarget.of("contact:github")).referrer()).isNull();
+    }
+
+    @Test
+    void theCampaignStaysOnTheVisitAndTheLocationOnEverything() {
+        IdentifiedVisitor visitor = new IdentifiedVisitor("a".repeat(64), VISITOR.client(), VISITOR.day(), VISITOR.at(),
+                null, "volvo", Location.of("SE", null, "Stockholm"));
+        assertThat(visitor.event(EventType.VISIT, EventTarget.SITE).campaign()).isEqualTo("volvo");
+        assertThat(visitor.event(EventType.CLICK, EventTarget.of("contact:cv")).campaign()).isNull();
+        assertThat(visitor.event(EventType.CLICK, EventTarget.of("contact:cv")).location().city()).isEqualTo("Stockholm");
     }
 }

@@ -1,15 +1,36 @@
 package nu.kson.portfolio.adapter.in.web;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
+/** The first fields are the original response; everything added later is in details. */
 public record StatsResponse(LocalDate from, LocalDate to, long totalVisits, long totalClicks, List<Day> days,
                             List<Count> clicks, List<Count> os, List<Count> browsers, List<Count> devices,
-                            List<Count> referrers) {
+                            List<Count> referrers, Details details) {
 
     public record Day(LocalDate day, long visits, long clicks) {
     }
 
     public record Count(String label, long count) {
+    }
+
+    /**
+     * @param lastSeen the latest event ever, any kind, or null
+     */
+    public record Details(List<Count> pages, List<Count> sections, List<Count> countries, List<Count> cities,
+                          List<Campaign> campaigns, List<Hour> hours, Totals current, Totals previous,
+                          Instant lastSeen) {
+    }
+
+    /** @param weekday 1 = Monday to 7 = Sunday */
+    public record Hour(int weekday, int hour, long count) {
+    }
+
+    /** @param clickers visitors per day who clicked at least one thing */
+    public record Totals(long visits, long clicks, long clickers) {
+    }
+
+    public record Campaign(String code, long visits, Instant lastVisit, List<String> places, List<Count> clicks) {
     }
 }

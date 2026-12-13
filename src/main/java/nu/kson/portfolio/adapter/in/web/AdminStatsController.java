@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /** Behind Cloudflare Access in production, like everything under /api/admin. */
 @Tag(name = "Admin: Stats", description = "Visit and click statistics.")
 @RestController
@@ -28,5 +30,13 @@ public class AdminStatsController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(StatsWebMapper.toResponse(stats.summary(days)));
+    }
+
+    @Operation(summary = "The latest visits, one per visitor and day, newest first")
+    @GetMapping("/recent")
+    public ResponseEntity<List<RecentVisitResponse>> recent(@RequestParam(name = "limit", defaultValue = "50") int limit) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(stats.recent(limit).stream().map(StatsWebMapper::toResponse).toList());
     }
 }

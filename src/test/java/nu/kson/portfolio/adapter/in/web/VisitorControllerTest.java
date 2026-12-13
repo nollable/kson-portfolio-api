@@ -82,4 +82,18 @@ class VisitorControllerTest {
         mockMvc.perform(post("/api/visitors").param("ref", "http://localhost/projects/kson-rental"));
         assertThat(visitors.last.referrer()).isNull();
     }
+
+    @Test
+    void theCampaignIsCheckedAndLowerCased() throws Exception {
+        mockMvc.perform(post("/api/visitors").param("c", "Volvo"));
+        assertThat(visitors.last.campaign()).isEqualTo("volvo");
+        mockMvc.perform(post("/api/visitors").param("c", "<script>"));
+        assertThat(visitors.last.campaign()).isNull();
+    }
+
+    @Test
+    void anEncodedCityIsDecoded() throws Exception {
+        mockMvc.perform(post("/api/visitors").header("CF-IPCountry", "SE").header("cf-ipcity", "G%C3%B6teborg"));
+        assertThat(visitors.last.location().city()).isEqualTo("Göteborg");
+    }
 }

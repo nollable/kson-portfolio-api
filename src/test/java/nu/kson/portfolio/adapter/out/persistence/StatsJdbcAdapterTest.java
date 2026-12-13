@@ -6,13 +6,20 @@ import nu.kson.portfolio.domain.stats.EventTarget;
 import nu.kson.portfolio.domain.stats.EventType;
 import nu.kson.portfolio.domain.stats.StatsEvent;
 import nu.kson.portfolio.domain.stats.LabelCount;
+import nu.kson.portfolio.domain.stats.HourCount;
+import nu.kson.portfolio.domain.stats.Location;
+import nu.kson.portfolio.domain.stats.PeriodTotals;
+import nu.kson.portfolio.domain.stats.RecentVisit;
+import nu.kson.portfolio.domain.stats.StatsDetails;
 import nu.kson.portfolio.domain.stats.StatsSummary;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.time.ZoneOffset;
 
 import static nu.kson.portfolio.support.TestStatsEvents.CHROME_ANDROID;
@@ -31,10 +38,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class StatsJdbcAdapterTest {
 
     private final StatsJdbcAdapter adapter;
+    private final VisitorCounterJdbcAdapter counter;
 
     @Autowired
-    StatsJdbcAdapterTest(StatsJdbcAdapter adapter) {
+    StatsJdbcAdapterTest(StatsJdbcAdapter adapter, VisitorCounterJdbcAdapter counter) {
         this.adapter = adapter;
+        this.counter = counter;
     }
 
     @Test
@@ -107,5 +116,105 @@ class StatsJdbcAdapterTest {
     private static StatsEvent visitFrom(String referrer, LocalDate day) {
         return new StatsEvent(EventType.VISIT, EventTarget.SITE, visitor(), FIREFOX_LINUX, day,
                 day.atStartOfDay().toInstant(ZoneOffset.UTC), referrer);
+    }
+
+    private static final Location STOCKHOLM = Location.of("SE", "Stockholm County", "Stockholm");
+    private static final Location OSLO = Location.of("NO", "Oslo", "Oslo");
+
+    private static StatsEvent event(EventType type, String target, String visitor, LocalDate day, int hourUtc,
+                                    String campaign, Location location) {
+        return new StatsEvent(type, type == EventType.VISIT ? EventTarget.SITE : EventTarget.of(target), visitor,
+                FIREFOX_LINUX, day, day.atTime(hourUtc, 0).toInstant(ZoneOffset.UTC), null, campaign, location);
+    }
+
+    @Test
+    void summarizesPagesSectionsPlacesAndHours() {
+        LocalDate day = LocalDate.of(2005, 3, 7); // a Monday
+        String a = visitor();
+        String b = visitor();
+        adapter.record(event(EventType.VISIT, null, a, day, 8, null, STOCKHOLM));
+        adapter.record(event(EventType.VISIT, null, b, day, 8, null, OSLO));
+        adapter.record(event(EventType.PAGEVIEW, "page:home", a, day, 8, null, STOCKHOLM));
+        adapter.record(event(EventType.PAGEVIEW, "page:home", b, day, 8, null, OSLO));
+        adapter.record(event(EventType.PAGEVIEW, "page:projects:kson-rental", a, day, 8, null, STOCKHOLM));
+        adapter.record(event(EventType.SECTION, "section:kontakt", a, day, 8, null, STOCKHOLM));
+        adapter.record(event(EventType.CLICK, "contact:cv", a, day, 9, null, STOCKHOLM));
+
+        StatsDetails details = adapter.summarize(day, day).details();
+
+        assertThat(details.pages()).containsExactly(new LabelCount("page:home", 2), new LabelCount("page:projects:kson-rental", 1));
+        assertThat(details.sections()).containsExactly(new LabelCount("section:kontakt", 1));
+        assertThat(details.countries()).containsExactly(new LabelCount("NO", 1), new LabelCount("SE", 1));
+        assertThat(details.cities()).containsExactly(new LabelCount("Oslo, NO", 1), new LabelCount("Stockholm, SE", 1));
+        assertThat(details.hours()).as("08:00 UTC is 09:00 in Stockholm in March")
+                .containsExactly(new HourCount(1, 9, 2));
+        assertThat(details.current()).isEqualTo(new PeriodTotals(2, 1, 1));
+        assertThat(details.lastSeen()).isNotNull();
+    }
+
+    @Test
+    void totalsCountVisitorsWhoClickedOncePerDay() {
+        LocalDate day = LocalDate.of(2006, 4, 1);
+        String a = visitor();
+        adapter.record(visit(a, day, FIREFOX_LINUX));
+        adapter.record(visit(visitor(), day, FIREFOX_LINUX));
+        adapter.record(click("contact:github", a, day));
+        adapter.record(click("contact:cv", a, day));
+        assertThat(adapter.totals(day, day)).isEqualTo(new PeriodTotals(2, 2, 1));
+    }
+
+    @Test
+    void groupsATrackedLinkWithWhatItsVisitorsClicked() {
+        LocalDate day = LocalDate.of(2007, 5, 2);
+        String a = visitor();
+        String code = "test-" + a.substring(0, 8);
+        adapter.record(event(EventType.VISIT, null, a, day, 10, code, STOCKHOLM));
+        adapter.record(event(EventType.CLICK, "contact:cv", a, day, 10, null, STOCKHOLM));
+        adapter.record(event(EventType.CLICK, "contact:github", visitor(), day, 10, null, STOCKHOLM));
+
+        assertThat(adapter.summarize(day, day).details().campaigns()).singleElement().satisfies(c -> {
+            assertThat(c.code()).isEqualTo(code);
+            assertThat(c.visits()).isEqualTo(1);
+            assertThat(c.places()).containsExactly("Stockholm");
+            assertThat(c.clicks()).containsExactly(new LabelCount("contact:cv", 1));
+        });
+    }
+
+    @Test
+    void aTrackedLinkOpenedAfterAnUntrackedVisitStillCounts() {
+        LocalDate day = LocalDate.of(2008, 6, 3);
+        String a = visitor();
+        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 10, null, STOCKHOLM));
+        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 11, "tracked", STOCKHOLM));
+        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 12, "other", STOCKHOLM));
+
+        assertThat(adapter.summarize(day, day).details().campaigns())
+                .as("the first code wins").extracting(c -> c.code()).containsExactly("tracked");
+    }
+
+    @Test
+    void recentVisitsGroupOneVisitorsDayNewestFirst() {
+        LocalDate day = LocalDate.of(2098, 7, 4);
+        String early = visitor();
+        String late = visitor();
+        adapter.record(event(EventType.VISIT, null, early, day, 8, null, OSLO));
+        adapter.record(event(EventType.VISIT, null, late, day, 9, "volvo", STOCKHOLM));
+        adapter.record(event(EventType.PAGEVIEW, "page:home", late, day, 9, null, STOCKHOLM));
+        adapter.record(event(EventType.SECTION, "section:kontakt", late, day, 10, null, STOCKHOLM));
+        adapter.record(event(EventType.CLICK, "contact:cv", late, day, 11, null, STOCKHOLM));
+
+        List<RecentVisit> recent = adapter.recent(day, 2);
+
+        assertThat(recent).hasSize(2);
+        RecentVisit first = recent.get(0);
+        assertThat(first.campaign()).isEqualTo("volvo");
+        assertThat(first.location().city()).isEqualTo("Stockholm");
+        assertThat(first.firstSeen()).isEqualTo(Instant.parse("2098-07-04T09:00:00Z"));
+        assertThat(first.lastSeen()).isEqualTo(Instant.parse("2098-07-04T11:00:00Z"));
+        assertThat(first.pages()).containsExactly("page:home");
+        assertThat(first.sections()).containsExactly("section:kontakt");
+        assertThat(first.clicks()).containsExactly("contact:cv");
+        assertThat(recent.get(1).location().country()).isEqualTo("NO");
+        assertThat(recent.get(1).clicks()).isEmpty();
     }
 }

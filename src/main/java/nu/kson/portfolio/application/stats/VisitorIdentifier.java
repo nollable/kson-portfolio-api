@@ -38,16 +38,17 @@ public class VisitorIdentifier {
         this.zone = zone;
     }
 
-    /** Empty for bots. */
+    /** Empty for bots and for the site owner (logged in through Cloudflare Access). */
     public Optional<IdentifiedVisitor> identify(ClientRequest request) {
         ClientInfo client = ClientInfo.fromUserAgent(request.userAgent());
-        if (client.bot()) {
+        if (client.bot() || request.admin()) {
             return Optional.empty();
         }
         Instant now = clock.instant();
         LocalDate day = LocalDate.ofInstant(now, zone);
         String ip = request.ip() == null ? "" : request.ip().trim();
-        return Optional.of(new IdentifiedVisitor(hash(saltFor(day), ip), client, day, now, request.referrer()));
+        return Optional.of(new IdentifiedVisitor(hash(saltFor(day), ip), client, day, now, request.referrer(),
+                request.campaign(), request.location()));
     }
 
     private byte[] saltFor(LocalDate day) {
