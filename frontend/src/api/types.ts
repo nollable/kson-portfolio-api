@@ -135,6 +135,62 @@ export interface AdminStats {
   devices: StatsCount[]
   /** Varifrån besöken kom, som domän. "direkt" = utan referrer. */
   referrers: StatsCount[]
+  details: StatsDetails
+}
+
+/** Besökare per dag summerat, klick (en gång per besökare, knapp och dag) och besökare per dag som klickade. */
+export interface StatsTotals {
+  visits: number
+  clicks: number
+  clickers: number
+}
+
+/** weekday 1 = måndag till 7 = söndag, hour 0-23 i statistikens tidszon. Timmar utan besök saknas. */
+export interface StatsHour {
+  weekday: number
+  hour: number
+  count: number
+}
+
+/** En spårbar länk (?ref=kod). places är städer, eller länder när staden saknas. */
+export interface StatsCampaign {
+  code: string
+  visits: number
+  lastVisit: string | null
+  places: string[]
+  clicks: StatsCount[]
+}
+
+/** Allt som lades till i statistik v2. cities har etiketter som "Stockholm, SE". */
+export interface StatsDetails {
+  pages: StatsCount[]
+  sections: StatsCount[]
+  countries: StatsCount[]
+  cities: StatsCount[]
+  campaigns: StatsCampaign[]
+  hours: StatsHour[]
+  current: StatsTotals
+  /** Lika lång period direkt innan. */
+  previous: StatsTotals
+  /** Senaste händelsen av något slag, null innan den första. */
+  lastSeen: string | null
+}
+
+// Speglar RecentVisitResponse.java. En besökares dag, nyast först. Allt utom tiderna och listorna kan vara null.
+export interface RecentVisit {
+  firstSeen: string
+  lastSeen: string
+  referrer: string | null
+  campaign: string | null
+  country: string | null
+  region: string | null
+  city: string | null
+  os: string | null
+  browser: string | null
+  device: string | null
+  pages: string[]
+  sections: string[]
+  clicks: string[]
 }
 
 // Speglar CvStatusResponse.java. updatedAt är null när inget CV finns.
