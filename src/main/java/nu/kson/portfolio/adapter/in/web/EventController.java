@@ -26,12 +26,12 @@ public class EventController {
         this.events = events;
     }
 
-    @Operation(summary = "Count a click, page view or section view, at most once per visitor, target and day")
+    @Operation(summary = "Count a click, page view or section view, at most once per tab session, target and day")
     @ApiResponse(responseCode = "204", description = "Counted, or ignored as a repeat, a bot or the site owner")
     @ApiResponse(responseCode = "400", description = "Unknown type, or malformed or untracked target", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     public ResponseEntity<Void> record(@RequestBody ClickRequest body, HttpServletRequest request) {
-        events.recordEvent(EventType.fromClient(body.type()), body.target(), ClientRequests.from(request));
+        events.recordEvent(EventType.fromClient(body.type()), body.target(), ClientRequests.from(request, null, null, body.session()));
         return ResponseEntity.noContent().build();
     }
 }

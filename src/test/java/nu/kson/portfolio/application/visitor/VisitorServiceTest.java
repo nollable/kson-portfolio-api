@@ -34,6 +34,11 @@ class VisitorServiceTest {
         }
 
         @Override
+        public void recordLinkOpen(StatsEvent open) {
+            store.record(open);
+        }
+
+        @Override
         public long current() {
             return total;
         }
@@ -78,6 +83,21 @@ class VisitorServiceTest {
     void botsGetTheTotalWithoutCounting() {
         assertThat(service.registerVisit(new ClientRequest("203.0.113.7", GOOGLEBOT))).isEqualTo(41);
         assertThat(counter.store.events).isEmpty();
+    }
+
+    @Test
+    void aTrackedLinkIsStoredEveryTimeWithItsOwnTimeEvenAfterAnEarlierVisit() {
+        service.registerVisit(visitor("203.0.113.7"));
+        clock.advance(Duration.ofHours(3));
+        long total = service.registerVisit(new ClientRequest("203.0.113.7", FIREFOX_LINUX, null, "volvo",
+                nu.kson.portfolio.domain.stats.Location.UNKNOWN, false, "0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b"));
+        assertThat(total).as("the visit is not counted twice").isEqualTo(42);
+        assertThat(counter.store.events).filteredOn(e -> e.type() == EventType.LINK_OPEN).singleElement()
+                .satisfies(e -> {
+                    assertThat(e.campaign()).isEqualTo("volvo");
+                    assertThat(e.at()).isEqualTo(clock.instant());
+                    assertThat(e.sessionId()).isEqualTo("0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b");
+                });
     }
 
     @Test

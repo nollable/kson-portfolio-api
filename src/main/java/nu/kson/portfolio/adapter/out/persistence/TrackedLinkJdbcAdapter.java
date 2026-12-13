@@ -23,7 +23,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Table {@code tracked_link} from Flyway V10, with the visits in {@code stats_event}. */
+/**
+ * Table {@code tracked_link} from Flyway V10. Every opening is a LINK_OPEN row in {@code stats_event} (V11),
+ * with its own time, place and tab session.
+ */
 @Component
 public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
 
@@ -38,12 +41,8 @@ public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
     @Override
     public List<TrackedLinkStats> listWithStats() {
         Map<String, List<LabelCount>> clicks = new HashMap<>();
-        jdbc.sql("""
-                        select v.campaign, c.target as label, count(*) as total
-                        from stats_event v
-                        join stats_event c on c.visitor_hash = v.visitor_hash and c.day = v.day and c.type = 'CLICK'
-                        where v.type = 'VISIT' and v.campaign is not null
-                        group by v.campaign, c.target order by total desc, label""")
+        jdbc.sql(StatsEventSql.LINK_CLICKS)
+                .param("from", LocalDate.of(2000, 1, 1)).param("to", LocalDate.of(9999, 12, 31))
                 .query((rs, n) -> Map.entry(rs.getString("campaign"),
                         new LabelCount(rs.getString("label"), rs.getLong("total"))))
                 .list()
@@ -51,7 +50,7 @@ public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
         Map<String, List<DayVisits>> days = new HashMap<>();
         jdbc.sql("""
                         select campaign, day, count(*) as visits from stats_event
-                        where type = 'VISIT' and campaign is not null
+                        where type = 'LINK_OPEN'
                         group by campaign, day order by campaign, day""")
                 .query((rs, n) -> Map.entry(rs.getString("campaign"),
                         new DayVisits(rs.getObject("day", LocalDate.class), rs.getLong("visits"))))
@@ -64,7 +63,7 @@ public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
                                             filter (where coalesce(v.city, v.country) is not null),
                                         array[]::varchar[]) as places
                         from tracked_link l
-                        left join stats_event v on v.campaign = l.code and v.type = 'VISIT'
+                        left join stats_event v on v.campaign = l.code and v.type = 'LINK_OPEN'
                         group by l.code
                         order by greatest(max(v.created_at), l.created_at) desc, l.code""")
                 .query((rs, n) -> new TrackedLinkStats(link(rs), rs.getLong("visits"), instant(rs, "last_visit"),
@@ -92,7 +91,7 @@ public class TrackedLinkJdbcAdapter implements TrackedLinkStore {
     @Transactional
     public void delete(String code) {
         jdbc.sql("delete from tracked_link where code = :code").param("code", code).update();
-        jdbc.sql("update stats_event set campaign = null where campaign = :code").param("code", code).update();
+        jdbc.sql("delete from stats_event where type = 'LINK_OPEN' and campaign = :code").param("code", code).update();
     }
 
     @Override

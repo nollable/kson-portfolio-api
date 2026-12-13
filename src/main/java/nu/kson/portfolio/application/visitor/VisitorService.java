@@ -7,10 +7,12 @@ import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
 import nu.kson.portfolio.domain.stats.ClientRequest;
 import nu.kson.portfolio.domain.stats.EventTarget;
 import nu.kson.portfolio.domain.stats.EventType;
+import nu.kson.portfolio.domain.stats.StatsEvent;
 
 /**
  * Thin on purpose: the dedup and the counting are one atomic SQL statement in the persistence
- * adapter. The visit uses the same once per visitor and day rule as the click statistics.
+ * adapter. The visit is counted once per visitor (IP) and day. A tracked link is stored as its own LINK_OPEN
+ * event every time it is opened, so it gets its own time even when the IP already visited that day.
  */
 public class VisitorService implements VisitorCountUseCase {
 
@@ -33,6 +35,10 @@ public class VisitorService implements VisitorCountUseCase {
         return identifier.identify(request)
                 .map(visitor -> {
                     long total = counter.incrementIfFirstVisit(visitor.event(EventType.VISIT, EventTarget.SITE));
+                    StatsEvent open = visitor.linkOpen();
+                    if (open != null) {
+                        counter.recordLinkOpen(open);
+                    }
                     links.visited(visitor);
                     return total;
                 })

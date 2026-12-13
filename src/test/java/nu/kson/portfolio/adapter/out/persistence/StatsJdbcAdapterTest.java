@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.time.ZoneOffset;
 
 import static nu.kson.portfolio.support.TestStatsEvents.CHROME_ANDROID;
@@ -157,8 +158,22 @@ class StatsJdbcAdapterTest {
 
     private static StatsEvent event(EventType type, String target, String visitor, LocalDate day, int hourUtc,
                                     String campaign, Location location) {
+        return event(type, target, visitor, day, hourUtc, campaign, location, null);
+    }
+
+    private static StatsEvent event(EventType type, String target, String visitor, LocalDate day, int hourUtc,
+                                    String campaign, Location location, String session) {
         return new StatsEvent(type, type == EventType.VISIT ? EventTarget.SITE : EventTarget.of(target), visitor,
-                FIREFOX_LINUX, day, day.atTime(hourUtc, 0).toInstant(ZoneOffset.UTC), null, campaign, location);
+                FIREFOX_LINUX, day, day.atTime(hourUtc, 0).toInstant(ZoneOffset.UTC), null, campaign, location, session);
+    }
+
+    /** A tracked link opened at hourUtc. */
+    private static StatsEvent open(String code, String visitor, LocalDate day, int hourUtc, String session) {
+        return event(EventType.LINK_OPEN, "link:" + code, visitor, day, hourUtc, code, STOCKHOLM, session);
+    }
+
+    private static String session() {
+        return UUID.randomUUID().toString();
     }
 
     @Test
@@ -202,7 +217,8 @@ class StatsJdbcAdapterTest {
         LocalDate day = LocalDate.of(2007, 5, 2);
         String a = visitor();
         String code = "test-" + a.substring(0, 8);
-        adapter.record(event(EventType.VISIT, null, a, day, 10, code, STOCKHOLM));
+        adapter.record(event(EventType.VISIT, null, a, day, 10, null, STOCKHOLM));
+        adapter.record(open(code, a, day, 10, null));
         adapter.record(event(EventType.CLICK, "contact:cv", a, day, 10, null, STOCKHOLM));
         adapter.record(event(EventType.CLICK, "contact:github", visitor(), day, 10, null, STOCKHOLM));
 
@@ -215,15 +231,47 @@ class StatsJdbcAdapterTest {
     }
 
     @Test
-    void aTrackedLinkOpenedAfterAnUntrackedVisitStillCounts() {
+    void aTrackedLinkOpenedAfterAnEarlierVisitGetsItsOwnTime() {
         LocalDate day = LocalDate.of(2008, 6, 3);
         String a = visitor();
-        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 10, null, STOCKHOLM));
-        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 11, "tracked", STOCKHOLM));
-        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 12, "other", STOCKHOLM));
+        String code = "tr-" + a.substring(0, 8);
+        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 7, null, STOCKHOLM));
+        counter.incrementIfFirstVisit(event(EventType.VISIT, null, a, day, 11, null, STOCKHOLM));
+        counter.recordLinkOpen(open(code, a, day, 11, session()));
 
-        assertThat(adapter.summarize(day, day).details().campaigns())
-                .as("the first code wins").extracting(c -> c.code()).containsExactly("tracked");
+        assertThat(adapter.summarize(day, day).details().campaigns()).singleElement().satisfies(c -> {
+            assertThat(c.code()).isEqualTo(code);
+            assertThat(c.lastVisit()).isEqualTo(Instant.parse("2008-06-03T11:00:00Z"));
+        });
+        assertThat(adapter.totals(day, day).visits()).as("still one visitor").isEqualTo(1);
+    }
+
+    @Test
+    void onlyClicksFromTheSameTabAfterTheLinkWasOpenedCount() {
+        LocalDate day = LocalDate.of(2008, 6, 4);
+        String home = visitor();
+        String mine = session();
+        String hers = session();
+        String code = "tr-" + home.substring(0, 8);
+        adapter.record(event(EventType.CLICK, "contact:terminal", home, day, 7, null, STOCKHOLM, mine));
+        adapter.record(event(EventType.CLICK, "contact:form", home, day, 9, null, STOCKHOLM, hers));
+        adapter.record(open(code, home, day, 10, hers));
+        adapter.record(event(EventType.CLICK, "contact:cv", home, day, 11, null, STOCKHOLM, hers));
+        adapter.record(event(EventType.CLICK, "contact:github", home, day, 12, null, STOCKHOLM, mine));
+
+        assertThat(adapter.summarize(day, day).details().campaigns()).singleElement()
+                .satisfies(c -> assertThat(c.clicks()).containsExactly(new LabelCount("contact:cv", 1)));
+    }
+
+    @Test
+    void theSameClickInTwoTabsOnOneIpIsStoredTwice() {
+        LocalDate day = LocalDate.of(2008, 6, 5);
+        String home = visitor();
+        assertThat(adapter.record(event(EventType.CLICK, "contact:cv", home, day, 9, null, STOCKHOLM, session()))).isTrue();
+        assertThat(adapter.record(event(EventType.CLICK, "contact:cv", home, day, 9, null, STOCKHOLM, session()))).isTrue();
+        String tab = session();
+        assertThat(adapter.record(event(EventType.CLICK, "contact:cv", home, day, 10, null, STOCKHOLM, tab))).isTrue();
+        assertThat(adapter.record(event(EventType.CLICK, "contact:cv", home, day, 11, null, STOCKHOLM, tab))).isFalse();
     }
 
     @Test
@@ -232,7 +280,8 @@ class StatsJdbcAdapterTest {
         String early = visitor();
         String late = visitor();
         adapter.record(event(EventType.VISIT, null, early, day, 8, null, OSLO));
-        adapter.record(event(EventType.VISIT, null, late, day, 9, "volvo", STOCKHOLM));
+        adapter.record(event(EventType.VISIT, null, late, day, 9, null, STOCKHOLM));
+        adapter.record(open("volvo", late, day, 9, null));
         adapter.record(event(EventType.PAGEVIEW, "page:home", late, day, 9, null, STOCKHOLM));
         adapter.record(event(EventType.SECTION, "section:kontakt", late, day, 10, null, STOCKHOLM));
         adapter.record(event(EventType.CLICK, "contact:cv", late, day, 11, null, STOCKHOLM));
@@ -250,5 +299,29 @@ class StatsJdbcAdapterTest {
         assertThat(first.clicks()).containsExactly("contact:cv");
         assertThat(recent.get(1).location().country()).isEqualTo("NO");
         assertThat(recent.get(1).clicks()).isEmpty();
+    }
+
+    @Test
+    void recentVisitsShowTwoTabsOnOneIpAsTwoVisits() {
+        LocalDate day = LocalDate.of(2097, 8, 5);
+        String home = visitor();
+        String mine = session();
+        String hers = session();
+        adapter.record(event(EventType.VISIT, null, home, day, 7, null, STOCKHOLM, mine));
+        adapter.record(event(EventType.CLICK, "contact:terminal", home, day, 7, null, STOCKHOLM, mine));
+        adapter.record(open("codento", home, day, 14, hers));
+        adapter.record(event(EventType.PAGEVIEW, "page:home", home, day, 14, null, STOCKHOLM, hers));
+
+        List<RecentVisit> recent = adapter.recent(day, 10).stream()
+                .filter(v -> !v.firstSeen().isBefore(day.atStartOfDay().toInstant(ZoneOffset.UTC))
+                        && v.firstSeen().isBefore(day.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC)))
+                .toList();
+
+        assertThat(recent).hasSize(2);
+        assertThat(recent.get(0).campaign()).isEqualTo("codento");
+        assertThat(recent.get(0).firstSeen()).isEqualTo(Instant.parse("2097-08-05T14:00:00Z"));
+        assertThat(recent.get(0).clicks()).isEmpty();
+        assertThat(recent.get(1).campaign()).isNull();
+        assertThat(recent.get(1).clicks()).containsExactly("contact:terminal");
     }
 }

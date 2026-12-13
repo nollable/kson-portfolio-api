@@ -28,11 +28,20 @@ class IdentifiedVisitorTest {
     }
 
     @Test
-    void theCampaignStaysOnTheVisitAndTheLocationOnEverything() {
+    void theCampaignIsOnlyOnTheLinkOpenAndTheLocationAndSessionOnEverything() {
         IdentifiedVisitor visitor = new IdentifiedVisitor("a".repeat(64), VISITOR.client(), VISITOR.day(), VISITOR.at(),
-                null, "volvo", Location.of("SE", null, "Stockholm"));
-        assertThat(visitor.event(EventType.VISIT, EventTarget.SITE).campaign()).isEqualTo("volvo");
+                null, "volvo", Location.of("SE", null, "Stockholm"), "0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b");
+        assertThat(visitor.event(EventType.VISIT, EventTarget.SITE).campaign()).isNull();
+        assertThat(visitor.linkOpen().type()).isEqualTo(EventType.LINK_OPEN);
+        assertThat(visitor.linkOpen().target()).isEqualTo(EventTarget.of("link:volvo"));
+        assertThat(visitor.linkOpen().campaign()).isEqualTo("volvo");
         assertThat(visitor.event(EventType.CLICK, EventTarget.of("contact:cv")).campaign()).isNull();
         assertThat(visitor.event(EventType.CLICK, EventTarget.of("contact:cv")).location().city()).isEqualTo("Stockholm");
+        assertThat(visitor.event(EventType.CLICK, EventTarget.of("contact:cv")).sessionId()).isEqualTo("0f8e2c1a-7b3d-4e5f-9a6b-1c2d3e4f5a6b");
+    }
+
+    @Test
+    void withoutACampaignThereIsNoLinkOpen() {
+        assertThat(VISITOR.linkOpen()).isNull();
     }
 }

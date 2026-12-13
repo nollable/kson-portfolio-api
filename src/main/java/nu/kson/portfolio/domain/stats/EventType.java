@@ -12,10 +12,13 @@ public enum EventType {
     /** A page that was opened, e.g. page:projects:kson-rental. */
     PAGEVIEW,
     /** A part of the start page that was scrolled into view, e.g. section:kontakt. */
-    SECTION;
+    SECTION,
+    /** A tracked link that was opened (kson.nu/?r=volvo), every time, with the code in campaign. */
+    LINK_OPEN;
 
     /**
-     * The types the browser may send to /api/events. VISIT is not one of them: it has its own endpoint.
+     * The types the browser may send to /api/events. VISIT and LINK_OPEN are not among them: they come from
+     * /api/visitors.
      * Null or blank means CLICK, as before types existed.
      */
     public static EventType fromClient(String value) {
@@ -28,7 +31,7 @@ public enum EventType {
         } catch (IllegalArgumentException e) {
             type = VISIT;
         }
-        if (type == VISIT) {
+        if (type == VISIT || type == LINK_OPEN) {
             throw new DomainValidationException("type", "Type must be click, pageview or section");
         }
         return type;

@@ -1,6 +1,7 @@
 package nu.kson.portfolio.support;
 
 import nu.kson.portfolio.application.stats.port.out.EventStore;
+import nu.kson.portfolio.domain.stats.EventType;
 import nu.kson.portfolio.domain.stats.PeriodTotals;
 import nu.kson.portfolio.domain.stats.RecentVisit;
 import nu.kson.portfolio.domain.stats.StatsEvent;
@@ -11,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Dedups on type, target, visitor and day like the unique key in V5. Records the summarize call. */
+/** Dedups like the unique indexes in V11: VISIT per visitor and day, the rest per session too. Records the summarize call. */
 public class InMemoryEventStore implements EventStore {
 
     public final List<StatsEvent> events = new ArrayList<>();
@@ -28,7 +29,8 @@ public class InMemoryEventStore implements EventStore {
         boolean exists = events.stream().anyMatch(e -> e.type() == event.type()
                 && e.target().equals(event.target())
                 && e.visitorHash().equals(event.visitorHash())
-                && e.day().equals(event.day()));
+                && e.day().equals(event.day())
+                && (event.type() == EventType.VISIT || Objects.equals(e.sessionId(), event.sessionId())));
         if (!exists) {
             events.add(event);
         }

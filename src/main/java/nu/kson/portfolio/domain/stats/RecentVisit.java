@@ -4,8 +4,9 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Everything one visitor did on one day, for the admin's list of recent visits. Visitors are told apart
- * only within a day, since the salt behind the hash changes every day.
+ * Everything one browser tab did on one day, for the admin's list of recent visits. Tabs are told apart by
+ * the session id the browser sends; rows without one fall back to the IP, and only within a day, since the
+ * salt behind the hash changes every day.
  *
  * @param firstSeen the first event that day
  * @param lastSeen  the latest first-of-its-kind event that day; repeats are not stored

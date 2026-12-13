@@ -109,7 +109,7 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                                coalesce(array_agg(target order by created_at) filter (where type = 'CLICK'),
                                         array[]::varchar[]) as clicks
                         from stats_event where day >= :from
-                        group by visitor_hash, day
+                        group by coalesce(session_id, visitor_hash), day
                         order by last_seen desc limit :limit""")
                 .param("from", from).param("limit", limit)
                 .query((rs, n) -> new RecentVisit(instant(rs, "first_seen"), instant(rs, "last_seen"),
@@ -165,12 +165,7 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
 
     private List<CampaignStats> campaigns(LocalDate from, LocalDate to) {
         Map<String, List<LabelCount>> clicks = new LinkedHashMap<>();
-        jdbc.sql("""
-                        select v.campaign, c.target as label, count(*) as total
-                        from stats_event v
-                        join stats_event c on c.visitor_hash = v.visitor_hash and c.day = v.day and c.type = 'CLICK'
-                        where v.type = 'VISIT' and v.campaign is not null and v.day between :from and :to
-                        group by v.campaign, c.target order by total desc, label""")
+        jdbc.sql(StatsEventSql.LINK_CLICKS)
                 .param("from", from).param("to", to)
                 .query((rs, n) -> Map.entry(rs.getString("campaign"), labelCount(rs, n)))
                 .list()
@@ -181,7 +176,7 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                                             filter (where coalesce(city, country) is not null),
                                         array[]::varchar[]) as places
                         from stats_event
-                        where type = 'VISIT' and campaign is not null and day between :from and :to
+                        where type = 'LINK_OPEN' and day between :from and :to
                         group by campaign order by last_visit desc""")
                 .param("from", from).param("to", to)
                 .query((rs, n) -> new CampaignStats(rs.getString("campaign"), rs.getLong("visits"),

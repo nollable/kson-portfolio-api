@@ -24,5 +24,6 @@ class EventTypeTest {
     void visitsAndUnknownTypesAreRejected() {
         assertThatThrownBy(() -> EventType.fromClient("visit")).isInstanceOf(DomainValidationException.class);
         assertThatThrownBy(() -> EventType.fromClient("hover")).isInstanceOf(DomainValidationException.class);
+        assertThatThrownBy(() -> EventType.fromClient("link_open")).isInstanceOf(DomainValidationException.class);
     }
 }
