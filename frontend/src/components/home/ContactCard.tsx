@@ -7,7 +7,7 @@ import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import { CV_URL, useCvAvailable } from '../../hooks/useCv'
 import ContactDialog from './ContactDialog'
 
-const EMAIL = 'Andreas.Karlsson.89@hotmail.com'
+const EMAIL = 'andreas@kson.nu'
 
 /** Repliker i pratbubblan. Klick på figuren bläddrar vidare. */
 const LINES = [
@@ -146,7 +146,13 @@ export default function ContactCard() {
           Skicka meddelande
         </button>
         {cv && (
-          <a className="px-btn" href={CV_URL} target="_blank" rel="noreferrer" onClick={() => trackClick('contact:cv')}>
+          <a
+            className="px-btn"
+            href={CV_URL}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackClick('contact:cv')}
+          >
             Ladda ner CV
           </a>
         )}
@@ -160,11 +166,19 @@ export default function ContactCard() {
         >
           LinkedIn
         </a>
-        <a className="px-btn" href="https://github.com/nollable" onClick={() => trackClick('contact:github')}>
+        <a
+          className="px-btn"
+          href="https://github.com/nollable"
+          onClick={() => trackClick('contact:github')}
+        >
           GitHub
         </a>
       </div>
-      <ContactDialog open={formOpen} onClose={() => setFormOpen(false)} directEmail={EMAIL} />
+      <ContactDialog
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        directEmail={EMAIL}
+      />
     </div>
   )
 }
