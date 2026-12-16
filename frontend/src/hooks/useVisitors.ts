@@ -17,8 +17,9 @@ function today(): string {
  * läser bara. Flaggan sätts före anropet, så två anrop samtidigt (React StrictMode i dev) räknar ändå bara en gång.
  */
 function countOnce(): Promise<VisitorStats> {
-  // Adminsidorna räknar inget besök, de läser bara totalen.
-  if (window.location.pathname.startsWith('/admin')) return getVisitors()
+  // Bara riktiga sidor räknar besök. Adminsidorna och 404-sidan läser bara totalen.
+  const path = window.location.pathname
+  if (path !== '/' && !path.startsWith('/projects/')) return getVisitors()
   // Kom besökaren via en spårbar länk skickas besöket alltid, så koden kommer fram även om fliken redan räknats.
   if (readRefCode()) {
     try {
