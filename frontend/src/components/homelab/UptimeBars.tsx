@@ -13,7 +13,7 @@ export default function UptimeBars({ uptime }: UptimeBarsProps) {
   return (
     <div className="uptime">
       <div className="uptime-head">
-        <span className="stat-label">{t('homelab.last30')}</span>
+        <span className="stat-label">{view.period}</span>
         <span className="uptime-label">{view.label}</span>
       </div>
       <div className="uptime-bars" role="img" aria-label={t('homelab.uptimeLabel', { label: view.label })}>

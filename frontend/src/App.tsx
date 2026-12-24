@@ -5,6 +5,7 @@ import Footer from './components/layout/Footer'
 import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
 import Terminal from './components/terminal/Terminal'
+import { useCanonical } from './hooks/useCanonical'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +19,7 @@ export default function App() {
   const { t } = useTranslation()
   const [terminal, setTerminal] = useState(false)
   useRefCodeCleanup()
+  useCanonical()
   const adminFallback = <p className="container muted">{t('common.loading')}</p>
   return (
     <>

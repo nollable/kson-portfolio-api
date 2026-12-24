@@ -49,7 +49,7 @@
       "now": {
         "when": "nu",
         "title": "C#/.NET, homelab och kson.nu",
-        "text": "Läser .NET på Lexicon och flyttar homelabbet till k3s på två Pi-noder."
+        "text": "Läser .NET på Lexicon och planerar att flytta homelabbet till k3s på två Pi-noder."
       }
     },
     "offlineLabel": "när jag inte kodar",
@@ -150,6 +150,7 @@
     "containers": "Containrar",
     "uptime": "Upptid",
     "last30": "Senaste 30 dagarna",
+    "since": "Sedan {{date}}",
     "uptimeLabel": "Upptid: {{label}}",
     "noData": "ingen data",
     "historyStarted": "Historiken har precis börjat",
