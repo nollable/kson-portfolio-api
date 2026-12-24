@@ -1363,13 +1363,13 @@ body {
   font-size: 11px;
   background: none;
   border: none;
-  color: #4b5668;
+  color: var(--muted);
   cursor: pointer;
   min-height: 44px;
   padding: 0 4px;
 }
 .konami:hover {
-  color: var(--muted);
+  color: var(--text-3);
 }
 /* Pixelroboten i headern: påskäggets ingång */
 .kbot {
