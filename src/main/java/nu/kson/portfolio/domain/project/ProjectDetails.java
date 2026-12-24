@@ -16,7 +16,9 @@ public record ProjectDetails(
         ProjectStatus status,
         boolean featured,
         int sortOrder,
-        URI imageUrl
+        URI imageUrl,
+        String summaryEn,
+        String descriptionEn
 ) {
     public ProjectDetails {
         // Validate title
@@ -43,6 +45,18 @@ public record ProjectDetails(
         }
         if (description.length() > 5000) {
             throw new DomainValidationException("description", "Description must not exceed 5000 characters");
+        }
+
+        // The English texts are optional. Empty means the Swedish text is shown instead.
+        summaryEn = summaryEn == null ? "" : summaryEn.trim();
+        if (summaryEn.length() > 300) {
+            throw new DomainValidationException("summaryEn", "English summary must not exceed 300 characters");
+        }
+        if (descriptionEn == null) {
+            descriptionEn = "";
+        }
+        if (descriptionEn.length() > 5000) {
+            throw new DomainValidationException("descriptionEn", "English description must not exceed 5000 characters");
         }
 
         // Validate techStack
@@ -87,6 +101,12 @@ public record ProjectDetails(
         if (imageUrl != null && !isHttpsWithHost(imageUrl) && !isSameOriginPath(imageUrl)) {
             throw new DomainValidationException("imageUrl", "Image URL must be an HTTPS URL or a path starting with /");
         }
+    }
+
+    /** Without English texts. */
+    public ProjectDetails(String title, String summary, String description, List<String> techStack, URI repoUrl,
+                          URI demoUrl, ProjectStatus status, boolean featured, int sortOrder, URI imageUrl) {
+        this(title, summary, description, techStack, repoUrl, demoUrl, status, featured, sortOrder, imageUrl, "", "");
     }
 
     /** Without an image. Keeps existing callers working now that imageUrl is optional. */

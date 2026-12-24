@@ -1,10 +1,11 @@
 // Given fil (fas 3): deploy-tidslinjens data och uppspelning. Ändra inte i tasks.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getDeploys } from '../api/client'
 import { rocketStyle, toTimeline } from '../components/deploys/deploys'
 import type { TimelineDeploy } from '../components/deploys/deploys'
+import i18n from '../i18n'
 
 /** Raketen flyger i 2,6 s (index.css), plus lite marginal. En kraschad raket skakar i 0,6 s. */
 const LAUNCH_MS = 2800
@@ -51,7 +52,7 @@ export function useDeployTimeline(): DeployTimelineState {
     return () => window.clearInterval(id)
   }, [])
 
-  const deploys = useMemo(() => toTimeline(data, now), [data, now])
+  const deploys = toTimeline(data, now)
   const count = deploys.length
 
   // null = den nyaste. Då följer valet med när en ny deploy dyker upp.
@@ -73,7 +74,7 @@ export function useDeployTimeline(): DeployTimelineState {
     timer.current = window.setTimeout(() => setLaunch(null), d.ok ? LAUNCH_MS : SHAKE_MS)
   }
 
-  const stale = data?.stale ? ' · visar senast kända' : ''
+  const stale = data?.stale ? i18n.t('deploys.noteStale') : ''
   return {
     deploys,
     current: selected >= 0 ? deploys[selected] : null,
@@ -82,8 +83,8 @@ export function useDeployTimeline(): DeployTimelineState {
     atFirst: selected <= 0,
     atLast: selected >= count - 1,
     launch,
-    note: `Från GitHub Actions · klicka eller stega för att spela upp${stale}`,
-    emptyText: isPending ? 'Hämtar deployer från GitHub...' : data?.available ? 'Inga deployer än.' : 'Kunde inte nå GitHub just nu.',
+    note: `${i18n.t('deploys.note')}${stale}`,
+    emptyText: isPending ? i18n.t('deploys.loading') : data?.available ? i18n.t('deploys.empty') : i18n.t('deploys.unreachable'),
     select: play,
     prev: () => play(selected - 1),
     next: () => play(selected + 1),

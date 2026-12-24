@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
 import Terminal from './components/terminal/Terminal'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
+import { useTranslation } from 'react-i18next'
 
 // Egen chunk: besökare laddar aldrig ner adminsidan.
 const AdminStatsPage = lazy(() => import('./pages/AdminStatsPage'))
@@ -13,11 +14,11 @@ const AdminProjectsPage = lazy(() => import('./pages/AdminProjectsPage'))
 const AdminProjectEditPage = lazy(() => import('./pages/AdminProjectEditPage'))
 const AdminInboxPage = lazy(() => import('./pages/AdminInboxPage'))
 
-const adminFallback = <p className="container muted">Laddar...</p>
-
 export default function App() {
+  const { t } = useTranslation()
   const [terminal, setTerminal] = useState(false)
   useRefCodeCleanup()
+  const adminFallback = <p className="container muted">{t('common.loading')}</p>
   return (
     <>
       <Header onTerminal={() => setTerminal(true)} />
@@ -31,7 +32,7 @@ export default function App() {
           <Route path="/admin/projects" element={<Suspense fallback={adminFallback}><AdminProjectsPage /></Suspense>} />
           <Route path="/admin/projects/new" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />
           <Route path="/admin/projects/:slug" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />
-          <Route path="*" element={<p className="container">Sidan finns inte.</p>} />
+          <Route path="*" element={<p className="container">{t('app.notFound')}</p>} />
         </Routes>
       </main>
       <Footer />

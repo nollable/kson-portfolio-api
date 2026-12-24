@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import ContactForm from './ContactForm'
+import { useTranslation } from 'react-i18next'
 
 interface ContactDialogProps {
   open: boolean
@@ -12,6 +13,7 @@ interface ContactDialogProps {
  * Rutan är alltid monterad, så det som skrivits finns kvar om den stängs och öppnas igen.
  */
 export default function ContactDialog({ open, onClose, directEmail }: ContactDialogProps) {
+  const { t } = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -38,9 +40,9 @@ export default function ContactDialog({ open, onClose, directEmail }: ContactDia
     >
       <div className="cf-dialog-bar">
         <span id="cf-dialog-title" className="cf-dialog-title">
-          nytt_meddelande.txt
+          {t('contactForm.dialogTitle')}
         </span>
-        <button type="button" className="cf-dialog-close" aria-label="Stäng" onClick={onClose}>
+        <button type="button" className="cf-dialog-close" aria-label={t('common.close')} onClick={onClose}>
           {'✕'}
         </button>
       </div>

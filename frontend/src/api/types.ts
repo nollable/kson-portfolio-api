@@ -18,6 +18,9 @@ export interface Project {
   version: number
   /** HTTPS-URL eller sökväg på samma origin, t.ex. /images/projects/kson-rental.webp */
   imageUrl: string | null
+  /** Engelska texter. Tomma betyder att den svenska visas. */
+  summaryEn: string
+  descriptionEn: string
 }
 
 // Speglar ProjectRequest.java. version krävs vid PUT och ignoreras vid POST.
@@ -34,6 +37,8 @@ export interface ProjectInput {
   sortOrder: number
   version?: number
   imageUrl: string | null
+  summaryEn: string
+  descriptionEn: string
 }
 
 // Speglar RepoSuggestionResponse.java. slug och demoUrl kan saknas.

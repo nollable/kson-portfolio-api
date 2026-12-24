@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next'
+import '../../i18n/admin'
 import { CV_URL } from '../../hooks/useCv'
 import { useCvAdmin } from './useCvAdmin'
 
 export default function CvCard() {
+  const { t } = useTranslation('admin')
   const cv = useCvAdmin()
 
   return (
@@ -13,14 +16,14 @@ export default function CvCard() {
       </div>
       <div className="cv-actions">
         {cv.available && (
-          <a className="ap-btn" href={CV_URL} target="_blank" rel="noreferrer">Visa</a>
+          <a className="ap-btn" href={CV_URL} target="_blank" rel="noreferrer">{t('cv.view')}</a>
         )}
         <label className="ap-btn primary ap-upload" aria-busy={cv.busy}>
-          {cv.busy ? 'Laddar upp...' : cv.available ? 'Byt CV' : 'Ladda upp CV'}
+          {cv.busy ? t('cv.uploading') : cv.available ? t('cv.replace') : t('cv.upload')}
           <input type="file" className="ap-file" accept="application/pdf" disabled={cv.busy} onChange={cv.onFile} />
         </label>
         {cv.available && (
-          <button type="button" className="ap-btn danger" disabled={cv.busy} onClick={cv.remove}>Ta bort</button>
+          <button type="button" className="ap-btn danger" disabled={cv.busy} onClick={cv.remove}>{t('common.remove')}</button>
         )}
       </div>
     </section>

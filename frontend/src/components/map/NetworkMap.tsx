@@ -7,6 +7,7 @@ import { horizontal, vertical, MapLayoutContext } from './layout'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface NetworkMapProps {
   map: MapState
@@ -14,6 +15,7 @@ interface NetworkMapProps {
 }
 
 export default function NetworkMap({ map, children }: NetworkMapProps) {
+  const { t } = useTranslation()
   const routerText = map.routerStatus === 'unknown' ? '...' : map.routerStatus.toUpperCase()
   const [tipId, setTipId] = useState<string | null>(null)
   const tip = tipId ? tooltipFor(tipId, map) : null
@@ -32,7 +34,7 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
   return (
     <MapLayoutContext.Provider value={L}>
     <div className={L.vertical ? 'map-wrap vertical' : 'map-wrap'}>
-      <svg viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label="Nätverkskarta: besökare, Cloudflare, router och homelabbens maskiner med status">
+      <svg viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label={t('map.label')}>
         <path className={map.internet.cableClass} d={P.internet} />
         <path className={map.tunnel.cableClass} d={P.tunnel} />
         {map.machines.map((m) => (
@@ -46,10 +48,10 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
         ))}
         <text className="tun" x={T.internet.x} y={T.internet.y} textAnchor={T.internet.anchor}>INTERNET</text>
         <text className="tun" x={T.tunnel.x} y={T.tunnel.y} textAnchor={T.tunnel.anchor}>CF TUNNEL</text>
-        <text className="tun lan" x={T.lan.x} y={T.lan.y} textAnchor={T.lan.anchor}>LAN · PRIVAT</text>
+        <text className="tun lan" x={T.lan.x} y={T.lan.y} textAnchor={T.lan.anchor}>{t('map.private')}</text>
 
         <Sprite kind="laptop" cx={L.you.x} cy={L.you.y} />
-        {node(L.you, 'Du', 'st', 'BESÖKARE')}
+        {node(L.you, t('map.you'), 'st', t('map.visitor'))}
 
         <Sprite kind="cloud" cx={L.cloudflare.x} cy={L.cloudflare.y} />
         {node(L.cloudflare, 'Cloudflare', 'st', 'ONLINE')}
@@ -73,7 +75,7 @@ export default function NetworkMap({ map, children }: NetworkMapProps) {
           type="button"
           className="hot"
           style={{ left: h.left, top: h.top }}
-          aria-label={`Visa status för ${h.label}`}
+          aria-label={t('map.showStatus', { name: h.label })}
           onClick={() => { trackClick(`fun:map:${h.id}`); setTipId(tipId === h.id ? null : h.id) }}
           onMouseEnter={() => setTipId(h.id)}
           onMouseLeave={() => setTipId(null)}

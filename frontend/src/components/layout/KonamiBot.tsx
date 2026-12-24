@@ -1,16 +1,18 @@
 import { trackClick } from '../../api/stats'
 import { triggerKonami } from '../../fx/konami'
+import { useTranslation } from 'react-i18next'
 
 const KEYS = ['↑', '↑', '↓', '↓', '←', '→', '←', '→', 'B', 'A']
 
 /** Liten pixelrobot i headern. Lever lite för att locka till klick och startar robotarmen. */
 export default function KonamiBot() {
+  const { t } = useTranslation()
   return (
     <button
       type="button"
       className="kbot"
       onClick={() => { trackClick('fun:robot:header'); triggerKonami() }}
-      aria-label="Påskägg: väck robotarmen (konami-koden)"
+      aria-label={t('robot.wake')}
     >
       <svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true" shapeRendering="crispEdges">
         <rect className="kbot-led" x="7" y="0" width="2" height="2" />
@@ -29,7 +31,7 @@ export default function KonamiBot() {
       {/* Viskar då och då, så att den som läser hero-texten ser den i ögonvrån. */}
       <span className="kbot-psst" aria-hidden="true">psst...</span>
       <span className="kbot-tip" role="tooltip">
-        <span className="kbot-hi">psst! klicka på mig</span>
+        <span className="kbot-hi">{t('robot.clickMe')}</span>
         <span className="kbot-keys">
           {KEYS.map((k, i) => (
             <kbd key={i} style={{ animationDelay: `${i * 0.12}s` }}>

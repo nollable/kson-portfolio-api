@@ -1,31 +1,34 @@
 import { Link } from 'react-router'
 import { trackClick } from '../../api/stats'
 import type { Project } from '../../api/types'
-import { imageAlt, paragraphs, projectLinks, statusBadge } from './projectText'
+import { imageAlt, paragraphs, projectLinks, projectTexts, statusBadge } from './projectText'
+import { useTranslation } from 'react-i18next'
 
 export interface ProjectDetailProps {
   project: Project
 }
 
 export default function ProjectDetail({ project }: ProjectDetailProps) {
+  const { t } = useTranslation()
   const badge = statusBadge(project.status)
   const links = projectLinks(project)
+  const texts = projectTexts(project)
 
   return (
     <article className="project-page">
-      <Link to="/" className="px back-link">{'\u2190'} Alla projekt</Link>
+      <Link to="/" className="px back-link">{'\u2190'} {t('project.all')}</Link>
       <div className="project-head">
-        <span className="eyebrow">Projekt</span>
+        <span className="eyebrow">{t('project.eyebrow')}</span>
         <div className="project-title-row">
           <h1>{project.title}</h1>
           <span className={badge.className}>{badge.text}</span>
         </div>
-        <p className="project-lead">{project.summary}</p>
+        <p className="project-lead">{texts.summary}</p>
       </div>
       {project.imageUrl && <img className="project-shot" src={project.imageUrl} alt={imageAlt(project)} />}
       <div className="project-grid">
         <div className="project-text">
-          {paragraphs(project.description).map((p, i) => (
+          {paragraphs(texts.description).map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
@@ -33,17 +36,17 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
           <aside className="project-side">
             {project.techStack.length > 0 && (
               <>
-                <h2>Byggt med</h2>
+                <h2>{t('project.builtWith')}</h2>
                 <ul className="tags">
-                  {project.techStack.map((t) => (
-                    <li key={t}>{t}</li>
+                  {project.techStack.map((tech) => (
+                    <li key={tech}>{tech}</li>
                   ))}
                 </ul>
               </>
             )}
             {links.length > 0 && (
               <>
-                <h2>Länkar</h2>
+                <h2>{t('project.links')}</h2>
                 <div className="project-actions">
                   {links.map((l) => (
                     <a key={l.href} className={l.className} href={l.href} target="_blank" rel="noreferrer"

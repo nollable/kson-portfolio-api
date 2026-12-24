@@ -4,7 +4,8 @@ import { getHealth, getProjects } from '../../api/client'
 import { useHomelab } from '../../hooks/useHomelab'
 import { deriveMap } from '../map/topology'
 import type { TerminalLine } from './commands'
-import { PROMPT, WELCOME, runCommand } from './commands'
+import { PROMPT, welcome, runCommand } from './commands'
+import { useTranslation } from 'react-i18next'
 
 /** Snabbknappar under terminalen på mobil, där det är jobbigt att skriva. */
 const QUICK = ['help', 'whoami', 'status', 'uptime', 'projects', 'clear']
@@ -14,7 +15,8 @@ interface TerminalProps {
 }
 
 export default function Terminal({ onExit }: TerminalProps) {
-  const [lines, setLines] = useState<TerminalLine[]>(WELCOME)
+  const { t } = useTranslation()
+  const [lines, setLines] = useState<TerminalLine[]>(welcome)
   const [input, setInput] = useState('')
   const bodyRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -64,7 +66,7 @@ export default function Terminal({ onExit }: TerminalProps) {
   const { data: summary } = useHomelab()
   const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: getProjects })
   const health = useQuery({ queryKey: ['health'], queryFn: getHealth })
-  const healthText = health.data ? JSON.stringify(health.data) : health.error ? 'curl: (7) kunde inte ansluta till servern' : '...'
+  const healthText = health.data ? JSON.stringify(health.data) : health.error ? t('terminal.noServer') : '...'
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -114,7 +116,7 @@ export default function Terminal({ onExit }: TerminalProps) {
         <div className="terminal-bar">
           <span className="terminal-dots" aria-hidden="true"><i /><i /><i /></span>
           <span>kson@pi5: ~</span>
-          <button type="button" className="terminal-exit" onClick={onExit} aria-label="Stäng terminalen">x</button>
+          <button type="button" className="terminal-exit" onClick={onExit} aria-label={t('terminal.close')}>x</button>
         </div>
         <div className="terminal-body" ref={bodyRef}>
           {lines.map((l, i) => (

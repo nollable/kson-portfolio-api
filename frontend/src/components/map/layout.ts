@@ -2,6 +2,7 @@
 // Statuslogiken ligger kvar i topology.ts, här finns bara var saker ritas.
 import { createContext, useContext } from 'react'
 import { MAP_WIDTH, MAP_HEIGHT, MAP_MACHINES, POS, PATHS, hotspots as hotspotsH, tooltipPosition as tooltipH } from './topology'
+import i18n from '../../i18n'
 
 type Pt = { x: number; y: number }
 type TipStyle = { left: string; top: string; transform: string }
@@ -97,7 +98,7 @@ export const vertical: MapLayout = {
   packetAt: (t) => ({ left: '50%', top: `${((150 + t * 245) / VH) * 100}%` }),
   smokeAt: { left: 25, top: 80 },
   hotspots: () => [
-    { id: 'you', label: 'Du', ...pct(vYou) },
+    { id: 'you', label: i18n.t('map.you'), ...pct(vYou) },
     { id: 'cloudflare', label: 'Cloudflare', ...pct(vCf) },
     { id: 'router', label: 'Router', ...pct(vRouter) },
     ...MAP_MACHINES.map((m) => ({ id: m.id, label: m.label, ...pct(vMachine(m.y)) })),

@@ -1,8 +1,9 @@
 import type { PointerEvent } from 'react'
 import { Link } from 'react-router'
 import type { Project } from '../../api/types'
-import { statusBadge } from '../projects/projectText'
+import { projectTexts, statusBadge } from '../projects/projectText'
 import { trackClick } from '../../api/stats'
+import { useTranslation } from 'react-i18next'
 
 interface ProjectCardProps {
   project: Project
@@ -16,13 +17,14 @@ function trackPointer(e: PointerEvent<HTMLElement>) {
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
+  const { t } = useTranslation()
   const badge = statusBadge(project.status)
 
   let link: { href: string; text: string; kind: 'demo' | 'repo' } | null = null
   if (project.demoUrl) {
-    link = { href: project.demoUrl, text: 'Besök sidan', kind: 'demo' }
+    link = { href: project.demoUrl, text: t('projects.visit'), kind: 'demo' }
   } else if (project.repoUrl) {
-    link = { href: project.repoUrl, text: 'Koden på GitHub', kind: 'repo' }
+    link = { href: project.repoUrl, text: t('projects.code'), kind: 'repo' }
   }
 
   return (
@@ -30,18 +32,18 @@ export default function ProjectCard({ project }: ProjectCardProps) {
       {project.imageUrl
         ? (
           <div className="card-media">
-            <img className="card-image" src={project.imageUrl} alt={`Skärmdump av ${project.title}`} loading="lazy" />
+            <img className="card-image" src={project.imageUrl} alt={t('projects.screenshot', { title: project.title })} loading="lazy" />
           </div>
         )
-        : <div className="card-image-empty">Skärmdump saknas</div>}
+        : <div className="card-image-empty">{t('projects.noScreenshot')}</div>}
       <div className="card-body">
         <div className="card-title-row">
           <h3><Link to={`/projects/${project.slug}`}>{project.title}</Link></h3>
           <span className={badge.className}>{badge.text}</span>
         </div>
-        <p className="card-text">{project.summary}</p>
+        <p className="card-text">{projectTexts(project).summary}</p>
         <ul className="tags">
-          {project.techStack.map((t) => <li key={t}>{t}</li>)}
+          {project.techStack.map((tech) => <li key={tech}>{tech}</li>)}
         </ul>
         {link && (
           <a className="card-link" href={link.href} onClick={() => trackClick(`project:${project.slug}:${link.kind}`)}>

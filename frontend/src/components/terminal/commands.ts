@@ -2,6 +2,7 @@
 // Allt är rena funktioner: Terminal.tsx skickar in kartans läge, projekten och health-svaret.
 import type { Project, ProjectStatus } from '../../api/types'
 import type { MapState } from '../map/topology'
+import i18n from '../../i18n'
 
 export interface TerminalLine {
   text: string
@@ -27,14 +28,15 @@ export const PROMPT = 'andreas@pi5:~$'
 
 const ADMIN_COMMAND = 'ssh admin@kson.nu'
 
-export const WELCOME: TerminalLine[] = [{ text: 'välkommen till kson.nu. skriv help för kommandon.', kind: 'out' }]
+export const welcome = (): TerminalLine[] => [{ text: i18n.t('terminal.welcome'), kind: 'out' }]
 
-const STATUS_LABEL: Record<ProjectStatus, string> = {
-  ACTIVE: '[live]',
-  IN_PROGRESS: '[pågår]',
-  ARCHIVED: '[arkiverad]',
-  HIDDEN: '[dold]',
-}
+const statusLabel = (status: ProjectStatus): string =>
+  ({
+    ACTIVE: '[live]',
+    IN_PROGRESS: i18n.t('terminal.inProgress'),
+    ARCHIVED: i18n.t('terminal.archived'),
+    HIDDEN: i18n.t('terminal.hidden'),
+  })[status]
 
 const pad = (s: string, width: number) => s.padEnd(width)
 
@@ -59,19 +61,19 @@ function uptime(ctx: TerminalContext): string {
 }
 
 function projects(ctx: TerminalContext): string {
-  if (!ctx.projects) return 'hämtar projekt...'
-  if (ctx.projects.length === 0) return 'inga projekt ännu.'
+  if (!ctx.projects) return i18n.t('terminal.loadingProjects')
+  if (ctx.projects.length === 0) return i18n.t('terminal.noProjects')
   return ctx.projects
     .map((p) => {
       const url = (p.demoUrl ?? p.repoUrl ?? '').replace(/^https?:\/\//, '')
-      return `${pad(p.slug, 16)}${pad(STATUS_LABEL[p.status], 12)}${url}`.trimEnd()
+      return `${pad(p.slug, 16)}${pad(statusLabel(p.status), 14)}${url}`.trimEnd()
     })
     .join('\n')
 }
 
 const COMMANDS: Record<string, (ctx: TerminalContext) => string> = {
-  help: () => 'kommandon: whoami  status  uptime  projects  curl kson.nu/api/health  clear  exit',
-  whoami: () => 'andreas · backend-utvecklare (java, spring boot)\nf.d. plc- och robotprogrammerare · stockholm',
+  help: () => i18n.t('terminal.commands', { list: 'whoami  status  uptime  projects  curl kson.nu/api/health  clear  exit' }),
+  whoami: () => i18n.t('terminal.whoami'),
   status,
   uptime,
   projects,
@@ -84,9 +86,9 @@ export function runCommand(input: string, ctx: TerminalContext): CommandResult {
   if (c === 'exit') return { type: 'exit' }
   if (c === 'clear') return { type: 'clear' }
   // Den gömda vägen till adminsidan. Står inte i help. Låset är Cloudflare Access, det här är bara dörren.
-  if (c === ADMIN_COMMAND) return { type: 'navigate', text: 'ansluter till kson.nu...\nautentisering krävs.', href: '/admin/stats' }
+  if (c === ADMIN_COMMAND) return { type: 'navigate', text: i18n.t('terminal.connecting'), href: '/admin/stats' }
   if (c === '') return { type: 'print', text: '' }
-  if (c === 'sudo' || c.startsWith('sudo ')) return { type: 'print', text: 'snyggt försök.' }
+  if (c === 'sudo' || c.startsWith('sudo ')) return { type: 'print', text: i18n.t('terminal.sudo') }
   const command: ((ctx: TerminalContext) => string) | undefined = COMMANDS[c]
-  return { type: 'print', text: command ? command(ctx) : `kommandot hittades inte: ${c}. skriv help.` }
+  return { type: 'print', text: command ? command(ctx) : i18n.t('terminal.notFound', { command: c }) }
 }

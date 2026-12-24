@@ -1,4 +1,5 @@
 // Given fil (fas 5): klick per projekt i adminlistan. Ändra inte i tasks.
+import { ta } from '../../i18n/admin'
 import { useQuery } from '@tanstack/react-query'
 import { getAdminStats } from '../../api/stats'
 import type { StatsCount } from '../../api/types'
@@ -22,5 +23,5 @@ export function useProjectClicks(): (slug: string) => string | null {
     retry: false,
     staleTime: 30_000,
   })
-  return (slug) => (data ? `${clicksFor(data.clicks, slug)} klick` : null)
+  return (slug) => (data ? ta('projects.clicks', { count: clicksFor(data.clicks, slug) }) : null)
 }

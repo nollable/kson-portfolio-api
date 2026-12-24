@@ -29,7 +29,9 @@ public final class ProjectWebMapper {
                 project.createdAt(),
                 project.updatedAt(),
                 project.version(),
-                d.imageUrl() == null ? null : d.imageUrl().toString());
+                d.imageUrl() == null ? null : d.imageUrl().toString(),
+                d.summaryEn(),
+                d.descriptionEn());
     }
 
     public static Slug toSlug(String value) {
@@ -47,7 +49,9 @@ public final class ProjectWebMapper {
                 toStatus(request.status()),
                 request.featured() != null && request.featured(),
                 request.sortOrder() == null ? 0 : request.sortOrder(),
-                toUrl(request.imageUrl(), "imageUrl"));
+                toUrl(request.imageUrl(), "imageUrl"),
+                request.summaryEn(),
+                request.descriptionEn());
     }
 
     /** The version the client read. Required when updating, so that a stale client gets 409 instead of overwriting. */

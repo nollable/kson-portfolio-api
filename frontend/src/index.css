@@ -1159,6 +1159,21 @@ body {
   min-height: 32px;
   cursor: pointer;
 }
+/* Diskret språkbyte sist i menyn: samma ton som länkarna, ingen ram. */
+.lang-btn {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  background: none;
+  border: 0;
+  color: var(--text-3);
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+.lang-btn:hover {
+  color: var(--text);
+}
 .term-btn:hover {
   border-color: var(--accent);
 }

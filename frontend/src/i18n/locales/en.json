@@ -1,0 +1,251 @@
+{
+  "locale": "en-GB",
+  "meta": {
+    "title": "Andreas Karlsson · Full-stack developer (Java, C#/.NET, React) · kson.nu",
+    "description": "Andreas Karlsson, full-stack developer in Stockholm writing Java/Spring Boot, C#/.NET and React. Everything self-hosted on own hardware: projects, homelab and live status."
+  },
+  "common": {
+    "close": "Close",
+    "loading": "Loading...",
+    "notSignedIn": "Not signed in"
+  },
+  "header": {
+    "projects": "Projects",
+    "about": "About",
+    "contact": "Contact",
+    "language": "Byt till svenska"
+  },
+  "app": {
+    "notFound": "Page not found."
+  },
+  "hero": {
+    "openToWork": "● Open to work",
+    "selfHosted": "Self-hosted · Stockholm",
+    "title": "This site runs on a Raspberry Pi in my home. Go ahead, pull the plug below and see what happens.",
+    "lead": "A developer writing Java, C#/.NET and React, with a soft spot for where code meets operations: Linux, containers, CI/CD and my own infrastructure. Background in automation and industrial robots, and self-taught in most of what I tinker with in my spare time. Everything you see here runs at home, live."
+  },
+  "about": {
+    "eyebrow": "03 / About me",
+    "heading": "From robot cells to backend",
+    "p1": "I have always needed to understand how things work. As a kid it was mopeds, which turned into motorcycles, and then came PLC systems and industrial robots. That is where I got hooked for real: the feeling when code I wrote makes something physical move.",
+    "p2": "Moving on to software felt natural. Today I write Java, C#/.NET and React, but what I enjoy most is where code meets operations. Linux, containers, CI/CD and my own hardware. That is why everything you see here runs at my place, on servers in a rack I 3D-printed myself.",
+    "p3": "I learn best by building things I actually use. And when something does not work, I take it apart until I understand why.",
+    "timeline": {
+      "childhood": {
+        "when": "growing up",
+        "title": "Tinkered with anything with an engine",
+        "text": "Mopeds, cars and motorcycles. Always wanted to know why something broke."
+      },
+      "automation": {
+        "when": "automation",
+        "title": "PLCs and industrial robots",
+        "text": "Programmed ABB and Omron robots for warehouses and the automotive industry."
+      },
+      "school": {
+        "when": "May 2026",
+        "title": "Java full stack, YH Akademin",
+        "text": "Graduated, with internships at Hockeyfy (React/TS) and Recye (React Native, Python)."
+      },
+      "now": {
+        "when": "now",
+        "title": "C#/.NET, homelab and kson.nu",
+        "text": "Studying .NET at Lexicon and moving the homelab to k3s on two Pi nodes."
+      }
+    },
+    "offlineLabel": "when I am not coding",
+    "offline": {
+      "motorcycle": "Motorcycle: ESP32 electrics for a 1978 Suzuki",
+      "printing": "3D printing, 3D CAD",
+      "ai": "Local AI models on my own GPU",
+      "gym": "The gym, ideally once a day"
+    }
+  },
+  "contact": {
+    "title": "contact.exe",
+    "status": "OPEN TO WORK",
+    "lines": {
+      "hello": "Hi! My name is Andreas.",
+      "nerd": "I am a true nerd.",
+      "build": "I like building things, digital and IRL",
+      "before": "Robot cells then, software now.",
+      "reach": "Get in touch, I reply fast!",
+      "psst": "Psst... click the robot in the header."
+    },
+    "facts": {
+      "location": "location",
+      "likes": "likes",
+      "background": "bkgrnd",
+      "backgroundValue": "PLCs and industrial robots"
+    },
+    "talk": "Talk to Andreas",
+    "portrait": "Pixel portrait of Andreas",
+    "intro": "Developer, backend and DevOps. Looking for roles in Stockholm.",
+    "send": "Send message",
+    "cv": "Download CV",
+    "copied": "Copied!",
+    "copyEmail": "Copy email"
+  },
+  "contactForm": {
+    "dialogTitle": "new_message.txt",
+    "name": "Name",
+    "email": "Email",
+    "subject": "Subject",
+    "company": "Company",
+    "message": "Message",
+    "website": "Website",
+    "optional": "optional",
+    "send": "Send message",
+    "sending": "Sending...",
+    "direct": "or email me directly",
+    "cheer": "Thanks! Talk soon!",
+    "sent": "Your message has been sent",
+    "reply": "I will reply as soon as I can, usually the same day.",
+    "another": "Write another",
+    "errors": {
+      "tooLong": "Max {{max}} characters.",
+      "name": "Enter your name.",
+      "email": "Enter your email address.",
+      "emailFormat": "That does not look like an email address.",
+      "subject": "Enter a subject.",
+      "message": "Write a message.",
+      "rateLimit": "You have sent several messages in a short time. Try again in {{minutes}} min, or email me directly.",
+      "verification": "Verification failed. Reload the page and try again.",
+      "invalid": "Some field is filled in incorrectly. Check the form and try again.",
+      "failed": "Could not send right now. Try again later, or email me directly."
+    }
+  },
+  "projects": {
+    "eyebrow": "01 / Projects",
+    "heading": "Things I have built",
+    "loading": "Loading projects...",
+    "error": "Could not load projects: {{message}}",
+    "empty": "No projects yet.",
+    "visit": "Visit site",
+    "code": "Code on GitHub",
+    "screenshot": "Screenshot of {{title}}",
+    "noScreenshot": "No screenshot",
+    "status": {
+      "live": "Live",
+      "inProgress": "In progress",
+      "archived": "Archived",
+      "hidden": "Hidden"
+    }
+  },
+  "project": {
+    "all": "All projects",
+    "eyebrow": "Project",
+    "builtWith": "Built with",
+    "links": "Links",
+    "notFound": "Project not found",
+    "home": "Back to start",
+    "loading": "Loading the project...",
+    "error": "Could not load the project: {{message}}"
+  },
+  "homelab": {
+    "heading": "The machines right now",
+    "stale": "Showing last known values",
+    "updates": "Updates every 30 seconds",
+    "loading": "Fetching status from the machines...",
+    "error": "Could not reach the homelab right now.",
+    "containers": "Containers",
+    "uptime": "Uptime",
+    "last30": "Last 30 days",
+    "uptimeLabel": "Uptime: {{label}}",
+    "noData": "no data",
+    "historyStarted": "History has only just started",
+    "up": "{{percent}} up"
+  },
+  "deploys": {
+    "heading": "Deploys",
+    "older": "Older deploy",
+    "newer": "Newer deploy",
+    "ago": "{{time}} ago",
+    "justNow": "just now",
+    "took": "build took {{duration}}",
+    "noMessage": "(no commit message)",
+    "note": "From GitHub Actions · click or step through to replay",
+    "noteStale": " · showing last known",
+    "loading": "Fetching deploys from GitHub...",
+    "empty": "No deploys yet.",
+    "unreachable": "Could not reach GitHub right now.",
+    "spoken": {
+      "succeeded": "succeeded",
+      "failed": "failed",
+      "cancelled": "cancelled",
+      "running": "running"
+    },
+    "status": {
+      "succeeded": "SUCCEEDED",
+      "crashed": "CRASHED",
+      "crashedAt": "CRASHED AT STEP: {{step}}",
+      "cancelled": "CANCELLED",
+      "running": "RUNNING"
+    }
+  },
+  "map": {
+    "heading": "How you reach this site",
+    "label": "Network map: visitor, Cloudflare, router and the homelab machines with status",
+    "showStatus": "Show status for {{name}}",
+    "private": "LAN · PRIVATE",
+    "you": "You",
+    "visitor": "VISITOR",
+    "noContact": "NO CONTACT",
+    "tip": {
+      "route": "Route",
+      "response": "Response",
+      "site": "The site",
+      "errorPage": "Error page 502",
+      "role": "Role",
+      "cloudflareRole": "DNS + tunnel to Pi 5",
+      "openPorts": "Open ports",
+      "network": "Network",
+      "homeLan": "Home LAN",
+      "machines": "Machines",
+      "access": "Access",
+      "public": "Public via tunnel",
+      "tailscale": "Tailscale only"
+    },
+    "controls": {
+      "label": "Try an outage:",
+      "plug": "Plug in {{name}}",
+      "unplug": "Unplug {{name}}",
+      "overclock": "Overclock Pi 5",
+      "play": "Play: Defend the router"
+    }
+  },
+  "game": {
+    "stop": "Stop the packet",
+    "banner": "DDOS ATTACK! CLICK THE PACKETS",
+    "hud": "SCORE {{score}}  LIVES {{lives}}",
+    "stopped": "{{score}} packets stopped",
+    "again": "Play again"
+  },
+  "robot": {
+    "helloMap": "I AM ALSO INTO SECURITY!",
+    "helloScene": "I am also into security!",
+    "wake": "Easter egg: wake the robot arm (Konami code)",
+    "clickMe": "psst! click me"
+  },
+  "footer": {
+    "konami": "Konami code: the robot arm",
+    "visitors": "Visitors",
+    "unknownCount": "unknown number",
+    "measuring": "Measuring load time...",
+    "loaded": "Page loaded in {{ms}} ms from the Pi"
+  },
+  "terminal": {
+    "close": "Close the terminal",
+    "welcome": "welcome to kson.nu. type help for commands.",
+    "inProgress": "[in progress]",
+    "archived": "[archived]",
+    "hidden": "[hidden]",
+    "loadingProjects": "loading projects...",
+    "noProjects": "no projects yet.",
+    "commands": "commands: {{list}}",
+    "whoami": "andreas · backend developer (java, spring boot)\nformer plc and robot programmer · stockholm",
+    "connecting": "connecting to kson.nu...\nauthentication required.",
+    "sudo": "nice try.",
+    "notFound": "command not found: {{command}}. type help.",
+    "noServer": "curl: (7) could not connect to the server"
+  }
+}

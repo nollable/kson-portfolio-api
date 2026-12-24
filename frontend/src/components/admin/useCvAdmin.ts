@@ -1,4 +1,6 @@
 // Given fil (fas 5): ladda upp och ta bort CV:t i admin. Ändra inte i tasks.
+import i18n from '../../i18n'
+import { ta } from '../../i18n/admin'
 import { useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -31,8 +33,8 @@ export function useCvAdmin() {
     const file = event.target.files?.[0]
     event.target.value = '' // så att samma fil kan väljas igen
     if (!file) return
-    if (file.size > MAX_BYTES) setError('CV:t är större än 5 MB.')
-    else if (file.type && file.type !== 'application/pdf') setError('Bara PDF-filer.')
+    if (file.size > MAX_BYTES) setError(ta('cv.tooBig'))
+    else if (file.type && file.type !== 'application/pdf') setError(ta('cv.pdfOnly'))
     else upload.mutate(file)
   }
 
@@ -41,8 +43,8 @@ export function useCvAdmin() {
     available: status.data?.available ?? false,
     /** T.ex. "Uppladdat 2026-12-12", eller "Inget CV uppladdat". */
     statusText: updatedAt
-      ? `Uppladdat ${new Date(updatedAt).toLocaleDateString('sv-SE')}`
-      : 'Inget CV uppladdat',
+      ? ta('cv.uploaded', { date: new Date(updatedAt).toLocaleDateString(i18n.t('locale')) })
+      : ta('cv.none'),
     busy: upload.isPending || remove.isPending,
     error,
     onFile,

@@ -26,6 +26,12 @@ public class ProjectJpaEntity {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "summary_en")
+    private String summaryEn;
+
+    @Column(name = "description_en")
+    private String descriptionEn;
+
     @Column(name = "tech_stack", columnDefinition = "text[]")
     private List<String> techStack;
 
@@ -66,7 +72,7 @@ public class ProjectJpaEntity {
     public ProjectJpaEntity(UUID id, String slug, String title, String summary, String description,
                             List<String> techStack, String repoUrl, String demoUrl, ProjectStatus status,
                             boolean featured, int sortOrder, Instant createdAt, Instant updatedAt, Long version,
-                            String imageUrl) {
+                            String imageUrl, String summaryEn, String descriptionEn) {
         this.id = id;
         this.slug = slug;
         this.title = title;
@@ -82,6 +88,8 @@ public class ProjectJpaEntity {
         this.updatedAt = updatedAt;
         this.version = version;
         this.imageUrl = imageUrl;
+        this.summaryEn = summaryEn;
+        this.descriptionEn = descriptionEn;
     }
 
     // Getters
@@ -103,6 +111,14 @@ public class ProjectJpaEntity {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getSummaryEn() {
+        return summaryEn;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
     }
 
     public List<String> getTechStack() {

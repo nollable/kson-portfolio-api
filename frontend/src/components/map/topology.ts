@@ -1,6 +1,7 @@
 // Given fil: kartans layout och statuslogik. Ändra inte i tasks.
 // Allt ritas i SVG:ns viewBox "0 0 1100 360". Procent för HTML-overlay = koordinat / bredd eller höjd.
 import type { HomelabNode, HomelabSummary } from '../../api/types'
+import i18n from '../../i18n'
 
 export const MAP_WIDTH = 1100
 export const MAP_HEIGHT = 360
@@ -124,7 +125,7 @@ export function deriveMap(summary: HomelabSummary | undefined, sim: Simulation):
     let statusText: string
     if (routerSimOff) {
       status = 'offline'
-      statusText = 'INGEN KONTAKT'
+      statusText = i18n.t('map.noContact')
     } else if (sim[machine.id]) {
       status = 'offline'
       statusText = 'OFFLINE'
@@ -170,34 +171,34 @@ export interface TooltipContent {
 export function tooltipFor(id: string, map: MapState): TooltipContent | null {
   if (id === 'you') {
     return {
-      name: 'Du', status: 'online', statusText: 'BESÖKARE',
-      rows: [{ key: 'Väg', value: 'Cloudflare → Pi 5' }, { key: 'Svar', value: map.siteUp ? 'Sidan' : 'Timeout' }],
+      name: i18n.t('map.you'), status: 'online', statusText: i18n.t('map.visitor'),
+      rows: [{ key: i18n.t('map.tip.route'), value: 'Cloudflare → Pi 5' }, { key: i18n.t('map.tip.response'), value: map.siteUp ? i18n.t('map.tip.site') : 'Timeout' }],
     }
   }
   if (id === 'cloudflare') {
     return {
       name: 'Cloudflare', status: 'online', statusText: 'ONLINE',
       rows: [
-        { key: 'Roll', value: 'DNS + tunnel till Pi 5' },
-        { key: 'Öppna portar', value: '0' },
-        { key: 'Svar', value: map.siteUp ? 'Sidan' : 'Felsida 502' },
+        { key: i18n.t('map.tip.role'), value: i18n.t('map.tip.cloudflareRole') },
+        { key: i18n.t('map.tip.openPorts'), value: '0' },
+        { key: i18n.t('map.tip.response'), value: map.siteUp ? i18n.t('map.tip.site') : i18n.t('map.tip.errorPage') },
       ],
     }
   }
   if (id === 'router') {
     return {
       name: 'Router', status: map.routerStatus, statusText: map.routerStatus.toUpperCase(),
-      rows: [{ key: 'Nät', value: 'Hemma-LAN' }, { key: 'Maskiner', value: String(map.machines.length) }],
+      rows: [{ key: i18n.t('map.tip.network'), value: i18n.t('map.tip.homeLan') }, { key: i18n.t('map.tip.machines'), value: String(map.machines.length) }],
     }
   }
   const m = map.machines.find((x) => x.machine.id === id)
   if (!m) return null
   const n = m.node
   const rows = [
-    { key: 'Åtkomst', value: m.machine.public ? 'Publik via tunnel' : 'Bara Tailscale' },
+    { key: i18n.t('map.tip.access'), value: m.machine.public ? i18n.t('map.tip.public') : i18n.t('map.tip.tailscale') },
     { key: 'CPU', value: n?.cpuPercent != null ? `${Math.round(n.cpuPercent)}%` : '–' },
     { key: 'Temp', value: n?.tempC != null ? `${Math.round(n.tempC)}°` : '–' },
-    { key: 'Containrar', value: n?.containersRunning != null ? String(n.containersRunning) : '–' },
+    { key: i18n.t('homelab.containers'), value: n?.containersRunning != null ? String(n.containersRunning) : '–' },
   ]
   return { name: m.machine.label, status: m.status, statusText: m.statusText, rows }
 }
@@ -224,7 +225,7 @@ export function tooltipPosition(id: string): { left: string; top: string; transf
 export function hotspots(): { id: string; label: string; left: string; top: string }[] {
   const pct = (x: number, y: number) => ({ left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` })
   return [
-    { id: 'you', label: 'Du', ...pct(POS.you.x, POS.you.y) },
+    { id: 'you', label: i18n.t('map.you'), ...pct(POS.you.x, POS.you.y) },
     { id: 'cloudflare', label: 'Cloudflare', ...pct(POS.cloudflare.x, POS.cloudflare.y) },
     { id: 'router', label: 'Router', ...pct(POS.router.x, POS.router.y) },
     ...MAP_MACHINES.map((m) => ({ id: m.id, label: m.label, ...pct(POS.machineX, m.y) })),
@@ -233,7 +234,7 @@ export function hotspots(): { id: string; label: string; left: string; top: stri
 
 /** Status för ett maskinkort i Homelab-sektionen, med hänsyn till simulerade avbrott. */
 export function cardStatus(node: HomelabNode, sim: Simulation): { status: Status; statusText: string } {
-  if (sim.router) return { status: 'offline', statusText: 'INGEN KONTAKT' }
+  if (sim.router) return { status: 'offline', statusText: i18n.t('map.noContact') }
   if (sim[node.id] || !node.online) return { status: 'offline', statusText: 'OFFLINE' }
   return { status: 'online', statusText: 'ONLINE' }
 }

@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
+import '../i18n/admin'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -12,6 +15,7 @@ import './AdminProjectsPage.css'
 
 /** Alla projekt, dolda inräknade. Härifrån skapas, ändras, döljs, arkiveras och tas projekt bort. */
 export default function AdminProjectsPage() {
+  const { t } = useTranslation('admin')
   const queryClient = useQueryClient()
   const { data, error, isPending } = useQuery({
     queryKey: ['admin-projects'],
@@ -28,14 +32,14 @@ export default function AdminProjectsPage() {
     mutationFn: ({ project, status }: { project: Project; status: ProjectStatus }) =>
       updateProject(project.slug, { ...toInput(project), status }),
     onSuccess: () => setActionError(null),
-    onError: (e: Error) => setActionError(`Kunde inte byta status: ${e.message}`),
+    onError: (e: Error) => setActionError(t('projects.statusFailed', { message: e.message })),
     onSettled: refresh,
   })
 
   const remove = useMutation({
     mutationFn: (slug: string) => deleteProject(slug),
     onSuccess: () => setActionError(null),
-    onError: (e: Error) => setActionError(`Kunde inte ta bort: ${e.message}`),
+    onError: (e: Error) => setActionError(t('projects.deleteFailed', { message: e.message })),
     onSettled: refresh,
   })
 
@@ -47,18 +51,18 @@ export default function AdminProjectsPage() {
       <div className="admin-head">
         <div>
           <span className="eyebrow">Admin</span>
-          <h1>Projekt</h1>
+          <h1>{t('projects.title')}</h1>
         </div>
-        <Link className="btn primary" to="/admin/projects/new">+ Nytt projekt</Link>
+        <Link className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>
       </div>
 
       <CvCard />
 
-      {error && <AdminError error={error} what="hämta projekten" />}
-      {isPending && !error && <p className="muted">Hämtar projekt...</p>}
+      {error && <AdminError error={error} what={t('errors.what.projects')} />}
+      {isPending && !error && <p className="muted">{t('projects.loading')}</p>}
       {actionError && <p className="error">{actionError}</p>}
 
-      {data && data.length === 0 && <p className="muted">Inga projekt än. Skapa det första!</p>}
+      {data && data.length === 0 && <p className="muted">{t('projects.empty')}</p>}
       {data && data.length > 0 && (
         <ul className="ap-list">
           {data.map((p) => (
@@ -86,6 +90,7 @@ interface RowProps {
 }
 
 function ProjectRow({ project, clicks, busy, onStatus, onDelete }: RowProps) {
+  const { t } = useTranslation('admin')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const badge = statusBadge(project.status)
   const hidden = project.status === 'HIDDEN'
@@ -100,30 +105,30 @@ function ProjectRow({ project, clicks, busy, onStatus, onDelete }: RowProps) {
         <div className="ap-title">
           <Link to={`/admin/projects/${project.slug}`}>{project.title}</Link>
           <span className={badge.className}>{badge.text}</span>
-          {project.featured && <span className="ap-featured" title="Utvald">★</span>}
+          {project.featured && <span className="ap-featured" title={t('projects.featured')}>★</span>}
         </div>
         <div className="ap-meta">
-          /{project.slug} · ordning {project.sortOrder} · ändrad {new Date(project.updatedAt).toLocaleDateString('sv-SE')}
-          {clicks && <> · <span className="ap-clicks" title="Klick på demo och GitHub, senaste 30 dagarna">{clicks}</span></>}
+          /{project.slug} · {t('projects.meta', { order: project.sortOrder, date: new Date(project.updatedAt).toLocaleDateString(i18n.t('locale')) })}
+          {clicks && <> · <span className="ap-clicks" title={t('projects.clicksTitle')}>{clicks}</span></>}
         </div>
       </div>
       <div className="ap-actions">
         {confirmDelete ? (
           <>
-            <span className="ap-confirm">Ta bort för gott?</span>
-            <button type="button" className="ap-btn danger" disabled={busy} onClick={onDelete}>Ja, ta bort</button>
-            <button type="button" className="ap-btn" onClick={() => setConfirmDelete(false)}>Avbryt</button>
+            <span className="ap-confirm">{t('projects.confirmDelete')}</span>
+            <button type="button" className="ap-btn danger" disabled={busy} onClick={onDelete}>{t('projects.yesDelete')}</button>
+            <button type="button" className="ap-btn" onClick={() => setConfirmDelete(false)}>{t('common.cancel')}</button>
           </>
         ) : (
           <>
-            <Link className="ap-btn" to={`/admin/projects/${project.slug}`}>Redigera</Link>
+            <Link className="ap-btn" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
             <button type="button" className="ap-btn" disabled={busy} onClick={() => onStatus(hidden ? 'ACTIVE' : 'HIDDEN')}>
-              {hidden ? 'Visa' : 'Dölj'}
+              {hidden ? t('projects.show') : t('projects.hide')}
             </button>
             <button type="button" className="ap-btn" disabled={busy} onClick={() => onStatus(archived ? 'ACTIVE' : 'ARCHIVED')}>
-              {archived ? 'Återställ' : 'Arkivera'}
+              {archived ? t('projects.restore') : t('projects.archive')}
             </button>
-            <button type="button" className="ap-btn danger" disabled={busy} onClick={() => setConfirmDelete(true)}>Ta bort</button>
+            <button type="button" className="ap-btn danger" disabled={busy} onClick={() => setConfirmDelete(true)}>{t('common.remove')}</button>
           </>
         )}
       </div>

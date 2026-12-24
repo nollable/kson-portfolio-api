@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import { ApiError } from './client'
 import type { AdminStats, RecentVisit } from './types'
 import { sessionId } from './session'
@@ -65,7 +66,7 @@ export function trackSection(id: string): void {
 async function adminGet<T>(path: string): Promise<T> {
   const res = await fetch(path, { headers: { Accept: 'application/json' }, redirect: 'manual' })
   if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
-    throw new ApiError(401, 'Inte inloggad')
+    throw new ApiError(401, i18n.t('common.notSignedIn'))
   }
   if (!res.ok) {
     throw new ApiError(res.status, `${res.status} ${res.statusText} (${path})`)

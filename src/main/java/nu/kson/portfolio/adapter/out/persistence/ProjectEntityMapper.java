@@ -31,7 +31,9 @@ public final class ProjectEntityMapper {
                 project.createdAt(),
                 project.updatedAt(),
                 project.version(),
-                project.details().imageUrl() != null ? project.details().imageUrl().toString() : null
+                project.details().imageUrl() != null ? project.details().imageUrl().toString() : null,
+                project.details().summaryEn(),
+                project.details().descriptionEn()
         );
     }
     
@@ -49,7 +51,9 @@ public final class ProjectEntityMapper {
                         entity.getStatus(),
                         entity.isFeatured(),
                         entity.getSortOrder(),
-                        entity.getImageUrl() != null ? URI.create(entity.getImageUrl()) : null
+                        entity.getImageUrl() != null ? URI.create(entity.getImageUrl()) : null,
+                        entity.getSummaryEn(),
+                        entity.getDescriptionEn()
                 ),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),

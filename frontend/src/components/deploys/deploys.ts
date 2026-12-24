@@ -1,6 +1,7 @@
 // Given fil (fas 3): deploy-tidslinjens texter, färger och positioner. Ändra inte i tasks.
 import type { CSSProperties } from 'react'
 import type { Deploy, DeployHistory } from '../../api/types'
+import i18n from '../../i18n'
 
 export interface RocketColors {
   body: string
@@ -33,17 +34,17 @@ const COLORS: Record<Deploy['outcome'], RocketColors> = {
   RUNNING: { body: '#e6edf6', window: '#7cc4ff', fin: '#f6a04d' },
 }
 
-const SPOKEN: Record<Deploy['outcome'], string> = {
-  SUCCEEDED: 'lyckades',
-  FAILED: 'misslyckades',
-  CANCELLED: 'avbröts',
-  RUNNING: 'pågår',
-}
+const SPOKEN = {
+  SUCCEEDED: 'deploys.spoken.succeeded',
+  FAILED: 'deploys.spoken.failed',
+  CANCELLED: 'deploys.spoken.cancelled',
+  RUNNING: 'deploys.spoken.running',
+} as const satisfies Record<Deploy['outcome'], string>
 
 /** Tid sedan iso, kort: "nyss", "12 min", "6 h", "5 d". */
 export function formatAgo(iso: string, now: number): string {
   const minutes = Math.floor((now - Date.parse(iso)) / 60_000)
-  if (!Number.isFinite(minutes) || minutes < 1) return 'nyss'
+  if (!Number.isFinite(minutes) || minutes < 1) return i18n.t('deploys.justNow')
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return `${hours} h`
@@ -59,13 +60,15 @@ export function formatDuration(seconds: number): string {
 export function statusText(deploy: Deploy): string {
   switch (deploy.outcome) {
     case 'SUCCEEDED':
-      return 'LYCKADES'
+      return i18n.t('deploys.status.succeeded')
     case 'FAILED':
-      return deploy.failedStep ? `KRASCHADE I STEG: ${deploy.failedStep.toUpperCase()}` : 'KRASCHADE'
+      return deploy.failedStep
+        ? i18n.t('deploys.status.crashedAt', { step: deploy.failedStep.toUpperCase() })
+        : i18n.t('deploys.status.crashed')
     case 'CANCELLED':
-      return 'AVBRUTEN'
+      return i18n.t('deploys.status.cancelled')
     case 'RUNNING':
-      return 'PÅGÅR'
+      return i18n.t('deploys.status.running')
   }
 }
 
@@ -82,14 +85,14 @@ export function toTimeline(history: DeployHistory | undefined, now: number): Tim
   return [...history.deploys].reverse().map((d) => ({
     key: d.sha + d.startedAt,
     shortSha: d.shortSha,
-    message: d.message || '(inget commit-meddelande)',
+    message: d.message || i18n.t('deploys.noMessage'),
     ok: d.outcome === 'SUCCEEDED',
     failed: d.outcome === 'FAILED',
     ago: formatAgo(d.startedAt, now),
     duration: formatDuration(d.durationSeconds),
     statusText: statusText(d),
     statusClass: statusClass(d),
-    aria: `${d.message}, ${SPOKEN[d.outcome]}`,
+    aria: `${d.message}, ${i18n.t(SPOKEN[d.outcome])}`,
     colors: COLORS[d.outcome],
   }))
 }

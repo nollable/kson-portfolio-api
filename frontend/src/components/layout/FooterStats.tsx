@@ -1,8 +1,10 @@
 import { useVisitors } from '../../hooks/useVisitors'
 import { usePageLoadMs } from '../../hooks/usePageLoadMs'
 import { loadText, counterDigits, counterLabel } from './footerText'
+import { useTranslation } from 'react-i18next'
 
 export default function FooterStats() {
+  const { t } = useTranslation()
   const visitors = useVisitors()
   const pageMs = usePageLoadMs()
   const count = visitors.data?.count
@@ -14,7 +16,7 @@ export default function FooterStats() {
         {loadText(pageMs, visitors.data?.serverMs ?? null)}
       </span>
       <span className="px footer-stat">
-        Besökare
+        {t('footer.visitors')}
         <span className="digits" aria-hidden="true">
           {counterDigits(count).map((d, i) => (
             <span key={i} className="digit">{d}</span>
