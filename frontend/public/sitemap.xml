@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Nytt projekt i admin: lägg till dess /projects/<slug> här. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kson.nu/</loc></url>
+  <url><loc>https://kson.nu/projects/kson-rental</loc></url>
+  <url><loc>https://kson.nu/projects/kson-nu</loc></url>
+  <url><loc>https://kson.nu/projects/command-vault</loc></url>
+  <url><loc>https://kson.nu/projects/startsida-lokal-ai</loc></url>
+  <url><loc>https://kson.nu/projects/movieapi</loc></url>
 </urlset>

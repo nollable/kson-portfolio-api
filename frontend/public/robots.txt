@@ -1,7 +1,10 @@
 # AI-signaler: sök och AI-svar ok, träning nej
+# /api/projects och /api/images behövs för att sökmotorer ska kunna rendera projektsidorna.
 User-agent: *
 Content-Signal: search=yes,ai-input=yes,ai-train=no
 Allow: /
+Allow: /api/projects
+Allow: /api/images/
 Disallow: /api/
 Disallow: /admin
 
@@ -34,6 +37,8 @@ User-agent: Perplexity-User
 User-agent: PerplexityBot
 User-agent: MistralAI-User
 Allow: /
+Allow: /api/projects
+Allow: /api/images/
 Disallow: /api/
 Disallow: /admin
 

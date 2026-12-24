@@ -49,7 +49,7 @@
       "now": {
         "when": "now",
         "title": "C#/.NET, homelab and kson.nu",
-        "text": "Studying .NET at Lexicon and moving the homelab to k3s on two Pi nodes."
+        "text": "Studying .NET at Lexicon and planning to move the homelab to k3s on two Pi nodes."
       }
     },
     "offlineLabel": "when I am not coding",
@@ -150,6 +150,7 @@
     "containers": "Containers",
     "uptime": "Uptime",
     "last30": "Last 30 days",
+    "since": "Since {{date}}",
     "uptimeLabel": "Uptime: {{label}}",
     "noData": "no data",
     "historyStarted": "History has only just started",

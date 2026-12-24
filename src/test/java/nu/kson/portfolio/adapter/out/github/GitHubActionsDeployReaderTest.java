@@ -67,6 +67,32 @@ class GitHubActionsDeployReaderTest {
         return reader("kson-portfolio-api", null);
     }
 
+    private void stubMergeRun(String commitMessage) {
+        wireMock.stubFor(get(urlPathEqualTo(RUNS_PATH)).willReturn(okJson("""
+                {"total_count":1,"workflow_runs":[
+                  {"id":4,"head_sha":"620cdbfaaaaaaa","display_title":"Merge pull request #30 from nollable/fix/frontend-bygge",
+                   "status":"completed","conclusion":"success","run_started_at":"2026-12-24T07:23:00Z",
+                   "updated_at":"2026-12-24T07:24:10Z","head_commit":{"message":"%s"}}
+                ]}
+                """.formatted(commitMessage))));
+    }
+
+    @Test
+    void showsPullRequestTitleForMergeCommit() {
+        stubMergeRun("Merge pull request #30 from nollable/fix/frontend-bygge\\n\\nFrontend-imagen byggs utan QEMU-emulering");
+
+        assertThat(reader().readLatest()).extracting(Deploy::message)
+                .containsExactly("Frontend-imagen byggs utan QEMU-emulering");
+    }
+
+    @Test
+    void keepsMergeTitleWhenCommitHasNoBody() {
+        stubMergeRun("Merge pull request #30 from nollable/fix/frontend-bygge");
+
+        assertThat(reader().readLatest()).extracting(Deploy::message)
+                .containsExactly("Merge pull request #30 from nollable/fix/frontend-bygge");
+    }
+
     private void stubRunsAndJobs() {
         wireMock.stubFor(get(urlPathEqualTo(RUNS_PATH)).willReturn(okJson(RUNS)));
         wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson(JOBS)));
