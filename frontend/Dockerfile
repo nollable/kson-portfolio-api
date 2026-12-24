@@ -1,5 +1,6 @@
 # Frontend: bygg med Node, servera med nginx som även proxar /api till backend.
-FROM node:22-alpine AS build
+# Node körs på byggmaskinens egen arkitektur (ingen QEMU-emulering i CI): dist-filerna är desamma för alla processorer.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
