@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import '../../i18n/admin'
 import { type FormEvent, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError, deleteTrackedLink, listTrackedLinks, saveTrackedLink } from '../../api/admin'
@@ -11,13 +13,12 @@ import {
   linkCode,
   linkUrl,
   relativeTime,
+  shortDay,
 } from './statsView'
 
 const KEY = ['admin-links']
 
 const today = () => new Date().toLocaleDateString('sv-SE')
-const dateFmt = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-const shortDate = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00Z`))
 
 interface Draft {
   company: string
@@ -45,6 +46,7 @@ function addDays(day: string, n: number): string {
  * Besök på flera olika dagar betyder att någon gick tillbaka till sidan, den viktigaste signalen.
  */
 function LinkDays({ link }: { link: TrackedLink }) {
+  const { t } = useTranslation('admin')
   const end = today()
   const first = link.sentOn ?? link.createdAt.slice(0, 10)
   const span = Math.max(1, Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${first}T00:00:00Z`)) / DAY_MS) + 1)
@@ -62,11 +64,11 @@ function LinkDays({ link }: { link: TrackedLink }) {
       <div className="st-ldays-strip" aria-hidden="true">
         {cells.map((c) => (
           <span key={c.day} className={c.visits ? 'on' : undefined}
-            title={`${shortDate(c.day)}: ${c.visits} besök`} />
+            title={t('links.dayTitle', { day: shortDay(c.day), count: c.visits })} />
         ))}
       </div>
       <span className={distinct > 1 ? 'st-ldays-back' : 'muted'}>
-        {distinct > 1 ? `återkom, ${distinct} dagar` : '1 dag'}
+        {distinct > 1 ? t('links.returned', { count: distinct }) : t('links.oneDay')}
       </span>
     </div>
   )
@@ -77,6 +79,7 @@ function LinkDays({ link }: { link: TrackedLink }) {
  * Listan har en fast höjd och scrollar när den växer.
  */
 export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: number }) {
+  const { t } = useTranslation('admin')
   const queryClient = useQueryClient()
   const links = useQuery({ queryKey: KEY, queryFn: listTrackedLinks, retry: false, refetchInterval: 60_000 })
   const [open, setOpen] = useState(false)
@@ -117,7 +120,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
       setCopied(c)
       window.setTimeout(() => setCopied((cur) => (cur === c ? null : cur)), 1800)
     } catch {
-      window.prompt('Kopiera länken:', linkUrl(c))
+      window.prompt(t('links.copyPrompt'), linkUrl(c))
     }
   }
 
@@ -131,7 +134,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
     if (draft.company.trim() && codeValid) save.mutate()
   }
 
-  const error = save.error instanceof AdminApiError ? save.error.message : save.error ? 'Kunde inte spara.' : null
+  const error = save.error instanceof AdminApiError ? save.error.message : save.error ? t('links.saveFailed') : null
   const list = links.data ?? []
   const opened = list.filter((l) => l.visits > 0).length
 
@@ -139,8 +142,8 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
     <section className="admin-card">
       <div className="st-links-head">
         <h2>
-          Spårbara länkar
-          {list.length > 0 && <span className="muted st-links-count"> {opened} av {list.length} öppnade</span>}
+          {t('links.title')}
+          {list.length > 0 && <span className="muted st-links-count"> {t('links.opened', { opened, total: list.length })}</span>}
         </h2>
         <button
           type="button"
@@ -150,14 +153,14 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
             setOpen(!open || draft.editing !== null)
           }}
         >
-          {open && !draft.editing ? 'Stäng' : 'Ny länk'}
+          {open && !draft.editing ? t('common.close') : t('links.new')}
         </button>
       </div>
 
       {open && (
         <form className="af st-link-form" onSubmit={submit}>
           <label className="af-field">
-            <span className="af-label">Företag</span>
+            <span className="af-label">{t('links.company')}</span>
             <input
               value={draft.company}
               onChange={(e) => setDraft({ ...draft, company: e.target.value })}
@@ -168,7 +171,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
             />
           </label>
           <label className="af-field">
-            <span className="af-label">Roll (valfri)</span>
+            <span className="af-label">{t('links.role')}</span>
             <input
               value={draft.role}
               onChange={(e) => setDraft({ ...draft, role: e.target.value })}
@@ -177,11 +180,11 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
             />
           </label>
           <label className="af-field">
-            <span className="af-label">Skickad</span>
+            <span className="af-label">{t('links.sent')}</span>
             <input type="date" value={draft.sentOn} onChange={(e) => setDraft({ ...draft, sentOn: e.target.value })} />
           </label>
           <label className="af-field">
-            <span className="af-label">Kod</span>
+            <span className="af-label">{t('links.code')}</span>
             <input
               value={code}
               readOnly={draft.editing !== null}
@@ -191,27 +194,27 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
             />
           </label>
           <div className="st-link-form-foot">
-            <code className="st-link-preview">{codeValid ? linkUrl(code) : 'Koden får bara ha a–z, 0–9 och bindestreck'}</code>
-            {exists && <span className="st-link-warn">Koden finns redan. Anteckningen skrivs över.</span>}
+            <code className="st-link-preview">{codeValid ? linkUrl(code) : t('links.codeRule')}</code>
+            {exists && <span className="st-link-warn">{t('links.exists')}</span>}
             {error && <span className="st-link-warn">{error}</span>}
             <div className="inbox-actions">
               {draft.editing && (
                 <button type="button" className="inbox-btn" onClick={() => { setDraft(EMPTY); setOpen(false) }}>
-                  Avbryt
+                  {t('common.cancel')}
                 </button>
               )}
               <button type="submit" className="inbox-btn" disabled={save.isPending || !codeValid || !draft.company.trim()}>
-                {draft.editing ? 'Spara' : 'Skapa och kopiera'}
+                {draft.editing ? t('common.save') : t('links.createCopy')}
               </button>
             </div>
           </div>
         </form>
       )}
 
-      {links.error && <p className="muted">Kunde inte hämta länkarna.</p>}
-      {links.isPending && !links.error && <p className="muted">Hämtar länkar...</p>}
+      {links.error && <p className="muted">{t('links.loadFailed')}</p>}
+      {links.isPending && !links.error && <p className="muted">{t('links.loading')}</p>}
       {links.data && list.length === 0 && (
-        <p className="muted">Inga länkar än. Skapa en per ansökan med knappen ovan.</p>
+        <p className="muted">{t('links.empty')}</p>
       )}
 
       {list.length > 0 && (
@@ -219,34 +222,34 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
           <table className="st-table st-links-table">
             <thead>
               <tr>
-                <th>Ansökan</th>
-                <th>Skickad</th>
-                <th className="num">Besök</th>
-                <th>Senast</th>
-                <th>Dagar</th>
-                <th>Stad</th>
-                <th>Klickade på</th>
-                <th aria-label="Åtgärder" />
+                <th>{t('links.application')}</th>
+                <th>{t('links.sent')}</th>
+                <th className="num">{t('links.visits')}</th>
+                <th>{t('links.latest')}</th>
+                <th>{t('links.daysHead')}</th>
+                <th>{t('links.city')}</th>
+                <th>{t('links.clickedOn')}</th>
+                <th aria-label={t('links.actions')} />
               </tr>
             </thead>
             <tbody>
               {list.map((l) => (
                 <tr key={l.code} className={l.visits === 0 ? 'st-link-unopened' : undefined}>
                   <td>
-                    <strong>{l.company ?? <span className="muted">utan anteckning</span>}</strong>
+                    <strong>{l.company ?? <span className="muted">{t('links.noNote')}</span>}</strong>
                     {l.role && <span className="muted"> · {l.role}</span>}
                     <div><code>{l.code}</code></div>
                   </td>
-                  <td>{l.sentOn ? shortDate(l.sentOn) : '–'}</td>
+                  <td>{l.sentOn ? shortDay(l.sentOn) : '–'}</td>
                   <td className="num">{l.visits}</td>
                   <td title={l.lastVisit ? clock(l.lastVisit) : undefined}>
-                    {l.lastVisit ? relativeTime(l.lastVisit, now) : <span className="muted">inte öppnad</span>}
+                    {l.lastVisit ? relativeTime(l.lastVisit, now) : <span className="muted">{t('links.notOpened')}</span>}
                   </td>
                   <td><LinkDays link={l} /></td>
                   <td>{l.places.length ? l.places.join(', ') : '–'}</td>
                   <td>
                     {l.clicks.length === 0 ? (
-                      <span className="muted">{l.visits ? 'inget' : '–'}</span>
+                      <span className="muted">{l.visits ? t('links.nothing') : '–'}</span>
                     ) : (
                       <ul className="st-chips">
                         {l.clicks.map((k) => (
@@ -260,9 +263,9 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
                   <td>
                     <div className="st-link-actions">
                       <button type="button" className="inbox-btn" onClick={() => void copy(l.code)}>
-                        {copied === l.code ? 'Kopierad!' : 'Kopiera'}
+                        {copied === l.code ? t('links.copied') : t('links.copy')}
                       </button>
-                      <button type="button" className="inbox-btn" onClick={() => edit(l)}>Redigera</button>
+                      <button type="button" className="inbox-btn" onClick={() => edit(l)}>{t('common.edit')}</button>
                       {confirming === l.code ? (
                         <>
                           <button
@@ -271,13 +274,13 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
                             disabled={remove.isPending}
                             onClick={() => remove.mutate(l.code)}
                           >
-                            Ja, ta bort
+                            {t('links.yes')}
                           </button>
-                          <button type="button" className="inbox-btn" onClick={() => setConfirming(null)}>Nej</button>
+                          <button type="button" className="inbox-btn" onClick={() => setConfirming(null)}>{t('links.no')}</button>
                         </>
                       ) : (
                         <button type="button" className="inbox-btn danger" onClick={() => setConfirming(l.code)}>
-                          Ta bort
+                          {t('common.remove')}
                         </button>
                       )}
                     </div>

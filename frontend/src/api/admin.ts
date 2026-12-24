@@ -1,3 +1,4 @@
+import { ta } from '../i18n/admin'
 import { ApiError } from './client'
 import type {
   ContactMessageItem,
@@ -30,10 +31,10 @@ async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T>
     headers: { Accept: 'application/json', ...init.headers },
   })
   if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
-    throw new AdminApiError(401, 'Inte inloggad')
+    throw new AdminApiError(401, ta('errors.notSignedIn'))
   }
   if (!res.ok) {
-    let detail = `${res.status} ${res.statusText || 'Fel från servern'}`
+    let detail = `${res.status} ${res.statusText || ta('errors.server')}`
     let field: string | null = null
     try {
       const problem = (await res.json()) as { detail?: string; field?: string }
@@ -102,6 +103,8 @@ export function toInput(project: Project): ProjectInput {
     sortOrder: project.sortOrder,
     version: project.version,
     imageUrl: project.imageUrl,
+    summaryEn: project.summaryEn,
+    descriptionEn: project.descriptionEn,
   }
 }
 

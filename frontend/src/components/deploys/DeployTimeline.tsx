@@ -5,8 +5,10 @@ import { useDeployTimeline } from '../../hooks/useDeployTimeline'
 import { depClass, rocketClass } from './deploys'
 import Rocket from './Rocket'
 import DeployLaunch from './DeployLaunch'
+import { useTranslation } from 'react-i18next'
 
 export default function DeployTimeline() {
+  const { t: translate } = useTranslation()
   const t = useDeployTimeline()
   const cur = t.current
 
@@ -31,7 +33,7 @@ export default function DeployTimeline() {
   return (
     <div className="deploys">
       <div className="deploys-head">
-        <h3>Deployer</h3>
+        <h3>{translate('deploys.heading')}</h3>
         <span className="section-note">{t.note}</span>
       </div>
       {cur === null ? (
@@ -44,7 +46,7 @@ export default function DeployTimeline() {
               className="arr"
               onClick={t.prev}
               disabled={t.atFirst}
-              aria-label="Äldre deploy"
+              aria-label={translate('deploys.older')}
             >
               &lt;
             </button>
@@ -74,7 +76,7 @@ export default function DeployTimeline() {
               className="arr"
               onClick={t.next}
               disabled={t.atLast}
-              aria-label="Nyare deploy"
+              aria-label={translate('deploys.newer')}
             >
               &gt;
             </button>
@@ -84,7 +86,7 @@ export default function DeployTimeline() {
               <div className="deploys-msg">{cur.message}</div>
               <div className="deploys-meta">
                 <span className="px deploys-pos">{t.pos}</span> · <span className="mono">{cur.shortSha}</span> ·{' '}
-                {cur.ago} sedan · bygget tog {cur.duration} · <span className={cur.statusClass}>{cur.statusText}</span>
+                {translate('deploys.ago', { time: cur.ago })} · {translate('deploys.took', { duration: cur.duration })} · <span className={cur.statusClass}>{cur.statusText}</span>
               </div>
             </div>
           </div>

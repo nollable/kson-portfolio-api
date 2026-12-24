@@ -6,27 +6,15 @@ import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import { CV_URL, useCvAvailable } from '../../hooks/useCv'
 import ContactDialog from './ContactDialog'
+import { useTranslation } from 'react-i18next'
 
 const EMAIL = 'andreas@kson.nu'
 
 /** Repliker i pratbubblan. Klick på figuren bläddrar vidare. */
-const LINES = [
-  'Hej! Jag heter Andreas.',
-  'Jag är en tvättäkta nörd.',
-  'Gillar att bygga saker både digitalt och irl',
-  'Förr robotceller, nu systemutveckling.',
-  'Hör av dig, jag svarar snabbt!',
-  'Psst... tryck på roboten i headern.',
-]
-
-const FACTS: [string, string][] = [
-  ['plats', 'Stockholm'],
-  ['stack', 'Java · C#/.NET · React'],
-  ['gillar', 'Infra · DevOps · Linux'],
-  ['bkgrnd', 'PLC och industrirobotar'],
-]
+const LINES = ['hello', 'nerd', 'build', 'before', 'reach', 'psst'] as const
 
 export default function ContactCard() {
+  const { t } = useTranslation()
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
@@ -52,17 +40,25 @@ export default function ContactCard() {
     return () => window.clearTimeout(t)
   }, [])
 
+  const text = t(`contact.lines.${LINES[line]}`)
+  const facts = [
+    [t('contact.facts.location'), 'Stockholm'],
+    ['stack', 'Java · C#/.NET · React'],
+    [t('contact.facts.likes'), 'Infra · DevOps · Linux'],
+    [t('contact.facts.background'), t('contact.facts.backgroundValue')],
+  ]
+
   // Skrivmaskinseffekt på aktuell replik.
   useEffect(() => {
     const id = window.setInterval(() => {
       setCount(c => {
-        if (c >= LINES[line].length) window.clearInterval(id)
+        if (c >= text.length) window.clearInterval(id)
         return c + 1
       })
     }, 35)
     return () => window.clearInterval(id)
-  }, [line])
-  const typed = LINES[line].slice(0, count)
+  }, [text])
+  const typed = text.slice(0, count)
 
   const pose = hover ? (blink ? thumbsBlink : thumbs) : blink ? armsBlink : arms
 
@@ -87,9 +83,9 @@ export default function ContactCard() {
       onBlur={() => setHover(false)}
     >
       <div className="contact-bar">
-        <span className="contact-title">kontakt.exe</span>
+        <span className="contact-title">{t('contact.title')}</span>
         <span className="contact-status">
-          <i aria-hidden="true" /> SÖKER JOBB
+          <i aria-hidden="true" /> {t('contact.status')}
         </span>
       </div>
 
@@ -106,11 +102,11 @@ export default function ContactCard() {
             setCount(0)
             setLine(l => (l + 1) % LINES.length)
           }}
-          aria-label="Prata med Andreas"
+          aria-label={t('contact.talk')}
         >
           <img
             src={pose}
-            alt="Pixelporträtt av Andreas"
+            alt={t('contact.portrait')}
             width={192}
             height={192}
           />
@@ -121,12 +117,12 @@ export default function ContactCard() {
       <div className="contact-id">
         <h3>Andreas Karlsson</h3>
         <p className="muted">
-          Utvecklare, backend och DevOps. Söker roller i Stockholm.
+          {t('contact.intro')}
         </p>
       </div>
 
       <dl className="contact-facts">
-        {FACTS.map(([k, v]) => (
+        {facts.map(([k, v]) => (
           <div key={k}>
             <dt>{k}</dt>
             <dd>{v}</dd>
@@ -143,7 +139,7 @@ export default function ContactCard() {
             setFormOpen(true)
           }}
         >
-          Skicka meddelande
+          {t('contact.send')}
         </button>
         {cv && (
           <a
@@ -153,11 +149,11 @@ export default function ContactCard() {
             rel="noreferrer"
             onClick={() => trackClick('contact:cv')}
           >
-            Ladda ner CV
+            {t('contact.cv')}
           </a>
         )}
         <button type="button" className="px-btn" onClick={copy}>
-          {copied ? 'Kopierad!' : 'Kopiera e-post'}
+          {copied ? t('contact.copied') : t('contact.copyEmail')}
         </button>
         <a
           className="px-btn"

@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { getProjects } from '../../api/client'
 import ProjectCard from './ProjectCard'
+import { useTranslation } from 'react-i18next'
 
 export default function ProjectsSection() {
+  const { t } = useTranslation()
   const { data, isPending, error } = useQuery({
     queryKey: ['projects'],
     queryFn: getProjects,
@@ -10,11 +12,11 @@ export default function ProjectsSection() {
 
   let content
   if (isPending) {
-    content = <p className="muted">Laddar projekt...</p>
+    content = <p className="muted">{t('projects.loading')}</p>
   } else if (error) {
-    content = <p className="error">Kunde inte hämta projekt: {error.message}</p>
+    content = <p className="error">{t('projects.error', { message: error.message })}</p>
   } else if (data.length === 0) {
-    content = <p className="muted">Inga projekt ännu.</p>
+    content = <p className="muted">{t('projects.empty')}</p>
   } else {
     content = <div className="grid-cards">{data.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>
   }
@@ -23,8 +25,8 @@ export default function ProjectsSection() {
     <section id="projekt" className="section">
       <div className="section-head">
         <div>
-          <span className="eyebrow">01 / Projekt</span>
-          <h2>Saker jag har byggt</h2>
+          <span className="eyebrow">{t('projects.eyebrow')}</span>
+          <h2>{t('projects.heading')}</h2>
         </div>
       </div>
       {content}

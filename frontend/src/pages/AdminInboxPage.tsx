@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
+import '../i18n/admin'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteContactMessage, listContactMessages, setContactMessageRead } from '../api/admin'
 import type { ContactMessageItem } from '../api/types'
@@ -7,10 +10,11 @@ import AdminNav from '../components/admin/AdminNav'
 const KEY = ['contact-messages']
 
 const formatTime = (iso: string) =>
-  new Date(iso).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' })
+  new Date(iso).toLocaleString(i18n.t('locale'), { dateStyle: 'medium', timeStyle: 'short' })
 
 /** Kontaktformulärets inkorg. I produktion ligger /admin och /api/admin bakom Cloudflare Access. */
 export default function AdminInboxPage() {
+  const { t } = useTranslation('admin')
   const queryClient = useQueryClient()
   const { data, error, isPending } = useQuery({ queryKey: KEY, queryFn: listContactMessages, retry: false })
   const refresh = () => queryClient.invalidateQueries({ queryKey: KEY })
@@ -27,7 +31,7 @@ export default function AdminInboxPage() {
   const mutationError = toggleRead.error ?? remove.error
 
   const confirmDelete = (m: ContactMessageItem) => {
-    if (window.confirm(`Ta bort meddelandet från ${m.name}? Det går inte att ångra.`)) remove.mutate(m.id)
+    if (window.confirm(t('inbox.confirm', { name: m.name }))) remove.mutate(m.id)
   }
 
   const unread = data?.filter((m) => !m.read).length ?? 0
@@ -38,15 +42,15 @@ export default function AdminInboxPage() {
       <div className="admin-head">
         <div>
           <span className="eyebrow">Admin</span>
-          <h1>Inkorg</h1>
+          <h1>{t('inbox.title')}</h1>
         </div>
-        {data && <p className="muted">{`${unread} olästa av ${data.length}`}</p>}
+        {data && <p className="muted">{t('inbox.summary', { unread, total: data.length })}</p>}
       </div>
 
-      {error && <AdminError error={error} what="hämta meddelandena" />}
-      {mutationError && <AdminError error={mutationError} what="spara ändringen" />}
-      {isPending && !error && <p className="muted">Hämtar meddelanden...</p>}
-      {data && data.length === 0 && <p className="muted">Inga meddelanden än.</p>}
+      {error && <AdminError error={error} what={t('errors.what.messages')} />}
+      {mutationError && <AdminError error={mutationError} what={t('errors.what.saveChange')} />}
+      {isPending && !error && <p className="muted">{t('inbox.loading')}</p>}
+      {data && data.length === 0 && <p className="muted">{t('inbox.empty')}</p>}
 
       {data && data.length > 0 && (
         <ul className="inbox">
@@ -65,13 +69,13 @@ export default function AdminInboxPage() {
               <p className="inbox-body">{m.message}</p>
               <div className="inbox-actions">
                 <a className="inbox-btn" href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + m.subject)}`}>
-                  Svara
+                  {t('inbox.reply')}
                 </a>
                 <button type="button" className="inbox-btn" disabled={busy} onClick={() => toggleRead.mutate(m)}>
-                  {m.read ? 'Markera som oläst' : 'Markera som läst'}
+                  {m.read ? t('inbox.markUnread') : t('inbox.markRead')}
                 </button>
                 <button type="button" className="inbox-btn danger" disabled={busy} onClick={() => confirmDelete(m)}>
-                  Ta bort
+                  {t('common.remove')}
                 </button>
               </div>
             </li>

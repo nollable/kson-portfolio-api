@@ -1,4 +1,6 @@
 // Ren logik för statistiksidan: läsbara namn, gruppering och förändring mot förra perioden.
+import i18n from '../../i18n'
+import { ta } from '../../i18n/admin'
 import type { StatsCount } from '../../api/types'
 
 /** Slug till projektnamn. Faller tillbaka på sluggen när projektet inte finns (längre). */
@@ -9,41 +11,42 @@ export type TitleOf = (slug: string) => string
 /** Startsidans delar i den ordning de kommer när man scrollar. */
 export const SECTION_ORDER = ['om', 'projekt', 'homelab', 'karta', 'kontakt'] as const
 
-const SECTION_NAMES: Record<string, string> = {
-  om: 'Om mig',
-  projekt: 'Projekt',
-  homelab: 'Homelab',
-  karta: 'Karta',
-  kontakt: 'Kontakt',
-}
+const SECTION_NAMES = {
+  om: 'sections.about',
+  projekt: 'sections.projects',
+  homelab: 'sections.homelab',
+  karta: 'sections.map',
+  kontakt: 'sections.contact',
+} as const
 
-const CLICK_NAMES: Record<string, string> = {
-  'contact:form': 'Kontaktformuläret',
-  'contact:email': 'Mejl direkt',
-  'contact:copy-email': 'Kopierade mejladressen',
-  'contact:linkedin': 'LinkedIn',
-  'contact:github': 'GitHub',
-  'contact:cv': 'CV',
-  'hero:projects': 'Se projekten (toppen)',
-  'hero:github': 'GitHub (toppen)',
-  'header:terminal': 'Terminalen',
-  'fun:game:play': 'Startade spelet',
-  'fun:game:over': 'Spelade klart',
-  'fun:game:again': 'Spelade igen',
-  'fun:overclock': 'Överklockade Pi 5',
-  'fun:unplug:homelab-pi5': 'Drog ur Pi 5',
-  'fun:unplug:ha-pi4': 'Drog ur HA Pi4',
-  'fun:unplug:router': 'Drog ur routern',
-  'fun:map:you': 'Kartan: Du',
-  'fun:map:cloudflare': 'Kartan: Cloudflare',
-  'fun:map:router': 'Kartan: Router',
-  'fun:map:homelab-pi5': 'Kartan: Pi 5',
-  'fun:map:ha-pi4': 'Kartan: HA Pi4',
-  'fun:avatar': 'Klickade på figuren',
-  'fun:robot:header': 'Roboten i headern',
-  'fun:robot:footer': 'Roboten i footern',
-  'fun:robot:keys': 'Skrev konami-koden',
-}
+const CLICK_NAMES = {
+  'contact:form': 'click.form',
+  'contact:email': 'click.email',
+  'contact:copy-email': 'click.copyEmail',
+  'contact:cv': 'click.cv',
+  'hero:projects': 'click.heroProjects',
+  'hero:github': 'click.heroGithub',
+  'header:terminal': 'click.terminal',
+  'fun:game:play': 'click.gamePlay',
+  'fun:game:over': 'click.gameOver',
+  'fun:game:again': 'click.gameAgain',
+  'fun:overclock': 'click.overclock',
+  'fun:unplug:homelab-pi5': 'click.unplugPi5',
+  'fun:unplug:ha-pi4': 'click.unplugPi4',
+  'fun:unplug:router': 'click.unplugRouter',
+  'fun:map:you': 'click.mapYou',
+  'fun:map:cloudflare': 'click.mapCloudflare',
+  'fun:map:router': 'click.mapRouter',
+  'fun:map:homelab-pi5': 'click.mapPi5',
+  'fun:map:ha-pi4': 'click.mapPi4',
+  'fun:avatar': 'click.avatar',
+  'fun:robot:header': 'click.robotHeader',
+  'fun:robot:footer': 'click.robotFooter',
+  'fun:robot:keys': 'click.konami',
+} as const
+
+/** Egennamn som är likadana på båda språken. */
+const BRAND_NAMES: Record<string, string> = { 'contact:linkedin': 'LinkedIn', 'contact:github': 'GitHub' }
 
 const KIND_NAMES: Record<string, string> = { demo: 'demo', repo: 'repo' }
 
@@ -54,15 +57,16 @@ function parseProjectClick(target: string): { slug: string; kind: string } | nul
 }
 
 export function clickName(target: string, titleOf: TitleOf): string {
-  const known = CLICK_NAMES[target]
-  if (known) return known
+  const key = CLICK_NAMES[target as keyof typeof CLICK_NAMES]
+  if (key) return ta(key)
+  if (BRAND_NAMES[target]) return BRAND_NAMES[target]
   const project = parseProjectClick(target)
   if (project) return `${titleOf(project.slug)} (${KIND_NAMES[project.kind] ?? project.kind})`
   return target
 }
 
 export function pageName(target: string, titleOf: TitleOf): string {
-  if (target === 'page:home') return 'Startsidan'
+  if (target === 'page:home') return ta('names.home')
   if (target.startsWith('page:projects:')) return titleOf(target.slice('page:projects:'.length))
   return target.replace(/^page:/, '')
 }
@@ -71,22 +75,24 @@ const sectionId = (target: string) => target.replace(/^section:/, '')
 
 export function sectionName(target: string): string {
   const id = sectionId(target)
-  return SECTION_NAMES[id] ?? id
+  const key = SECTION_NAMES[id as keyof typeof SECTION_NAMES]
+  return key ? ta(key) : id
 }
 
-let regionNames: Intl.DisplayNames | null | undefined
+const regionNames = new Map<string, Intl.DisplayNames | null>()
 
-/** SE blir Sverige. Okänd eller ogiltig kod ges tillbaka som den är. */
+/** SE blir Sverige (eller Sweden). Okänd eller ogiltig kod ges tillbaka som den är. */
 export function countryName(code: string): string {
-  if (regionNames === undefined) {
+  const locale = i18n.t('locale')
+  if (!regionNames.has(locale)) {
     try {
-      regionNames = new Intl.DisplayNames(['sv'], { type: 'region' })
+      regionNames.set(locale, new Intl.DisplayNames([locale], { type: 'region' }))
     } catch {
-      regionNames = null
+      regionNames.set(locale, null)
     }
   }
   try {
-    return regionNames?.of(code) ?? code
+    return regionNames.get(locale)?.of(code) ?? code
   } catch {
     return code
   }
@@ -102,13 +108,13 @@ export function cityLabel(label: string): string {
 export function placeOf(v: { city: string | null; country: string | null }): string {
   const country = v.country ? countryName(v.country) : null
   if (v.city && country) return `${v.city}, ${country}`
-  return v.city ?? country ?? 'Okänd plats'
+  return v.city ?? country ?? ta('names.unknownPlace')
 }
 
 /** Spårbar länk går före referrer. Tom referrer betyder att besökaren skrev in adressen eller hade bokmärke. */
 export function sourceOf(v: { referrer: string | null; campaign: string | null }): string {
-  if (v.campaign) return `länk ${v.campaign}`
-  if (!v.referrer || v.referrer === 'direkt') return 'direkt'
+  if (v.campaign) return ta('names.link', { code: v.campaign })
+  if (!v.referrer || v.referrer === 'direkt') return ta('names.direct')
   return v.referrer
 }
 
@@ -123,7 +129,7 @@ export interface ClickItem {
 }
 
 export interface ClickGroup {
-  name: 'Kontakt' | 'Projekt' | 'Detaljer' | 'Övrigt'
+  name: string
   total: number
   items: ClickItem[]
 }
@@ -159,10 +165,10 @@ export function groupClicks(clicks: StatsCount[], titleOf: TitleOf): ClickGroup[
   }))
 
   const groups: ClickGroup[] = [
-    { name: 'Kontakt', total: sum(contact), items: contact.sort(byCount) },
-    { name: 'Projekt', total: sum(projectItems), items: projectItems.sort(byCount) },
-    { name: 'Detaljer', total: sum(fun), items: fun.sort(byCount) },
-    { name: 'Övrigt', total: sum(other), items: other.sort(byCount) },
+    { name: ta('groups.contact'), total: sum(contact), items: contact.sort(byCount) },
+    { name: ta('groups.projects'), total: sum(projectItems), items: projectItems.sort(byCount) },
+    { name: ta('groups.details'), total: sum(fun), items: fun.sort(byCount) },
+    { name: ta('groups.other'), total: sum(other), items: other.sort(byCount) },
   ]
   return groups.filter((g) => g.items.length > 0)
 }
@@ -201,9 +207,9 @@ export interface Delta {
 
 /** Procentuell förändring. prev null = går inte att jämföra. */
 export function relativeDelta(cur: number, prev: number | null): Delta {
-  if (prev === null) return { text: '–', trend: 'none', note: 'går inte att jämföra' }
+  if (prev === null) return { text: '–', trend: 'none', note: ta('delta.cannot') }
   if (cur === prev) return { text: '±0 %', trend: 'flat' }
-  if (prev === 0) return { text: 'ny', trend: 'up', note: 'inga alls perioden innan' }
+  if (prev === 0) return { text: ta('delta.new'), trend: 'up', note: ta('delta.nonePrev') }
   const pct = Math.round(((cur - prev) / prev) * 100)
   if (pct === 0) return { text: '±0 %', trend: 'flat' }
   return { text: `${pct > 0 ? '+' : '−'}${Math.abs(pct)} %`, trend: pct > 0 ? 'up' : 'down' }
@@ -211,10 +217,10 @@ export function relativeDelta(cur: number, prev: number | null): Delta {
 
 /** Andelar (0-1) jämförs i procentenheter. */
 export function pointDelta(cur: number | null, prev: number | null): Delta {
-  if (cur === null || prev === null) return { text: '–', trend: 'none', note: 'inga besök att jämföra med' }
+  if (cur === null || prev === null) return { text: '–', trend: 'none', note: ta('delta.noVisits') }
   const pe = Math.round((cur - prev) * 100)
-  if (pe === 0) return { text: '±0 p.e.', trend: 'flat' }
-  return { text: `${pe > 0 ? '+' : '−'}${Math.abs(pe)} p.e.`, trend: pe > 0 ? 'up' : 'down' }
+  if (pe === 0) return { text: `±0 ${ta('delta.points')}`, trend: 'flat' }
+  return { text: `${pe > 0 ? '+' : '−'}${Math.abs(pe)} ${ta('delta.points')}`, trend: pe > 0 ? 'up' : 'down' }
 }
 
 export const ratio = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null)
@@ -226,18 +232,18 @@ export const percent = (r: number | null): string => (r === null ? '–' : `${Ma
 /** "nyss", "för 4 min sedan", "för 3 h sedan", "för 2 d sedan". */
 export function relativeTime(iso: string, now: number): string {
   const sec = Math.max(0, Math.round((now - Date.parse(iso)) / 1000))
-  if (sec < 60) return 'nyss'
-  if (sec < 3600) return `för ${Math.floor(sec / 60)} min sedan`
-  if (sec < 86_400) return `för ${Math.floor(sec / 3600)} h sedan`
-  return `för ${Math.floor(sec / 86_400)} d sedan`
+  if (sec < 60) return ta('time.now')
+  if (sec < 3600) return ta('time.minutes', { count: Math.floor(sec / 60) })
+  if (sec < 86_400) return ta('time.hours', { count: Math.floor(sec / 3600) })
+  return ta('time.days', { count: Math.floor(sec / 86_400) })
 }
 
-const clockFmt = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
-export const clock = (iso: string) => clockFmt.format(new Date(iso))
+export const clock = (iso: string) =>
+  new Intl.DateTimeFormat(i18n.t('locale'), { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
-const dayFmt = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 /** "2026-12-13" blir "13 dec." Tolkas som UTC så att datumet inte flyttas av tidszonen. */
-export const shortDay = (day: string) => dayFmt.format(new Date(`${day}T00:00:00Z`))
+export const shortDay = (day: string) =>
+  new Intl.DateTimeFormat(i18n.t('locale'), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))
 
 /** Jämn skala för y-axeln: steg 1, 2 eller 5 gånger tiopotens, max fyra steg. */
 export function yTicks(max: number): number[] {
@@ -258,7 +264,7 @@ export function topShares(counts: StatsCount[], n: number): { label: string; sha
   const sorted = [...counts].sort((a, b) => b.count - a.count)
   const top = sorted.slice(0, n).map((c) => ({ label: c.label, share: c.count / total }))
   const rest = sum(sorted.slice(n))
-  return rest > 0 ? [...top, { label: 'Övriga', share: rest / total }] : top
+  return rest > 0 ? [...top, { label: ta('names.others'), share: rest / total }] : top
 }
 
 // ---------- Spårbara länkar ----------

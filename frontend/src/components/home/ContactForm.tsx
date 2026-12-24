@@ -6,6 +6,7 @@ import type { ContactField, ContactInput } from '../../api/types'
 import { EMPTY_CONTACT, validateContact } from './contactValidation'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
+import { useTranslation } from 'react-i18next'
 
 /** Pixelkonfetti: 14 bitar runt figuren, med riktning, avstånd och färg som CSS-variabler. */
 const CONFETTI = Array.from({ length: 14 }, (_, i) => {
@@ -42,6 +43,7 @@ interface FieldProps {
 
 /** Ett fält med label, felmeddelande och (för meddelandet) teckenräknare. */
 function Field({ field, label, values, error, onChange, onBlur, type = 'text', autoComplete, optional, multiline }: FieldProps) {
+  const { t } = useTranslation()
   const id = `cf-${field}`
   const errorId = `${id}-error`
   const max = CONTACT_LIMITS[field]
@@ -59,7 +61,7 @@ function Field({ field, label, values, error, onChange, onBlur, type = 'text', a
     <div className="cf-field">
       <label className="cf-label" htmlFor={id}>
         {label}
-        {optional && <span className="cf-optional">valfritt</span>}
+        {optional && <span className="cf-optional">{t('contactForm.optional')}</span>}
         {multiline && (
           <span className={`cf-count${values[field].length > max ? ' is-over' : ''}`}>
             {values[field].length} / {max}
@@ -82,6 +84,7 @@ function Field({ field, label, values, error, onChange, onBlur, type = 'text', a
 
 /** Kontaktformuläret: validering medan man skriver, skickar-läge och tack-läge. */
 export default function ContactForm({ directEmail, onClose }: ContactFormProps) {
+  const { t } = useTranslation()
   const [values, setValues] = useState<ContactInput>(EMPTY_CONTACT)
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({})
   const [tried, setTried] = useState(false)
@@ -114,7 +117,7 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
     } catch (err) {
       setStatus('idle')
       setError(
-        err instanceof ContactApiError ? err.message : 'Kunde inte skicka just nu. Försök igen senare, eller mejla direkt.'
+        err instanceof ContactApiError ? err.message : t('contactForm.errors.failed')
       )
     }
   }
@@ -130,10 +133,10 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
             <img src={thumbs} alt="" width={128} height={128} />
             <img src={thumbsBlink} alt="" width={128} height={128} className="cf-cheer-blink" />
           </div>
-          <p className="cf-cheer-bubble">Tack! Hörs snart!</p>
+          <p className="cf-cheer-bubble">{t('contactForm.cheer')}</p>
         </div>
-        <h4>Meddelandet är skickat</h4>
-        <p>Jag svarar så snart jag kan, oftast samma dag.</p>
+        <h4>{t('contactForm.sent')}</h4>
+        <p>{t('contactForm.reply')}</p>
         <div className="cf-actions">
           {onClose && (
             <button
@@ -144,11 +147,11 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
                 reset()
               }}
             >
-              Stäng
+              {t('common.close')}
             </button>
           )}
           <button type="button" className="px-btn" onClick={reset}>
-            Skriv ett till
+            {t('contactForm.another')}
           </button>
         </div>
       </div>
@@ -159,17 +162,17 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
   return (
     <form className="cf" noValidate onSubmit={submit}>
       <div className="cf-row">
-        <Field field="name" label="Namn" autoComplete="name" error={shown('name')} {...props} />
-        <Field field="email" label="E-post" type="email" autoComplete="email" error={shown('email')} {...props} />
+        <Field field="name" label={t('contactForm.name')} autoComplete="name" error={shown('name')} {...props} />
+        <Field field="email" label={t('contactForm.email')} type="email" autoComplete="email" error={shown('email')} {...props} />
       </div>
       <div className="cf-row">
-        <Field field="subject" label="Ämne" error={shown('subject')} {...props} />
-        <Field field="company" label="Företag" autoComplete="organization" optional error={shown('company')} {...props} />
+        <Field field="subject" label={t('contactForm.subject')} error={shown('subject')} {...props} />
+        <Field field="company" label={t('contactForm.company')} autoComplete="organization" optional error={shown('company')} {...props} />
       </div>
-      <Field field="message" label="Meddelande" multiline error={shown('message')} {...props} />
+      <Field field="message" label={t('contactForm.message')} multiline error={shown('message')} {...props} />
 
       <div className="cf-hp" aria-hidden="true">
-        <label htmlFor="cf-website">Webbplats</label>
+        <label htmlFor="cf-website">{t('contactForm.website')}</label>
         <input
           id="cf-website"
           name="website"
@@ -182,10 +185,10 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
 
       <div className="cf-actions">
         <button type="submit" className="px-btn primary" disabled={status === 'sending'}>
-          {status === 'sending' ? 'Skickar...' : 'Skicka meddelande'}
+          {status === 'sending' ? t('contactForm.sending') : t('contactForm.send')}
         </button>
         <a className="cf-direct" href={`mailto:${directEmail}`} onClick={() => trackClick('contact:email')}>
-          eller mejla direkt
+          {t('contactForm.direct')}
         </a>
       </div>
 

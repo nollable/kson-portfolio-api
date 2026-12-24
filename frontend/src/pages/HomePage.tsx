@@ -15,10 +15,12 @@ import { useKonami, useTimedFlag, ROBOT_MS } from '../fx/konami'
 import { useOverclock, applyOverclock, OVERCLOCK_TARGET } from '../fx/overclock'
 import { useDefendGame } from '../fx/game'
 import { usePageView, useSectionViews } from '../hooks/useTracking'
+import { useTranslation } from 'react-i18next'
 
 const TRACKED_SECTIONS = ['karta', 'projekt', 'homelab', 'om', 'kontakt'] as const
 
 export default function HomePage() {
+  const { t } = useTranslation()
   usePageView('page:home')
   useSectionViews(TRACKED_SECTIONS)
   const { data, isPending, error } = useHomelab()
@@ -45,7 +47,7 @@ export default function HomePage() {
       <Hero />
       <div className="section">
         <section className={oc.phase === 'hot' ? 'map-card oc-hot' : 'map-card'} aria-labelledby="karta">
-          <h2 id="karta">Så når du den här sidan</h2>
+          <h2 id="karta">{t('map.heading')}</h2>
           <NetworkMap map={map}>
             <OverclockFx phase={oc.phase} />
             {robot && <RobotArm />}

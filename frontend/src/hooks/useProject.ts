@@ -3,6 +3,8 @@ import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, getProject } from '../api/client'
 import type { Project } from '../api/types'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 
 export interface ProjectState {
   /** undefined medan projektet hämtas. */
@@ -14,6 +16,7 @@ export interface ProjectState {
 }
 
 export function useProject(slug: string): ProjectState {
+  const { i18n: { language } } = useTranslation()
   const { data, error } = useQuery({
     queryKey: ['project', slug],
     queryFn: () => getProject(slug),
@@ -29,17 +32,16 @@ export function useProject(slug: string): ProjectState {
   // Fliken visar projektets namn medan sidan är öppen.
   useEffect(() => {
     if (!data) return
-    const before = document.title
     document.title = `${data.title} · kson.nu`
     return () => {
-      document.title = before
+      document.title = i18n.t('meta.title')
     }
-  }, [data])
+  }, [data, language])
 
   const notFound = error instanceof ApiError && error.status === 404
   return {
     project: data,
     notFound,
-    errorText: error && !notFound ? `Kunde inte hämta projektet: ${error.message}` : null,
+    errorText: error && !notFound ? i18n.t('project.error', { message: error.message }) : null,
   }
 }

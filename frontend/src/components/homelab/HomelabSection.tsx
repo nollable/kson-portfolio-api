@@ -4,6 +4,7 @@ import { cardStatus } from '../map/topology'
 import MachineCard from './MachineCard'
 import DeployTimeline from '../deploys/DeployTimeline'
 import { useUptime, uptimeFor } from '../../hooks/useUptime'
+import { useTranslation } from 'react-i18next'
 
 interface HomelabSectionProps {
   summary: HomelabSummary | undefined
@@ -18,8 +19,9 @@ export default function HomelabSection({
   error,
   sim,
 }: HomelabSectionProps) {
+  const { t } = useTranslation()
   const uptime = useUptime()
-  const note = summary?.stale || (summary && error) ? 'Visar senast kända värden' : 'Uppdateras var 30:e sekund'
+  const note = summary?.stale || (summary && error) ? t('homelab.stale') : t('homelab.updates')
   
   let content
   // Behåll senast kända data om en enstaka uppdatering misslyckas.
@@ -33,9 +35,9 @@ export default function HomelabSection({
       </div>
     )
   } else if (isPending) {
-    content = <p className="muted">Hämtar status från maskinerna...</p>
+    content = <p className="muted">{t('homelab.loading')}</p>
   } else {
-    content = <p className="error">Kunde inte nå homelabben just nu.</p>
+    content = <p className="error">{t('homelab.error')}</p>
   }
 
   return (
@@ -43,7 +45,7 @@ export default function HomelabSection({
       <div className="section-head">
         <div>
           <span className="eyebrow">02 / Homelab</span>
-          <h2>Maskinerna just nu</h2>
+          <h2>{t('homelab.heading')}</h2>
         </div>
         <span className="section-note">{note}</span>
       </div>

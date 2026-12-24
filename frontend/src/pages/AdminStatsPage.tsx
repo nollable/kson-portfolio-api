@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import {
   type CSSProperties,
   type ReactNode,
@@ -53,6 +55,7 @@ const RECENT_LIMIT = 30
 
 /** Statistiken. I produktion ligger /admin och /api/admin bakom Cloudflare Access. */
 export default function AdminStatsPage() {
+  const { t } = useTranslation('admin')
   const [days, setDays] = useState<number>(30)
   const now = useNow(30_000)
 
@@ -100,9 +103,9 @@ export default function AdminStatsPage() {
       <div className="admin-head">
         <div>
           <span className="eyebrow">Admin</span>
-          <h1>Statistik</h1>
+          <h1>{t('stats.title')}</h1>
         </div>
-        <div className="admin-range" role="group" aria-label="Period">
+        <div className="admin-range" role="group" aria-label={t('stats.period')}>
           {RANGES.map(r => (
             <button
               key={r}
@@ -110,17 +113,17 @@ export default function AdminStatsPage() {
               aria-pressed={days === r}
               onClick={() => setDays(r)}
             >
-              {r} dagar
+              {t('stats.days', { count: r })}
             </button>
           ))}
         </div>
       </div>
 
       {stats.error && (
-        <AdminError error={stats.error} what="hämta statistiken" />
+        <AdminError error={stats.error} what={t('errors.what.stats')} />
       )}
       {stats.isPending && !stats.error && (
-        <p className="muted">Hämtar statistik...</p>
+        <p className="muted">{t('stats.loading')}</p>
       )}
 
       {data && (
@@ -130,7 +133,7 @@ export default function AdminStatsPage() {
           <LastVisit visits={recent.data} now={now} />
 
           <section className="admin-card">
-            <h2>Besökare per dag</h2>
+            <h2>{t('stats.perDay')}</h2>
             <VisitorChart days={data.days} />
           </section>
 
@@ -149,10 +152,10 @@ export default function AdminStatsPage() {
                 pages={data.details.pages}
               />
               <CountCard
-                title="Sidvisningar"
+                title={t('stats.pageViews')}
                 counts={data.details.pages}
                 label={l => pageName(l, titleOf)}
-                empty="Inga sidvisningar än."
+                empty={t('stats.noPageViews')}
               />
               <Places
                 countries={data.details.countries}
@@ -208,12 +211,13 @@ function Kpis({
   days: number
   previousClicks: StatsCount[] | null
 }) {
+  const { t } = useTranslation('admin')
   const { current, previous } = data.details
   const rate = ratio(current.clickers, current.visits)
   const prevRate = ratio(previous.clickers, previous.visits)
   const contact = contactClicks(data.clicks)
   const cv = cvDownloads(data.clicks)
-  const vs = `mot förra ${days} dagarna`
+  const vs = t('stats.vs', { days })
   // Samma siffra som i footern. Delar cache med den (queryKey ['visitors']), så inget extra anrop.
   const total = useVisitors().data?.count
   // Dagarna kommer utan luckor och slutar idag.
@@ -221,16 +225,16 @@ function Kpis({
   const yesterday = data.days.at(-2)
   const best = data.details.bestDay
 
-  const period = `senaste ${days} dagarna`
-  const noCompare = previousClicks ? vs : 'ingen jämförelse för 90 dagar'
+  const period = t('stats.periodLast', { days })
+  const noCompare = previousClicks ? vs : t('stats.noCompare90')
 
   return (
     <div className="st-kpi-groups">
-      <KpiGroup title="Besök">
+      <KpiGroup title={t('stats.groupVisits')}>
         <Kpi
-          title="Totalt sedan start"
-          value={total === undefined ? '–' : total.toLocaleString('sv-SE')}
-          hint="Alla besök sedan sidan gick live."
+          title={t('stats.total')}
+          value={total === undefined ? '–' : total.toLocaleString(i18n.t('locale'))}
+          hint={t('stats.totalHint')}
           delta={{
             text: `+${current.visits}`,
             trend: current.visits > 0 ? 'up' : 'flat',
@@ -238,40 +242,40 @@ function Kpis({
           vs={period}
         />
         <Kpi
-          title="Idag"
+          title={t('stats.today')}
           value={String(today?.visits ?? 0)}
-          hint="Besök hittills i dag, räknat från midnatt."
-          delta={{ text: `igår ${yesterday?.visits ?? 0}`, trend: 'none' }}
-          vs={best ? `rekord ${best.visits} (${shortDay(best.day)})` : ''}
+          hint={t('stats.todayHint')}
+          delta={{ text: t('stats.yesterday', { count: yesterday?.visits ?? 0 }), trend: 'none' }}
+          vs={best ? t('stats.record', { count: best.visits, day: shortDay(best.day) }) : ''}
         />
         <Kpi
-          title="Besökare"
+          title={t('stats.visitors')}
           value={String(current.visits)}
-          hint={`Unika besökare ${period}. Samma person räknas en gång per dag.`}
+          hint={t('stats.visitorsHint', { period })}
           delta={relativeDelta(current.visits, previous.visits)}
           vs={vs}
         />
         <Kpi
-          title="Klickade på något"
+          title={t('stats.clicked')}
           value={percent(rate)}
-          sub={`${current.clickers} av ${current.visits}`}
-          hint="Andel besökare som klickade på minst en sak, inte bara tittade."
+          sub={t('stats.ofTotal', { part: current.clickers, whole: current.visits })}
+          hint={t('stats.clickedHint')}
           delta={pointDelta(rate, prevRate)}
           vs={vs}
         />
       </KpiGroup>
-      <KpiGroup title="Kontakt">
+      <KpiGroup title={t('stats.groupContact')}>
         <Kpi
-          title="Meddelanden"
+          title={t('stats.messages')}
           value={String(current.messages)}
-          hint="Skickade via kontaktformuläret."
+          hint={t('stats.messagesHint')}
           delta={relativeDelta(current.messages, previous.messages)}
           vs={vs}
         />
         <Kpi
-          title="Kontaktklick"
+          title={t('stats.contactClicks')}
           value={String(contact)}
-          hint="Klick på mejl, LinkedIn, GitHub och formuläret."
+          hint={t('stats.contactClicksHint')}
           delta={relativeDelta(
             contact,
             previousClicks ? contactClicks(previousClicks) : null
@@ -279,9 +283,9 @@ function Kpis({
           vs={noCompare}
         />
         <Kpi
-          title="CV-nedladdningar"
+          title={t('stats.cv')}
           value={String(cv)}
-          hint="Gånger någon öppnat eller laddat ner CV:t."
+          hint={t('stats.cvHint')}
           delta={relativeDelta(
             cv,
             previousClicks ? cvDownloads(previousClicks) : null
@@ -337,6 +341,7 @@ function Kpi({
 
 /** Skickar måndagsrapporten direkt, för att testa mejlet eller få veckan på en gång. */
 function WeeklyReportButton() {
+  const { t } = useTranslation('admin')
   const send = useMutation({ mutationFn: sendWeeklyReport })
   const r = send.data
   return (
@@ -347,16 +352,16 @@ function WeeklyReportButton() {
         disabled={send.isPending}
         onClick={() => send.mutate()}
       >
-        {send.isPending ? 'Skickar...' : 'Mejla veckorapporten nu'}
+        {send.isPending ? t('stats.sending') : t('stats.sendReport')}
       </button>
       <span className="muted">
         {send.error
-          ? `Kunde inte skicka: ${send.error.message}`
+          ? t('stats.sendFailed', { message: send.error.message })
           : r
             ? r.sent
-              ? `Skickad: ${shortDay(r.from)} – ${shortDay(r.to)}.`
-              : 'Mejl är inte konfigurerat på servern (CONTACT_TO, CONTACT_FROM, MAIL_HOST).'
-            : 'Går ut automatiskt måndagar kl 08 med förra veckan.'}
+              ? t('stats.sent', { from: shortDay(r.from), to: shortDay(r.to) })
+              : t('stats.noMail')
+            : t('stats.schedule')}
       </span>
     </p>
   )
@@ -379,17 +384,18 @@ function LastVisit({
   visits: RecentVisit[] | undefined
   now: number
 }) {
+  const { t } = useTranslation('admin')
   if (!visits) return null
   const v = latest(visits)
-  if (!v) return <p className="st-last muted">Inga besök än.</p>
+  if (!v) return <p className="st-last muted">{t('stats.noVisits')}</p>
   return (
     <p className="st-last">
       <span className="st-pulse" aria-hidden="true" />
-      Senaste besök:{' '}
+      {t('stats.lastVisit')}{' '}
       <strong title={clock(v.lastSeen)}>{relativeTime(v.lastSeen, now)}</strong>
       <span className="st-dot">·</span>
       {placeOf(v)}
-      <span className="st-dot">·</span>via {sourceOf(v)}
+      <span className="st-dot">·</span>{t('stats.via', { source: sourceOf(v) })}
     </p>
   )
 }
@@ -397,6 +403,7 @@ function LastVisit({
 // ---------- Diagram ----------
 
 function VisitorChart({ days }: { days: StatsDay[] }) {
+  const { t } = useTranslation('admin')
   const max = Math.max(0, ...days.map(d => d.visits))
   const ticks = yTicks(max)
   const top = ticks[ticks.length - 1]
@@ -428,7 +435,7 @@ function VisitorChart({ days }: { days: StatsDay[] }) {
             <div
               key={d.day}
               className="st-col"
-              title={`${shortDay(d.day)}: ${d.visits} besökare`}
+              title={t('stats.barTitle', { day: shortDay(d.day), count: d.visits })}
             >
               <span className="st-bar" style={{ height: pct(d.visits) }} />
               {labelled(i) && (
@@ -455,12 +462,13 @@ function RecentFeed({
   titleOf: TitleOf
   now: number
 }) {
+  const { t } = useTranslation('admin')
   return (
     <section className="admin-card">
-      <h2>Senaste besöken</h2>
-      {error && <AdminError error={error} what="hämta senaste besöken" />}
-      {!visits && !error && <p className="muted">Hämtar...</p>}
-      {visits && visits.length === 0 && <p className="muted">Inga besök än.</p>}
+      <h2>{t('stats.recent')}</h2>
+      {error && <AdminError error={error} what={t('errors.what.recent')} />}
+      {!visits && !error && <p className="muted">{t('stats.fetching')}</p>}
+      {visits && visits.length === 0 && <p className="muted">{t('stats.noVisits')}</p>}
       {visits && visits.length > 0 && (
         <ol className="st-feed">
           {visits.map(v => (
@@ -475,7 +483,7 @@ function RecentFeed({
                 </span>
               </div>
               <div className="st-visit-meta muted">
-                via {sourceOf(v)}
+                {t('stats.via', { source: sourceOf(v) })}
                 {(v.os || v.browser || v.device) && (
                   <>
                     {' '}
@@ -508,11 +516,12 @@ function RecentFeed({
 
 /** Fem segment, ett per del av startsidan, fyllda fram till den djupaste besökaren nådde. */
 function DepthMeter({ sections }: { sections: string[] }) {
+  const { t } = useTranslation('admin')
   const depth = scrollDepth(sections)
   const reached =
     depth === 0
-      ? 'scrollade inte'
-      : `nådde ${sectionName(SECTION_ORDER[depth - 1])}`
+      ? t('stats.noScroll')
+      : t('stats.reached', { section: sectionName(SECTION_ORDER[depth - 1]) })
   return (
     <div className="st-depth" title={reached}>
       <span className="st-depth-bar" aria-hidden="true">
@@ -535,6 +544,7 @@ function ScrollDepth({
   sections: StatsCount[]
   pages: StatsCount[]
 }) {
+  const { t } = useTranslation('admin')
   const home = pages.find(p => p.label === 'page:home')?.count ?? 0
   const byId = new Map(
     sections.map(s => [s.label.replace(/^section:/, ''), s.count])
@@ -542,9 +552,9 @@ function ScrollDepth({
   const base = Math.max(home, ...byId.values(), 0)
   return (
     <section className="admin-card">
-      <h2>Hur långt de scrollar</h2>
+      <h2>{t('stats.scrollDepth')}</h2>
       {base === 0 ? (
-        <p className="muted">Ingen data än.</p>
+        <p className="muted">{t('stats.noData')}</p>
       ) : (
         <ul className="admin-list">
           {SECTION_ORDER.map(id => {
@@ -611,11 +621,12 @@ function Places({
   cities: StatsCount[]
   referrers: StatsCount[]
 }) {
+  const { t } = useTranslation('admin')
   const [tab, setTab] = useState<'city' | 'country' | 'source'>('city')
   const lists = {
     city: { counts: cities, label: cityLabel },
     country: { counts: countries, label: countryName },
-    source: { counts: referrers, label: (l: string) => l },
+    source: { counts: referrers, label: (l: string) => (l === 'direkt' ? t('names.direct') : l) },
   }
   const { counts, label } = lists[tab]
   const shown = counts.slice(0, 8)
@@ -623,33 +634,33 @@ function Places({
   return (
     <section className="admin-card">
       <div className="st-card-head">
-        <h2>Varifrån</h2>
-        <div className="st-tabs" role="group" aria-label="Visa">
+        <h2>{t('stats.from')}</h2>
+        <div className="st-tabs" role="group" aria-label={t('stats.show')}>
           <button
             type="button"
             aria-pressed={tab === 'city'}
             onClick={() => setTab('city')}
           >
-            Stad
+            {t('stats.city')}
           </button>
           <button
             type="button"
             aria-pressed={tab === 'country'}
             onClick={() => setTab('country')}
           >
-            Land
+            {t('stats.country')}
           </button>
           <button
             type="button"
             aria-pressed={tab === 'source'}
             onClick={() => setTab('source')}
           >
-            Källa
+            {t('stats.source')}
           </button>
         </div>
       </div>
       {shown.length === 0 ? (
-        <p className="muted">Ingen data än.</p>
+        <p className="muted">{t('stats.noData')}</p>
       ) : (
         <ul className="admin-list">
           {shown.map(c => (
@@ -669,15 +680,16 @@ function Places({
 
 // ---------- Heatmap ----------
 
-const WEEKDAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön']
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 
 function Heatmap({ hours }: { hours: StatsHour[] }) {
+  const { t } = useTranslation('admin')
   const counts = new Map(hours.map(h => [`${h.weekday}-${h.hour}`, h.count]))
   const max = Math.max(1, ...hours.map(h => h.count))
   return (
     <section className="admin-card">
-      <h2>När de besöker</h2>
+      <h2>{t('stats.when')}</h2>
       <div className="st-heat-wrap">
         <div className="st-heat">
           <span />
@@ -686,10 +698,10 @@ function Heatmap({ hours }: { hours: StatsHour[] }) {
               {h % 3 === 0 ? String(h).padStart(2, '0') : ''}
             </span>
           ))}
-          {WEEKDAYS.map((name, d) => (
+          {WEEKDAYS.map((day, d) => (
             <HeatRow
-              key={name}
-              name={name}
+              key={day}
+              name={t(`weekdays.${day}`)}
               weekday={d + 1}
               counts={counts}
               max={max}
@@ -712,6 +724,7 @@ function HeatRow({
   counts: Map<string, number>
   max: number
 }) {
+  const { t } = useTranslation('admin')
   return (
     <>
       <span className="st-heat-day">{name}</span>
@@ -723,7 +736,7 @@ function HeatRow({
             key={h}
             className="st-heat-cell"
             style={{ '--heat': `${strength}%` } as CSSProperties}
-            title={`${name} ${String(h).padStart(2, '0')}–${String((h + 1) % 24).padStart(2, '0')}: ${n} besök`}
+            title={t('stats.heatTitle', { day: name, from: String(h).padStart(2, '0'), to: String((h + 1) % 24).padStart(2, '0'), count: n })}
           />
         )
       })}
@@ -740,20 +753,21 @@ function Clicks({
   clicks: StatsCount[]
   titleOf: TitleOf
 }) {
+  const { t } = useTranslation('admin')
   const groups = groupClicks(clicks, titleOf)
   const max = Math.max(1, ...groups.flatMap(g => g.items.map(i => i.count)))
   return (
     <section className="admin-card">
-      <h2>Klick</h2>
+      <h2>{t('stats.clicks')}</h2>
       {groups.length === 0 ? (
-        <p className="muted">Inga klick än.</p>
+        <p className="muted">{t('stats.noClicks')}</p>
       ) : (
         <div className="st-groups">
           {groups.map(g => (
             <div key={g.name}>
               <h3 className="st-group-head">
                 {g.name}
-                <span>{g.total} klick totalt</span>
+                <span>{t('stats.clicksTotal', { count: g.total })}</span>
               </h3>
               <ul className="admin-list">
                 {g.items.map(i => (
@@ -790,14 +804,15 @@ function Tech({
   browsers: StatsCount[]
   devices: StatsCount[]
 }) {
+  const { t } = useTranslation('admin')
   const columns = [
     { title: 'OS', rows: topShares(os, 4) },
-    { title: 'Webbläsare', rows: topShares(browsers, 4) },
-    { title: 'Enhet', rows: topShares(devices, 3) },
+    { title: t('stats.browser'), rows: topShares(browsers, 4) },
+    { title: t('stats.device'), rows: topShares(devices, 3) },
   ]
   return (
     <section className="admin-card">
-      <h2>Teknik</h2>
+      <h2>{t('stats.tech')}</h2>
       <div className="st-tech">
         {columns.map(col => (
           <div key={col.title}>

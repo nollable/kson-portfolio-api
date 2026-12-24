@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { ta } from '../i18n/admin'
 import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -11,12 +13,12 @@ import './AdminProjectsPage.css'
 const GITHUB_REPO = /^https:\/\/(www\.)?github\.com\/[^/\s?#]+\/[^/\s?#]+/i
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
-const STATUSES: { value: ProjectStatus; label: string }[] = [
-  { value: 'ACTIVE', label: 'Live' },
-  { value: 'IN_PROGRESS', label: 'Pågår' },
-  { value: 'ARCHIVED', label: 'Arkiverad (syns sist)' },
-  { value: 'HIDDEN', label: 'Dold (syns inte publikt)' },
-]
+const STATUSES = [
+  { value: 'ACTIVE', key: 'edit.status.active' },
+  { value: 'IN_PROGRESS', key: 'edit.status.inProgress' },
+  { value: 'ARCHIVED', key: 'edit.status.archived' },
+  { value: 'HIDDEN', key: 'edit.status.hidden' },
+] as const
 
 /** Formulärets värden. Allt som skrivs in är text, även tekniker och ordning. */
 interface FormState {
@@ -25,6 +27,8 @@ interface FormState {
   slug: string
   summary: string
   description: string
+  summaryEn: string
+  descriptionEn: string
   techStack: string
   demoUrl: string
   imageUrl: string
@@ -35,22 +39,14 @@ interface FormState {
 /** Fälten som knappen "Hämta från GitHub" kan fylla i. */
 type SuggestedField = 'repoUrl' | 'title' | 'slug' | 'summary' | 'techStack' | 'demoUrl' | 'imageUrl'
 
-const FIELD_LABELS: Record<SuggestedField, string> = {
-  repoUrl: 'GitHub-länk',
-  title: 'Titel',
-  slug: 'Slug',
-  summary: 'Sammanfattning',
-  techStack: 'Tekniker',
-  demoUrl: 'Demo-länk',
-  imageUrl: 'Bild',
-}
-
 const EMPTY: FormState = {
   repoUrl: '',
   title: '',
   slug: '',
   summary: '',
   description: '',
+  summaryEn: '',
+  descriptionEn: '',
   techStack: '',
   demoUrl: '',
   imageUrl: '',
@@ -65,6 +61,8 @@ function fromProject(p: Project): FormState {
     slug: p.slug,
     summary: p.summary,
     description: p.description ?? '',
+    summaryEn: p.summaryEn ?? '',
+    descriptionEn: p.descriptionEn ?? '',
     techStack: p.techStack.join(', '),
     demoUrl: p.demoUrl ?? '',
     imageUrl: p.imageUrl ?? '',
@@ -99,15 +97,16 @@ function splitTech(text: string): string[] {
 /** /admin/projects/new skapar, /admin/projects/:slug ändrar. */
 export default function AdminProjectEditPage() {
   const { slug } = useParams()
+  const { t } = useTranslation('admin')
   return (
     <div className="container admin">
       <AdminNav />
       <div className="admin-head">
         <div>
           <span className="eyebrow">Admin</span>
-          <h1>{slug ? 'Redigera projekt' : 'Nytt projekt'}</h1>
+          <h1>{slug ? t('edit.editTitle') : t('edit.newTitle')}</h1>
         </div>
-        <Link className="btn ghost" to="/admin/projects">← Alla projekt</Link>
+        <Link className="btn ghost" to="/admin/projects">{t('edit.all')}</Link>
       </div>
       {slug ? <EditExisting slug={slug} /> : <NewProject />}
     </div>
@@ -124,14 +123,16 @@ function useOtherProjects(exceptSlug?: string) {
 }
 
 function NewProject() {
+  const { t } = useTranslation('admin')
   const { others, error, isPending } = useOtherProjects()
-  if (error) return <AdminError error={error} what="hämta projekten" />
-  if (isPending) return <p className="muted">Laddar...</p>
+  if (error) return <AdminError error={error} what={t('errors.what.projects')} />
+  if (isPending) return <p className="muted">{t('stats.fetching')}</p>
   // Ett nytt projekt hamnar sist.
   return <ProjectForm others={others} initialPosition={others.length} />
 }
 
 function EditExisting({ slug }: { slug: string }) {
+  const { t } = useTranslation('admin')
   const { data, error, isPending } = useQuery({
     queryKey: ['admin-project', slug],
     queryFn: () => getAdminProject(slug),
@@ -139,8 +140,8 @@ function EditExisting({ slug }: { slug: string }) {
   })
   const list = useOtherProjects(slug)
   const failure = error ?? list.error
-  if (failure) return <AdminError error={failure} what="hämta projektet" />
-  if (isPending || list.isPending || !data) return <p className="muted">Hämtar projektet...</p>
+  if (failure) return <AdminError error={failure} what={t('errors.what.project')} />
+  if (isPending || list.isPending || !data) return <p className="muted">{t('edit.loadingProject')}</p>
   const position = list.others.filter((p) => byOrder(p, data) < 0).length
   // Ny version (efter "Ladda om") ger ett nytt formulär med de senaste värdena.
   return <ProjectForm key={data.version} project={data} others={list.others} initialPosition={position} />
@@ -173,6 +174,7 @@ interface FormProps {
 }
 
 function ProjectForm({ project, others, initialPosition }: FormProps) {
+  const { t } = useTranslation('admin')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -238,7 +240,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
 
   const onFile = (file: File | undefined) => {
     if (!file) return
-    if (file.size > MAX_IMAGE_BYTES) setImageError('Bilden är större än 5 MB.')
+    if (file.size > MAX_IMAGE_BYTES) setImageError(t('edit.imageTooBig'))
     else upload.mutate(file)
     if (fileInput.current) fileInput.current.value = ''
   }
@@ -258,8 +260,8 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
     onError: (e: Error) => {
       if (e instanceof AdminApiError && e.status === 409) {
         setProblem(project
-          ? { field: null, message: 'Projektet har ändrats någon annanstans sedan du öppnade det.', versionConflict: true }
-          : { field: 'slug', message: 'Det finns redan ett projekt med den slugen.' })
+          ? { field: null, message: t('edit.changedElsewhere'), versionConflict: true }
+          : { field: 'slug', message: t('edit.slugTaken') })
       } else if (e instanceof AdminApiError) {
         setProblem({ field: e.field, message: e.message })
       } else {
@@ -276,6 +278,8 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
       title: form.title.trim(),
       summary: form.summary.trim(),
       description: form.description,
+      summaryEn: form.summaryEn.trim(),
+      descriptionEn: form.descriptionEn,
       techStack: splitTech(form.techStack),
       repoUrl: blankToNull(form.repoUrl),
       demoUrl: blankToNull(form.demoUrl),
@@ -295,7 +299,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
   return (
     <form className="af" onSubmit={onSubmit}>
       <section className="admin-card af-github">
-        <Field label="GitHub-länk" error={errorFor('repoUrl')}>
+        <Field label={t('edit.field.repoUrl')} error={errorFor('repoUrl')}>
           <div className="af-inline">
             <input
               type="url"
@@ -309,25 +313,21 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
               disabled={!repoLooksRight || github.isPending}
               onClick={() => github.mutate()}
             >
-              {github.isPending ? 'Hämtar...' : 'Hämta från GitHub'}
+              {github.isPending ? t('edit.fetching') : t('edit.fetch')}
             </button>
           </div>
         </Field>
         <p className="af-hint">
-          Fyller i titel, slug, sammanfattning, tekniker, demo-länk och bild från repot. Du kan ändra allt innan du sparar.
+          {t('edit.fetchHint')}
         </p>
         {github.error && <p className="error">{githubMessage(github.error)}</p>}
         {pending && (
           <div className="af-overwrite" role="alert">
-            <p>
-              GitHub har andra värden för{' '}
-              <strong>{pending.conflicts.map((k) => FIELD_LABELS[k].toLowerCase()).join(', ')}</strong>{' '}
-              än det du redan har skrivit.
-            </p>
+            <p>{t('edit.conflicts', { fields: pending.conflicts.map((k) => t(`edit.field.${k}`).toLowerCase()).join(', ') })}</p>
             <div className="af-inline">
-              <button type="button" className="ap-btn primary" onClick={() => apply(pending.values, false)}>Skriv över</button>
-              <button type="button" className="ap-btn" onClick={() => apply(pending.values, true)}>Fyll bara tomma fält</button>
-              <button type="button" className="ap-btn" onClick={() => setPending(null)}>Avbryt</button>
+              <button type="button" className="ap-btn primary" onClick={() => apply(pending.values, false)}>{t('edit.overwrite')}</button>
+              <button type="button" className="ap-btn" onClick={() => apply(pending.values, true)}>{t('edit.fillEmpty')}</button>
+              <button type="button" className="ap-btn" onClick={() => setPending(null)}>{t('common.cancel')}</button>
             </div>
           </div>
         )}
@@ -335,12 +335,12 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
 
       <div className="af-grid">
         <section className="admin-card af-fields">
-          <Field label="Titel" error={errorFor('title')}>
+          <Field label={t('edit.field.title')} error={errorFor('title')}>
             <input required maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)} />
           </Field>
           <Field
-            label="Slug"
-            hint={project ? 'Adressen /projects/... kan inte ändras.' : 'Blir adressen /projects/...'}
+            label={t('edit.field.slug')}
+            hint={project ? t('edit.slugFixed') : t('edit.slugNew')}
             error={errorFor('slug')}
           >
             <input
@@ -354,35 +354,45 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
               }}
             />
           </Field>
-          <Field label={`Sammanfattning (${form.summary.length}/300)`} hint="Står på projektkortet." error={errorFor('summary')}>
+          <Field label={t('edit.summaryCount', { count: form.summary.length })} hint={t('edit.summaryHint')} error={errorFor('summary')}>
             <textarea required rows={3} maxLength={300} value={form.summary} onChange={(e) => set('summary', e.target.value)} />
           </Field>
-          <Field label="Beskrivning" hint="Visas på projektsidan. Tom rad ger nytt stycke." error={errorFor('description')}>
+          <Field label={t('edit.description')} hint={t('edit.descriptionHint')} error={errorFor('description')}>
             <textarea rows={8} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} />
           </Field>
           <Field
-            label="Tekniker"
-            hint="Mellanslag delar upp, max 10. Heter något två ord? Använd komma: Spring Boot, Java"
+            label={t('edit.summaryEnCount', { count: form.summaryEn.length })}
+            hint={t('edit.enHint')}
+            error={errorFor('summaryEn')}
+          >
+            <textarea lang="en" rows={3} maxLength={300} value={form.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
+          </Field>
+          <Field label={t('edit.descriptionEn')} hint={t('edit.enHint')} error={errorFor('descriptionEn')}>
+            <textarea lang="en" rows={8} maxLength={5000} value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
+          </Field>
+          <Field
+            label={t('edit.field.techStack')}
+            hint={t('edit.techHint')}
             error={errorFor('techStack')}
           >
             <input value={form.techStack} placeholder="C# React Swagger" onChange={(e) => set('techStack', e.target.value)} />
             {splitTech(form.techStack).length > 0 && (
-              <ul className="tags af-tags" aria-label="Så här sparas teknikerna">
-                {splitTech(form.techStack).map((t) => <li key={t}>{t}</li>)}
+              <ul className="tags af-tags" aria-label={t('edit.techPreview')}>
+                {splitTech(form.techStack).map((tech) => <li key={tech}>{tech}</li>)}
               </ul>
             )}
           </Field>
-          <Field label="Demo-länk" error={errorFor('demoUrl')}>
+          <Field label={t('edit.field.demoUrl')} error={errorFor('demoUrl')}>
             <input type="url" value={form.demoUrl} placeholder="https://..." onChange={(e) => set('demoUrl', e.target.value)} />
           </Field>
         </section>
 
         <aside className="af-side">
           <section className="admin-card">
-            <h2>Bild</h2>
+            <h2>{t('edit.field.imageUrl')}</h2>
             {form.imageUrl
-              ? <img className="af-preview" src={form.imageUrl} alt="Förhandsvisning" />
-              : <div className="af-preview empty">Ingen bild</div>}
+              ? <img className="af-preview" src={form.imageUrl} alt={t('edit.preview')} />
+              : <div className="af-preview empty">{t('edit.noImage')}</div>}
             <input
               ref={fileInput}
               type="file"
@@ -392,32 +402,32 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
             />
             <div className="af-inline">
               <button type="button" className="ap-btn" disabled={upload.isPending} onClick={() => fileInput.current?.click()}>
-                {upload.isPending ? 'Laddar upp...' : 'Ladda upp bild'}
+                {upload.isPending ? t('cv.uploading') : t('edit.uploadImage')}
               </button>
-              {form.imageUrl && <button type="button" className="ap-btn" onClick={() => set('imageUrl', '')}>Ta bort bild</button>}
+              {form.imageUrl && <button type="button" className="ap-btn" onClick={() => set('imageUrl', '')}>{t('edit.removeImage')}</button>}
             </div>
             {imageError && <p className="error">{imageError}</p>}
             {errorFor('imageUrl') ?? errorFor('file')}
-            <Field label="Eller en länk" hint="PNG, JPEG, WebP eller GIF, max 5 MB.">
-              <input value={form.imageUrl} placeholder="https://... eller /api/images/..." onChange={(e) => set('imageUrl', e.target.value)} />
+            <Field label={t('edit.orLink')} hint={t('edit.imageHint')}>
+              <input value={form.imageUrl} placeholder={t('edit.imagePlaceholder')} onChange={(e) => set('imageUrl', e.target.value)} />
             </Field>
           </section>
 
           <section className="admin-card af-fields">
-            <h2>Visning</h2>
+            <h2>{t('edit.display')}</h2>
             <Field label="Status" error={errorFor('status')}>
               <select value={form.status} onChange={(e) => set('status', e.target.value as ProjectStatus)}>
-                {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                {STATUSES.map((s) => <option key={s.value} value={s.value}>{t(s.key)}</option>)}
               </select>
             </Field>
             <label className="af-check">
               <input type="checkbox" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
-              Utvald (visas först)
+              {t('edit.featured')}
             </label>
             <div className="af-field">
-              <span className="af-label">Placering</span>
+              <span className="af-label">{t('edit.position')}</span>
               <OrderList others={others} title={form.title} position={position} onMove={setPosition} />
-              <span className="af-hint">Utvalda visas ändå först och arkiverade sist.</span>
+              <span className="af-hint">{t('edit.positionHint')}</span>
               {errorFor('sortOrder')}
             </div>
           </section>
@@ -435,19 +445,19 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
                 className="ap-btn"
                 onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-project', project.slug] })}
               >
-                Ladda om (dina ändringar försvinner)
+                {t('edit.reload')}
               </button>
             </>
           )}
         </div>
       )}
-      {problem?.field && <p className="error af-problem">Kolla fältet med rött.</p>}
+      {problem?.field && <p className="error af-problem">{t('edit.checkRed')}</p>}
 
       <div className="af-submit">
         <button type="submit" className="btn primary" disabled={save.isPending || upload.isPending}>
-          {save.isPending ? 'Sparar...' : project ? 'Spara ändringar' : 'Publicera projekt'}
+          {save.isPending ? t('edit.saving') : project ? t('edit.saveChanges') : t('edit.publish')}
         </button>
-        <Link className="btn ghost" to="/admin/projects">Avbryt</Link>
+        <Link className="btn ghost" to="/admin/projects">{t('common.cancel')}</Link>
       </div>
     </form>
   )
@@ -460,8 +470,9 @@ function OrderList({ others, title, position, onMove }: {
   position: number
   onMove: (position: number) => void
 }) {
+  const { t } = useTranslation('admin')
   const rows: { key: string; title: string; mine: boolean }[] = others.map((p) => ({ key: p.slug, title: p.title, mine: false }))
-  rows.splice(position, 0, { key: '__mine', title: title.trim() || 'Det här projektet', mine: true })
+  rows.splice(position, 0, { key: '__mine', title: title.trim() || t('edit.thisProject'), mine: true })
   return (
     <ol className="af-order">
       {rows.map((r, i) => (
@@ -470,8 +481,8 @@ function OrderList({ others, title, position, onMove }: {
           <span className="t">{r.title}</span>
           {r.mine && (
             <span className="af-move">
-              <button type="button" aria-label="Flytta upp" disabled={position === 0} onClick={() => onMove(position - 1)}>▲</button>
-              <button type="button" aria-label="Flytta ner" disabled={position === rows.length - 1} onClick={() => onMove(position + 1)}>▼</button>
+              <button type="button" aria-label={t('edit.moveUp')} disabled={position === 0} onClick={() => onMove(position - 1)}>▲</button>
+              <button type="button" aria-label={t('edit.moveDown')} disabled={position === rows.length - 1} onClick={() => onMove(position + 1)}>▼</button>
             </span>
           )}
         </li>
@@ -484,13 +495,13 @@ function githubMessage(error: Error): string {
   if (error instanceof AdminApiError) {
     // Backendens eget 404 för repot. Ett annat 404 betyder att endpointen saknas, t.ex. en gammal backend som inte startats om.
     if (error.status === 404 && error.message.startsWith('GitHub repository')) {
-      return 'Hittade inte repot. Är det privat, eller är länken fel?'
+      return ta('edit.github.notFound')
     }
-    if (error.status === 404) return 'Backend känner inte till /api/admin/github. Har Spring Boot startats om efter senaste ändringen?'
-    if (error.status === 502) return 'GitHub svarar inte just nu. Försök igen om en stund, eller fyll i själv.'
-    if (error.status === 401) return 'Inte inloggad. Ladda om sidan.'
+    if (error.status === 404) return ta('edit.github.noEndpoint')
+    if (error.status === 502) return ta('edit.github.down')
+    if (error.status === 401) return ta('edit.github.signIn')
   }
-  return `Kunde inte hämta från GitHub: ${error.message}`
+  return ta('edit.github.failed', { message: error.message })
 }
 
 function Field({ label, hint, error, children }: { label: string; hint?: string; error?: ReactNode; children: ReactNode }) {

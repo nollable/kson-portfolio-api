@@ -1,26 +1,23 @@
 import { trackClick } from '../../api/stats'
+import { useTranslation } from 'react-i18next'
 
 export default function Hero() {
+  const { t } = useTranslation()
   return (
     <section className="hero">
       <div className="pills">
-        <span className="pill accent">● Öppen för jobb</span>
-        <span className="pill">Självhostat · Stockholm</span>
+        <span className="pill accent">{t('hero.openToWork')}</span>
+        <span className="pill">{t('hero.selfHosted')}</span>
       </div>
       <h1>
-        Den här sidan körs på en Raspberry Pi hemma hos mig. Dra gärna ur
-        sladden nedan och se vad som händer.
+        {t('hero.title')}
       </h1>
       <p className="lead">
-        Utvecklare som skriver Java, C#/.NET och React, med extra intresse för
-        där koden möter driften: Linux, containrar, CI/CD och egen
-        infrastruktur. Bakgrund i automation och industrirobotar, och självlärd
-        i det mesta jag pysslar med på fritiden. Allt du ser här körs hemma,
-        live.
+        {t('hero.lead')}
       </p>
       <div className="actions">
         <a href="#projekt" className="btn primary" onClick={() => trackClick('hero:projects')}>
-          Projekt
+          {t('header.projects')}
         </a>
         <a href="https://github.com/nollable" className="btn ghost" onClick={() => trackClick('hero:github')}>
           GitHub

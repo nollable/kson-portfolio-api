@@ -4,10 +4,10 @@
 import { useEffect, useRef } from 'react'
 import { useMapLayout } from '../map/layout'
 import { Sprite } from '../map/sprites'
-
-const HELLO = 'JAG ÄR ÄVEN INTRESSERAD AV SECURITY!'
+import { useTranslation } from 'react-i18next'
 
 export default function RobotArm() {
+  const { t } = useTranslation()
   const L = useMapLayout()
   // Scrolla så att roboten och pratbubblan hamnar mitt på skärmen, inte kartans överkant.
   const ref = useRef<HTMLDivElement & SVGSVGElement>(null)
@@ -20,7 +20,7 @@ export default function RobotArm() {
     return (
       <div className="robot-scene" aria-hidden="true">
         <div className="robot-scene-card" ref={ref}>
-          <p className="robot-scene-hello px">Jag är även intresserad av security!</p>
+          <p className="robot-scene-hello px">{t('robot.helloScene')}</p>
           <svg className="robot-scene-svg" viewBox="430 90 340 280">
             <path className="cable" d="M 430 180 H 668" />
             {/* Vanlig trafik: gröna paket som lugnt åker in till Pi:n. Viruset kommer ikapp dem i dubbla farten. */}
@@ -39,7 +39,7 @@ export default function RobotArm() {
     <svg ref={ref} className="robot-layer" viewBox="0 0 1100 360" aria-hidden="true">
       <RobotBody />
       <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">
-        {HELLO}
+        {t('robot.helloMap')}
       </text>
     </svg>
   )

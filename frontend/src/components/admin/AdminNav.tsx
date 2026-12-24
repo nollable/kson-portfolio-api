@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import '../../i18n/admin'
 import { NavLink } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listContactMessages } from '../../api/admin'
@@ -5,6 +7,7 @@ import './admin.css'
 
 /** Flikarna överst på adminsidorna. Inkorgen visar antalet olästa. */
 export default function AdminNav() {
+  const { t } = useTranslation('admin')
   const { data } = useQuery({
     queryKey: ['contact-messages'],
     queryFn: listContactMessages,
@@ -15,12 +18,12 @@ export default function AdminNav() {
 
   return (
     <nav className="admin-nav" aria-label="Admin">
-      <NavLink to="/admin/stats">Statistik</NavLink>
-      <NavLink to="/admin/projects">Projekt</NavLink>
+      <NavLink to="/admin/stats">{t('nav.stats')}</NavLink>
+      <NavLink to="/admin/projects">{t('nav.projects')}</NavLink>
       <NavLink to="/admin/inbox">
-        Inkorg
+        {t('nav.inbox')}
         {unread > 0 && (
-          <span className="inbox-badge" aria-label={`${unread} olästa`}>
+          <span className="inbox-badge" aria-label={t('nav.unread', { count: unread })}>
             {unread}
           </span>
         )}

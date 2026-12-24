@@ -1,77 +1,40 @@
 import ContactCard from './ContactCard'
+import { useTranslation } from 'react-i18next'
 
 /** Vägen hit, äldst först. Sista punkten är "nu" och blinkar. */
-const TIMELINE: { when: string; title: string; text: string }[] = [
-  {
-    when: 'uppväxt',
-    title: 'Skruvade på allt med motor',
-    text: 'Mopeder, bilar och motorcyklar. Ville alltid veta varför något gick sönder.',
-  },
-  {
-    when: 'automation',
-    title: 'PLC och industrirobotar',
-    text: 'Programmerade ABB- och Omron-robotar till lager och fordonsindustri.',
-  },
-  {
-    when: 'maj 2026',
-    title: 'Java fullstack, YH Akademin',
-    text: 'Examen plus LIA på Hockeyfy (React/TS) och Recye (React Native, Python).',
-  },
-  {
-    when: 'nu',
-    title: 'C#/.NET, homelab och kson.nu',
-    text: 'Läser .NET på Lexicon och flyttar homelabbet till k3s på två Pi-noder.',
-  },
-]
+const TIMELINE = ['childhood', 'automation', 'school', 'now'] as const
 
-const OFFLINE = [
-  'MC: ESP32-elsystem till en Suzuki från -78',
-  '3D-printing, 3D CAD',
-  'Lokala AI-modeller på eget grafikkort',
-  'Gymmet, helst en gång om dagen',
-]
+const OFFLINE = ['motorcycle', 'printing', 'ai', 'gym'] as const
 
 export default function About() {
+  const { t } = useTranslation()
   return (
     <section id="om" className="about">
       <div className="about-text">
-        <span className="eyebrow">03 / Om mig</span>
-        <h2>Från robotceller till backend</h2>
-        <p>
-          Jag har alltid behövt förstå hur saker fungerar. Som liten var det
-          mopeder som gick över till motorcyklar, sen blev det PLC-system och
-          industrirobotar. Det var där jag fastnade på riktigt: känslan när kod
-          jag skrivit får något fysiskt att röra sig.
-        </p>
-        <p>
-          Steget till mjukvara kändes naturligt. I dag skriver jag Java, C#/.NET
-          och React, men roligast tycker jag det är där koden möter driften.
-          Linux, containrar, CI/CD och egen hårdvara. Därför körs allt du ser
-          här hemma hos mig, på servrar i ett rack jag printat själv.
-        </p>
-        <p>
-          Jag lär mig bäst genom att bygga sånt jag själv har nytta av. Och när
-          något inte funkar tar jag isär det tills jag fattar varför.
-        </p>
+        <span className="eyebrow">{t('about.eyebrow')}</span>
+        <h2>{t('about.heading')}</h2>
+        <p>{t('about.p1')}</p>
+        <p>{t('about.p2')}</p>
+        <p>{t('about.p3')}</p>
 
         <ol className="timeline">
-          {TIMELINE.map((t, i) => (
+          {TIMELINE.map((id, i) => (
             <li
-              key={t.title}
+              key={id}
               className={i === TIMELINE.length - 1 ? 'is-now' : undefined}
             >
-              <span className="timeline-when">{t.when}</span>
-              <strong>{t.title}</strong>
-              <span className="timeline-text">{t.text}</span>
+              <span className="timeline-when">{t(`about.timeline.${id}.when`)}</span>
+              <strong>{t(`about.timeline.${id}.title`)}</strong>
+              <span className="timeline-text">{t(`about.timeline.${id}.text`)}</span>
             </li>
           ))}
         </ol>
 
         <div className="offline">
-          <span className="offline-label">när jag inte kodar</span>
+          <span className="offline-label">{t('about.offlineLabel')}</span>
           <ul>
             {OFFLINE.map(o => (
-              <li key={o}>{o}</li>
+              <li key={o}>{t(`about.offline.${o}`)}</li>
             ))}
           </ul>
         </div>

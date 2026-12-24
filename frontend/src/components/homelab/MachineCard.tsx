@@ -4,6 +4,7 @@ import { statusClass } from '../map/topology'
 import { tempToPercent } from './gaugeMath'
 import Gauge from './Gauge'
 import UptimeBars from './UptimeBars'
+import { useTranslation } from 'react-i18next'
 
 interface MachineCardProps {
   node: HomelabNode
@@ -18,6 +19,7 @@ export default function MachineCard({
   statusText,
   uptime,
 }: MachineCardProps) {
+  const { t } = useTranslation()
   const down = status !== 'online'
 
   const pct = (v: number | null) => (v === null ? '–' : `${Math.round(v)}%`)
@@ -38,11 +40,11 @@ export default function MachineCard({
 
   const stats = [
     {
-      label: 'Containrar',
+      label: t('homelab.containers'),
       value:
         node.containersRunning === null ? '–' : String(node.containersRunning),
     },
-    { label: 'Upptid', value: node.uptime ?? '–' },
+    { label: t('homelab.uptime'), value: node.uptime ?? '–' },
     { label: 'Disk', value: pct(node.diskPercent) },
   ].map(s => ({
     ...s,
