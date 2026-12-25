@@ -18,6 +18,7 @@ services:
   api:
     image: ghcr.io/nollable/kson-portfolio-api:latest
     restart: unless-stopped
+    mem_limit: 768m
     depends_on:
       db:
         condition: service_healthy
