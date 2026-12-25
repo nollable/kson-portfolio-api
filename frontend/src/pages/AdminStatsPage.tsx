@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
-import { type CSSProperties, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { listAdminProjects, listTrackedLinks, sendWeeklyReport } from '../api/admin'
@@ -10,10 +10,10 @@ import type {
   AdminStats,
   RecentVisit,
   StatsCount,
-  StatsHour,
 } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
+import Heatmap from '../components/admin/Heatmap'
 import Kpi from '../components/admin/Kpi'
 import TrackedLinks from '../components/admin/TrackedLinks'
 import VisitorChart from '../components/admin/VisitorChart'
@@ -622,72 +622,6 @@ function Places({
         </ul>
       )}
     </section>
-  )
-}
-
-// ---------- Heatmap ----------
-
-const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
-const HOURS = Array.from({ length: 24 }, (_, h) => h)
-
-function Heatmap({ hours }: { hours: StatsHour[] }) {
-  const { t } = useTranslation('admin')
-  const counts = new Map(hours.map(h => [`${h.weekday}-${h.hour}`, h.count]))
-  const max = Math.max(1, ...hours.map(h => h.count))
-  return (
-    <section className="admin-card">
-      <h2>{t('stats.when')}</h2>
-      <div className="st-heat-wrap">
-        <div className="st-heat">
-          <span />
-          {HOURS.map(h => (
-            <span key={h} className="st-heat-hour">
-              {h % 3 === 0 ? String(h).padStart(2, '0') : ''}
-            </span>
-          ))}
-          {WEEKDAYS.map((day, d) => (
-            <HeatRow
-              key={day}
-              name={t(`weekdays.${day}`)}
-              weekday={d + 1}
-              counts={counts}
-              max={max}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function HeatRow({
-  name,
-  weekday,
-  counts,
-  max,
-}: {
-  name: string
-  weekday: number
-  counts: Map<string, number>
-  max: number
-}) {
-  const { t } = useTranslation('admin')
-  return (
-    <>
-      <span className="st-heat-day">{name}</span>
-      {HOURS.map(h => {
-        const n = counts.get(`${weekday}-${h}`) ?? 0
-        const strength = n === 0 ? 0 : 20 + Math.round((n / max) * 80)
-        return (
-          <span
-            key={h}
-            className="st-heat-cell"
-            style={{ '--heat': `${strength}%` } as CSSProperties}
-            title={t('stats.heatTitle', { day: name, from: String(h).padStart(2, '0'), to: String((h + 1) % 24).padStart(2, '0'), count: n })}
-          />
-        )
-      })}
-    </>
   )
 }
 

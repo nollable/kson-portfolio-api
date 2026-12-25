@@ -157,16 +157,27 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .list();
     }
 
+    /** Read per day, newest first, and added up here, so each hour also knows which days its visits were. */
     private List<HourCount> hours(LocalDate from, LocalDate to) {
-        return jdbc.sql("""
+        Map<HourSlot, List<DayVisits>> days = new LinkedHashMap<>();
+        jdbc.sql("""
                         select extract(isodow from created_at at time zone :zone)::int as weekday,
                                extract(hour from created_at at time zone :zone)::int as hour_of_day,
-                               count(*) as total
+                               day, count(*) as total
                         from stats_event where type = 'VISIT' and day between :from and :to
-                        group by 1, 2 order by 1, 2""")
+                        group by 1, 2, day order by 1, 2, day desc""")
                 .param("zone", zone).param("from", from).param("to", to)
-                .query((rs, n) -> new HourCount(rs.getInt("weekday"), rs.getInt("hour_of_day"), rs.getLong("total")))
-                .list();
+                .query((rs, n) -> Map.entry(new HourSlot(rs.getInt("weekday"), rs.getInt("hour_of_day")),
+                        new DayVisits(rs.getObject("day", LocalDate.class), rs.getLong("total"))))
+                .list()
+                .forEach(e -> days.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        return days.entrySet().stream()
+                .map(e -> new HourCount(e.getKey().weekday(), e.getKey().hour(),
+                        e.getValue().stream().mapToLong(DayVisits::visits).sum(), e.getValue()))
+                .toList();
+    }
+
+    private record HourSlot(int weekday, int hour) {
     }
 
     private List<CampaignStats> campaigns(LocalDate from, LocalDate to) {

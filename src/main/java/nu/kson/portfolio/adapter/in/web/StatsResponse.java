@@ -27,8 +27,11 @@ public record StatsResponse(LocalDate from, LocalDate to, long totalVisits, long
     public record DayVisits(LocalDate day, long visits) {
     }
 
-    /** @param weekday 1 = Monday to 7 = Sunday */
-    public record Hour(int weekday, int hour, long count) {
+    /**
+     * @param weekday 1 = Monday to 7 = Sunday
+     * @param days    the days with visits in that hour, newest first
+     */
+    public record Hour(int weekday, int hour, long count, List<DayVisits> days) {
     }
 
     /**

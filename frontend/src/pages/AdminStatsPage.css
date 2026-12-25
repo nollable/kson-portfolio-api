@@ -303,31 +303,6 @@
   color: var(--accent);
 }
 
-/* Heatmap: veckodag gånger timme */
-.st-heat-wrap {
-  overflow-x: auto;
-}
-.st-heat {
-  display: grid;
-  grid-template-columns: 34px repeat(24, minmax(14px, 1fr));
-  gap: 3px;
-  min-width: 480px;
-}
-.st-heat-hour {
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-.st-heat-day {
-  font-size: 0.75rem;
-  color: var(--muted);
-  align-self: center;
-}
-.st-heat-cell {
-  aspect-ratio: 1;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--accent) var(--heat, 0%), var(--surface-3));
-}
-
 .st-two {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));

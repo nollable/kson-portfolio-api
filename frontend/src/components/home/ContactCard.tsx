@@ -4,8 +4,8 @@ import arms from '../../assets/me-arms.png'
 import armsBlink from '../../assets/me-arms-blink.png'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
-import { cvUrl, useCvAvailable } from '../../hooks/useCv'
 import ContactDialog from './ContactDialog'
+import CvButton from './CvButton'
 import { useTranslation } from 'react-i18next'
 
 const EMAIL = 'andreas@kson.nu'
@@ -14,14 +14,13 @@ const EMAIL = 'andreas@kson.nu'
 const LINES = ['hello', 'nerd', 'build', 'before', 'reach', 'psst'] as const
 
 export default function ContactCard() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
   const [count, setCount] = useState(0)
   const [copied, setCopied] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
-  const cv = useCvAvailable()
 
   // Blinka med slumpat intervall, som en riktig människa.
   useEffect(() => {
@@ -141,17 +140,7 @@ export default function ContactCard() {
         >
           {t('contact.send')}
         </button>
-        {cv && (
-          <a
-            className="px-btn"
-            href={cvUrl(i18n.language)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => trackClick('contact:cv')}
-          >
-            {t('contact.cv')}
-          </a>
-        )}
+        <CvButton />
         <button type="button" className="px-btn" onClick={copy}>
           {copied ? t('contact.copied') : t('contact.copyEmail')}
         </button>

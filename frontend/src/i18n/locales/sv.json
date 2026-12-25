@@ -57,7 +57,8 @@
       "motorcycle": "MC: ESP32-elsystem till en Suzuki från -78",
       "printing": "3D-printing, 3D CAD",
       "ai": "Lokala AI-modeller på eget grafikkort",
-      "gym": "Gymmet, helst en gång om dagen"
+      "gym": "Gymmet, helst en gång om dagen",
+      "bikes": "Motorcyklar"
     }
   },
   "contact": {
@@ -82,6 +83,9 @@
     "intro": "Utvecklare, backend och DevOps. Söker roller i Stockholm.",
     "send": "Skicka meddelande",
     "cv": "Ladda ner CV",
+    "cvPick": "Vilket språk ska CV:t vara på?",
+    "cvSv": "Svenska",
+    "cvEn": "Engelska",
     "copied": "Kopierad!",
     "copyEmail": "Kopiera e-post"
   },
