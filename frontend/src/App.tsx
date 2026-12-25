@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import HomePage from './pages/HomePage'
@@ -10,6 +10,7 @@ import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
 import { useTranslation } from 'react-i18next'
 
 // Egen chunk: besökare laddar aldrig ner adminsidan.
+const AdminHomePage = lazy(() => import('./pages/AdminHomePage'))
 const AdminStatsPage = lazy(() => import('./pages/AdminStatsPage'))
 const AdminProjectsPage = lazy(() => import('./pages/AdminProjectsPage'))
 const AdminProjectEditPage = lazy(() => import('./pages/AdminProjectEditPage'))
@@ -28,7 +29,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:slug" element={<div className="container"><ProjectPage /></div>} />
-          <Route path="/admin" element={<Navigate to="/admin/stats" replace />} />
+          <Route path="/admin" element={<Suspense fallback={adminFallback}><AdminHomePage /></Suspense>} />
           <Route path="/admin/stats" element={<Suspense fallback={adminFallback}><AdminStatsPage /></Suspense>} />
           <Route path="/admin/inbox" element={<Suspense fallback={adminFallback}><AdminInboxPage /></Suspense>} />
           <Route path="/admin/projects" element={<Suspense fallback={adminFallback}><AdminProjectsPage /></Suspense>} />

@@ -1,0 +1,71 @@
+.ah-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ah-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.ah-panel-head h2 {
+  margin-bottom: 0;
+}
+.ah-panel-head a {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.ah-panel-head a:hover {
+  text-decoration: underline;
+}
+.ah-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.ah-list li:first-child {
+  border-top: 0;
+}
+.ah-main {
+  min-width: 0;
+  display: grid;
+  font-size: 0.8rem;
+}
+.ah-main strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ah-main .ah-commit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ah-when {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.ah-list .st {
+  max-width: 45%;
+  text-align: right;
+}
+.ah-more {
+  font-size: 0.8rem;
+}
+@media (max-width: 820px) {
+  .ah-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

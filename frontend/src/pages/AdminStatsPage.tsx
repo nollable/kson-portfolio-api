@@ -1,12 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
+import { type CSSProperties, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { listAdminProjects, sendWeeklyReport } from '../api/admin'
 import { getAdminStats, getRecentVisits } from '../api/stats'
@@ -14,16 +9,17 @@ import type {
   AdminStats,
   RecentVisit,
   StatsCount,
-  StatsDay,
   StatsHour,
 } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
+import Kpi from '../components/admin/Kpi'
 import TrackedLinks from '../components/admin/TrackedLinks'
+import VisitorChart from '../components/admin/VisitorChart'
+import { useNow } from '../components/admin/useNow'
 import { useVisitors } from '../hooks/useVisitors'
 import {
   SECTION_ORDER,
-  type Delta,
   type TitleOf,
   cityLabel,
   clickName,
@@ -44,7 +40,6 @@ import {
   shortDay,
   sourceOf,
   topShares,
-  yTicks,
 } from '../components/admin/statsView'
 import './AdminStatsPage.css'
 
@@ -53,11 +48,20 @@ const RANGES = [7, 30, 90] as const
 const MAX_DAYS = 90
 const RECENT_LIMIT = 30
 
+const TABS = ['overview', 'visitors', 'clicks', 'links'] as const
+type Tab = (typeof TABS)[number]
+
+const isTab = (value: string | null): value is Tab => TABS.some(tab => tab === value)
+
 /** Statistiken. I produktion ligger /admin och /api/admin bakom Cloudflare Access. */
 export default function AdminStatsPage() {
   const { t } = useTranslation('admin')
   const [days, setDays] = useState<number>(30)
   const now = useNow(30_000)
+  // Fliken ligger i adressen, så att den går att länka till och överlever en omladdning.
+  const [params, setParams] = useSearchParams()
+  const wanted = params.get('tab')
+  const tab: Tab = isTab(wanted) ? wanted : 'overview'
 
   const stats = useQuery({
     queryKey: ['admin-stats', days],
@@ -97,6 +101,12 @@ export default function AdminStatsPage() {
       ? subtract(double.data.clicks, data.clicks)
       : null
 
+  // Dubbla perioden börjar med förra periodens dagar.
+  const previousDays =
+    canCompare && double.data?.days.length === days * 2
+      ? double.data.days.slice(0, days)
+      : null
+
   return (
     <div className="container admin">
       <AdminNav />
@@ -105,40 +115,59 @@ export default function AdminStatsPage() {
           <span className="eyebrow">Admin</span>
           <h1>{t('stats.title')}</h1>
         </div>
-        <div className="admin-range" role="group" aria-label={t('stats.period')}>
-          {RANGES.map(r => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={days === r}
-              onClick={() => setDays(r)}
-            >
-              {t('stats.days', { count: r })}
-            </button>
-          ))}
-        </div>
+        {/* Länkarna visar alltid allt sedan de skickades, så där gör perioden ingen skillnad. */}
+        {tab !== 'links' && (
+          <div className="admin-range" role="group" aria-label={t('stats.period')}>
+            {RANGES.map(r => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={days === r}
+                onClick={() => setDays(r)}
+              >
+                {t('stats.days', { count: r })}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {stats.error && (
+      <div className="st-tabbar" role="group" aria-label={t('stats.parts')}>
+        {TABS.map(id => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => setParams(id === 'overview' ? {} : { tab: id })}
+          >
+            {t(`stats.tab.${id}`)}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'links' && <TrackedLinks titleOf={titleOf} now={now} />}
+
+      {tab !== 'links' && stats.error && (
         <AdminError error={stats.error} what={t('errors.what.stats')} />
       )}
-      {stats.isPending && !stats.error && (
+      {tab !== 'links' && stats.isPending && !stats.error && (
         <p className="muted">{t('stats.loading')}</p>
       )}
 
-      {data && (
+      {data && tab === 'overview' && (
         <>
-          <WeeklyReportButton />
           <Kpis data={data} days={days} previousClicks={previousClicks} />
           <LastVisit visits={recent.data} now={now} />
-
           <section className="admin-card">
             <h2>{t('stats.perDay')}</h2>
-            <VisitorChart days={data.days} />
+            <VisitorChart days={data.days} previous={previousDays} best={data.details.bestDay} />
           </section>
+          <WeeklyReportButton />
+        </>
+      )}
 
-          <TrackedLinks titleOf={titleOf} now={now} />
-
+      {data && tab === 'visitors' && (
+        <>
           <div className="st-feed-grid">
             <RecentFeed
               visits={recent.data}
@@ -147,48 +176,41 @@ export default function AdminStatsPage() {
               now={now}
             />
             <div className="st-side">
-              <ScrollDepth
-                sections={data.details.sections}
-                pages={data.details.pages}
-              />
-              <CountCard
-                title={t('stats.pageViews')}
-                counts={data.details.pages}
-                label={l => pageName(l, titleOf)}
-                empty={t('stats.noPageViews')}
-              />
               <Places
                 countries={data.details.countries}
                 cities={data.details.cities}
                 referrers={data.referrers}
               />
+              <Tech
+                os={data.os}
+                browsers={data.browsers}
+                devices={data.devices}
+              />
             </div>
           </div>
-
           <Heatmap hours={data.details.hours} />
+        </>
+      )}
 
-          <div className="st-two">
-            <Clicks clicks={data.clicks} titleOf={titleOf} />
-            <Tech
-              os={data.os}
-              browsers={data.browsers}
-              devices={data.devices}
+      {data && tab === 'clicks' && (
+        <div className="st-two">
+          <Clicks clicks={data.clicks} titleOf={titleOf} />
+          <div className="st-side">
+            <CountCard
+              title={t('stats.pageViews')}
+              counts={data.details.pages}
+              label={l => pageName(l, titleOf)}
+              empty={t('stats.noPageViews')}
+            />
+            <ScrollDepth
+              sections={data.details.sections}
+              pages={data.details.pages}
             />
           </div>
-        </>
+        </div>
       )}
     </div>
   )
-}
-
-/** Tiden just nu, uppdaterad med jämna mellanrum så att "för X min sedan" håller sig aktuell. */
-function useNow(intervalMs: number): number {
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), intervalMs)
-    return () => window.clearInterval(id)
-  }, [intervalMs])
-  return now
 }
 
 /** Klick per knapp i a minus b. Används för att få fram förra perioden ur dubbla perioden. */
@@ -229,19 +251,10 @@ function Kpis({
   const noCompare = previousClicks ? vs : t('stats.noCompare90')
 
   return (
-    <div className="st-kpi-groups">
-      <KpiGroup title={t('stats.groupVisits')}>
+    <div className="kpi-stack">
+      <div className="kpi-row is-big">
         <Kpi
-          title={t('stats.total')}
-          value={total === undefined ? '–' : total.toLocaleString(i18n.t('locale'))}
-          hint={t('stats.totalHint')}
-          delta={{
-            text: `+${current.visits}`,
-            trend: current.visits > 0 ? 'up' : 'flat',
-          }}
-          vs={period}
-        />
-        <Kpi
+          big
           title={t('stats.today')}
           value={String(today?.visits ?? 0)}
           hint={t('stats.todayHint')}
@@ -249,12 +262,15 @@ function Kpis({
           vs={best ? t('stats.record', { count: best.visits, day: shortDay(best.day) }) : ''}
         />
         <Kpi
+          big
           title={t('stats.visitors')}
           value={String(current.visits)}
           hint={t('stats.visitorsHint', { period })}
           delta={relativeDelta(current.visits, previous.visits)}
           vs={vs}
         />
+      </div>
+      <div className="kpi-row">
         <Kpi
           title={t('stats.clicked')}
           value={percent(rate)}
@@ -263,8 +279,6 @@ function Kpis({
           delta={pointDelta(rate, prevRate)}
           vs={vs}
         />
-      </KpiGroup>
-      <KpiGroup title={t('stats.groupContact')}>
         <Kpi
           title={t('stats.messages')}
           value={String(current.messages)}
@@ -292,46 +306,16 @@ function Kpis({
           )}
           vs={noCompare}
         />
-      </KpiGroup>
-    </div>
-  )
-}
-
-function KpiGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="st-kpi-group">
-      <h2 className="st-kpi-group-head">{title}</h2>
-      <div className="st-kpis">{children}</div>
-    </section>
-  )
-}
-
-function Kpi({
-  title,
-  value,
-  sub,
-  hint,
-  delta,
-  vs,
-}: {
-  title: string
-  value: string
-  sub?: string
-  hint: string
-  delta: Delta
-  vs: string
-}) {
-  return (
-    <div className="admin-card st-kpi" title={hint}>
-      <h3 className="st-kpi-title">{title}</h3>
-      <div className="admin-total">
-        {value}
-        {sub && <span className="st-kpi-sub">{sub}</span>}
-      </div>
-      <p className="st-kpi-hint">{hint}</p>
-      <div className="st-delta">
-        <span className={`st-trend ${delta.trend}`}>{delta.text}</span>
-        <span>{delta.note ?? vs}</span>
+        <Kpi
+          title={t('stats.total')}
+          value={total === undefined ? '–' : total.toLocaleString(i18n.t('locale'))}
+          hint={t('stats.totalHint')}
+          delta={{
+            text: `+${current.visits}`,
+            trend: current.visits > 0 ? 'up' : 'flat',
+          }}
+          vs={period}
+        />
       </div>
     </div>
   )
@@ -397,55 +381,6 @@ function LastVisit({
       {placeOf(v)}
       <span className="st-dot">·</span>{t('stats.via', { source: sourceOf(v) })}
     </p>
-  )
-}
-
-// ---------- Diagram ----------
-
-function VisitorChart({ days }: { days: StatsDay[] }) {
-  const { t } = useTranslation('admin')
-  const max = Math.max(0, ...days.map(d => d.visits))
-  const ticks = yTicks(max)
-  const top = ticks[ticks.length - 1]
-  const pct = (n: number) => `${(n / top) * 100}%`
-  // Datum var 7:e dag räknat bakifrån, så att i dag alltid har ett. 7 dagar får alla.
-  const step = days.length <= 7 ? 1 : 7
-  const labelled = (i: number) => (days.length - 1 - i) % step === 0
-
-  return (
-    <div className="st-chart">
-      <div className="st-yaxis" aria-hidden="true">
-        {ticks.map(t => (
-          <span key={t} style={{ bottom: pct(t) }}>
-            {t}
-          </span>
-        ))}
-      </div>
-      <div className="st-plot">
-        {ticks.map(t => (
-          <span
-            key={t}
-            className="st-grid"
-            style={{ bottom: pct(t) }}
-            aria-hidden="true"
-          />
-        ))}
-        <div className="st-bars">
-          {days.map((d, i) => (
-            <div
-              key={d.day}
-              className="st-col"
-              title={t('stats.barTitle', { day: shortDay(d.day), count: d.visits })}
-            >
-              <span className="st-bar" style={{ height: pct(d.visits) }} />
-              {labelled(i) && (
-                <span className="st-xlabel">{shortDay(d.day)}</span>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
   )
 }
 

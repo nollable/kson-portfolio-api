@@ -1,0 +1,152 @@
+/* Nyckeltalen: två stora överst, resten i en tät rad under. */
+.kpi-stack {
+  display: grid;
+  gap: 12px;
+}
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.kpi-row.is-big {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.admin-card.kpi {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.admin-card.kpi.is-big {
+  gap: 8px;
+  padding: 20px;
+}
+.kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-card .kpi-head h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.kpi.is-big .kpi-head h3 {
+  font-size: 1rem;
+}
+.kpi-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.kpi.is-big .kpi-value {
+  font-size: 3rem;
+}
+.kpi-sub {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.kpi-delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.kpi-trend {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-trend.up {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.kpi-trend.down {
+  color: var(--warn);
+}
+.kpi-trend.flat,
+.kpi-trend.none {
+  color: var(--text-2);
+}
+
+/* (i)-knappen. Klickytan är större än ringen. */
+.kpi-info {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: 600 11px/1 var(--font-body);
+  cursor: help;
+}
+.kpi-info::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.kpi-info:hover,
+.kpi-info:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Lika bred som kortet, så den aldrig sticker ut utanför skärmen. */
+.kpi-tip {
+  position: absolute;
+  z-index: var(--z-tip);
+  top: 44px;
+  left: 8px;
+  right: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-dark);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px #000a;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.kpi-info:hover + .kpi-tip,
+.kpi-info:focus + .kpi-tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .kpi-row,
+  .kpi-row.is-big {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .admin-card.kpi.is-big {
+    padding: 14px;
+  }
+  .kpi.is-big .kpi-value {
+    font-size: 2.2rem;
+  }
+  /* Fem kort i två kolumner: det sista fyller raden. */
+  .kpi-row > .kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

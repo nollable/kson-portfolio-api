@@ -1,11 +1,11 @@
 .admin-nav {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--border);
+  /* Skugga i stället för kantlinje: flikarna kan ligga ovanpå utan negativ marginal, som gav en scrollist. */
+  box-shadow: inset 0 -1px var(--border);
 }
 .admin-nav a {
   padding: 8px 14px;
-  margin-bottom: -1px;
   border-bottom: 2px solid transparent;
   color: var(--text-2);
   text-decoration: none;

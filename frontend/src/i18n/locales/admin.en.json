@@ -1,5 +1,6 @@
 {
   "nav": {
+    "home": "Home",
     "stats": "Statistics",
     "projects": "Projects",
     "inbox": "Inbox",
@@ -10,7 +11,8 @@
     "remove": "Delete",
     "close": "Close",
     "edit": "Edit",
-    "save": "Save"
+    "save": "Save",
+    "about": "About {{title}}"
   },
   "errors": {
     "notSignedIn": "Not signed in",
@@ -25,8 +27,22 @@
       "projects": "load the projects",
       "project": "load the project",
       "stats": "load the statistics",
-      "recent": "load recent visits"
+      "recent": "load recent visits",
+      "links": "load the links"
     }
+  },
+  "home": {
+    "title": "Overview",
+    "week": "Last 7 days",
+    "unread": "Unread messages",
+    "openInbox": "Go to inbox",
+    "noUnread": "Nothing unread.",
+    "more": "and {{count}} more",
+    "applications": "Recently opened applications",
+    "allLinks": "All links",
+    "noOpened": "No link has been opened yet.",
+    "visits": "{{count}} visits",
+    "showOnSite": "Show on site"
   },
   "inbox": {
     "title": "Inbox",
@@ -46,7 +62,7 @@
     "statusFailed": "Could not change status: {{message}}",
     "deleteFailed": "Could not delete: {{message}}",
     "featured": "Featured",
-    "meta": "order {{order}} · changed {{date}}",
+    "meta": "changed {{date}}",
     "clicksTitle": "Clicks on demo and GitHub, last 30 days",
     "clicks": "{{count}} clicks",
     "confirmDelete": "Delete for good?",
@@ -54,7 +70,17 @@
     "show": "Show",
     "hide": "Hide",
     "restore": "Restore",
-    "archive": "Archive"
+    "archive": "Archive",
+    "orderHint": "Drag the handle to change the order, or focus it and use the arrow keys. Saved right away.",
+    "savingOrder": "Saving the order...",
+    "orderFailed": "Could not save the order: {{message}}",
+    "move": "Move {{title}}",
+    "moved": "{{title}} moved to position {{position}}",
+    "group": {
+      "featured": "Featured",
+      "normal": "Others",
+      "archived": "Archived"
+    }
   },
   "cv": {
     "uploading": "Uploading...",
@@ -144,8 +170,6 @@
     "vs": "vs previous {{days}} days",
     "periodLast": "last {{days}} days",
     "noCompare90": "no comparison for 90 days",
-    "groupVisits": "Visits",
-    "groupContact": "Contact",
     "total": "Total since launch",
     "totalHint": "All visits since the site went live.",
     "today": "Today",
@@ -172,7 +196,6 @@
     "noVisits": "No visits yet.",
     "lastVisit": "Latest visit:",
     "via": "via {{source}}",
-    "barTitle": "{{day}}: {{count}} visitors",
     "recent": "Recent visits",
     "fetching": "Loading...",
     "noScroll": "did not scroll",
@@ -191,7 +214,18 @@
     "clicksTotal": "{{count}} clicks in total",
     "tech": "Technology",
     "browser": "Browser",
-    "device": "Device"
+    "device": "Device",
+    "parts": "Parts of the statistics",
+    "tab": {
+      "overview": "Overview",
+      "visitors": "Visitors",
+      "clicks": "Clicks",
+      "links": "Links"
+    },
+    "thisPeriod": "This period",
+    "prevPeriod": "Previous period",
+    "recordDay": "Record day",
+    "chartLabel": "Visitors per day. Pick a day with the arrow keys."
   },
   "weekdays": {
     "mon": "Mon",

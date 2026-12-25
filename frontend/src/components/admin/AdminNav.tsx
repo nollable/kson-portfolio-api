@@ -18,6 +18,7 @@ export default function AdminNav() {
 
   return (
     <nav className="admin-nav" aria-label="Admin">
+      <NavLink to="/admin" end>{t('nav.home')}</NavLink>
       <NavLink to="/admin/stats">{t('nav.stats')}</NavLink>
       <NavLink to="/admin/projects">{t('nav.projects')}</NavLink>
       <NavLink to="/admin/inbox">
