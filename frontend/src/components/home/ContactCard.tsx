@@ -4,7 +4,7 @@ import arms from '../../assets/me-arms.png'
 import armsBlink from '../../assets/me-arms-blink.png'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
-import { CV_URL, useCvAvailable } from '../../hooks/useCv'
+import { cvUrl, useCvAvailable } from '../../hooks/useCv'
 import ContactDialog from './ContactDialog'
 import { useTranslation } from 'react-i18next'
 
@@ -14,7 +14,7 @@ const EMAIL = 'andreas@kson.nu'
 const LINES = ['hello', 'nerd', 'build', 'before', 'reach', 'psst'] as const
 
 export default function ContactCard() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
@@ -144,7 +144,7 @@ export default function ContactCard() {
         {cv && (
           <a
             className="px-btn"
-            href={CV_URL}
+            href={cvUrl(i18n.language)}
             target="_blank"
             rel="noreferrer"
             onClick={() => trackClick('contact:cv')}

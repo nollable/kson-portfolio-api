@@ -55,7 +55,7 @@ app:
     dir: ${IMAGES_DIR:data/images}
     cache-max-age: 1d
     max-upload-size: 5MB
-  # CV:t som går att ladda ner (cv.pdf). Lokalt data/cv (ignoreras av git), på Pi:n en Docker-volym (CV_DIR).
+  # CV:t som går att ladda ner (cv.pdf och cv-en.pdf). Lokalt data/cv (ignoreras av git), på Pi:n en Docker-volym (CV_DIR).
   cv:
     dir: ${CV_DIR:data/cv}
     max-upload-size: 5MB
@@ -126,6 +126,15 @@ contact:
   turnstile:
     secret: ${TURNSTILE_SECRET:}
     timeout: 5s
+
+# Jobbsöket i admin. En ansökan utan svar visas som ghostad efter ghost-after-days dagar.
+# Påminnelser om intervjuer går till mobilen via Home Assistant (notify-service nedan).
+jobs:
+  ghost-after-days: 30
+  reminders:
+    enabled: true
+    interval-ms: 300000
+    initial-delay-ms: 60000
 
 homelab:
   cache-ttl: 30s

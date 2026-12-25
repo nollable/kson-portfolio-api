@@ -264,9 +264,8 @@
   gap: 8px;
   align-items: center;
 }
-.af-inline input {
+.af-inline .clearable {
   flex: 1 1 260px;
-  width: auto;
 }
 .af-github {
   display: grid;
@@ -482,4 +481,15 @@
   .ap-upload[aria-busy='true']::after {
     animation: none;
   }
+}
+
+/* Ett CV per språk, på var sin rad. */
+.cv-card + .cv-card {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.cv-card strong {
+  margin-right: 6px;
+  color: var(--text);
 }

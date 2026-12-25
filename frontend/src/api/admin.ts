@@ -2,7 +2,6 @@ import { ta } from '../i18n/admin'
 import { ApiError } from './client'
 import type {
   ContactMessageItem,
-  CvStatus,
   Project,
   ProjectInput,
   RepoSuggestion,
@@ -24,7 +23,7 @@ export class AdminApiError extends ApiError {
  * Anrop till /api/admin. Utan inloggning svarar Cloudflare Access med en redirect, som inte ska följas
  * av fetch: då blir det ett 401-fel så att sidan kan be om omladdning.
  */
-async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     ...init,
     redirect: 'manual',
@@ -49,7 +48,7 @@ async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T>
   return res.json() as Promise<T>
 }
 
-function json(method: string, body: unknown): RequestInit {
+export function json(method: string, body: unknown): RequestInit {
   return { method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }
 }
 
@@ -76,14 +75,16 @@ export async function uploadImage(file: File): Promise<string> {
   return res.imageUrl
 }
 
-/** Byter CV:t. Bara PDF, max 5 MB. */
-export async function uploadCv(file: File): Promise<CvStatus> {
+export type CvLanguage = 'sv' | 'en'
+
+/** Byter CV:t på det språket. Bara PDF, max 5 MB. */
+export async function uploadCv(language: CvLanguage, file: File): Promise<void> {
   const form = new FormData()
   form.append('file', file)
-  return adminRequest<CvStatus>('/api/admin/cv', { method: 'PUT', body: form })
+  return adminRequest<void>(`/api/admin/cv?lang=${language}`, { method: 'PUT', body: form })
 }
 
-export const deleteCv = () => adminRequest<void>('/api/admin/cv', { method: 'DELETE' })
+export const deleteCv = (language: CvLanguage) => adminRequest<void>(`/api/admin/cv?lang=${language}`, { method: 'DELETE' })
 
 export const suggestFromGitHub = (repoUrl: string) =>
   adminRequest<RepoSuggestion>(`/api/admin/github/suggestion?url=${encodeURIComponent(repoUrl)}`)

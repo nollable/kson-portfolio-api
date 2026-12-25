@@ -42,6 +42,7 @@ PAUSE
 
 ### Deploy ###
 deploy/.env
+deploy/backups/
 
 ### Bilder uppladdade via admin (slumpade UUID-namn), lokala testdata ###
 data/images/projects/*-*-*-*-*.*

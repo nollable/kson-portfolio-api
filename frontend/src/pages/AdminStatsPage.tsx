@@ -18,6 +18,7 @@ import Kpi from '../components/admin/Kpi'
 import TrackedLinks from '../components/admin/TrackedLinks'
 import VisitorChart from '../components/admin/VisitorChart'
 import { eventsByDay } from '../components/admin/chartEvents'
+import { useJobs } from '../components/jobs/useJobs'
 import { useNow } from '../components/admin/useNow'
 import { useVisitors } from '../hooks/useVisitors'
 import {
@@ -95,9 +96,10 @@ export default function AdminStatsPage() {
   // Händelserna i grafen. Går de inte att hämta visas grafen ändå, utan markeringar.
   const deploys = useQuery({ queryKey: ['deploys'], queryFn: getDeploys, retry: 1 })
   const links = useQuery({ queryKey: ['admin-links'], queryFn: listTrackedLinks, retry: false })
+  const jobs = useJobs()
   const events = useMemo(
-    () => eventsByDay(deploys.data?.deploys ?? [], links.data ?? []),
-    [deploys.data, links.data]
+    () => eventsByDay(deploys.data?.deploys ?? [], links.data ?? [], jobs.data ?? []),
+    [deploys.data, links.data, jobs.data]
   )
 
   const titleOf = useMemo<TitleOf>(() => {

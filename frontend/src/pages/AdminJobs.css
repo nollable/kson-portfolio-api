@@ -1,0 +1,746 @@
+/* Jobbsöket i admin: listan, tavlan, statistiken och ansökans egen sida. */
+.job-new {
+  border: 0;
+  cursor: pointer;
+}
+.job-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.job-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.job-tabs button {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.job-tabs button:hover {
+  color: var(--text);
+}
+.job-tabs button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.job-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.job-sheet .ap-upload {
+  position: relative;
+}
+.job-import {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.job-import ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* ---------- Status ---------- */
+.job-status {
+  --c: var(--muted);
+  min-height: 34px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 12%, var(--surface));
+  color: var(--c);
+  font: 600 0.85rem var(--font-body);
+  cursor: pointer;
+}
+.job-status option {
+  background: var(--surface);
+  color: var(--text);
+}
+.job-status:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.is-sent {
+  --c: var(--lan);
+}
+.is-replied {
+  --c: #c4a1ff;
+}
+.is-interview {
+  --c: var(--warn);
+}
+.is-offer {
+  --c: var(--accent);
+}
+.is-rejected {
+  --c: var(--danger);
+}
+.is-ghosted,
+.is-withdrawn {
+  --c: var(--muted);
+}
+
+/* ---------- Det korta formuläret ---------- */
+.job-quick {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  align-items: end;
+}
+.job-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.job-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.job-check code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.job-quick-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.job-quick-foot p {
+  margin-right: auto;
+}
+.job-quick-foot .btn {
+  border: 0;
+  cursor: pointer;
+}
+.job-warn {
+  color: var(--warn);
+}
+.job-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Listan ---------- */
+.job-tools {
+  display: grid;
+  gap: 12px;
+}
+.job-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 400 1rem var(--font-body);
+}
+.job-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.job-filters button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.job-filters button span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.job-filters button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.job-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 150px;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.job-main {
+  min-width: 0;
+}
+.job-main > a {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.job-main > a:hover {
+  color: var(--accent);
+}
+.job-stars {
+  margin-left: 8px;
+  font-size: 0.8rem;
+  color: var(--warn);
+}
+.job-role,
+.job-meta {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.job-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.job-signals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.job-chip {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.job-chip.is-visited {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.job-chip.is-interview {
+  color: var(--warn);
+}
+.job-more {
+  justify-self: center;
+}
+
+/* ---------- Tavlan ---------- */
+.job-board {
+  display: grid;
+  gap: 12px;
+}
+.job-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+/* Hela tavlan ryms på skärmen. Blir en kolumn lång scrollar den för sig. */
+.job-column {
+  min-width: 0;
+  height: clamp(300px, calc(100vh - 540px), 640px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--c);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.job-column h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+.job-column h2 span,
+.job-zone span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.job-cards {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+}
+.job-empty {
+  margin: auto;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.job-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 6px 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.job-card > div {
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .job-card {
+    cursor: grab;
+  }
+}
+.job-card.is-dragged {
+  opacity: 0.4;
+}
+.job-card a {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.job-card a:hover {
+  color: var(--accent);
+}
+.job-card .job-role {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.job-move {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.job-move:hover,
+.job-move:focus-within {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.job-move:focus-within {
+  outline: 2px solid var(--accent);
+}
+.job-move select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.job-move option {
+  background: var(--surface);
+  color: var(--text);
+}
+.job-closed {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.job-zone {
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 2px dashed color-mix(in srgb, var(--c) 50%, transparent);
+  border-radius: 10px;
+  background: none;
+  color: var(--c);
+  font: 600 0.9rem var(--font-body);
+  cursor: pointer;
+}
+.job-zone:hover {
+  background: var(--surface-2);
+}
+.job-column.is-over,
+.job-zone.is-over {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--surface-2));
+}
+/* Smal skärm: kolumnerna under varandra, bara så höga som de behöver. */
+@media (max-width: 760px) {
+  .job-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job-column {
+    height: auto;
+    max-height: 340px;
+  }
+  .job-empty {
+    margin: 0;
+    padding: 0 4px 4px;
+  }
+}
+
+/* ---------- Statistiken ---------- */
+.job-funnel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.job-funnel li {
+  display: grid;
+  grid-template-columns: 1fr auto 56px;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.job-funnel strong {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+}
+.job-funnel .muted {
+  text-align: right;
+}
+.job-funnel i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.job-funnel b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.job-note {
+  margin-top: 14px;
+  font-size: 0.82rem;
+}
+.job-weeks {
+  display: flex;
+  gap: 4px;
+  height: 180px;
+}
+.job-weeks > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.job-weeks i {
+  width: 80%;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.job-week-count {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.job-weeks small {
+  height: 1.5em;
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.job-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.job-groups > * {
+  min-width: 0;
+}
+.job-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.job-table th,
+.job-table td {
+  padding: 6px 0 6px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.job-table .muted {
+  display: inline-block;
+  min-width: 3.4em;
+}
+.job-table thead th {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.job-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.job-table tr:last-child > * {
+  border-bottom: 0;
+}
+.job-month {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.job-month select,
+.job-report {
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 400 0.85rem var(--font-body);
+}
+.job-report {
+  width: 100%;
+  resize: vertical;
+}
+
+/* ---------- Ansökans sida ---------- */
+.job-back {
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.job-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.job-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+.job-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.job-form fieldset {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.job-form legend {
+  float: left;
+  grid-column: 1 / -1;
+  padding: 0;
+  font: 600 1rem var(--font-head);
+  color: var(--text-2);
+}
+.job-form .is-wide,
+.job-interview-form .is-wide {
+  grid-column: 1 / -1;
+}
+.af input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.job-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  background: var(--bg);
+}
+.job-save .btn {
+  border: 0;
+  cursor: pointer;
+}
+.job-save .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.job-timeline {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.job-timeline li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding-left: 14px;
+  border-left: 3px solid var(--c);
+  font-size: 0.9rem;
+}
+.job-timeline strong {
+  color: var(--c);
+}
+.job-timeline p {
+  grid-column: 1 / -1;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.job-x {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.job-x:hover {
+  color: var(--danger);
+  background: var(--surface-3);
+}
+.job-mini {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.job-mini > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+.job-mini button {
+  justify-self: start;
+}
+.job-part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.job-part-head h2 {
+  margin: 0;
+}
+.job-interviews,
+.job-others {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.job-interviews button {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 400 0.88rem var(--font-body);
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.job-interviews button:hover {
+  border-color: var(--accent);
+}
+.job-interview-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.job-others li {
+  display: grid;
+  font-size: 0.88rem;
+}
+.job-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .job-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .job-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .job-main {
+    grid-column: 1 / -1;
+  }
+  .job-signals {
+    justify-content: flex-start;
+  }
+  .job-row .job-status {
+    grid-column: 2;
+  }
+  .job-form fieldset,
+  .job-interview-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job-weeks {
+    gap: 2px;
+  }
+  .job-week-count {
+    font-size: 0.62rem;
+  }
+}
+
+/* ---------- Personliga brev ---------- */
+.job-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 16px;
+}
+.job-letter-missing {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+@media (max-width: 480px) {
+  .job-tabs button {
+    padding: 6px 11px;
+  }
+}

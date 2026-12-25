@@ -21,6 +21,7 @@ export default function AdminNav() {
       <NavLink to="/admin" end>{t('nav.home')}</NavLink>
       <NavLink to="/admin/stats">{t('nav.stats')}</NavLink>
       <NavLink to="/admin/projects">{t('nav.projects')}</NavLink>
+      <NavLink to="/admin/jobs">{t('nav.jobs')}</NavLink>
       <NavLink to="/admin/inbox">
         {t('nav.inbox')}
         {unread > 0 && (

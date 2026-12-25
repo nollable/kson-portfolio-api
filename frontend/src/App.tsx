@@ -14,6 +14,8 @@ const AdminHomePage = lazy(() => import('./pages/AdminHomePage'))
 const AdminStatsPage = lazy(() => import('./pages/AdminStatsPage'))
 const AdminProjectsPage = lazy(() => import('./pages/AdminProjectsPage'))
 const AdminProjectEditPage = lazy(() => import('./pages/AdminProjectEditPage'))
+const AdminJobsPage = lazy(() => import('./pages/AdminJobsPage'))
+const AdminJobPage = lazy(() => import('./pages/AdminJobPage'))
 const AdminInboxPage = lazy(() => import('./pages/AdminInboxPage'))
 
 export default function App() {
@@ -32,6 +34,8 @@ export default function App() {
           <Route path="/admin" element={<Suspense fallback={adminFallback}><AdminHomePage /></Suspense>} />
           <Route path="/admin/stats" element={<Suspense fallback={adminFallback}><AdminStatsPage /></Suspense>} />
           <Route path="/admin/inbox" element={<Suspense fallback={adminFallback}><AdminInboxPage /></Suspense>} />
+          <Route path="/admin/jobs" element={<Suspense fallback={adminFallback}><AdminJobsPage /></Suspense>} />
+          <Route path="/admin/jobs/:id" element={<Suspense fallback={adminFallback}><AdminJobPage /></Suspense>} />
           <Route path="/admin/projects" element={<Suspense fallback={adminFallback}><AdminProjectsPage /></Suspense>} />
           <Route path="/admin/projects/new" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />
           <Route path="/admin/projects/:slug" element={<Suspense fallback={adminFallback}><AdminProjectEditPage /></Suspense>} />

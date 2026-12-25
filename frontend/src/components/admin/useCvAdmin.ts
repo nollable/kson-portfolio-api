@@ -5,24 +5,24 @@ import { useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getCvStatus } from '../../api/client'
-import { deleteCv, uploadCv } from '../../api/admin'
+import { type CvLanguage, deleteCv, uploadCv } from '../../api/admin'
 
 const MAX_BYTES = 5 * 1024 * 1024
 
-export function useCvAdmin() {
+export function useCvAdmin(language: CvLanguage) {
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const status = useQuery({ queryKey: ['cv-status'], queryFn: getCvStatus, retry: false })
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['cv-status'] })
   const upload = useMutation({
-    mutationFn: uploadCv,
+    mutationFn: (file: File) => uploadCv(language, file),
     onSuccess: () => setError(null),
     onError: (e: Error) => setError(e.message),
     onSettled: refresh,
   })
   const remove = useMutation({
-    mutationFn: deleteCv,
+    mutationFn: () => deleteCv(language),
     onSuccess: () => setError(null),
     onError: (e: Error) => setError(e.message),
     onSettled: refresh,
@@ -38,9 +38,9 @@ export function useCvAdmin() {
     else upload.mutate(file)
   }
 
-  const updatedAt = status.data?.updatedAt
+  const updatedAt = language === 'en' ? status.data?.updatedAtEn : status.data?.updatedAt
   return {
-    available: status.data?.available ?? false,
+    available: Boolean(updatedAt),
     /** T.ex. "Uppladdat 2026-12-12", eller "Inget CV uppladdat". */
     statusText: updatedAt
       ? ta('cv.uploaded', { date: new Date(updatedAt).toLocaleDateString(i18n.t('locale')) })

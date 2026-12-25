@@ -7,6 +7,7 @@ import { EMPTY_CONTACT, validateContact } from './contactValidation'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import { useTranslation } from 'react-i18next'
+import { TextArea, TextInput } from '../form/TextInput'
 
 /** Pixelkonfetti: 14 bitar runt figuren, med riktning, avstånd och färg som CSS-variabler. */
 const CONFETTI = Array.from({ length: 14 }, (_, i) => {
@@ -69,9 +70,9 @@ function Field({ field, label, values, error, onChange, onBlur, type = 'text', a
         )}
       </label>
       {multiline ? (
-        <textarea {...common} rows={6} onChange={(e) => onChange(field, e.target.value)} />
+        <TextArea {...common} rows={6} onChange={(e) => onChange(field, e.target.value)} />
       ) : (
-        <input {...common} type={type} autoComplete={autoComplete} onChange={(e) => onChange(field, e.target.value)} />
+        <TextInput {...common} type={type} autoComplete={autoComplete} onChange={(e) => onChange(field, e.target.value)} />
       )}
       {error && (
         <span className="cf-error" id={errorId}>

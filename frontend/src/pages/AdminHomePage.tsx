@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import '../i18n/admin'
-import { listAdminProjects, listContactMessages, listTrackedLinks } from '../api/admin'
+import { listAdminProjects, listContactMessages } from '../api/admin'
 import { getDeploys } from '../api/client'
 import { getAdminStats } from '../api/stats'
 import type { TrackedLink } from '../api/types'
@@ -14,6 +14,8 @@ import OwnVisits from '../components/admin/OwnVisits'
 import Kpi from '../components/admin/Kpi'
 import { clock, relativeDelta, relativeTime, shortDay } from '../components/admin/statsView'
 import { useNow } from '../components/admin/useNow'
+import { isClosed, linkOf, todayIso } from '../components/jobs/jobsView'
+import { useJobs, useTrackedLinks } from '../components/jobs/useJobs'
 import { toTimeline } from '../components/deploys/deploys'
 import { uptimeView } from '../components/homelab/uptimeView'
 import { useHomelab } from '../hooks/useHomelab'
@@ -41,6 +43,7 @@ export default function AdminHomePage() {
 
       <Numbers />
       <OwnVisits />
+      <Interviews />
       <Attention now={now} />
       <div className="ah-grid">
         <Messages now={now} />
@@ -87,13 +90,49 @@ function Numbers() {
   )
 }
 
+/** Inbokade intervjuer, den närmaste först. Syns bara när det finns någon. */
+function Interviews() {
+  const { t } = useTranslation('admin')
+  const jobs = useJobs()
+  const booked = (jobs.data ?? [])
+    .filter((j) => j.nextInterview !== null && !isClosed(j.status))
+    .sort((a, b) => Date.parse(a.nextInterview!) - Date.parse(b.nextInterview!))
+  if (booked.length === 0) return null
+  return (
+    <Panel title={t('home.interviews')} to="/admin/jobs" linkText={t('home.allJobs')}>
+      <ul className="ah-list">
+        {booked.map((j) => (
+          <li key={j.id}>
+            <span className="ah-main">
+              <strong><Link to={`/admin/jobs/${j.id}`}>{j.company}</Link></strong>
+              <span className="muted">{j.role ?? '–'}</span>
+            </span>
+            <time className="ah-when" dateTime={j.nextInterview!}>{clock(j.nextInterview!)}</time>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
 /** Sånt som är glömt eller kanske behöver en påminnelse. Varje rad länkar till stället där det går att fixa. */
 function Attention({ now }: { now: number }) {
   const { t } = useTranslation('admin')
   const projects = useQuery({ queryKey: ['admin-projects'], queryFn: listAdminProjects, retry: false })
   const links = useTrackedLinks()
+  const jobs = useJobs()
+  const allJobs = jobs.data ?? []
+  // En länk till ett jobb man redan fått nej på behöver ingen påminnelse.
+  const closed = new Set(allJobs.filter((j) => isClosed(j.status)).map((j) => linkOf(j, allJobs, links.data ?? [])?.code))
+  const today = todayIso()
   const rows = [
-    ...unopenedLinks(links.data ?? [], now).map(({ link, days }) => ({
+    ...allJobs.filter((j) => j.nextStepOn !== null && j.nextStepOn <= today && !isClosed(j.status)).map((j) => ({
+      key: `job-${j.id}`,
+      to: `/admin/jobs/${j.id}`,
+      title: j.company,
+      text: `${j.nextStep ?? t('jobs.followUp')} (${shortDay(j.nextStepOn!)})`,
+    })),
+    ...unopenedLinks((links.data ?? []).filter((l) => !closed.has(l.code)), now).map(({ link, days }) => ({
       key: `link-${link.code}`,
       to: '/admin/stats?tab=links',
       title: [link.company ?? link.code, link.role].filter(Boolean).join(' · '),
@@ -107,7 +146,7 @@ function Attention({ now }: { now: number }) {
     })),
   ]
   // "Inget att åtgärda" får bara stå där när båda listorna faktiskt har hämtats.
-  const complete = projects.data !== undefined && links.data !== undefined
+  const complete = projects.data !== undefined && links.data !== undefined && jobs.data !== undefined
   return (
     <section className={rows.length > 0 ? 'admin-card ah-attention has-rows' : 'admin-card ah-attention'}>
       <h2>
@@ -116,7 +155,8 @@ function Attention({ now }: { now: number }) {
       </h2>
       {projects.error && <AdminError error={projects.error} what={t('errors.what.projects')} />}
       {links.error && <AdminError error={links.error} what={t('errors.what.links')} />}
-      {rows.length === 0 && (complete || projects.isPending || links.isPending) && (
+      {jobs.error && <AdminError error={jobs.error} what={t('errors.what.jobs')} />}
+      {rows.length === 0 && (complete || projects.isPending || links.isPending || jobs.isPending) && (
         <p className="muted">{complete ? t('home.attention.none') : t('stats.fetching')}</p>
       )}
       <ul className="ah-todo">
@@ -131,10 +171,6 @@ function Attention({ now }: { now: number }) {
       </ul>
     </section>
   )
-}
-
-function useTrackedLinks() {
-  return useQuery({ queryKey: ['admin-links'], queryFn: listTrackedLinks, retry: false, refetchInterval: 60_000 })
 }
 
 interface PanelProps {

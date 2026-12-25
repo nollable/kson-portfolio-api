@@ -3,6 +3,7 @@
     "home": "Start",
     "stats": "Statistik",
     "projects": "Projekt",
+    "jobs": "Jobbsök",
     "inbox": "Inkorg",
     "unread": "{{count}} olästa"
   },
@@ -28,7 +29,10 @@
       "project": "hämta projektet",
       "stats": "hämta statistiken",
       "recent": "hämta senaste besöken",
-      "links": "hämta länkarna"
+      "links": "hämta länkarna",
+      "jobs": "hämta ansökningarna",
+      "job": "hämta ansökan",
+      "letters": "hämta breven"
     }
   },
   "home": {
@@ -56,7 +60,9 @@
       "title": "Räkna inte mina besök",
       "on": "Den här webbläsaren räknas inte. Slå på det även på mobilen och andra datorer du använder.",
       "off": "Den här webbläsaren räknas som en vanlig besökare."
-    }
+    },
+    "interviews": "Kommande intervjuer",
+    "allJobs": "Alla ansökningar"
   },
   "inbox": {
     "title": "Inkorg",
@@ -105,7 +111,9 @@
     "tooBig": "CV:t är större än 5 MB.",
     "pdfOnly": "Bara PDF-filer.",
     "uploaded": "Uppladdat {{date}}",
-    "none": "Inget CV uppladdat"
+    "none": "Inte uppladdat",
+    "sv": "Svenska",
+    "en": "Engelska"
   },
   "edit": {
     "editTitle": "Redigera projekt",
@@ -344,5 +352,138 @@
     "dayTitle": "{{day}}: {{count}} besök",
     "returned": "återkom, {{count}} dagar",
     "oneDay": "1 dag"
+  },
+  "jobs": {
+    "title": "Jobbsök",
+    "new": "+ Ny ansökan",
+    "add": "Lägg till",
+    "views": "Vyer",
+    "tab": {
+      "list": "Lista",
+      "board": "Tavla",
+      "stats": "Statistik",
+      "letters": "Brev"
+    },
+    "loading": "Hämtar ansökningar...",
+    "empty": "Inga ansökningar än. Lägg till en, eller importera ditt Excel-ark.",
+    "search": "Sök på företag, tjänst, ort eller teknik",
+    "filter": "Status",
+    "all": "Alla",
+    "noMatch": "Inget matchar.",
+    "showMore": "Visa fler ({{count}} kvar)",
+    "ad": "Annons",
+    "openAd": "Öppna annonsen",
+    "statusOf": "Status för {{company}}",
+    "ratingOf": "Intresse {{rating}} av 5",
+    "interviewAt": "Intervju {{when}}",
+    "lastVisit": "Senast {{when}}",
+    "status": {
+      "SENT": "Skickad",
+      "REPLIED": "Svar",
+      "INTERVIEW": "Intervju",
+      "OFFER": "Erbjudande",
+      "REJECTED": "Nej",
+      "GHOSTED": "Ghostad",
+      "WITHDRAWN": "Tackade nej"
+    },
+    "mode": {
+      "ONSITE": "På plats",
+      "HYBRID": "Hybrid",
+      "REMOTE": "Distans"
+    },
+    "field": {
+      "company": "Företag",
+      "role": "Tjänst",
+      "url": "Länk till annonsen",
+      "source": "Var du hittade den",
+      "appliedOn": "Skickad",
+      "location": "Ort",
+      "workMode": "Arbetsform",
+      "technologies": "Tekniker (komma emellan)",
+      "rating": "Hur intressant",
+      "contactName": "Kontaktperson",
+      "contactEmail": "Mejl",
+      "contactPhone": "Telefon",
+      "salary": "Löneanspråk",
+      "cvVersion": "CV och brev du skickade",
+      "linkCode": "Spårbar länk",
+      "nextStep": "Nästa steg",
+      "nextStepOn": "Senast",
+      "notes": "Anteckningar",
+      "adText": "Annonstexten"
+    },
+    "part": {
+      "job": "Jobbet",
+      "contact": "Kontakt och ansökan",
+      "next": "Nästa steg",
+      "texts": "Texter"
+    },
+    "adHint": "Klistra in den nu, annonser brukar försvinna innan intervjun.",
+    "nextExample": "Ring och fråga hur det går",
+    "noLink": "Ingen",
+    "makeLink": "Skapa spårbar länk",
+    "copyLink": "Kopiera länken",
+    "linkFailed": "Den spårbara länken kunde inte skapas. Gör den under Statistik, Länkar.",
+    "appliedBefore": "Du har sökt här {{count}} gånger förut:",
+    "appliedBefore_one": "Du har sökt här förut:",
+    "saved": "Sparad:",
+    "saveFailed": "Kunde inte spara: {{message}}",
+    "changesSaved": "Sparat.",
+    "import": "Importera Excel",
+    "importing": "Importerar...",
+    "export": "Exportera Excel",
+    "importFailed": "Kunde inte importera: {{message}}",
+    "imported": "{{imported}} nya ansökningar, {{skipped}} fanns redan.",
+    "back": "← Alla ansökningar",
+    "history": "Historik",
+    "autoGhosted": "inget svar på 30 dagar",
+    "newStatus": "Ny status",
+    "day": "Dag",
+    "note": "Kommentar (valfri)",
+    "addStatus": "Lägg till",
+    "removeStatus": "Ta bort {{status}} ur historiken",
+    "interviews": "Intervjuer",
+    "bookInterview": "Ny intervju",
+    "noInterviews": "Inga intervjuer än.",
+    "when": "När",
+    "kind": "Typ",
+    "kindExample": "Teknisk intervju",
+    "place": "Plats eller möteslänk",
+    "interviewNotes": "Frågor du fick, vilka du träffade, hur det kändes",
+    "linkTitle": "Spårbar länk",
+    "sameCompany": "Andra ansökningar hit",
+    "delete": "Ta bort ansökan",
+    "followUp": "Dags att följa upp",
+    "stats": {
+      "funnel": "Från ansökan till erbjudande",
+      "sent": "Skickade",
+      "replied": "Svar",
+      "interviewed": "Intervju",
+      "offered": "Erbjudande",
+      "basis": "Räknas på statusarna du har satt. Ett nej räknas som ett svar.",
+      "unknown": "Okänt",
+      "bySource": "Var du hittade jobbet",
+      "byRole": "Typ av roll",
+      "byTech": "Teknik",
+      "noTech": "Fyll i tekniker på ansökningarna så visas de här.",
+      "perWeek": "Ansökningar per vecka",
+      "week": "Veckan från {{day}}: {{count}}",
+      "month": "Månadslista"
+    },
+    "dropHere": "Dra hit",
+    "showInList": "Visa i listan",
+    "letters": {
+      "title": "Personligt brev",
+      "intro": "Dina generella brev. De syns bara här i admin. På varje ansökan hämtar du ett av dem och skriver om det.",
+      "sv": "Svenskt brev",
+      "en": "Engelskt brev",
+      "hint": "De här orden byts ut när du hämtar brevet på en ansökan: {{example}}",
+      "useSv": "Hämta svenska brevet",
+      "useEn": "Hämta engelska brevet",
+      "none": "Du har inget generellt brev än.",
+      "write": "Skriv ett",
+      "replace": "Byta ut brevet du har skrivit här?",
+      "missing": "Kvar att fylla i: {{fields}}"
+    }
   }
 }

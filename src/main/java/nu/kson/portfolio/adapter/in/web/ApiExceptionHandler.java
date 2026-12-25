@@ -4,6 +4,7 @@ import nu.kson.portfolio.application.contact.ContactMessageNotFoundException;
 import nu.kson.portfolio.application.contact.ContactRateLimitedException;
 import nu.kson.portfolio.application.contact.HumanVerificationFailedException;
 import nu.kson.portfolio.application.cv.CvNotFoundException;
+import nu.kson.portfolio.application.jobs.JobNotFoundException;
 import nu.kson.portfolio.application.project.ProjectNotFoundException;
 import nu.kson.portfolio.application.project.ProjectVersionConflictException;
 import nu.kson.portfolio.application.project.RepoNotFoundException;
@@ -70,6 +71,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ContactMessageNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleContactMessageNotFound(ContactMessageNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    @ExceptionHandler(JobNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleJobNotFound(JobNotFoundException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Not found");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);

@@ -55,6 +55,25 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=true
 
+  # En kopia av databasen per dygn i deploy/backups, de senaste 14 dagarna. Återställning: se README.
+  # Kopian ligger på samma disk som databasen, så hämta hem den ibland.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: portfolio
+      PGDATABASE: portfolio
+      PGPASSWORD: ${DB_PASSWORD}
+      TZ: Europe/Stockholm
+    volumes:
+      - ./backups:/backups
+      - ./backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]
+
 volumes:
   pgdata:
   images:

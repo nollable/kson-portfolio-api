@@ -20,6 +20,14 @@ import nu.kson.portfolio.application.homelab.port.out.SensorReader;
 import nu.kson.portfolio.adapter.out.filesystem.FileSystemCvStore;
 import nu.kson.portfolio.adapter.out.filesystem.FileSystemImageStore;
 import nu.kson.portfolio.adapter.out.github.GitHubRepoProperties;
+import nu.kson.portfolio.application.jobs.InterviewReminderService;
+import nu.kson.portfolio.application.jobs.JobApplicationService;
+import nu.kson.portfolio.application.jobs.JobSheetService;
+import nu.kson.portfolio.application.jobs.LetterTemplateService;
+import nu.kson.portfolio.application.jobs.port.out.InterviewNotifier;
+import nu.kson.portfolio.application.jobs.port.out.JobApplicationStore;
+import nu.kson.portfolio.application.jobs.port.out.JobSheetFormat;
+import nu.kson.portfolio.application.jobs.port.out.LetterTemplateStore;
 import nu.kson.portfolio.application.project.ProjectImageService;
 import nu.kson.portfolio.application.project.ProjectService;
 import nu.kson.portfolio.application.project.RepoSuggestionService;
@@ -137,5 +145,29 @@ public class ApplicationConfig {
     @Bean
     public ContactInboxService contactInboxService(ContactInbox inbox, Clock clock) {
         return new ContactInboxService(inbox, clock);
+    }
+
+    /** The same day boundaries as the statistics. */
+    @Bean
+    public JobApplicationService jobApplicationService(JobApplicationStore store, Clock clock, StatsProperties stats,
+                                                       JobProperties properties) {
+        return new JobApplicationService(store, clock, stats.zoneId(), properties.ghostAfterDays());
+    }
+
+    @Bean
+    public JobSheetService jobSheetService(JobApplicationService applications, JobApplicationStore store,
+                                           JobSheetFormat format, Clock clock) {
+        return new JobSheetService(applications, store, format, clock);
+    }
+
+    @Bean
+    public LetterTemplateService letterTemplateService(LetterTemplateStore store, Clock clock) {
+        return new LetterTemplateService(store, clock);
+    }
+
+    @Bean
+    public InterviewReminderService interviewReminderService(JobApplicationStore store, InterviewNotifier notifier,
+                                                             Clock clock) {
+        return new InterviewReminderService(store, notifier, clock);
     }
 }

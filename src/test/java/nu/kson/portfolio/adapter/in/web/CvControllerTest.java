@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.in.web;
 
 import nu.kson.portfolio.application.cv.CvService;
 import nu.kson.portfolio.application.cv.port.out.CvStore;
+import nu.kson.portfolio.domain.Language;
 import nu.kson.portfolio.domain.cv.Cv;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
@@ -27,16 +30,16 @@ class CvControllerTest {
     private static final Instant NOW = Instant.parse("2026-12-12T20:00:00Z");
     private static final byte[] PDF = "%PDF-1.7 cv".getBytes(StandardCharsets.US_ASCII);
 
-    private Cv saved;
+    private final Map<Language, Cv> saved = new EnumMap<>(Language.class);
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         CvStore store = new CvStore() {
-            public void save(Cv cv) { saved = cv; }
-            public Optional<Cv> load() { return Optional.ofNullable(saved); }
-            public Optional<Instant> updatedAt() { return load().map(Cv::updatedAt); }
-            public void delete() { saved = null; }
+            public void save(Language l, Cv cv) { saved.put(l, cv); }
+            public Optional<Cv> load(Language l) { return Optional.ofNullable(saved.get(l)); }
+            public Optional<Instant> updatedAt(Language l) { return load(l).map(Cv::updatedAt); }
+            public void delete(Language l) { saved.remove(l); }
         };
         CvService service = new CvService(store, Clock.fixed(NOW, ZoneOffset.UTC), 1024);
         mockMvc = MockMvcBuilders.standaloneSetup(new CvController(service), new AdminCvController(service))
@@ -61,9 +64,11 @@ class CvControllerTest {
     @Test
     void anUploadedCvCanBeDownloadedAsAPdf() throws Exception {
         mockMvc.perform(put(PDF))
-                .andExpect(status().isOk())
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/cv/status"))
                 .andExpect(jsonPath("$.available").value(true))
-                .andExpect(jsonPath("$.updatedAt").value("2026-12-12T20:00:00Z"));
+                .andExpect(jsonPath("$.updatedAt").value("2026-12-12T20:00:00Z"))
+                .andExpect(jsonPath("$.updatedAtEn").isEmpty());
 
         mockMvc.perform(get("/api/cv"))
                 .andExpect(status().isOk())
@@ -78,6 +83,21 @@ class CvControllerTest {
         mockMvc.perform(put("<html>".getBytes(StandardCharsets.UTF_8)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("file"));
+    }
+
+    @Test
+    void theEnglishCvIsUploadedAndServedWithLang() throws Exception {
+        byte[] english = "%PDF-1.7 en".getBytes(StandardCharsets.US_ASCII);
+        mockMvc.perform(put(PDF));
+        mockMvc.perform(put(english).param("lang", "en")).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/cv?lang=en"))
+                .andExpect(content().bytes(english))
+                .andExpect(header().string("Content-Disposition", containsString("Andreas-Karlsson-CV-EN.pdf")));
+        mockMvc.perform(get("/api/cv")).andExpect(content().bytes(PDF));
+        mockMvc.perform(delete("/api/admin/cv?lang=en"));
+        mockMvc.perform(get("/api/cv?lang=en"))
+                .andExpect(content().bytes(PDF))
+                .andExpect(header().string("Content-Disposition", containsString("Andreas-Karlsson-CV.pdf")));
     }
 
     @Test
