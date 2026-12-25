@@ -1,5 +1,6 @@
 {
   "nav": {
+    "home": "Start",
     "stats": "Statistik",
     "projects": "Projekt",
     "inbox": "Inkorg",
@@ -10,7 +11,8 @@
     "remove": "Ta bort",
     "close": "Stäng",
     "edit": "Redigera",
-    "save": "Spara"
+    "save": "Spara",
+    "about": "Om {{title}}"
   },
   "errors": {
     "notSignedIn": "Inte inloggad",
@@ -25,7 +27,35 @@
       "projects": "hämta projekten",
       "project": "hämta projektet",
       "stats": "hämta statistiken",
-      "recent": "hämta senaste besöken"
+      "recent": "hämta senaste besöken",
+      "links": "hämta länkarna"
+    }
+  },
+  "home": {
+    "title": "Översikt",
+    "week": "Senaste 7 dagarna",
+    "unread": "Olästa meddelanden",
+    "openInbox": "Till inkorgen",
+    "noUnread": "Inget oläst.",
+    "more": "och {{count}} till",
+    "applications": "Senast öppnade ansökningar",
+    "allLinks": "Alla länkar",
+    "noOpened": "Ingen länk har öppnats än.",
+    "visits": "{{count}} besök",
+    "showOnSite": "Visa på sidan",
+    "attention": {
+      "title": "Behöver åtgärdas",
+      "none": "Inget att åtgärda just nu.",
+      "unopened": "Länken inte öppnad på {{count}} dagar",
+      "missing": "Saknar {{what}}",
+      "image": "bild",
+      "english": "engelsk text",
+      "and": "och"
+    },
+    "own": {
+      "title": "Räkna inte mina besök",
+      "on": "Den här webbläsaren räknas inte. Slå på det även på mobilen och andra datorer du använder.",
+      "off": "Den här webbläsaren räknas som en vanlig besökare."
     }
   },
   "inbox": {
@@ -46,7 +76,7 @@
     "statusFailed": "Kunde inte byta status: {{message}}",
     "deleteFailed": "Kunde inte ta bort: {{message}}",
     "featured": "Utvald",
-    "meta": "ordning {{order}} · ändrad {{date}}",
+    "meta": "ändrad {{date}}",
     "clicksTitle": "Klick på demo och GitHub, senaste 30 dagarna",
     "clicks": "{{count}} klick",
     "confirmDelete": "Ta bort för gott?",
@@ -54,7 +84,18 @@
     "show": "Visa",
     "hide": "Dölj",
     "restore": "Återställ",
-    "archive": "Arkivera"
+    "archive": "Arkivera",
+    "orderHint": "Dra i handtaget för att ändra ordningen, eller markera det och använd piltangenterna. Sparas direkt.",
+    "savingOrder": "Sparar ordningen...",
+    "orderFailed": "Kunde inte spara ordningen: {{message}}",
+    "move": "Flytta {{title}}",
+    "moved": "{{title}} flyttad till plats {{position}}",
+    "group": {
+      "featured": "Utvalda",
+      "normal": "Övriga",
+      "archived": "Arkiverade"
+    },
+    "more": "Fler val för {{title}}"
   },
   "cv": {
     "uploading": "Laddar upp...",
@@ -144,8 +185,6 @@
     "vs": "mot förra {{days}} dagarna",
     "periodLast": "senaste {{days}} dagarna",
     "noCompare90": "ingen jämförelse för 90 dagar",
-    "groupVisits": "Besök",
-    "groupContact": "Kontakt",
     "total": "Totalt sedan start",
     "totalHint": "Alla besök sedan sidan gick live.",
     "today": "Idag",
@@ -172,7 +211,6 @@
     "noVisits": "Inga besök än.",
     "lastVisit": "Senaste besök:",
     "via": "via {{source}}",
-    "barTitle": "{{day}}: {{count}} besökare",
     "recent": "Senaste besöken",
     "fetching": "Hämtar...",
     "noScroll": "scrollade inte",
@@ -191,7 +229,20 @@
     "clicksTotal": "{{count}} klick totalt",
     "tech": "Teknik",
     "browser": "Webbläsare",
-    "device": "Enhet"
+    "device": "Enhet",
+    "parts": "Delar av statistiken",
+    "tab": {
+      "overview": "Översikt",
+      "visitors": "Besökare",
+      "clicks": "Klick",
+      "links": "Länkar"
+    },
+    "thisPeriod": "Den här perioden",
+    "prevPeriod": "Förra perioden",
+    "recordDay": "Rekorddag",
+    "chartLabel": "Besökare per dag. Välj dag med piltangenterna.",
+    "deploy": "Deploy",
+    "sentApplication": "Skickad ansökan"
   },
   "weekdays": {
     "mon": "Mån",

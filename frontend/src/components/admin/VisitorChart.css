@@ -1,0 +1,195 @@
+/* Diagram: y-axel till vänster, datum under staplarna, förra perioden som linje. */
+.vc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 18px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.vc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vc-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.vc-key.is-line {
+  width: 16px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--text);
+  background: none;
+}
+.vc-key.is-best {
+  background: var(--warn);
+}
+.vc-key.is-deploy {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--lan);
+}
+.vc-key.is-sent {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c4a1ff;
+}
+.vc {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 48px;
+}
+.vc-yaxis,
+.vc-plot {
+  position: relative;
+  height: 200px;
+}
+.vc-plot:focus-visible {
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+.vc-yaxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.vc-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--border);
+}
+.vc-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+/* Stapeln är smalare än kolumnen i stället för gap, så att muspekaren aldrig hamnar mellan två dagar. */
+.vc-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.vc-col.is-active {
+  background: var(--surface-3);
+}
+.vc-bar {
+  width: 76%;
+  max-width: 64px;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.vc-bar.is-best {
+  background: var(--warn);
+}
+/* Händelserna: en rad för deployer och en för ansökningar, mellan staplarna och datumen. */
+.vc-marks i {
+  position: absolute;
+  left: 50%;
+  width: min(8px, 90%);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.vc-marks .is-deploy {
+  top: calc(100% + 5px);
+  background: var(--lan);
+}
+.vc-marks .is-sent {
+  top: calc(100% + 17px);
+  border-radius: 50%;
+  background: #c4a1ff;
+}
+.vc-xlabel {
+  position: absolute;
+  top: calc(100% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+/* Sista datumet får inte sticka ut utanför kortet när staplarna är smala. */
+.vc-bars.is-dense .vc-col:last-child .vc-xlabel {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.vc-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.vc-line polyline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+.vc-tip {
+  position: absolute;
+  z-index: var(--z-tip);
+  bottom: calc(100% - 28px);
+  min-width: 140px;
+  max-width: min(260px, 100%);
+  box-sizing: border-box;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-dark);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px #000a;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.vc-tip span {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.vc-tip b {
+  font-variant-numeric: tabular-nums;
+}
+.vc-tip em {
+  color: var(--warn);
+  font-style: normal;
+}
+.vc-tip-events {
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.vc-tip-events small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.vc-tip-events div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

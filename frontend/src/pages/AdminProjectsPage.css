@@ -38,6 +38,57 @@
   color: var(--danger);
 }
 
+/* ---------- Dra och släpp ---------- */
+.ap-order-note {
+  margin-bottom: -12px;
+  font-size: 0.85rem;
+}
+.ap-group h2 {
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ap-handle {
+  align-self: stretch;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  /* Annars scrollar mobilen sidan i stället för att flytta raden. */
+  touch-action: none;
+}
+.ap-handle:hover {
+  color: var(--accent);
+  background: var(--surface-3);
+}
+.ap-list.is-sorting {
+  user-select: none;
+}
+.ap-list.is-sorting .ap-row {
+  transition: transform 0.15s ease;
+}
+.ap-list.is-sorting .ap-row.is-dragged {
+  position: relative;
+  z-index: 1;
+  border-color: var(--accent);
+  box-shadow: 0 12px 32px #000a;
+  transition: none;
+}
+.is-dragged .ap-handle {
+  color: var(--accent);
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-list.is-sorting .ap-row {
+    transition: none;
+  }
+}
+
 /* ---------- Listan ---------- */
 .ap-list {
   list-style: none;
@@ -48,7 +99,7 @@
 }
 .ap-row {
   display: grid;
-  grid-template-columns: 96px 1fr auto;
+  grid-template-columns: 28px 96px 1fr auto;
   align-items: center;
   gap: 16px;
   padding: 12px;
@@ -112,17 +163,27 @@
   font-size: 0.85rem;
   color: var(--danger);
 }
+/* På mobil ligger Redigera i menyn i stället för på raden. */
+.row-menu-list > .ap-edit-item {
+  display: none;
+}
 @media (max-width: 720px) {
   .ap-row {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: 28px 72px 1fr auto;
+    gap: 10px;
+  }
+  .ap-btn.ap-edit {
+    display: none;
+  }
+  .row-menu-list > .ap-edit-item {
+    display: flex;
   }
   .ap-thumb {
     width: 72px;
     height: 46px;
   }
-  .ap-actions {
+  .ap-actions.is-confirming {
     grid-column: 1 / -1;
-    justify-content: flex-start;
   }
 }
 

@@ -46,11 +46,6 @@
   color: var(--text-2);
   margin-bottom: 12px;
 }
-.admin-total {
-  font-family: var(--font-head);
-  font-size: 2.2rem;
-  color: var(--text);
-}
 .admin-list {
   list-style: none;
   margin: 0;
@@ -84,91 +79,57 @@
   background: var(--accent);
 }
 
+/* ---------- Flikarna i statistiken ---------- */
+.st-tabbar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  justify-self: start;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.st-tabbar button {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.st-tabbar button:hover {
+  color: var(--text);
+}
+.st-tabbar button:focus-visible {
+  outline-offset: -2px;
+}
+.st-tabbar button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+@media (max-width: 480px) {
+  .st-tabbar button {
+    padding: 6px 11px;
+  }
+}
+
 /* ---------- Statistik v2 ---------- */
 .admin-card h3 {
   font-size: 0.85rem;
 }
-.st-kpi-groups {
-  display: grid;
-  gap: 20px;
-}
-.st-kpi-group-head {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  margin: 0 0 10px;
-}
-.st-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-.st-kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.st-kpi-title {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-2);
-  margin: 0;
-}
-.st-kpi .admin-total {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  line-height: 1.1;
-}
-.st-kpi-sub {
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.st-kpi-hint {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.st-delta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-.st-trend {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-}
-.st-trend.up {
-  color: var(--accent);
-  background: var(--accent-bg);
-}
-.st-trend.down {
-  color: var(--warn);
-}
-.st-trend.flat,
-.st-trend.none {
-  color: var(--text-2);
-}
-
 .st-last {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: -12px 0 0;
+  margin: -8px 0 0;
   font-size: 0.9rem;
   color: var(--text-2);
 }
@@ -198,65 +159,6 @@
   .st-pulse {
     animation: none;
   }
-}
-
-/* Diagram: y-axel till vänster, datum under staplarna */
-.st-chart {
-  display: grid;
-  grid-template-columns: 32px 1fr;
-  gap: 8px;
-  padding-bottom: 22px;
-}
-.st-yaxis,
-.st-plot {
-  position: relative;
-  height: 180px;
-}
-.st-yaxis span {
-  position: absolute;
-  right: 0;
-  transform: translateY(50%);
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.st-grid {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--border);
-}
-.st-bars {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: end;
-  gap: 2px;
-}
-.st-col {
-  position: relative;
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: end;
-}
-.st-bar {
-  width: 100%;
-  min-height: 1px;
-  border-radius: 2px 2px 0 0;
-  background: var(--accent);
-}
-.st-col:hover .st-bar {
-  background: var(--accent-hover);
-}
-.st-xlabel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 0.75rem;
-  color: var(--muted);
 }
 
 /* Tabell för spårbara länkar */
@@ -576,7 +478,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin: 0 0 16px;
+  margin: 0;
   font-size: 0.85rem;
 }
 
@@ -609,25 +511,13 @@
 /* Gridbarn får krympa, annars trycker breda tabeller/heatmap ut hela sidan. */
 .st-feed-grid > *,
 .st-two > *,
-.st-side > *,
-.st-kpis > * {
+.st-side > * {
   min-width: 0;
 }
 .st-two {
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 }
 @media (max-width: 600px) {
-  .st-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .st-kpi-hint {
-    display: none;
-  }
-  .st-kpi .admin-total {
-    flex-wrap: wrap;
-    font-size: 1.8rem;
-  }
   .st-links-head {
     flex-wrap: wrap;
   }

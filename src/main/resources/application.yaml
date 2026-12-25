@@ -74,7 +74,8 @@ deploys:
     repo: kson-portfolio-api
     workflow: deploy.yml
     branch: main
-    count: 8
+    # Tidslinjen visar 8 av dem, resten är till för grafen i adminstatistiken. GitHub ger max 100.
+    count: 50
     token: ${GITHUB_TOKEN:}
     timeout: 3s
 

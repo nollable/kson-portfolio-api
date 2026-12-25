@@ -1,5 +1,6 @@
 import i18n from '../i18n'
 import { ApiError } from './client'
+import { ignoresOwnVisits } from './ownVisits'
 import type { AdminStats, RecentVisit } from './types'
 import { sessionId } from './session'
 
@@ -15,7 +16,7 @@ function isAdminPage(): boolean {
  * Fel sväljs: statistik får aldrig störa sidan.
  */
 function sendEvent(type: EventKind, target: string): void {
-  if (isAdminPage()) return
+  if (isAdminPage() || ignoresOwnVisits()) return
   const body = JSON.stringify({ type, target, session: sessionId() })
   try {
     if (navigator.sendBeacon?.('/api/events', new Blob([body], { type: 'application/json' }))) return
