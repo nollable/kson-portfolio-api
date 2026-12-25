@@ -42,6 +42,17 @@
 			<version>3.13.2</version>
 			<scope>test</scope>
 		</dependency>
+		<!-- Liten xlsx-läsare och -skrivare för jobbsökets import och export. Apache POI hade gjort imagen mycket större. -->
+		<dependency>
+			<groupId>org.dhatim</groupId>
+			<artifactId>fastexcel</artifactId>
+			<version>0.20.4</version>
+		</dependency>
+		<dependency>
+			<groupId>org.dhatim</groupId>
+			<artifactId>fastexcel-reader</artifactId>
+			<version>0.20.4</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>

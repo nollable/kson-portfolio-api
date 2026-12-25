@@ -9,6 +9,7 @@ import type { Project, ProjectInput, ProjectStatus, RepoSuggestion } from '../ap
 import AdminNav from '../components/admin/AdminNav'
 import AdminError from '../components/admin/AdminError'
 import './AdminProjectsPage.css'
+import { TextArea, TextInput } from '../components/form/TextInput'
 
 const GITHUB_REPO = /^https:\/\/(www\.)?github\.com\/[^/\s?#]+\/[^/\s?#]+/i
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -301,7 +302,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
       <section className="admin-card af-github">
         <Field label={t('edit.field.repoUrl')} error={errorFor('repoUrl')}>
           <div className="af-inline">
-            <input
+            <TextInput
               type="url"
               value={form.repoUrl}
               placeholder="https://github.com/nollable/mitt-projekt"
@@ -336,14 +337,14 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
       <div className="af-grid">
         <section className="admin-card af-fields">
           <Field label={t('edit.field.title')} error={errorFor('title')}>
-            <input required maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)} />
+            <TextInput required maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)} />
           </Field>
           <Field
             label={t('edit.field.slug')}
             hint={project ? t('edit.slugFixed') : t('edit.slugNew')}
             error={errorFor('slug')}
           >
-            <input
+            <TextInput
               required
               maxLength={60}
               value={form.slug}
@@ -355,27 +356,27 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
             />
           </Field>
           <Field label={t('edit.summaryCount', { count: form.summary.length })} hint={t('edit.summaryHint')} error={errorFor('summary')}>
-            <textarea required rows={3} maxLength={300} value={form.summary} onChange={(e) => set('summary', e.target.value)} />
+            <TextArea required rows={3} maxLength={300} value={form.summary} onChange={(e) => set('summary', e.target.value)} />
           </Field>
           <Field label={t('edit.description')} hint={t('edit.descriptionHint')} error={errorFor('description')}>
-            <textarea rows={8} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} />
+            <TextArea rows={8} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} />
           </Field>
           <Field
             label={t('edit.summaryEnCount', { count: form.summaryEn.length })}
             hint={t('edit.enHint')}
             error={errorFor('summaryEn')}
           >
-            <textarea lang="en" rows={3} maxLength={300} value={form.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
+            <TextArea lang="en" rows={3} maxLength={300} value={form.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
           </Field>
           <Field label={t('edit.descriptionEn')} hint={t('edit.enHint')} error={errorFor('descriptionEn')}>
-            <textarea lang="en" rows={8} maxLength={5000} value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
+            <TextArea lang="en" rows={8} maxLength={5000} value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
           </Field>
           <Field
             label={t('edit.field.techStack')}
             hint={t('edit.techHint')}
             error={errorFor('techStack')}
           >
-            <input value={form.techStack} placeholder="C# React Swagger" onChange={(e) => set('techStack', e.target.value)} />
+            <TextInput value={form.techStack} placeholder="C# React Swagger" onChange={(e) => set('techStack', e.target.value)} />
             {splitTech(form.techStack).length > 0 && (
               <ul className="tags af-tags" aria-label={t('edit.techPreview')}>
                 {splitTech(form.techStack).map((tech) => <li key={tech}>{tech}</li>)}
@@ -383,7 +384,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
             )}
           </Field>
           <Field label={t('edit.field.demoUrl')} error={errorFor('demoUrl')}>
-            <input type="url" value={form.demoUrl} placeholder="https://..." onChange={(e) => set('demoUrl', e.target.value)} />
+            <TextInput type="url" value={form.demoUrl} placeholder="https://..." onChange={(e) => set('demoUrl', e.target.value)} />
           </Field>
         </section>
 
@@ -409,7 +410,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
             {imageError && <p className="error">{imageError}</p>}
             {errorFor('imageUrl') ?? errorFor('file')}
             <Field label={t('edit.orLink')} hint={t('edit.imageHint')}>
-              <input value={form.imageUrl} placeholder={t('edit.imagePlaceholder')} onChange={(e) => set('imageUrl', e.target.value)} />
+              <TextInput value={form.imageUrl} placeholder={t('edit.imagePlaceholder')} onChange={(e) => set('imageUrl', e.target.value)} />
             </Field>
           </section>
 

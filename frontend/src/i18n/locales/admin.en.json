@@ -3,6 +3,7 @@
     "home": "Home",
     "stats": "Statistics",
     "projects": "Projects",
+    "jobs": "Jobs",
     "inbox": "Inbox",
     "unread": "{{count}} unread"
   },
@@ -28,7 +29,10 @@
       "project": "load the project",
       "stats": "load the statistics",
       "recent": "load recent visits",
-      "links": "load the links"
+      "links": "load the links",
+      "jobs": "load the applications",
+      "job": "load the application",
+      "letters": "load the letters"
     }
   },
   "home": {
@@ -56,7 +60,9 @@
       "title": "Do not count my visits",
       "on": "This browser is not counted. Turn it on for your phone and other computers too.",
       "off": "This browser counts as a regular visitor."
-    }
+    },
+    "interviews": "Upcoming interviews",
+    "allJobs": "All applications"
   },
   "inbox": {
     "title": "Inbox",
@@ -105,7 +111,9 @@
     "tooBig": "The CV is larger than 5 MB.",
     "pdfOnly": "PDF files only.",
     "uploaded": "Uploaded {{date}}",
-    "none": "No CV uploaded"
+    "none": "Not uploaded",
+    "sv": "Swedish",
+    "en": "English"
   },
   "edit": {
     "editTitle": "Edit project",
@@ -344,5 +352,138 @@
     "dayTitle": "{{day}}: {{count}} visits",
     "returned": "returned, {{count}} days",
     "oneDay": "1 day"
+  },
+  "jobs": {
+    "title": "Job search",
+    "new": "+ New application",
+    "add": "Add",
+    "views": "Views",
+    "tab": {
+      "list": "List",
+      "board": "Board",
+      "stats": "Statistics",
+      "letters": "Letters"
+    },
+    "loading": "Loading applications...",
+    "empty": "No applications yet. Add one, or import your Excel sheet.",
+    "search": "Search company, role, place or technology",
+    "filter": "Status",
+    "all": "All",
+    "noMatch": "Nothing matches.",
+    "showMore": "Show more ({{count}} left)",
+    "ad": "Ad",
+    "openAd": "Open the ad",
+    "statusOf": "Status for {{company}}",
+    "ratingOf": "Interest {{rating}} of 5",
+    "interviewAt": "Interview {{when}}",
+    "lastVisit": "Last {{when}}",
+    "status": {
+      "SENT": "Sent",
+      "REPLIED": "Reply",
+      "INTERVIEW": "Interview",
+      "OFFER": "Offer",
+      "REJECTED": "No",
+      "GHOSTED": "Ghosted",
+      "WITHDRAWN": "Declined"
+    },
+    "mode": {
+      "ONSITE": "On site",
+      "HYBRID": "Hybrid",
+      "REMOTE": "Remote"
+    },
+    "field": {
+      "company": "Company",
+      "role": "Role",
+      "url": "Link to the ad",
+      "source": "Where you found it",
+      "appliedOn": "Sent",
+      "location": "Place",
+      "workMode": "Way of working",
+      "technologies": "Technologies (comma separated)",
+      "rating": "How interesting",
+      "contactName": "Contact",
+      "contactEmail": "Email",
+      "contactPhone": "Phone",
+      "salary": "Salary request",
+      "cvVersion": "CV and letter you sent",
+      "linkCode": "Tracked link",
+      "nextStep": "Next step",
+      "nextStepOn": "By",
+      "notes": "Notes",
+      "adText": "The ad text"
+    },
+    "part": {
+      "job": "The job",
+      "contact": "Contact and application",
+      "next": "Next step",
+      "texts": "Texts"
+    },
+    "adHint": "Paste it now, ads tend to disappear before the interview.",
+    "nextExample": "Call and ask how it is going",
+    "noLink": "None",
+    "makeLink": "Create tracked link",
+    "copyLink": "Copy the link",
+    "linkFailed": "The tracked link could not be created. Make it under Statistics, Links.",
+    "appliedBefore": "You have applied here {{count}} times before:",
+    "appliedBefore_one": "You have applied here before:",
+    "saved": "Saved:",
+    "saveFailed": "Could not save: {{message}}",
+    "changesSaved": "Saved.",
+    "import": "Import Excel",
+    "importing": "Importing...",
+    "export": "Export Excel",
+    "importFailed": "Could not import: {{message}}",
+    "imported": "{{imported}} new applications, {{skipped}} already there.",
+    "back": "← All applications",
+    "history": "History",
+    "autoGhosted": "no answer in 30 days",
+    "newStatus": "New status",
+    "day": "Day",
+    "note": "Comment (optional)",
+    "addStatus": "Add",
+    "removeStatus": "Remove {{status}} from the history",
+    "interviews": "Interviews",
+    "bookInterview": "New interview",
+    "noInterviews": "No interviews yet.",
+    "when": "When",
+    "kind": "Kind",
+    "kindExample": "Technical interview",
+    "place": "Place or meeting link",
+    "interviewNotes": "Questions you got, who you met, how it felt",
+    "linkTitle": "Tracked link",
+    "sameCompany": "Other applications here",
+    "delete": "Delete application",
+    "followUp": "Time to follow up",
+    "stats": {
+      "funnel": "From application to offer",
+      "sent": "Sent",
+      "replied": "Replies",
+      "interviewed": "Interview",
+      "offered": "Offer",
+      "basis": "Based on the statuses you have set. A no counts as a reply.",
+      "unknown": "Unknown",
+      "bySource": "Where you found the job",
+      "byRole": "Kind of role",
+      "byTech": "Technology",
+      "noTech": "Fill in technologies on the applications and they show up here.",
+      "perWeek": "Applications per week",
+      "week": "Week from {{day}}: {{count}}",
+      "month": "Monthly list"
+    },
+    "dropHere": "Drag here",
+    "showInList": "Show in the list",
+    "letters": {
+      "title": "Cover letter",
+      "intro": "Your general letters. They are only visible here in admin. On each application you fetch one of them and rewrite it.",
+      "sv": "Swedish letter",
+      "en": "English letter",
+      "hint": "These words are replaced when you fetch the letter on an application: {{example}}",
+      "useSv": "Fetch the Swedish letter",
+      "useEn": "Fetch the English letter",
+      "none": "You have no general letter yet.",
+      "write": "Write one",
+      "replace": "Replace the letter you have written here?",
+      "missing": "Left to fill in: {{fields}}"
+    }
   }
 }

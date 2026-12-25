@@ -208,10 +208,12 @@ export interface RecentVisit {
   clicks: string[]
 }
 
-// Speglar CvStatusResponse.java. updatedAt är null när inget CV finns.
+// Speglar CvStatusResponse.java. available gäller något av språken, updatedAt det svenska. null när det inte finns.
 export interface CvStatus {
   available: boolean
   updatedAt: string | null
+  /** Det engelska CV:t. */
+  updatedAtEn: string | null
 }
 
 // Speglar UptimeResponse.java. percent är 0-100, null när det saknas stickprov den dagen.

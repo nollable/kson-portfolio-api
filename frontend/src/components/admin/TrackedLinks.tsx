@@ -15,6 +15,7 @@ import {
   relativeTime,
   shortDay,
 } from './statsView'
+import { TextInput } from '../form/TextInput'
 
 const KEY = ['admin-links']
 
@@ -161,7 +162,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
         <form className="af st-link-form" onSubmit={submit}>
           <label className="af-field">
             <span className="af-label">{t('links.company')}</span>
-            <input
+            <TextInput
               value={draft.company}
               onChange={(e) => setDraft({ ...draft, company: e.target.value })}
               placeholder="SEB"
@@ -172,7 +173,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
           </label>
           <label className="af-field">
             <span className="af-label">{t('links.role')}</span>
-            <input
+            <TextInput
               value={draft.role}
               onChange={(e) => setDraft({ ...draft, role: e.target.value })}
               placeholder="Backend"
@@ -185,7 +186,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
           </label>
           <label className="af-field">
             <span className="af-label">{t('links.code')}</span>
-            <input
+            <TextInput
               value={code}
               readOnly={draft.editing !== null}
               onChange={(e) => setDraft({ ...draft, code: e.target.value.toLowerCase() })}

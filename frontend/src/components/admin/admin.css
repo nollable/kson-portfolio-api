@@ -148,6 +148,14 @@
   flex-wrap: wrap;
 }
 @media (max-width: 600px) {
+  /* Fem flikar ska få plats utan att den sista klipps. */
+  .admin-nav {
+    gap: 0;
+  }
+  .admin-nav a {
+    padding: 8px 9px;
+    font-size: 0.9rem;
+  }
   .admin {
     padding-top: 24px;
     gap: 20px;

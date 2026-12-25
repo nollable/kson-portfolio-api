@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import nu.kson.portfolio.application.cv.port.in.CvAdminUseCase;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.Language;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -32,26 +33,28 @@ public class AdminCvController {
         this.cv = cv;
     }
 
-    @Operation(summary = "Upload a new CV (PDF, max 5 MB). Replaces the old one")
-    @ApiResponse(responseCode = "200", description = "Saved")
+    @Operation(summary = "Upload a new CV (PDF, max 5 MB), lang=sv or en. Replaces the old one in that language")
+    @ApiResponse(responseCode = "204", description = "Saved")
     @ApiResponse(responseCode = "400", description = "Empty, too big or not a PDF", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public CvStatusResponse upload(@RequestParam(value = "file", required = false) MultipartFile file) {
+    public ResponseEntity<Void> upload(@RequestParam(name = "lang", required = false) String lang,
+                                       @RequestParam(value = "file", required = false) MultipartFile file) {
         if (file == null) {
             throw new DomainValidationException("file", "No file was sent");
         }
         try {
-            return new CvStatusResponse(true, cv.uploadCv(file.getBytes()));
+            cv.uploadCv(Language.of(lang), file.getBytes());
+            return ResponseEntity.noContent().build();
         } catch (IOException e) {
             throw new UncheckedIOException("Could not read the uploaded file", e);
         }
     }
 
-    @Operation(summary = "Remove the CV. The button on the site disappears")
+    @Operation(summary = "Remove the CV in one language, lang=sv or en. The button on the site disappears when both are gone")
     @ApiResponse(responseCode = "204", description = "Removed, or there was none")
     @DeleteMapping
-    public ResponseEntity<Void> delete() {
-        cv.deleteCv();
+    public ResponseEntity<Void> delete(@RequestParam(name = "lang", required = false) String lang) {
+        cv.deleteCv(Language.of(lang));
         return ResponseEntity.noContent().build();
     }
 }

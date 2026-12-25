@@ -1,0 +1,41 @@
+.clearable {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.clearable > input,
+.clearable > textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+/* Dubbel klass, så att formulärens egen padding inte vinner. */
+.clearable.has-clear > input,
+.clearable.has-clear > textarea {
+  padding-right: 38px;
+}
+.clear-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 38px;
+  height: min(100%, 42px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 1.2rem/1 var(--font-body);
+  cursor: pointer;
+}
+.clear-btn:hover {
+  color: var(--text);
+}
+/* Webbläsarnas egna kryss och pil hade hamnat ovanpå vårt. */
+.clearable > input::-webkit-search-cancel-button {
+  display: none;
+}
+.clearable.has-clear > input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}

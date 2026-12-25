@@ -189,6 +189,18 @@ erDiagram
 > [!WARNING]
 > Admin-endpoints saknar inloggning i v1. Autentisering kommer i en senare fas, så API:t ska inte deployas publikt innan dess.
 
+**`AdminJobController`** och **`AdminJobSheetController`**, jobbsöket
+
+| Metod | Route | Beskrivning |
+|---|---|---|
+| `GET` `POST` | `/api/admin/jobs` | Alla ansökningar, eller en ny. Utan svar på `jobs.ghost-after-days` dagar visas en ansökan som `GHOSTED` |
+| `GET` `PUT` `DELETE` | `/api/admin/jobs/{id}` | En ansökan med historik och intervjuer |
+| `POST` | `/api/admin/jobs/{id}/status` | Ny status. De gamla ligger kvar i historiken |
+| `DELETE` | `/api/admin/jobs/{id}/events/{eventId}` | Ta bort en status som blev fel |
+| `POST` | `/api/admin/jobs/{id}/interviews` | Boka en intervju. `PUT` och `DELETE` på `/interviews/{interviewId}` |
+| `GET` | `/api/admin/job-letters` | De generella breven. `PUT` på `/sv` eller `/en` sparar ett |
+| `GET` `POST` | `/api/admin/job-sheet` | Exportera till, eller importera från, Excel. Rader som redan finns hoppas över |
+
 **`HomelabController`**
 
 | Metod | Route | Beskrivning |
@@ -533,6 +545,20 @@ Vill du pausa skapar du en fil som heter `PAUSE` i rotmappen (`New-Item PAUSE`).
 
 > [!CAUTION]
 > Loopen städar arbetsytan med `git reset --hard` och `git clean`. Ocommittade ändringar sparas först som en diff i `.loop\`, men jobba inte för hand i samma mapp medan loopen kör.
+
+<p align="right"><a href="#readme-top">Till toppen ↑</a></p>
+
+## Backup av databasen
+
+Containern `backup` i `deploy/docker-compose.yml` sparar en kopia per dygn i `deploy/backups` och behåller 14 dagar. Kopian ligger på samma disk som databasen, så hämta hem den ibland.
+
+Återställ så här, i mappen `deploy`. Det som finns i databasen nu ersätts av kopian:
+
+```bash
+docker compose stop api
+docker compose exec -T db pg_restore -U portfolio -d portfolio --clean --if-exists < backups/portfolio-2026-12-25.dump
+docker compose start api
+```
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
