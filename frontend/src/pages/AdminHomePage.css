@@ -1,3 +1,57 @@
+/* ---------- Behöver åtgärdas ---------- */
+.ah-attention.has-rows {
+  border-left: 3px solid var(--warn);
+}
+.ah-attention h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ah-count {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--warn);
+  font: 600 0.8rem/1.6 var(--font-body);
+}
+.ah-todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 8px;
+}
+/* Rutan scrollar om det blir många, så att resten av startsidan syns ändå. */
+.ah-attention .ah-todo {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.ah-todo a {
+  display: grid;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.ah-todo a:hover {
+  border-color: var(--warn);
+}
+.ah-todo a:focus-visible {
+  outline-offset: -2px;
+}
+.ah-todo strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Rutorna ---------- */
 .ah-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

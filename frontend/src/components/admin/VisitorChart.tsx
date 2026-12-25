@@ -2,6 +2,7 @@ import { type KeyboardEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import '../../i18n/admin'
 import type { DayVisits, StatsDay } from '../../api/types'
+import type { DayEvents } from './chartEvents'
 import { shortDay, yTicks } from './statsView'
 import './VisitorChart.css'
 
@@ -11,10 +12,15 @@ interface VisitorChartProps {
   previous: StatsDay[] | null
   /** Rekorddagen. Markeras bara om den ligger i perioden. */
   best: DayVisits | null
+  /** Deployer och skickade ansökningar per dag. */
+  events: Map<string, DayEvents>
 }
 
+/** Fler rader än så göms bakom "+3" i rutan. */
+const TIP_EVENTS = 3
+
 /** Besökare per dag som staplar, med förra perioden som linje bakom. Mus, tryck eller piltangenter väljer dag. */
-export default function VisitorChart({ days, previous, best }: VisitorChartProps) {
+export default function VisitorChart({ days, previous, best, events }: VisitorChartProps) {
   const { t } = useTranslation('admin')
   const [active, setActive] = useState<number | null>(null)
 
@@ -25,6 +31,9 @@ export default function VisitorChart({ days, previous, best }: VisitorChartProps
   const ticks = yTicks(max)
   const top = ticks[ticks.length - 1]
   const pct = (v: number) => `${(v / top) * 100}%`
+  const inPeriod = days.flatMap(d => events.get(d.day) ?? [])
+  const hasDeploys = inPeriod.some(e => e.deploys.length > 0)
+  const hasSent = inPeriod.some(e => e.sent.length > 0)
   const hasBest = days.some(d => d.day === best?.day)
   // Datum var 7:e dag räknat bakifrån, så att i dag alltid har ett. 7 dagar får alla.
   const step = n <= 7 ? 1 : 7
@@ -49,6 +58,8 @@ export default function VisitorChart({ days, previous, best }: VisitorChartProps
         <span><i className="vc-key" />{t('stats.thisPeriod')}</span>
         {prev && <span><i className="vc-key is-line" />{t('stats.prevPeriod')}</span>}
         {hasBest && <span><i className="vc-key is-best" />{t('stats.recordDay')}</span>}
+        {hasDeploys && <span><i className="vc-key is-deploy" />{t('stats.deploy')}</span>}
+        {hasSent && <span><i className="vc-key is-sent" />{t('stats.sentApplication')}</span>}
       </div>
       <div className="vc">
         <div className="vc-yaxis" aria-hidden="true">
@@ -82,6 +93,10 @@ export default function VisitorChart({ days, previous, best }: VisitorChartProps
                   className={d.day === best?.day ? 'vc-bar is-best' : 'vc-bar'}
                   style={{ height: pct(d.visits) }}
                 />
+                <span className="vc-marks" aria-hidden="true">
+                  {(events.get(d.day)?.deploys.length ?? 0) > 0 && <i className="is-deploy" />}
+                  {(events.get(d.day)?.sent.length ?? 0) > 0 && <i className="is-sent" />}
+                </span>
                 {labelled(i) && <span className="vc-xlabel">{shortDay(d.day)}</span>}
               </div>
             ))}
@@ -108,10 +123,23 @@ export default function VisitorChart({ days, previous, best }: VisitorChartProps
                 <span className="muted">{shortDay(prev[picked].day)}<b>{prev[picked].visits}</b></span>
               )}
               {day.day === best?.day && <em>{t('stats.recordDay')}</em>}
+              <TipEvents kind="is-sent" title={t('stats.sentApplication')} items={events.get(day.day)?.sent ?? []} />
+              <TipEvents kind="is-deploy" title={t('stats.deploy')} items={events.get(day.day)?.deploys ?? []} />
             </div>
           )}
         </div>
       </div>
     </>
+  )
+}
+
+function TipEvents({ kind, title, items }: { kind: string; title: string; items: string[] }) {
+  if (items.length === 0) return null
+  return (
+    <div className="vc-tip-events">
+      <small><i className={`vc-key ${kind}`} />{title}</small>
+      {items.slice(0, TIP_EVENTS).map((item, i) => <div key={i}>{item}</div>)}
+      {items.length > TIP_EVENTS && <div className="muted">+{items.length - TIP_EVENTS}</div>}
+    </div>
   )
 }

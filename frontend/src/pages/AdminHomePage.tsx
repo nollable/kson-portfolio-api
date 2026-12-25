@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import '../i18n/admin'
-import { listContactMessages, listTrackedLinks } from '../api/admin'
+import { listAdminProjects, listContactMessages, listTrackedLinks } from '../api/admin'
 import { getDeploys } from '../api/client'
 import { getAdminStats } from '../api/stats'
 import type { TrackedLink } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
+import { projectGaps, unopenedLinks } from '../components/admin/attention'
+import OwnVisits from '../components/admin/OwnVisits'
 import Kpi from '../components/admin/Kpi'
 import { clock, relativeDelta, relativeTime, shortDay } from '../components/admin/statsView'
 import { useNow } from '../components/admin/useNow'
@@ -38,6 +40,8 @@ export default function AdminHomePage() {
       </div>
 
       <Numbers />
+      <OwnVisits />
+      <Attention now={now} />
       <div className="ah-grid">
         <Messages now={now} />
         <Applications now={now} />
@@ -81,6 +85,56 @@ function Numbers() {
       />
     </div>
   )
+}
+
+/** Sånt som är glömt eller kanske behöver en påminnelse. Varje rad länkar till stället där det går att fixa. */
+function Attention({ now }: { now: number }) {
+  const { t } = useTranslation('admin')
+  const projects = useQuery({ queryKey: ['admin-projects'], queryFn: listAdminProjects, retry: false })
+  const links = useTrackedLinks()
+  const rows = [
+    ...unopenedLinks(links.data ?? [], now).map(({ link, days }) => ({
+      key: `link-${link.code}`,
+      to: '/admin/stats?tab=links',
+      title: [link.company ?? link.code, link.role].filter(Boolean).join(' · '),
+      text: t('home.attention.unopened', { count: days }),
+    })),
+    ...projectGaps(projects.data ?? []).map(({ project, missing }) => ({
+      key: `project-${project.slug}`,
+      to: `/admin/projects/${project.slug}`,
+      title: project.title,
+      text: t('home.attention.missing', { what: missing.map((m) => t(`home.attention.${m}`)).join(` ${t('home.attention.and')} `) }),
+    })),
+  ]
+  // "Inget att åtgärda" får bara stå där när båda listorna faktiskt har hämtats.
+  const complete = projects.data !== undefined && links.data !== undefined
+  return (
+    <section className={rows.length > 0 ? 'admin-card ah-attention has-rows' : 'admin-card ah-attention'}>
+      <h2>
+        {t('home.attention.title')}
+        {rows.length > 0 && <span className="ah-count">{rows.length}</span>}
+      </h2>
+      {projects.error && <AdminError error={projects.error} what={t('errors.what.projects')} />}
+      {links.error && <AdminError error={links.error} what={t('errors.what.links')} />}
+      {rows.length === 0 && (complete || projects.isPending || links.isPending) && (
+        <p className="muted">{complete ? t('home.attention.none') : t('stats.fetching')}</p>
+      )}
+      <ul className="ah-todo">
+        {rows.map((r) => (
+          <li key={r.key}>
+            <Link to={r.to}>
+              <strong>{r.title}</strong>
+              <span className="muted">{r.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function useTrackedLinks() {
+  return useQuery({ queryKey: ['admin-links'], queryFn: listTrackedLinks, retry: false, refetchInterval: 60_000 })
 }
 
 interface PanelProps {
@@ -142,12 +196,7 @@ function lastOpened(links: TrackedLink[]): (TrackedLink & { lastVisit: string })
 
 function Applications({ now }: { now: number }) {
   const { t } = useTranslation('admin')
-  const { data, error } = useQuery({
-    queryKey: ['admin-links'],
-    queryFn: listTrackedLinks,
-    retry: false,
-    refetchInterval: 60_000,
-  })
+  const { data, error } = useTrackedLinks()
   const opened = lastOpened(data ?? [])
   return (
     <Panel title={t('home.applications')} to="/admin/stats?tab=links" linkText={t('home.allLinks')}>

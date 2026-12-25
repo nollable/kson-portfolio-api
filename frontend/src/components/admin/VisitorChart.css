@@ -28,11 +28,23 @@
 .vc-key.is-best {
   background: var(--warn);
 }
+.vc-key.is-deploy {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--lan);
+}
+.vc-key.is-sent {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c4a1ff;
+}
 .vc {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 8px;
-  padding-bottom: 24px;
+  padding-bottom: 48px;
 }
 .vc-yaxis,
 .vc-plot {
@@ -86,9 +98,26 @@
 .vc-bar.is-best {
   background: var(--warn);
 }
+/* Händelserna: en rad för deployer och en för ansökningar, mellan staplarna och datumen. */
+.vc-marks i {
+  position: absolute;
+  left: 50%;
+  width: min(8px, 90%);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.vc-marks .is-deploy {
+  top: calc(100% + 5px);
+  background: var(--lan);
+}
+.vc-marks .is-sent {
+  top: calc(100% + 17px);
+  border-radius: 50%;
+  background: #c4a1ff;
+}
 .vc-xlabel {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 28px);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -123,6 +152,8 @@
   z-index: var(--z-tip);
   bottom: calc(100% - 28px);
   min-width: 140px;
+  max-width: min(260px, 100%);
+  box-sizing: border-box;
   display: grid;
   gap: 2px;
   padding: 8px 12px;
@@ -145,4 +176,20 @@
 .vc-tip em {
   color: var(--warn);
   font-style: normal;
+}
+.vc-tip-events {
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.vc-tip-events small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.vc-tip-events div {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

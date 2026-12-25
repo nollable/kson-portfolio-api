@@ -79,10 +79,13 @@ function statusClass(deploy: Deploy): string {
   return 'st unknown'
 }
 
+/** Så många raketer får plats på tidslinjen. API:t ger fler, de används i adminstatistikens graf. */
+const TIMELINE_COUNT = 8
+
 /** API:t ger nyast först, tidslinjen visar äldst först. */
 export function toTimeline(history: DeployHistory | undefined, now: number): TimelineDeploy[] {
   if (!history) return []
-  return [...history.deploys].reverse().map((d) => ({
+  return history.deploys.slice(0, TIMELINE_COUNT).reverse().map((d) => ({
     key: d.sha + d.startedAt,
     shortSha: d.shortSha,
     message: d.message || i18n.t('deploys.noMessage'),

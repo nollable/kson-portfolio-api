@@ -3,7 +3,8 @@ import i18n from '../i18n'
 import { type CSSProperties, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { listAdminProjects, sendWeeklyReport } from '../api/admin'
+import { listAdminProjects, listTrackedLinks, sendWeeklyReport } from '../api/admin'
+import { getDeploys } from '../api/client'
 import { getAdminStats, getRecentVisits } from '../api/stats'
 import type {
   AdminStats,
@@ -16,6 +17,7 @@ import AdminNav from '../components/admin/AdminNav'
 import Kpi from '../components/admin/Kpi'
 import TrackedLinks from '../components/admin/TrackedLinks'
 import VisitorChart from '../components/admin/VisitorChart'
+import { eventsByDay } from '../components/admin/chartEvents'
 import { useNow } from '../components/admin/useNow'
 import { useVisitors } from '../hooks/useVisitors'
 import {
@@ -90,6 +92,14 @@ export default function AdminStatsPage() {
     retry: false,
   })
 
+  // Händelserna i grafen. Går de inte att hämta visas grafen ändå, utan markeringar.
+  const deploys = useQuery({ queryKey: ['deploys'], queryFn: getDeploys, retry: 1 })
+  const links = useQuery({ queryKey: ['admin-links'], queryFn: listTrackedLinks, retry: false })
+  const events = useMemo(
+    () => eventsByDay(deploys.data?.deploys ?? [], links.data ?? []),
+    [deploys.data, links.data]
+  )
+
   const titleOf = useMemo<TitleOf>(() => {
     const titles = new Map((projects.data ?? []).map(p => [p.slug, p.title]))
     return slug => titles.get(slug) ?? slug
@@ -160,7 +170,7 @@ export default function AdminStatsPage() {
           <LastVisit visits={recent.data} now={now} />
           <section className="admin-card">
             <h2>{t('stats.perDay')}</h2>
-            <VisitorChart days={data.days} previous={previousDays} best={data.details.bestDay} />
+            <VisitorChart days={data.days} previous={previousDays} best={data.details.bestDay} events={events} />
           </section>
           <WeeklyReportButton />
         </>

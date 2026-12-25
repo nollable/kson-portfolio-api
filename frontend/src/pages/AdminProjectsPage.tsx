@@ -11,6 +11,7 @@ import AdminNav from '../components/admin/AdminNav'
 import AdminError from '../components/admin/AdminError'
 import { useProjectClicks } from '../components/admin/useProjectClicks'
 import CvCard from '../components/admin/CvCard'
+import RowMenu from '../components/admin/RowMenu'
 import { GROUPS, type GroupName, groupOf, reorder } from '../components/admin/projectOrder'
 import { useDragSort } from '../components/admin/useDragSort'
 import './AdminProjectsPage.css'
@@ -206,7 +207,7 @@ function ProjectRow({ project, clicks, busy, dragged, style, handle, onStatus, o
           {clicks && <> · <span className="ap-clicks" title={t('projects.clicksTitle')}>{clicks}</span></>}
         </div>
       </div>
-      <div className="ap-actions">
+      <div className={confirmDelete ? 'ap-actions is-confirming' : 'ap-actions'}>
         {confirmDelete ? (
           <>
             <span className="ap-confirm">{t('projects.confirmDelete')}</span>
@@ -215,14 +216,17 @@ function ProjectRow({ project, clicks, busy, dragged, style, handle, onStatus, o
           </>
         ) : (
           <>
-            <Link className="ap-btn" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
-            <button type="button" className="ap-btn" disabled={busy} onClick={() => onStatus(hidden ? 'ACTIVE' : 'HIDDEN')}>
-              {hidden ? t('projects.show') : t('projects.hide')}
-            </button>
-            <button type="button" className="ap-btn" disabled={busy} onClick={() => onStatus(archived ? 'ACTIVE' : 'ARCHIVED')}>
-              {archived ? t('projects.restore') : t('projects.archive')}
-            </button>
-            <button type="button" className="ap-btn danger" disabled={busy} onClick={() => setConfirmDelete(true)}>{t('common.remove')}</button>
+            <Link className="ap-btn ap-edit" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
+            <RowMenu label={t('projects.more', { title: project.title })} disabled={busy}>
+              <Link className="ap-edit-item" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
+              <button type="button" onClick={() => onStatus(hidden ? 'ACTIVE' : 'HIDDEN')}>
+                {hidden ? t('projects.show') : t('projects.hide')}
+              </button>
+              <button type="button" onClick={() => onStatus(archived ? 'ACTIVE' : 'ARCHIVED')}>
+                {archived ? t('projects.restore') : t('projects.archive')}
+              </button>
+              <button type="button" className="danger" onClick={() => setConfirmDelete(true)}>{t('common.remove')}</button>
+            </RowMenu>
           </>
         )}
       </div>

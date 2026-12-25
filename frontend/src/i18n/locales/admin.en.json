@@ -42,7 +42,21 @@
     "allLinks": "All links",
     "noOpened": "No link has been opened yet.",
     "visits": "{{count}} visits",
-    "showOnSite": "Show on site"
+    "showOnSite": "Show on site",
+    "attention": {
+      "title": "Needs attention",
+      "none": "Nothing to fix right now.",
+      "unopened": "Link not opened in {{count}} days",
+      "missing": "Missing {{what}}",
+      "image": "image",
+      "english": "English text",
+      "and": "and"
+    },
+    "own": {
+      "title": "Do not count my visits",
+      "on": "This browser is not counted. Turn it on for your phone and other computers too.",
+      "off": "This browser counts as a regular visitor."
+    }
   },
   "inbox": {
     "title": "Inbox",
@@ -80,7 +94,8 @@
       "featured": "Featured",
       "normal": "Others",
       "archived": "Archived"
-    }
+    },
+    "more": "More options for {{title}}"
   },
   "cv": {
     "uploading": "Uploading...",
@@ -225,7 +240,9 @@
     "thisPeriod": "This period",
     "prevPeriod": "Previous period",
     "recordDay": "Record day",
-    "chartLabel": "Visitors per day. Pick a day with the arrow keys."
+    "chartLabel": "Visitors per day. Pick a day with the arrow keys.",
+    "deploy": "Deploy",
+    "sentApplication": "Application sent"
   },
   "weekdays": {
     "mon": "Mon",

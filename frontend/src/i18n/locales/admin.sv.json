@@ -42,7 +42,21 @@
     "allLinks": "Alla länkar",
     "noOpened": "Ingen länk har öppnats än.",
     "visits": "{{count}} besök",
-    "showOnSite": "Visa på sidan"
+    "showOnSite": "Visa på sidan",
+    "attention": {
+      "title": "Behöver åtgärdas",
+      "none": "Inget att åtgärda just nu.",
+      "unopened": "Länken inte öppnad på {{count}} dagar",
+      "missing": "Saknar {{what}}",
+      "image": "bild",
+      "english": "engelsk text",
+      "and": "och"
+    },
+    "own": {
+      "title": "Räkna inte mina besök",
+      "on": "Den här webbläsaren räknas inte. Slå på det även på mobilen och andra datorer du använder.",
+      "off": "Den här webbläsaren räknas som en vanlig besökare."
+    }
   },
   "inbox": {
     "title": "Inkorg",
@@ -80,7 +94,8 @@
       "featured": "Utvalda",
       "normal": "Övriga",
       "archived": "Arkiverade"
-    }
+    },
+    "more": "Fler val för {{title}}"
   },
   "cv": {
     "uploading": "Laddar upp...",
@@ -225,7 +240,9 @@
     "thisPeriod": "Den här perioden",
     "prevPeriod": "Förra perioden",
     "recordDay": "Rekorddag",
-    "chartLabel": "Besökare per dag. Välj dag med piltangenterna."
+    "chartLabel": "Besökare per dag. Välj dag med piltangenterna.",
+    "deploy": "Deploy",
+    "sentApplication": "Skickad ansökan"
   },
   "weekdays": {
     "mon": "Mån",
