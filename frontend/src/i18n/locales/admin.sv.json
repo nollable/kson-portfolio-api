@@ -131,6 +131,7 @@
       "hint": "Auto följer temat och vädret. Figuren visar hur det blir just nu.",
       "weather": "Vädret i Stockholm",
       "weatherHint": "Styr kläderna på Auto, första repliken i pratbubblan och vädret i scenen bakom figuren. Avstängt hämtas inget från SMHI.",
+      "weatherWaits": "Vädret är av på den publicerade sidan. Därför syns det inte i förhandsvisningen eller på figuren här, utan först när du har publicerat. Ladda om sidan någon minut efter det.",
       "places": {
         "extra": "Tillbehör",
         "head": "Huvud",

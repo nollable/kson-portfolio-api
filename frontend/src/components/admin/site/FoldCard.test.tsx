@@ -13,7 +13,6 @@ beforeEach(() => {
   vi.resetModules()
   dom = installFakeDom()
   vi.stubGlobal('navigator', { userAgent: '' })
-  vi.stubGlobal('fetch', () => Promise.resolve(new Response('[]')))
 })
 
 afterEach(async () => {
@@ -22,11 +21,17 @@ afterEach(async () => {
 })
 
 /** Adminsidan med de här inställningarna i utkastet. */
-async function open(settings: SiteSettings) {
+async function open(settings: SiteSettings, published: SiteSettings = { texts: {} }) {
+  const saved = { settings, hasDraft: true, version: 1, updatedAt: null }
+  vi.stubGlobal('fetch', async (path: string) => {
+    if (path === '/api/site') return Response.json(published)
+    if (path.startsWith('/api/admin/site/publish')) return Response.json({ ...saved, hasDraft: false, version: 2 })
+    return path === '/api/weather' ? Response.json({ available: false }) : Response.json([])
+  })
   const { MemoryRouter } = await import('react-router')
   const AdminSitePage = (await import('../../../pages/AdminSitePage')).default
   const client = new QueryClient()
-  const loaded: LoadedDraft = { draft: { settings, hasDraft: true, version: 1, updatedAt: null }, form: 0 }
+  const loaded: LoadedDraft = { draft: saved, form: 0 }
   client.setQueryData(['admin-site'], loaded)
   const rendered = await render(<QueryClientProvider client={client}><MemoryRouter><AdminSitePage /></MemoryRouter></QueryClientProvider>)
   unmount = rendered.unmount
@@ -82,6 +87,37 @@ describe('the figure on the admin page', () => {
 
     await write(card(lists.lines).field(0), 'En ny replik')
     expect(says()).toBe('En ny replik')
+  })
+})
+
+describe('the weather that is off on the published page', () => {
+  const off: SiteSettings = { texts: {}, weather: { enabled: false } }
+  const on: SiteSettings = { texts: {}, weather: { enabled: true } }
+  const says = (page: FakeElement) => page.textContent.includes(figure.weatherWaits)
+
+  it('is said to wait for the publishing when it is turned on, before and after it is saved', async () => {
+    const { page, card } = await open(off, off)
+    expect(says(page)).toBe(false)
+    const weather = card(figure.title).field(7)
+    Object.assign(weather, { checked: true })
+    await send('click', weather)
+    await vi.waitFor(() => expect(says(page)).toBe(true))
+    await unmount()
+    const again = await open(on, off)
+    await vi.waitFor(() => expect(says(again.page)).toBe(true))
+  })
+
+  it('is no longer said to wait when it has been published', async () => {
+    const { page } = await open(on, off)
+    await vi.waitFor(() => expect(says(page)).toBe(true))
+    await click(page.find((element) => element.textContent === admin.site.publish))
+    await vi.waitFor(() => expect(says(page)).toBe(false))
+  })
+
+  it('says nothing when it is on there', async () => {
+    const { page } = await open(on, on)
+    await new Promise((done) => setTimeout(done, 20))
+    expect(says(page)).toBe(false)
   })
 })
 

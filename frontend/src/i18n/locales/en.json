@@ -8,7 +8,8 @@
     "close": "Close",
     "loading": "Loading...",
     "notSignedIn": "Not signed in",
-    "unsaved": "What you have written is not saved or sent. Leave the page anyway?"
+    "unsaved": "What you have written is not saved or sent. Leave the page anyway?",
+    "unsavedClose": "What you have written is not saved. Close anyway?"
   },
   "preview": {
     "title": "Preview",
@@ -294,6 +295,7 @@
   "decor": {
     "gift": "Open the present",
     "cvOpen": "Open the full CV",
+    "cvLoading": "Loading the CV …",
     "cvMissing": "The full CV can't be shown right now."
   },
   "footer": {

@@ -131,6 +131,7 @@
       "hint": "Auto follows the theme and the weather. The figure shows how it looks right now.",
       "weather": "The weather in Stockholm",
       "weatherHint": "Decides the clothes set to Auto, the first line in the speech bubble and the weather in the scene behind the figure. When off, nothing is fetched from SMHI.",
+      "weatherWaits": "The weather is off on the published page. That is why it doesn't show in the preview or on the figure here until you have published. Reload the page about a minute after that.",
       "places": {
         "extra": "Extra",
         "head": "Head",

@@ -46,6 +46,7 @@ async function open(weatherOn: boolean, theme = neutral) {
           clothes={clothes}
           moves={moves}
           weather={weather}
+          weatherWaits={false}
           onClothes={setClothes}
           onMoves={setMoves}
           onWeather={setWeather}

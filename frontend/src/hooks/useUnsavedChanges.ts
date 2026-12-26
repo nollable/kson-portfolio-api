@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useBlocker } from 'react-router'
 import i18n from '../i18n'
 
@@ -67,6 +67,23 @@ export function useUnsavedChanges(dirty: boolean, leaves: Leaves = leavesPage): 
 export function useLeaveGuard(): void {
   useBlocker(({ currentLocation, nextLocation }) =>
     losesChanges(currentLocation, nextLocation) && !window.confirm(i18n.t('common.unsaved')))
+}
+
+/**
+ * För formulär som fälls ihop på samma sida, där routern inget märker. Formuläret får onChanged och berättar med
+ * useReportChanges om något är ändrat. mayClose frågar bara då.
+ */
+export function useCloseGuard() {
+  const [changed, setChanged] = useState(false)
+  return { onChanged: setChanged, mayClose: () => !changed || window.confirm(i18n.t('common.unsavedClose')) }
+}
+
+/** Berättar för useCloseGuard om formuläret är ändrat. Ett formulär som har försvunnit är det inte. */
+export function useReportChanges(changed: boolean, onChanged: (changed: boolean) => void): void {
+  useEffect(() => {
+    onChanged(changed)
+    return () => onChanged(false)
+  }, [changed, onChanged])
 }
 
 const asText = (value: unknown) => JSON.stringify(value, (_, part: unknown) => (part === '' ? null : part))
