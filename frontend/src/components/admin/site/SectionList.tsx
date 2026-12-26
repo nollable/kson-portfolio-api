@@ -4,14 +4,16 @@ import type { SectionSetting } from '../../../api/types'
 import DragHandle from '../DragHandle'
 import { moveItem } from '../projectOrder'
 import { useDragSort } from '../useDragSort'
+import FoldCard, { type CardStatus } from './FoldCard'
 
 interface SectionListProps {
   sections: SectionSetting[]
+  status?: CardStatus
   onChange: (sections: SectionSetting[]) => void
 }
 
 /** Startsidans sektioner: ordningen, och vilka som syns. */
-export default function SectionList({ sections, onChange }: SectionListProps) {
+export default function SectionList({ sections, status, onChange }: SectionListProps) {
   const { t } = useTranslation('admin')
   const id = useId()
   const [moved, setMoved] = useState('')
@@ -26,8 +28,7 @@ export default function SectionList({ sections, onChange }: SectionListProps) {
   const { listRef, handleProps, rowStyle, draggedIndex } = useDragSort(move, false)
 
   return (
-    <section className="admin-card af-fields" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>{t('site.sections.title')}</h2>
+    <FoldCard title={t('site.sections.title')} startsOpen status={status}>
       <span className="af-hint">{t('site.sections.hint')} {t('site.lists.orderHint')}</span>
       <span className="sr-only" aria-live="polite">{moved}</span>
       <ul className={draggedIndex === null ? 'ap-list' : 'ap-list is-sorting'} ref={listRef}>
@@ -51,6 +52,6 @@ export default function SectionList({ sections, onChange }: SectionListProps) {
           )
         })}
       </ul>
-    </section>
+    </FoldCard>
   )
 }

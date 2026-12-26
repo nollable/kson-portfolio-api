@@ -61,7 +61,7 @@ describe('the warning about the English text', () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={client}><MemoryRouter><AdminSitePage /></MemoryRouter></QueryClientProvider>,
     )
-    return html.split('<section').find((part) => part.includes(`>${admin.site.lists[name]}</h2>`)) ?? ''
+    return html.split('<section').find((part) => part.includes(`>${admin.site.lists[name]}</button></h2>`)) ?? ''
   }
 
   it.each(['offline', 'lines'] as const)('is shown under a line in %s where only the Swedish text is changed', (name) => {

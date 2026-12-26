@@ -1,0 +1,102 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { click, FakeElement, installFakeDom, render, send } from './test/fakeDom'
+
+// Bara ramen med genvägarna och spärren provas här.
+vi.mock('./components/layout/Header', () => ({ default: () => null }))
+vi.mock('./components/layout/Footer', () => ({ default: () => null }))
+vi.mock('./components/layout/PreviewBar', () => ({ default: () => null }))
+vi.mock('./components/terminal/Terminal', () => ({ default: () => null }))
+vi.mock('./hooks/useCanonical', () => ({ useCanonical: () => {} }))
+vi.mock('./hooks/useRefCodeCleanup', () => ({ useRefCodeCleanup: () => {} }))
+vi.mock('react-router', async (original) => ({
+  ...(await original<typeof import('react-router')>()),
+  ScrollRestoration: () => null,
+}))
+
+let dom: ReturnType<typeof installFakeDom>
+let unmount = async () => {}
+
+beforeEach(() => {
+  vi.resetModules()
+  dom = installFakeDom()
+})
+
+afterEach(async () => {
+  await unmount()
+  vi.unstubAllGlobals()
+})
+
+/** App med startsidans rubrik på /, och ett formulär som är ändrat eller inte på /form. */
+async function open(path: string, dirty = false) {
+  const { createMemoryRouter, Link, RouterProvider } = await import('react-router')
+  const App = (await import('./App')).default
+  const Hero = (await import('./components/home/Hero')).default
+  const { useUnsavedChanges } = await import('./hooks/useUnsavedChanges')
+  function Form() {
+    useUnsavedChanges(dirty)
+    return <Link to="/">Hem</Link>
+  }
+  const children = [{ path: '/', element: <Hero /> }, { path: '/form', element: <Form /> }]
+  const router = createMemoryRouter([{ element: <App />, children }], { initialEntries: [path] })
+  const rendered = await render(<RouterProvider router={router} />)
+  unmount = rendered.unmount
+  return { page: rendered.page, path: () => router.state.location.pathname }
+}
+
+const type = async (target: FakeElement) => {
+  for (const key of 'admin') await send('keydown', target, { key })
+}
+
+describe('the shortcuts to admin', () => {
+  it('opens admin when the word is typed on the page', async () => {
+    await open('/')
+    await type(dom.document.documentElement)
+    expect(dom.location.assign.mock.calls).toEqual([['/admin']])
+  })
+
+  it.each(['input', 'textarea', 'select'])('does nothing when the word is typed in a field (%s)', async (name) => {
+    await open('/')
+    await type(new FakeElement(name))
+    expect(dom.location.assign).not.toHaveBeenCalled()
+  })
+
+  it('does nothing when the word is typed in an editable text', async () => {
+    await open('/')
+    await type(Object.assign(new FakeElement('div'), { isContentEditable: true }))
+    expect(dom.location.assign).not.toHaveBeenCalled()
+  })
+
+  it('opens admin when the dot in the title is clicked, but not the rest of it', async () => {
+    const { page } = await open('/')
+    await click(page.find((element) => element.tagName === 'H1'))
+    expect(dom.location.assign).not.toHaveBeenCalled()
+    await click(page.find((element) => element.hasAttribute('data-admin-dot')))
+    expect(dom.location.assign.mock.calls).toEqual([['/admin']])
+  })
+})
+
+describe('a link away from a form', () => {
+  const link = (page: FakeElement) => page.find((element) => element.tagName === 'A')
+
+  it('asks when the form is changed, and stays when the answer is no', async () => {
+    const { page, path } = await open('/form', true)
+    dom.window.confirm.mockReturnValue(false)
+    await click(link(page))
+    expect(dom.window.confirm).toHaveBeenCalledOnce()
+    expect(path()).toBe('/form')
+  })
+
+  it('goes on when the answer is yes', async () => {
+    const { page, path } = await open('/form', true)
+    await click(link(page))
+    expect(dom.window.confirm).toHaveBeenCalledOnce()
+    expect(path()).toBe('/')
+  })
+
+  it('asks nothing when the form is not changed', async () => {
+    const { page, path } = await open('/form')
+    await click(link(page))
+    expect(dom.window.confirm).not.toHaveBeenCalled()
+    expect(path()).toBe('/')
+  })
+})

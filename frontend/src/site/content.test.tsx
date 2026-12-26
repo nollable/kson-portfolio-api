@@ -63,6 +63,11 @@ describe('texts', () => {
     expect(html).not.toContain('<b>')
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;&lt;b&gt;fet&lt;/b&gt;')
   })
+
+  it('shows i18next syntax as it was written', async () => {
+    const written = '$t(hero.github) och {{namn}}'
+    expect(await page({ texts: { 'hero.lead': { sv: written, en: '' } } })).toContain(`<p class="lead">${written}</p>`)
+  })
 })
 
 describe('lists', () => {
