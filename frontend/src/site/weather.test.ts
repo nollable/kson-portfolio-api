@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Weather, WeatherResponse, WeatherType } from '../api/types'
 import en from '../i18n/locales/en.json'
 import sv from '../i18n/locales/sv.json'
-import { usableWeather, weatherLine } from './weather'
+import { usableWeather, weatherLine, weatherSource } from './weather'
 
 const NOW = Date.parse('2026-01-01T10:00:00Z')
 const HOUR = 60 * 60_000
@@ -25,6 +25,16 @@ describe('the line about the weather', () => {
     ['en', 12, 'CLOUDY', 'Hi! 12° and cloudy in Stockholm.'],
   ])('in %s at %s degrees and %s', (language, temperature, type, expected) => {
     expect(weatherLine(weather(temperature, type), i18n.getFixedT(language))).toBe(expected)
+  })
+})
+
+describe('the weather below the figure', () => {
+  it.each<[string, number, WeatherType, string]>([
+    ['sv', 8, 'CLOUDY', '8° molnigt · Väder från SMHI'],
+    ['en', 8, 'CLOUDY', '8° cloudy · Weather from SMHI'],
+    ['sv', -0.4, 'SNOW', '0° snö · Väder från SMHI'],
+  ])('in %s at %s degrees and %s', (language, temperature, type, expected) => {
+    expect(weatherSource(weather(temperature, type), i18n.getFixedT(language))).toBe(expected)
   })
 })
 
