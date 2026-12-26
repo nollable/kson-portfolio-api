@@ -41,8 +41,10 @@ class VisitorIdentifierTest {
         assertThat(identify("203.0.113.7").hash()).isNotEqualTo(identify("203.0.113.8").hash());
     }
 
+    /** A fixed salt: with a random one, about 1 hash in 70 contains "203" by chance. */
     @Test
     void theHashIsNotTheIpAndHas64HexCharacters() {
+        salts.salts.put(LocalDate.of(2026, 12, 12), new byte[32]);
         String hash = identify("203.0.113.7").hash();
         assertThat(hash).matches("[0-9a-f]{64}").doesNotContain("203");
     }
