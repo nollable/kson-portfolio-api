@@ -80,10 +80,11 @@ describe('the weather', () => {
     await waitForText()
     expect(bubble()).toBe('Hej! 4° och regn i Stockholm.')
     expect(images().some((src) => src.includes('body-raincoat-arms'))).toBe(true)
-    expect(text()).toContain('SMHI')
+    expect(text()).toContain('4° regn · Väder från SMHI')
     await clickFigure()
     await waitForText()
     expect(bubble()).toBe('Hallå där!')
+    expect(text()).toContain('4° regn · Väder från SMHI')
     await unmount()
   })
 

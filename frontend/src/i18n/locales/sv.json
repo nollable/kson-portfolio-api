@@ -134,7 +134,7 @@
       "THUNDER": "åska",
       "SLEET": "snöblandat regn",
       "SNOW": "snö",
-      "source": "Väder från SMHI"
+      "source": "{{temperature}}° {{weather}} · Väder från SMHI"
     },
     "talk": "Prata med Andreas",
     "portrait": "Pixelporträtt av Andreas",
