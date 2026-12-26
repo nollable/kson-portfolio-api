@@ -7,6 +7,7 @@ import { deleteJob, getJob } from '../api/jobs'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import { relativeTime, shortDay } from '../components/admin/statsView'
+import { forgetUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { useNow } from '../hooks/useNow'
 import JobForm from '../components/jobs/JobForm'
 import { JobHistory, JobInterviews } from '../components/jobs/JobTimeline'
@@ -31,6 +32,7 @@ export default function AdminJobPage() {
   const remove = useMutation({
     mutationFn: () => deleteJob(id),
     onSuccess: async () => {
+      forgetUnsavedChanges()
       queryClient.removeQueries({ queryKey: jobKey(id) })
       await queryClient.invalidateQueries({ queryKey: JOBS_KEY })
       navigate('/admin/jobs', { viewTransition: true })

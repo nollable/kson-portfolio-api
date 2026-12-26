@@ -17,6 +17,11 @@ public record Situation(SituationType type, LocalDate until, SituationType then,
         custom = usesCustom(type, until, then) ? custom : null;
     }
 
+    /** What applies on a day: after {@code until} it is {@code then}, and what has passed is gone. */
+    public Situation on(LocalDate day) {
+        return until != null && day.isAfter(until) ? new Situation(then, null, null, custom) : this;
+    }
+
     /** Whether the custom text is shown, now or after the end date. */
     public boolean usesCustom() {
         return usesCustom(type, until, then);

@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent } from 'react'
 import { CONTACT_LIMITS, ContactApiError, sendContact } from '../../api/contact'
 import { trackClick } from '../../api/stats'
 import type { ContactField, ContactInput } from '../../api/types'
+import { isChanged, openMailWithoutAsking, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { EMPTY_CONTACT, validateContact } from './contactValidation'
 import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
@@ -91,6 +92,9 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
   const [tried, setTried] = useState(false)
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
+
+  // När det är skickat ligger värdena kvar tills man stänger, men då finns inget att förlora.
+  useUnsavedChanges(status !== 'sent' && isChanged(EMPTY_CONTACT, values))
 
   const errors = validateContact(values)
   const shown = (field: ContactField) => (touched[field] || tried ? errors[field] : undefined)
@@ -188,7 +192,7 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
         <button type="submit" className="px-btn primary" disabled={status === 'sending'}>
           {status === 'sending' ? t('contactForm.sending') : t('contactForm.send')}
         </button>
-        <a className="cf-direct" href={`mailto:${directEmail}`} onClick={() => trackClick('contact:email')}>
+        <a className="cf-direct" href={`mailto:${directEmail}`} onClick={() => { trackClick('contact:email'); openMailWithoutAsking() }}>
           {t('contactForm.direct')}
         </a>
       </div>

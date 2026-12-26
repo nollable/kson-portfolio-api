@@ -1,11 +1,13 @@
 import { trackClick } from '../../api/stats'
 import { useTranslation } from 'react-i18next'
+import { ADMIN_DOT } from '../../hooks/useAdminShortcut'
 import { useSections } from '../../site/sections'
 import { useSituation } from '../../site/situation'
 
 export default function Hero() {
   const { t } = useTranslation()
   const { label } = useSituation()
+  const title = t('hero.title').trimEnd()
   const showsProjects = useSections().includes('projekt')
   return (
     <section className="hero">
@@ -14,7 +16,7 @@ export default function Hero() {
         <span className="pill">{t('hero.selfHosted')}</span>
       </div>
       <h1>
-        {t('hero.title')}
+        {title.endsWith('.') ? <>{title.slice(0, -1)}<span {...ADMIN_DOT}>.</span></> : title}
       </h1>
       <p className="lead">
         {t('hero.lead')}

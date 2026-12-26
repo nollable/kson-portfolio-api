@@ -10,12 +10,16 @@ import nu.kson.portfolio.domain.site.SiteSettingsRules;
 import nu.kson.portfolio.domain.site.SiteVersion;
 
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 /** The front page settings: a draft that can be saved and thrown away, and the published versions. */
 public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
 
     private static final int MAX_COMMENT = 200;
+    /** The end date of a situation is a Swedish day, as in situation.ts. */
+    private static final ZoneId SWEDEN = ZoneId.of("Europe/Stockholm");
 
     private final SiteStore store;
     private final Clock clock;
@@ -25,9 +29,10 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
         this.clock = clock;
     }
 
+    /** The settings are public, so a custom text whose end date has passed must not be readable here. */
     @Override
     public SiteSettings published() {
-        return store.latestPublished().orElseGet(SiteSettings::defaults);
+        return store.latestPublished().orElseGet(SiteSettings::defaults).on(LocalDate.ofInstant(clock.instant(), SWEDEN));
     }
 
     @Override

@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError, createProject, getAdminProject, listAdminProjects, suggestFromGitHub, toInput, updateProject, uploadImage } from '../api/admin'
 import type { Project, ProjectInput, ProjectStatus, RepoSuggestion } from '../api/types'
+import { forgetUnsavedChanges, isChanged, useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import AdminNav from '../components/admin/AdminNav'
 import AdminError from '../components/admin/AdminError'
 import './AdminProjectsPage.css'
@@ -181,6 +182,8 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState<FormState>(project ? fromProject(project) : EMPTY)
   const [position, setPosition] = useState(initialPosition)
+  const [initial] = useState({ form, position })
+  useUnsavedChanges(isChanged(initial, { form, position }))
   // Slugen följer titeln tills den ändras för hand. Ett befintligt projekt behåller alltid sin slug.
   const [slugTouched, setSlugTouched] = useState(Boolean(project))
   const [problem, setProblem] = useState<Problem | null>(null)
@@ -255,6 +258,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
       return saved
     },
     onSuccess: async () => {
+      forgetUnsavedChanges()
       await queryClient.invalidateQueries()
       navigate('/admin/projects', { viewTransition: true })
     },

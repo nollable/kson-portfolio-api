@@ -4,11 +4,16 @@ import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.site.SiteDraft;
 import nu.kson.portfolio.domain.site.SiteSettings;
 import nu.kson.portfolio.domain.site.SiteVersion;
+import nu.kson.portfolio.domain.site.Situation;
+import nu.kson.portfolio.domain.site.SituationType;
+import nu.kson.portfolio.domain.site.Translated;
 import nu.kson.portfolio.support.InMemorySiteStore;
+import nu.kson.portfolio.support.MutableClock;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 
 import static nu.kson.portfolio.support.TestSiteSettings.titled;
@@ -131,6 +136,24 @@ class SiteServiceTest {
     @Test
     void anUnknownVersionCannotBeRestored() {
         assertThatThrownBy(() -> site.restore(7, 0)).isInstanceOf(SiteVersionNotFoundException.class);
+    }
+
+    /** Published in winter time, when Swedish midnight is 23:00 UTC. */
+    @Test
+    void aCustomSituationIsGoneFromWhatIsPublishedTheDayAfterItsEndDate() {
+        MutableClock clock = new MutableClock(NOW);
+        SiteService service = new SiteService(new InMemorySiteStore(), clock);
+        Situation custom = new Situation(SituationType.CUSTOM, LocalDate.parse("2026-01-10"), SituationType.VACATION,
+                new Translated("Hemlig text", ""));
+        service.saveDraft(new SiteSettings(null, null, null, null, custom, null, null, null), 0);
+        service.publish(1, null);
+
+        clock.set(Instant.parse("2026-01-10T22:59:59Z"));
+        assertThat(service.published().situation()).isEqualTo(custom);
+
+        clock.set(Instant.parse("2026-01-10T23:00:00Z"));
+        assertThat(service.published().situation()).isEqualTo(new Situation(SituationType.VACATION, null, null, null));
+        assertThat(service.draft().settings()).isEqualTo(service.published());
     }
 
     @Test

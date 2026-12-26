@@ -61,6 +61,35 @@ class SiteSettingsTest {
     }
 
     @Test
+    void theSituationChangesTheDayAfterTheEndDate() {
+        LocalDate until = LocalDate.parse("2026-07-31");
+        Situation situation = new Situation(SituationType.EMPLOYED, until, SituationType.VACATION, null);
+        assertThat(situation.on(until)).isEqualTo(situation);
+        assertThat(situation.on(until.plusDays(1))).isEqualTo(new Situation(SituationType.VACATION, null, null, null));
+    }
+
+    @Test
+    void theStandardSituationAppliesWhenNothingIsChosenForAfterTheEndDate() {
+        LocalDate until = LocalDate.parse("2026-07-31");
+        Situation passed = new Situation(SituationType.CUSTOM, until, null, new Translated("Pluggar", "")).on(until.plusDays(1));
+        assertThat(passed).isEqualTo(new Situation(SituationType.JOB_SEEKING, null, null, null));
+    }
+
+    @Test
+    void aCustomTextThatAppliesAfterTheEndDateIsKept() {
+        Translated text = new Translated("Pluggar", "Studying");
+        LocalDate until = LocalDate.parse("2026-07-31");
+        Situation passed = new Situation(SituationType.EMPLOYED, until, SituationType.CUSTOM, text).on(until.plusDays(1));
+        assertThat(passed).isEqualTo(new Situation(SituationType.CUSTOM, null, null, text));
+    }
+
+    @Test
+    void aSituationWithoutAnEndDateNeverChanges() {
+        Situation situation = new Situation(SituationType.EMPLOYED, null, null, null);
+        assertThat(situation.on(LocalDate.parse("2099-01-01"))).isEqualTo(situation);
+    }
+
+    @Test
     void anEmptyListIsNotTheSameAsTheStandardList() {
         assertThat(new SiteLists(List.of(), null, null).timeline()).isEmpty();
         assertThat(new SiteLists(null, null, null).timeline()).isNull();
