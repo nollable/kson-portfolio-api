@@ -1,0 +1,83 @@
+package nu.kson.portfolio;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** The front page settings through every layer, against Postgres in Testcontainers. */
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class SiteEndToEndTest {
+
+    private final MockMvc mockMvc;
+    private final JdbcClient jdbc;
+
+    @Autowired
+    SiteEndToEndTest(WebApplicationContext context, JdbcClient jdbc) {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+        this.jdbc = jdbc;
+    }
+
+    @BeforeEach
+    void emptyTables() {
+        jdbc.sql("truncate site_version restart identity").update();
+        jdbc.sql("update site_draft set content = null, version = 0, updated_at = null").update();
+    }
+
+    private ResultActions save(String title, long version) throws Exception {
+        return mockMvc.perform(put("/api/admin/site").param("version", String.valueOf(version))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"texts\":{\"hero.title\":{\"sv\":\"" + title + "\"}}}"));
+    }
+
+    private void publish(long version) throws Exception {
+        mockMvc.perform(post("/api/admin/site/publish").param("version", String.valueOf(version))
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isOk());
+    }
+
+    private ResultActions publicSite() throws Exception {
+        return mockMvc.perform(get("/api/site")).andExpect(status().isOk());
+    }
+
+    @Test
+    void theDraftIsNotPublicUntilItIsPublished() throws Exception {
+        save("Hemligt utkast", 0).andExpect(status().isOk());
+        publicSite().andExpect(jsonPath("$.texts").isEmpty());
+        publish(1);
+        publicSite().andExpect(jsonPath("$.texts['hero.title'].sv").value("Hemligt utkast"));
+    }
+
+    @Test
+    void theSecondTabGets409() throws Exception {
+        save("Flik 1", 0).andExpect(status().isOk());
+        save("Flik 2", 0).andExpect(status().isConflict()).andExpect(jsonPath("$.currentVersion").value(1));
+        mockMvc.perform(get("/api/admin/site")).andExpect(jsonPath("$.settings.texts['hero.title'].sv").value("Flik 1"));
+    }
+
+    @Test
+    void undoingAddsANewVersion() throws Exception {
+        save("Ett", 0);
+        publish(1);
+        save("Två", 2);
+        publish(3);
+        mockMvc.perform(post("/api/admin/site/versions/1/restore").param("version", "4")).andExpect(status().isOk());
+        publicSite().andExpect(jsonPath("$.texts['hero.title'].sv").value("Två"));
+        publish(5);
+        publicSite().andExpect(jsonPath("$.texts['hero.title'].sv").value("Ett"));
+        mockMvc.perform(get("/api/admin/site/versions")).andExpect(jsonPath("$.length()").value(3));
+    }
+}

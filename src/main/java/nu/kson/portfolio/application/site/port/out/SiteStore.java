@@ -1,0 +1,35 @@
+package nu.kson.portfolio.application.site.port.out;
+
+import nu.kson.portfolio.domain.site.SiteSettings;
+import nu.kson.portfolio.domain.site.SiteVersion;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * One draft and a history of published versions that is only ever added to.
+ * The changes return {@code false}, and do nothing, unless the draft still has the expected version.
+ */
+public interface SiteStore {
+
+    /** @param settings {@code null} when there is no draft */
+    record StoredDraft(SiteSettings settings, long version, Instant updatedAt) {
+    }
+
+    StoredDraft draft();
+
+    boolean saveDraft(SiteSettings settings, long expectedVersion, Instant at);
+
+    boolean clearDraft(long expectedVersion, Instant at);
+
+    /** Adds the draft to the history and clears it, both or neither. {@code false} also when there is no draft. */
+    boolean publishDraft(long expectedVersion, String comment, Instant at);
+
+    Optional<SiteSettings> latestPublished();
+
+    Optional<SiteSettings> published(long versionId);
+
+    /** Newest first. */
+    List<SiteVersion> versions();
+}
