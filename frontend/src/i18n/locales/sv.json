@@ -9,6 +9,11 @@
     "loading": "Laddar...",
     "notSignedIn": "Inte inloggad"
   },
+  "preview": {
+    "title": "Förhandsvisning",
+    "text": "Du ser utkastet. Besökarna ser den publicerade sidan.",
+    "back": "Till admin"
+  },
   "header": {
     "projects": "Projekt",
     "about": "Om mig",

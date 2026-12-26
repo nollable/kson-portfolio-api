@@ -12,15 +12,19 @@ import '@fontsource/jetbrains-mono/400.css'
 import './i18n'
 import './index.css'
 import { router } from './router'
+import { loadSite } from './site/site'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000 } },
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-)
+// Väntar högst 800 ms (site.ts). Under tiden syns den statiska sidan i index.html.
+void loadSite(window.location).then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>,
+  )
+})

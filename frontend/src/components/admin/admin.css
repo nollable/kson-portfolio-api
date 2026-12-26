@@ -148,8 +148,9 @@
   flex-wrap: wrap;
 }
 @media (max-width: 600px) {
-  /* Fem flikar ska få plats utan att den sista klipps. */
+  /* Alla flikar ska synas. Får de inte plats på en rad hamnar de sista på nästa. */
   .admin-nav {
+    flex-wrap: wrap;
     gap: 0;
   }
   .admin-nav a {

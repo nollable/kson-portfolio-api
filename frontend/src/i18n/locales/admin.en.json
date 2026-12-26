@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Home",
+    "site": "Front page",
     "stats": "Statistics",
     "projects": "Projects",
     "jobs": "Jobs",
@@ -32,7 +33,9 @@
       "links": "load the links",
       "jobs": "load the applications",
       "job": "load the application",
-      "letters": "load the letters"
+      "letters": "load the letters",
+      "site": "load the front page",
+      "versions": "load the versions"
     }
   },
   "home": {
@@ -63,6 +66,36 @@
     },
     "interviews": "Upcoming interviews",
     "allJobs": "All applications"
+  },
+  "site": {
+    "title": "Front page",
+    "loading": "Loading the front page...",
+    "published": "Everything is published.",
+    "draft": "There is a draft that is not published, saved {{when}}.",
+    "unsaved": "You have unsaved changes. Save them to preview or publish.",
+    "heroTitle": "Heading",
+    "sv": "Swedish",
+    "en": "English",
+    "standardHint": "Clear the field to get the standard text back.",
+    "save": "Save draft",
+    "preview": "Preview",
+    "publish": "Publish",
+    "discard": "Discard draft",
+    "comment": "Comment for the version (optional)",
+    "saved": "The draft is saved.",
+    "publishedNow": "Published. Visitors see the change now.",
+    "discarded": "The draft is discarded.",
+    "restored": "The version is now in the draft. Publish to show it to visitors.",
+    "failed": "That did not work: {{message}}",
+    "conflict": "The draft was changed somewhere else after you opened it.",
+    "confirmDiscard": "Discard the draft? This cannot be undone.",
+    "confirmRestore": "The draft is replaced by the old version. Continue?",
+    "versions": "Published versions",
+    "noVersions": "Nothing is published yet. The front page shows the standard texts.",
+    "version": "Version {{id}}",
+    "current": "Live now",
+    "restore": "Restore",
+    "restoreLabel": "Restore version {{id}}"
   },
   "inbox": {
     "title": "Inbox",

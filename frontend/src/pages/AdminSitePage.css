@@ -1,0 +1,30 @@
+.site-languages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+.site-versions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.site-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.site-version {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.site-current {
+  color: var(--accent);
+  font-size: 0.9rem;
+}

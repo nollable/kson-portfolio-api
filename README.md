@@ -201,6 +201,18 @@ erDiagram
 | `GET` | `/api/admin/job-letters` | De generella breven. `PUT` på `/sv` eller `/en` sparar ett |
 | `GET` `POST` | `/api/admin/job-sheet` | Exportera till, eller importera från, Excel. Rader som redan finns hoppas över |
 
+**`SiteController`** och **`AdminSiteController`**, startsidans inställningar
+
+| Metod | Route | Beskrivning |
+|---|---|---|
+| `GET` | `/api/site` | Det som är publicerat, annars standardvärdena. Utkastet kommer aldrig ut här |
+| `GET` `PUT` `DELETE` | `/api/admin/site` | Hämta, spara eller kasta utkastet |
+| `POST` | `/api/admin/site/publish` | Publicera utkastet som en ny version, med valfri `comment` |
+| `GET` | `/api/admin/site/versions` | Publicerade versioner, nyast först |
+| `POST` | `/api/admin/site/versions/{id}/restore` | Kopiera en gammal version till utkastet |
+
+Alla ändringar av utkastet tar versionen klienten läste som `?version=` och svarar `409` om utkastet har ändrats sedan dess.
+
 **`HomelabController`**
 
 | Metod | Route | Beskrivning |
@@ -215,7 +227,7 @@ erDiagram
 | `GET` | `/v3/api-docs` | OpenAPI-specen som JSON, genererad från koden av springdoc |
 | `GET` | `/swagger-ui.html` | Swagger UI, interaktiv dokumentation |
 
-CORS gäller för `/api/**`, med metoderna `GET`, `POST`, `PUT` och `DELETE` från originen i `app.cors.allowed-origins`. Ingen endpoint har query-parametrar eller paginering.
+CORS gäller för `/api/**`, med metoderna `GET`, `POST`, `PUT` och `DELETE` från originen i `app.cors.allowed-origins`. Ingen endpoint har paginering.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 

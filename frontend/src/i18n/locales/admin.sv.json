@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Start",
+    "site": "Startsida",
     "stats": "Statistik",
     "projects": "Projekt",
     "jobs": "Jobbsök",
@@ -32,7 +33,9 @@
       "links": "hämta länkarna",
       "jobs": "hämta ansökningarna",
       "job": "hämta ansökan",
-      "letters": "hämta breven"
+      "letters": "hämta breven",
+      "site": "hämta startsidan",
+      "versions": "hämta versionerna"
     }
   },
   "home": {
@@ -63,6 +66,36 @@
     },
     "interviews": "Kommande intervjuer",
     "allJobs": "Alla ansökningar"
+  },
+  "site": {
+    "title": "Startsida",
+    "loading": "Hämtar startsidan...",
+    "published": "Allt är publicerat.",
+    "draft": "Det finns ett utkast som inte är publicerat, sparat {{when}}.",
+    "unsaved": "Du har ändringar som inte är sparade. Spara dem för att förhandsvisa eller publicera.",
+    "heroTitle": "Rubrik",
+    "sv": "Svenska",
+    "en": "Engelska",
+    "standardHint": "Töm fältet för att få tillbaka standardtexten.",
+    "save": "Spara utkast",
+    "preview": "Förhandsvisa",
+    "publish": "Publicera",
+    "discard": "Kasta utkast",
+    "comment": "Kommentar till versionen (valfri)",
+    "saved": "Utkastet är sparat.",
+    "publishedNow": "Publicerat. Besökarna ser ändringen nu.",
+    "discarded": "Utkastet är kastat.",
+    "restored": "Versionen ligger nu i utkastet. Publicera för att visa den för besökarna.",
+    "failed": "Det gick inte: {{message}}",
+    "conflict": "Utkastet har ändrats någon annanstans sedan du öppnade det.",
+    "confirmDiscard": "Kasta utkastet? Det går inte att ångra.",
+    "confirmRestore": "Utkastet ersätts av den gamla versionen. Fortsätta?",
+    "versions": "Publicerade versioner",
+    "noVersions": "Inget är publicerat än. Startsidan visar standardtexterna.",
+    "version": "Version {{id}}",
+    "current": "Visas nu",
+    "restore": "Återställ",
+    "restoreLabel": "Återställ version {{id}}"
   },
   "inbox": {
     "title": "Inkorg",

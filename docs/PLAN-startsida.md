@@ -58,10 +58,10 @@ Startsidan ska alltid visas. Svarar inte API:t används standardtexterna, standa
 ## Etapp 1
 
 ### S0. Förberedelser
-- [ ] **S0.1** `./mvnw -B verify` är grönt i trådens miljö med JDK 25 och Docker. Går det inte: säg vad som saknas och använd CI på den pushade grenen som bevis.
-- [ ] **S0.2** Vitest finns som devDependency (godkänt för den här planen). `npm test` kör klart utan watch-läge, med minst ett test av befintlig ren logik, till exempel `moveItem`.
-- [ ] **S0.3** `ci.yml` har ett frontend-jobb: `npm ci`, `npm run lint`, `npm test`, `npm run build`. Det är grönt i PR:en. I dag testar CI bara backend.
-- [ ] **S0.4** Ingen synlig ändring på sidan.
+- [x] **S0.1** `./mvnw -B verify` är grönt i trådens miljö med JDK 25 och Docker. Går det inte: säg vad som saknas och använd CI på den pushade grenen som bevis.
+- [x] **S0.2** Vitest finns som devDependency (godkänt för den här planen). `npm test` kör klart utan watch-läge, med minst ett test av befintlig ren logik, till exempel `moveItem`.
+- [x] **S0.3** `ci.yml` har ett frontend-jobb: `npm ci`, `npm run lint`, `npm test`, `npm run build`. Det är grönt i PR:en. I dag testar CI bara backend.
+- [x] **S0.4** Ingen synlig ändring på sidan.
 
 ### S1. Grunden: utkast, förhandsvisning, publicera, ångra
 Den svåraste delen. Resten bygger på den.

@@ -23,6 +23,7 @@ export default function AdminNav() {
     void Promise.allSettled([
       import('../../pages/AdminHomePage'), import('../../pages/AdminStatsPage'), import('../../pages/AdminProjectsPage'),
       import('../../pages/AdminJobsPage'), import('../../pages/AdminJobPage'), import('../../pages/AdminInboxPage'),
+      import('../../pages/AdminSitePage'),
     ])
   }, [])
 
@@ -36,6 +37,7 @@ export default function AdminNav() {
   return (
     <nav className="admin-nav" aria-label="Admin">
       <NavLink viewTransition to="/admin" end>{t('nav.home')}</NavLink>
+      <NavLink viewTransition to="/admin/site">{t('nav.site')}</NavLink>
       <NavLink viewTransition to="/admin/stats" onPointerEnter={prefetchStats} onFocus={prefetchStats}>{t('nav.stats')}</NavLink>
       <NavLink viewTransition to="/admin/projects">{t('nav.projects')}</NavLink>
       <NavLink viewTransition to="/admin/jobs">{t('nav.jobs')}</NavLink>

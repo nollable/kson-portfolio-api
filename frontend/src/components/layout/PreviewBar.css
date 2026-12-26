@@ -1,0 +1,17 @@
+/* Ligger sist på sidan men klistrar sig fast i fönstrets nederkant, så den syns hela tiden utan att täcka footern. */
+.preview-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 10px 24px;
+  background: var(--warn);
+  color: var(--bg);
+  font-size: 0.95rem;
+}
+.preview-bar a {
+  color: inherit;
+}
