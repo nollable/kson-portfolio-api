@@ -1,0 +1,200 @@
+/* Pyntet på startsidan. Snön ligger bakom allt. Slingan, släden och paketet har en egen remsa under menyn,
+   så att de aldrig hamnar över text eller knappar. */
+
+/* ---------- Snö ---------- */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Bilderna upprepas och flyttas precis en bild, så att det inte syns när det börjar om. */
+.snow-far,
+.snow-near {
+  position: absolute;
+  inset: -360px 0 0;
+  background: url('../../assets/decor/snow-far.svg');
+  animation: snow-far 30s steps(120) infinite;
+  /* Så svag att all text håller 4,5:1 även mitt på en flinga (Decor.test.tsx). */
+  opacity: 0.18;
+}
+.snow-near {
+  inset: -360px 0 0 -360px;
+  background: url('../../assets/decor/snow-near.svg');
+  animation: snow-near 20s steps(120) infinite;
+  opacity: 0.6;
+}
+/* Bara utanför innehållet (--container och dess kanter), där det aldrig finns text. */
+.snow-side {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max(0px, 50% - var(--container) / 2 - 24px);
+  overflow: hidden;
+}
+.snow-side.is-right {
+  inset: 0 0 0 auto;
+}
+@keyframes snow-far {
+  to { transform: translateY(360px); }
+}
+@keyframes snow-near {
+  to { transform: translate(360px, 360px); }
+}
+
+/* ---------- Remsan under menyn ---------- */
+.decor-lane {
+  --px: 2px;
+  position: relative;
+  height: calc(42px + 21 * var(--px));
+  /* Sektionerna har minst 40 px luft överst. Remsan lånar den, så att innehållet inte åker ner i onödan. */
+  margin-bottom: -40px;
+  overflow: hidden;
+}
+@media (min-width: 700px) {
+  .decor-lane {
+    --px: 3px;
+  }
+}
+.decor-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.7;
+}
+
+/* ---------- Ljusslingan ---------- */
+.lights,
+.lights i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 45px;
+  background: url('../../assets/decor/lights-off.svg') 50% 0 repeat-x;
+}
+/* Varannan lampa i taget. En sekund per byte är långsamt nog för att aldrig kännas som ett blixtrande. */
+.lights i {
+  animation: lights 2.4s ease-in-out infinite;
+}
+.lights i.lights-red { background-image: url('../../assets/decor/lights-red.svg'); }
+.lights i.lights-gold { background-image: url('../../assets/decor/lights-gold.svg'); animation-delay: -1.2s; }
+.lights i.lights-green { background-image: url('../../assets/decor/lights-green.svg'); }
+.lights i.lights-blue { background-image: url('../../assets/decor/lights-blue.svg'); animation-delay: -1.2s; }
+@keyframes lights {
+  0%, 40%, 100% { opacity: 1; }
+  55%, 85% { opacity: 0.08; }
+}
+
+/* ---------- Släden ---------- */
+.team {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(56 * var(--px));
+  height: calc(20 * var(--px));
+  cursor: pointer;
+  animation: team-ride var(--ride, 14s) linear both;
+}
+.team svg,
+.gift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gift svg {
+  overflow: visible;
+}
+.team svg {
+  animation: team-bob 1.6s steps(4) infinite alternate;
+}
+.legs-out,
+.legs-in {
+  animation: legs 0.5s steps(1) infinite;
+}
+.legs-in {
+  animation-delay: -0.25s;
+}
+.team.is-parked {
+  left: auto;
+  right: calc(max(24px, 50% - var(--container) / 2) + 26 * var(--px));
+  animation: none;
+}
+.is-parked .legs-in {
+  display: none;
+}
+@keyframes team-ride {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
+}
+@keyframes team-bob {
+  to { transform: translateY(calc(-1 * var(--px))); }
+}
+@keyframes legs {
+  50% { opacity: 0; }
+}
+
+/* ---------- Paketet ---------- */
+.gift {
+  position: absolute;
+  bottom: 0;
+  /* Längst till höger i innehållet, tills släden har tappat det någon annanstans. */
+  left: calc(100% - max(24px, 50% - var(--container) / 2) - 11 * var(--px));
+  width: calc(22 * var(--px));
+  height: calc(17 * var(--px));
+  margin-left: calc(-11 * var(--px));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: gift-appear 1ms var(--wait, 0s) both;
+}
+/* Större yta att träffa med fingret. */
+.gift::before {
+  content: '';
+  position: absolute;
+  inset: -10px 0 0;
+}
+.gift:focus-visible {
+  outline-offset: -2px;
+}
+.gift-fall {
+  animation: gift-fall 0.5s steps(8) var(--wait, 0s) both;
+}
+.gift-lid {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: gift-peek 5s steps(1) calc(var(--wait, 0s) + 2s) infinite;
+}
+.gift:hover .gift-lid,
+.gift:focus-visible .gift-lid {
+  transform: translateY(-1px);
+  animation: none;
+}
+.gift.is-open .gift-lid {
+  transform: translate(2px, -2px) rotate(25deg);
+  animation: none;
+}
+@keyframes gift-appear {
+  from { visibility: hidden; }
+}
+@keyframes gift-fall {
+  from { transform: translateY(-14px); }
+  70% { transform: none; }
+  85% { transform: translateY(-2px); }
+}
+/* Locket rycker till, som om något vill ut. */
+@keyframes gift-peek {
+  0%, 4%, 8% { transform: translateY(-1px); }
+  2%, 6%, 10% { transform: none; }
+}
+
+/* ---------- Stilla ---------- */
+.snow.is-paused *,
+.decor-lane.is-paused * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow *,
+  .decor-lane * {
+    animation: none !important;
+  }
+}

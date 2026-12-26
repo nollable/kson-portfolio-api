@@ -22,7 +22,7 @@ class SiteSettingsTest {
         assertThat(settings.sections()).extracting(SectionSetting::id).containsExactly("hero", "karta", "projekt", "homelab", "om");
         assertThat(settings.sections()).allMatch(SectionSetting::visible);
         assertThat(settings.features()).containsOnlyKeys("terminal", "robots", "overclock", "game", "outages", "deploys",
-                "uptime", "visitors", "scene");
+                "uptime", "visitors", "scene", "decor");
         assertThat(settings.features()).allSatisfy((name, on) -> assertThat(on).as(name).isTrue());
         assertThat(settings.situation()).isEqualTo(new Situation(SituationType.JOB_SEEKING, null, null, null));
         assertThat(settings.theme()).isEqualTo(new Theme(ThemeMode.AUTO, null));

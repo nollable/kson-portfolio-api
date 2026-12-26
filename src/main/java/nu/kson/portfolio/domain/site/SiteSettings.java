@@ -26,7 +26,7 @@ public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<
 
     /** Parts that can be turned off. All are on by default. The frontend has the same names in features.ts. */
     public static final List<String> FEATURES = List.of("terminal", "robots", "overclock", "game", "outages", "deploys",
-            "uptime", "visitors", "scene");
+            "uptime", "visitors", "scene", "decor");
 
     public SiteSettings {
         texts = withoutNulls(texts);

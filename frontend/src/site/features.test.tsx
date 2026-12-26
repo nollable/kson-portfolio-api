@@ -24,7 +24,12 @@ const uptime: UptimeResponse = {
 /** Startsidans delar som HTML, med de här delarna avstängda. */
 async function page(...off: Feature[]): Promise<string> {
   const { applySite } = await import('./site')
-  applySite({ texts: {}, features: Object.fromEntries(off.map((name) => [name, false])) as Partial<Features> })
+  // Julen har pynt. Med temat efter datum hade testet bara gått igenom i december.
+  applySite({
+    texts: {},
+    theme: { mode: 'FIXED', name: 'christmas' },
+    features: Object.fromEntries(off.map((name) => [name, false])) as Partial<Features>,
+  })
   const Header = (await import('../components/layout/Header')).default
   const Footer = (await import('../components/layout/Footer')).default
   const HomePage = (await import('../pages/HomePage')).default
@@ -48,6 +53,7 @@ const MARKS: Record<Feature, string[]> = {
   uptime: ['class="uptime"'],
   visitors: ['class="digits"'],
   scene: ['class="scene '],
+  decor: ['class="snow', 'class="decor-lane'],
 }
 
 afterEach(() => vi.unstubAllGlobals())

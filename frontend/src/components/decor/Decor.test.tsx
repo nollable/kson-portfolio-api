@@ -1,0 +1,238 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { THEMES } from '../../site/theme'
+import { click, FakeElement, installFakeDom, render, send } from '../../test/fakeDom'
+import themesCss from '../../themes.css?raw'
+import css from './Decor.css?raw'
+import { FIRST_RIDE_MS, NEXT_RIDE_MS } from './useRides'
+
+let unmount = async () => {}
+let events: string[]
+let reducedMotion: boolean
+
+beforeEach(() => {
+  vi.resetModules()
+  vi.useFakeTimers({ now: Date.parse('2026-12-24T11:00:00Z') })
+  installFakeDom()
+  events = []
+  reducedMotion = false
+  Object.assign(window, {
+    matchMedia: (query: string) => ({
+      matches: reducedMotion && query.includes('reduced-motion'), addEventListener: () => {}, removeEventListener: () => {},
+    }),
+  })
+  // Remsan är 1000 px bred, och släden 100 px bred och mitt på den. fakeDom har ingen layout.
+  Object.assign(FakeElement.prototype, {
+    getBoundingClientRect(this: FakeElement) {
+      return this.getAttribute('class')?.startsWith('team') ? { left: 500, width: 100 } : { left: 0, width: 1000 }
+    },
+    showModal(this: FakeElement) { Object.assign(this, { open: true }) },
+    close(this: FakeElement) { Object.assign(this, { open: false }) },
+  })
+})
+
+afterEach(async () => {
+  await unmount()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+interface Settings {
+  theme?: string
+  decor?: boolean
+  cv?: { updatedAt: string | null; updatedAtEn: string | null }
+  language?: 'sv' | 'en'
+  hidden?: string[]
+}
+
+const UPLOADED = '2026-01-01T10:00:00Z'
+
+async function open({ theme = 'christmas', decor = true, cv, language = 'sv', hidden = [] }: Settings = {}) {
+  vi.stubGlobal('fetch', async () => Response.json(cv ?? { updatedAt: UPLOADED, updatedAtEn: UPLOADED }))
+  vi.doMock('../../api/stats', () => ({ trackClick: (target: string) => events.push(target) }))
+  const { applySite } = await import('../../site/site')
+  applySite({
+    texts: {},
+    theme: { mode: 'FIXED', name: theme },
+    features: { decor },
+    sections: ['hero', 'karta', 'projekt', 'homelab', 'om'].map((id) => ({ id, visible: !hidden.includes(id) })),
+  } as Parameters<typeof applySite>[0])
+  const i18n = (await import('../../i18n')).default
+  await i18n.changeLanguage(language)
+  const Decor = (await import('./Decor')).default
+  const rendered = await render(<QueryClientProvider client={new QueryClient()}><Decor /></QueryClientProvider>)
+  unmount = rendered.unmount
+  const { page } = rendered
+  const byClass = (name: string) => page.all().find((element) => element.getAttribute('class')?.split(' ').includes(name))
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  return {
+    page,
+    byClass,
+    wait,
+    openGift: async () => {
+      await click(byClass('gift')!)
+      await wait(10)
+    },
+    cvLink: () => page.all().find((element) => element.getAttribute('href')?.startsWith('/api/cv')),
+  }
+}
+
+const setHidden = (hidden: boolean) => act(async () => {
+  Object.assign(document, { hidden })
+  document.dispatchEvent(new Event('visibilitychange'))
+})
+
+describe('the decorations', () => {
+  it('are there at Christmas', async () => {
+    const { byClass } = await open()
+    for (const name of ['snow', 'lights', 'decor-lane']) expect(byClass(name)).toBeDefined()
+  })
+
+  it('are gone when the switch is off', async () => {
+    expect((await open({ decor: false })).page.all()).toEqual([])
+  })
+
+  it.each(THEMES.filter((theme) => theme !== 'christmas'))('leave %s alone', async (theme) => {
+    expect((await open({ theme })).page.all()).toEqual([])
+  })
+})
+
+describe('the sleigh', () => {
+  it('goes by after a while, and then about once a minute', async () => {
+    const { byClass, wait } = await open()
+    expect(byClass('team')).toBeUndefined()
+    await wait(FIRST_RIDE_MS)
+    await send('animationend', byClass('team')!)
+    expect(byClass('team')).toBeUndefined()
+    await wait(NEXT_RIDE_MS - 1)
+    expect(byClass('team')).toBeUndefined()
+    await wait(1)
+    expect(byClass('team')).toBeDefined()
+  })
+
+  it('waits while the tab is hidden', async () => {
+    const { byClass, wait } = await open()
+    await setHidden(true)
+    await wait(NEXT_RIDE_MS)
+    expect(byClass('team')).toBeUndefined()
+    expect(byClass('decor-lane')?.getAttribute('class')).toContain('is-paused')
+    expect(byClass('snow')?.getAttribute('class')).toContain('is-paused')
+    await setHidden(false)
+    await wait(FIRST_RIDE_MS)
+    expect(byClass('team')).toBeDefined()
+  })
+
+  it('leaves a present also when nobody clicks', async () => {
+    const { byClass, wait } = await open()
+    expect(byClass('gift')).toBeUndefined()
+    await wait(FIRST_RIDE_MS)
+    await send('animationend', byClass('team')!)
+    expect(byClass('gift')).toBeDefined()
+  })
+
+  it('drops a new present under the sack when it is clicked', async () => {
+    const { byClass, wait } = await open()
+    await wait(FIRST_RIDE_MS)
+    const waiting = byClass('gift')
+    await click(byClass('team')!)
+    expect(byClass('gift')).not.toBe(waiting)
+    expect((byClass('gift')!.style as { left?: string }).left).toBe('51.7%')
+    expect(events).toEqual(['fun:sleigh'])
+  })
+})
+
+describe('with reduced motion', () => {
+  beforeEach(() => { reducedMotion = true })
+
+  it('the sleigh is parked and the present is there at once', async () => {
+    const { byClass, wait } = await open()
+    expect(byClass('team')?.getAttribute('class')).toBe('team is-parked')
+    const gift = byClass('gift')
+    expect(gift).toBeDefined()
+    await wait(NEXT_RIDE_MS * 2)
+    expect(byClass('gift')).toBe(gift)
+  })
+
+  it('nothing is animated', () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.snow \*,\s*\.decor-lane \* \{\s*animation: none !important;/)
+  })
+})
+
+describe('the small CV', () => {
+  beforeEach(() => { reducedMotion = true })
+
+  it('opens from the present with what is already on the page', async () => {
+    const { page, byClass, openGift } = await open()
+    expect(byClass('mini-cv')).toBeUndefined()
+    expect(byClass('gift')?.tagName).toBe('BUTTON')
+    await openGift()
+    expect(byClass('mini-cv')).toMatchObject({ open: true })
+    for (const text of ['Andreas Karlsson', 'Öppen för jobb', 'Java · C#/.NET · React', 'C#/.NET, homelab och kson.nu']) {
+      expect(page.textContent).toContain(text)
+    }
+    expect(events).toEqual(['fun:gift'])
+  })
+
+  it('closes and can be opened again', async () => {
+    const { byClass, openGift } = await open()
+    await openGift()
+    await click(byClass('mini-cv-close')!)
+    expect(byClass('mini-cv')).toMatchObject({ open: false })
+    await openGift()
+    expect(byClass('mini-cv')).toMatchObject({ open: true })
+  })
+
+  it.each(['sv', 'en'] as const)('links to the CV in the language of the page: %s', async (language) => {
+    const { cvLink, openGift } = await open({ language })
+    await openGift()
+    expect(cvLink()?.getAttribute('href')).toBe(`/api/cv?lang=${language}`)
+    expect(cvLink()?.textContent).toBe(language === 'sv' ? 'Öppna hela CV:t' : 'Open the full CV')
+  })
+
+  it('says so when the CV only exists in the other language', async () => {
+    const { cvLink, openGift } = await open({ cv: { updatedAt: null, updatedAtEn: UPLOADED } })
+    await openGift()
+    expect(cvLink()?.getAttribute('href')).toBe('/api/cv?lang=en')
+    expect(cvLink()?.textContent).toBe('Öppna hela CV:t (Engelska)')
+  })
+
+  it('points to the contact card when no CV is uploaded', async () => {
+    const { page, cvLink, openGift } = await open({ cv: { updatedAt: null, updatedAtEn: null } })
+    await openGift()
+    expect(cvLink()).toBeUndefined()
+    expect(page.textContent).toContain('Hela CV:t går inte att visa just nu.')
+    expect(page.find((element) => element.getAttribute('href') === '#kontakt').textContent).toBe('Kontakt')
+  })
+
+  it('has no link to a contact card that is hidden', async () => {
+    const { page, openGift } = await open({ cv: { updatedAt: null, updatedAtEn: null }, hidden: ['om'] })
+    await openGift()
+    expect(page.all().filter((element) => element.tagName === 'A')).toEqual([])
+  })
+})
+
+describe('the snow', () => {
+  it('lies behind the page and never takes a click', () => {
+    const rule = /\.snow \{([^}]*)\}/.exec(css)?.[1]
+    expect(rule).toContain('z-index: -1;')
+    expect(rule).toContain('pointer-events: none;')
+  })
+
+  it('is so faint that text on top of a flake keeps the contrast 4.5:1', () => {
+    const theme = /\[data-theme='christmas'\] \{([^}]*)\}/.exec(themesCss)![1]
+    const colour = (name: string) => {
+      const hex = new RegExp(`--${name}: #([0-9a-f]{6});`).exec(theme)![1]
+      return [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+    }
+    const opacity = Number(/\.snow-far,\s*\.snow-near \{[^}]*opacity: ([\d.]+);/.exec(css)![1])
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const flake = luminance(colour('bg').map((part) => part + (1 - part) * opacity))
+    for (const text of ['text-2', 'text-3', 'muted', 'accent']) {
+      expect((luminance(colour(text)) + 0.05) / (flake + 0.05), text).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})

@@ -291,6 +291,11 @@
     "wake": "Easter egg: wake the robot arm (Konami code)",
     "clickMe": "psst! click me"
   },
+  "decor": {
+    "gift": "Open the present",
+    "cvOpen": "Open the full CV",
+    "cvMissing": "The full CV can't be shown right now."
+  },
   "footer": {
     "konami": "Konami code: the robot arm",
     "visitors": "Visitors",

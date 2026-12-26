@@ -1,5 +1,6 @@
 import ProjectsSection from '../components/home/ProjectsSection'
 import Hero from '../components/home/Hero'
+import Decor from '../components/decor/Decor'
 import About from '../components/home/About'
 import HomelabSection from '../components/homelab/HomelabSection'
 import { useHomelab } from '../hooks/useHomelab'
@@ -75,8 +76,11 @@ export default function HomePage() {
   }
 
   return (
-    <div className="container">
-      {sections.map((id) => <Fragment key={id}>{content[id]}</Fragment>)}
-    </div>
+    <>
+      <Decor />
+      <div className="container">
+        {sections.map((id) => <Fragment key={id}>{content[id]}</Fragment>)}
+      </div>
+    </>
   )
 }
