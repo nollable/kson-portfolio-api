@@ -32,12 +32,6 @@ build/
 ### VS Code ###
 .vscode/
 
-# agentloop
-.loop/
-PAUSE
-.aider.chat.history.md
-.aider.input.history
-.aider.tags.cache.v*/
 .env
 
 ### Deploy ###

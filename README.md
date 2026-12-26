@@ -23,7 +23,7 @@ API:t driver portfoliosajten **kson.nu**. Det gör två saker:
 - **Projekt:** en publik lista över mina projekt och ett admin-API för att skapa, ändra och ta bort dem.
 - **Homelab:** en liten statusruta med sensorvärden från Home Assistant och klusterstatus från Prometheus.
 
-Det roliga ligger i *hur* koden kom till. Jag skrev specen ([`SPEC.md`](SPEC.md)) och delade upp den i 22 små tasks ([`PLAN.md`](PLAN.md)). Sedan fick en lokal modell, qwen3-coder via aider, bygga en task i taget, medan ett PowerShell-skript kontrollerade varje steg innan något committades. Den lokala modellen klarade T01–T14, och Claude tog över resten. Hur det gick till står under [Agentloopen](#agentloopen).
+Det roliga ligger i *hur* koden kom till. Jag skrev en spec och delade upp den i 22 små tasks. Sedan fick en lokal modell, qwen3-coder via aider, bygga en task i taget, medan ett PowerShell-skript kontrollerade varje steg innan något committades. Den lokala modellen klarade T01–T14, och Claude tog över resten. Hur det gick till står under [Agentloopen](#agentloopen).
 
 <details>
 <summary><b>Innehåll</b></summary>
@@ -492,15 +492,15 @@ sequenceDiagram
 
 ## Agentloopen
 
-[`run-loop.ps1`](run-loop.ps1) låter en lokal modell bygga projektet enligt [`PLAN.md`](PLAN.md). Grundidén: **modellen får aldrig själv bestämma att den är klar**. Skriptet kontrollerar allt med saker som går att köra.
+Första versionen byggdes av ett PowerShell-skript som lät en lokal modell ta en task i taget ur en plan. Grundidén: **modellen får aldrig själv bestämma att den är klar**. Skriptet kontrollerade allt med saker som går att köra.
 
 ```mermaid
 flowchart TD
     start([Start]) --> pre{"Förkontroller<br/>arbetsbranch, Docker,<br/>Ollama, grönt bygge"}
     pre -- fel --> stop([Stopp])
-    pre -- ok --> next{"Nästa omarkerade<br/>task i PLAN.md?"}
+    pre -- ok --> next{"Nästa omarkerade<br/>task i planen?"}
     next -- nej --> done([Alla tasks klara])
-    next -- ja --> aider["aider implementerar tasken<br/>med AGENTS.md och SPEC.md"]
+    next -- ja --> aider["aider implementerar tasken<br/>med regler och spec"]
     aider --> heal["Självläkning<br/>flyttar felplacerade filer"]
     heal --> guard{"Vakten<br/>bara tillåtna filer?<br/>tillräckligt många @Test?"}
     guard -- nej --> retry["Spara felet, städa"]
@@ -508,43 +508,24 @@ flowchart TD
     verify -- nej --> retry
     retry -- "försök kvar" --> aider
     retry -- "slut på försök" --> stop
-    verify -- ja --> commit["Bocka av i PLAN.md<br/>commit + push"]
+    verify -- ja --> commit["Bocka av i planen<br/>commit + push"]
     commit --> next
 ```
 
-Varje task i `PLAN.md` listar exakt vilka filer som får ändras och vilka beteenden som ska testas. [`AGENTS.md`](AGENTS.md) innehåller reglerna som modellen läser före varje task. [`LOOP.md`](LOOP.md) förklarar varje skydd: felplacerade filer, fusk med tester, hängande processer, Docker som försvinner och mer.
+Varje task listade exakt vilka filer som fick ändras och vilka beteenden som skulle testas. Skydden fångade bland annat felplacerade filer, fusk med tester, hängande processer och Docker som försvann.
+
+Loopen används inte längre och är borttagen ur repot. Skriptet, planen och specen finns kvar i [historiken](https://github.com/nollable/kson-portfolio-api/tree/db6b984).
 
 ### Så gick det
 
 T01–T14 byggdes helt av den lokala modellen, en task och en commit i taget. Mönstret blev tydligt: modellen skrev bra kod när uppgiften var en avgränsad lucka. Däremot skrev den ofta fel tester, gissade fel om testuppsättningen i Spring Boot 4 och hade svårt att rätta sina egna kompileringsfel.
 
-Därför skrev Claude byggstenar till de återstående tasksen. De ligger i [`blocks/`](blocks/): klasser med färdiga signaturer, importer och annotationer där bara metodkropparna saknas (markerade `TODO(loop)`), plus färdiga tester för Spring-integrationen. Loopen kopierade in dem när en task startade, och modellen fyllde bara i logiken. Med byggstenarna gick T11 och T12 igenom på första försöket.
+Därför skrev Claude byggstenar till de återstående tasksen. Det var klasser med färdiga signaturer, importer och annotationer där bara metodkropparna saknas (markerade `TODO(loop)`), plus färdiga tester för Spring-integrationen. Loopen kopierade in dem när en task startade, och modellen fyllde bara i logiken. Med byggstenarna gick T11 och T12 igenom på första försöket.
 
 T15 fastnade ändå, eftersom testerna bara stubbade en av fyra Prometheus-frågor. Då lät jag Claude skriva T15–T22 färdigt direkt utifrån byggstenarna, i en samlad commit, och verifierade med `mvnw verify`.
 
 > [!NOTE]
 > Slutsatsen: en lokal modell passar bra för avgränsade luckor i en färdig struktur, men inte för att bygga ett helt projekt från grunden.
-
-**Det här behövs:** Docker, [Ollama](https://ollama.com) med `qwen3-coder:30b` (32k kontext, se [`.aider.model.settings.yml`](.aider.model.settings.yml)) och aider. Skriptet vägrar starta på `main` eller `master`.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\run-loop.ps1 -MaxTasks 1
-```
-
-| Parameter | Standard | Betydelse |
-|---|---|---|
-| `-MaxTasks` | 100 | Max antal tasks per körning |
-| `-MaxAttempts` | 5 | Försök per task innan loopen stannar |
-| `-AiderTimeoutMinutes` | 30 | Tidsgräns per aider-körning |
-| `-VerifyTimeoutMinutes` | 15 | Tidsgräns per Maven-bygge |
-| `-InfraWaitMinutes` | 15 | Hur länge loopen väntar på Docker och Ollama |
-| `-NtfyTopic` | av | Pushnotiser till mobilen via ntfy |
-| `-NoPush` | av | Committa men pusha inte |
-
-Vill du pausa skapar du en fil som heter `PAUSE` i rotmappen (`New-Item PAUSE`). Loopen stannar efter pågående task.
-
-> [!CAUTION]
-> Loopen städar arbetsytan med `git reset --hard` och `git clean`. Ocommittade ändringar sparas först som en diff i `.loop\`, men jobba inte för hand i samma mapp medan loopen kör.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
@@ -570,12 +551,10 @@ docker compose start api
 ```text
 kson-portfolio-api/
 ├── .github/workflows/ci.yml       # bygger och testar vid varje push
-├── AGENTS.md                      # regler som modellen läser före varje task
-├── SPEC.md                        # vad v1 ska innehålla, i detalj
-├── PLAN.md                        # de 22 tasksen, alla avbockade
-├── LOOP.md                        # hur agentloopen och dess skydd fungerar
-├── run-loop.ps1                   # agentloopen
-├── blocks/                        # byggstenar och givna tester för T11–T22
+├── CLAUDE.md                      # regler för AI-verktyg som arbetar i repot
+├── frontend/                      # React-frontenden
+├── deploy/                        # compose och backup för Pi:n
+├── tools/                         # skript som lägger in projekttexterna
 ├── pom.xml
 └── src/
     ├── main/
@@ -607,9 +586,9 @@ kson-portfolio-api/
 - **PostgreSQL och Flyway.** För att öva på en riktig databas med versionshanterade migreringar.
 - **Hexagonal arkitektur, kontrollerad av ArchUnit.** Tydliga gränser mellan domän och omvärld, lätt att testa utan Spring, och adaptrar som kan bytas ut. Bryter någon mot lagren, människa eller modell, blir bygget rött.
 - **Homelab via backend (BFF).** BFF, *backend for frontend*, betyder att frontenden aldrig pratar direkt med labbet. Tokens och interna adresser stannar på servern, och cachen gör att besökare inte belastar labbet.
-- **Små tasks med fasta fillistor.** Varje task nämner exakt vilka filer som får röras och vilka beteenden som ska testas. Då kan vakten upptäcka när modellen går utanför.
-- **Spring Boot 4-regler i `AGENTS.md`.** Modellens träningsdata är mest Spring Boot 3, så `AGENTS.md` förbjuder till exempel `@WebMvcTest`, `@DataJpaTest` och `@MockBean` och visar vad som ska användas i stället.
-- **Records, ingen Lombok, bara constructor injection.** Står som hårda regler i `AGENTS.md`.
+- **Små tasks med fasta fillistor.** Varje task i agentloopen nämnde exakt vilka filer som fick röras och vilka beteenden som skulle testas. Då kunde vakten upptäcka när modellen gick utanför.
+- **Spring Boot 4-regler i `CLAUDE.md`.** AI-modeller har mest sett Spring Boot 3, så `CLAUDE.md` förbjuder till exempel `@WebMvcTest`, `@DataJpaTest` och `@MockBean` och visar vad som ska användas i stället.
+- **Records, ingen Lombok, bara constructor injection.** Står som regler i `CLAUDE.md`.
 - **Validering i domänen.** En `Project` kan inte ens skapas med ogiltiga värden, oavsett var anropet kommer ifrån.
 - **`ProblemDetail` för alla fel och inget internt id i API:t.** Slugen är det publika id:t.
 - **Optimistisk låsning med `@Version`.** Två flikar som ändrar samma projekt ska inte tyst skriva över varandra. Pessimistisk låsning (`SELECT ... FOR UPDATE`) skulle hålla ett lås i databasen medan någon redigerar i webbläsaren, vilket inte går över HTTP. Konflikter är dessutom sällsynta i ett admin-gränssnitt med en användare. Därför räcker det att upptäcka konflikten när den händer och svara `409`. Versionen kontrolleras både i servicen och i databasen (`UPDATE ... WHERE version = ?`).
