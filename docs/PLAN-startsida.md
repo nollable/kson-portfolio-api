@@ -234,7 +234,7 @@ Andreas önskemål den 26 december 2026, efter att etapp 1 och 2 hade gått live
 - [x] **S11.7** Pyntet täcker inga knappar eller länkar, all text är lika läsbar, och sidan går inte att rulla i sidled på 390 pixlars bredd.
 
 ### S12. Pynt i de andra temana
-- [ ] **S12.1** Varje tema har eget pynt i samma stil, med samma brytare som S11.5:
+- [x] **S12.1** Varje tema har eget pynt i samma stil, med samma brytare som S11.5:
 
 | Tema | Pynt |
 |---|---|
@@ -248,9 +248,9 @@ Andreas önskemål den 26 december 2026, efter att etapp 1 och 2 hade gått live
 | Höst | fallande löv |
 | Halloween | fladdermöss och en pumpa |
 
-- [ ] **S12.2** Låtsas-CV:t från S11.4 gömmer sig i minst påskägget och pumpan.
-- [ ] **S12.3** S11.6 och S11.7 gäller i alla teman. Fyrverkerierna blixtrar högst tre gånger i sekunden.
-- [ ] **S12.4** Det neutrala temat har inget pynt.
+- [x] **S12.2** Låtsas-CV:t från S11.4 gömmer sig i minst påskägget och pumpan.
+- [x] **S12.3** S11.6 och S11.7 gäller i alla teman. Fyrverkerierna blixtrar högst tre gånger i sekunden.
+- [x] **S12.4** Det neutrala temat har inget pynt.
 
 ### S13. Sparade småsaker
 - [x] **S13.1** Slås vädret på i ett utkast när det är av på den publicerade sidan, säger admin att det syns först efter publicering.
