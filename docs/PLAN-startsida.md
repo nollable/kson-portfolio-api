@@ -130,11 +130,11 @@ En ny tråd som inte har byggt något går igenom varje mål, kör kontrollerna 
 ## Etapp 2
 
 ### S6. Teman
-- [ ] **S6.1** Teman som bara byter CSS-variabler, via ett attribut på `<html>`: neutral (dagens), vår, sommar, höst, vinter, halloween, lucia, jul, nyår, påsk och midsommar.
-- [ ] **S6.2** Läge i admin: automatiskt efter datum, ett fast tema, eller neutralt.
-- [ ] **S6.3** Vilket tema som gäller är en ren funktion av datum i svensk tid. Högtid går före årstid. Tester för påsk och midsommar 2027 och 2028, nyårsafton till nyårsdagen och varje årstidsgräns.
-- [ ] **S6.4** Text mot bakgrund har minst kontrasten 4,5:1 i alla teman, kontrollerat av ett test.
-- [ ] **S6.5** Förhandsvisningen kan visa valfritt tema utan att det sparas.
+- [x] **S6.1** Teman som bara byter CSS-variabler, via ett attribut på `<html>`: neutral (dagens), vår, sommar, höst, vinter, halloween, lucia, jul, nyår, påsk och midsommar.
+- [x] **S6.2** Läge i admin: automatiskt efter datum, ett fast tema, eller neutralt.
+- [x] **S6.3** Vilket tema som gäller är en ren funktion av datum i svensk tid. Högtid går före årstid. Tester för påsk och midsommar 2027 och 2028, nyårsafton till nyårsdagen och varje årstidsgräns.
+- [x] **S6.4** Text mot bakgrund har minst kontrasten 4,5:1 i alla teman, kontrollerat av ett test.
+- [x] **S6.5** Förhandsvisningen kan visa valfritt tema utan att det sparas.
 
 ### S7. Kläder och väder
 Figuren är 64x64 pixlar och har två poser: armar i kors (`me-arms`) och tummen upp (`me-thumbs`), var och en med en blinkbild.
