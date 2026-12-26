@@ -33,7 +33,7 @@ export default function AdminJobPage() {
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: jobKey(id) })
       await queryClient.invalidateQueries({ queryKey: JOBS_KEY })
-      navigate('/admin/jobs')
+      navigate('/admin/jobs', { viewTransition: true })
     },
   })
 
@@ -48,7 +48,7 @@ export default function AdminJobPage() {
       <AdminNav />
       <div className="admin-head">
         <div>
-          <Link className="job-back" to="/admin/jobs">{t('jobs.back')}</Link>
+          <Link viewTransition className="job-back" to="/admin/jobs">{t('jobs.back')}</Link>
           <h1>{job?.company ?? '…'}</h1>
           {job?.role && <p className="muted">{job.role}</p>}
         </div>
@@ -87,7 +87,7 @@ export default function AdminJobPage() {
                 <ul className="job-others">
                   {others.map((j) => (
                     <li key={j.id}>
-                      <Link to={`/admin/jobs/${j.id}`}>{j.role ?? '–'}</Link>
+                      <Link viewTransition to={`/admin/jobs/${j.id}`}>{j.role ?? '–'}</Link>
                       <span className="muted">{shortDay(j.appliedOn)} · {t(`jobs.status.${j.status}`)}</span>
                     </li>
                   ))}

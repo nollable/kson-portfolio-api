@@ -14,14 +14,14 @@ export default function ProjectPage() {
   if (s.notFound) return (
     <div className="project-state">
       <h1>{t('project.notFound')}</h1>
-      <Link to="/" className="btn ghost">{'\u2190'} {t('project.home')}</Link>
+      <Link viewTransition to="/" className="btn ghost">{'\u2190'} {t('project.home')}</Link>
     </div>
   )
 
   if (s.errorText) return (
     <div className="project-state">
       <p className="error">{s.errorText}</p>
-      <Link to="/" className="btn ghost">{'\u2190'} {t('project.home')}</Link>
+      <Link viewTransition to="/" className="btn ghost">{'\u2190'} {t('project.home')}</Link>
     </div>
   )
 

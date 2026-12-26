@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import '../i18n/admin'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
+import Reveal from '../components/Reveal'
 import { useNow } from '../components/admin/useNow'
 import { JOB_STATUSES, type JobStatus } from '../api/jobs'
 import JobBoard from '../components/jobs/JobBoard'
@@ -36,7 +37,7 @@ export default function AdminJobsPage() {
 
   const wantedStatus = params.get('status')
   const status = isStatus(wantedStatus) ? wantedStatus : null
-  const showStatus = (next: JobStatus | null) => setParams(next ? { status: next } : {})
+  const showStatus = (next: JobStatus | null) => setParams(next ? { status: next } : {}, { preventScrollReset: true })
 
   const busyId = setStatus.isPending ? setStatus.variables.id : null
   const changeStatus = (id: number, next: JobStatus) => setStatus.mutate({ id, status: next })
@@ -55,17 +56,22 @@ export default function AdminJobsPage() {
         </button>
       </div>
 
-      {adding && <QuickAdd jobs={data ?? []} links={links.data ?? []} />}
+      {/* Samma ruta i rutnätet, annars hoppar mellanrummet till när formuläret fälls ut. */}
+      <div>
+        <Reveal open={adding} className="job-quick-reveal">
+          <QuickAdd jobs={data ?? []} links={links.data ?? []} />
+        </Reveal>
 
-      <div className="job-bar">
-        <div className="job-tabs" role="group" aria-label={t('jobs.views')}>
-          {TABS.map((id) => (
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setParams(id === 'list' ? {} : { tab: id })}>
-              {t(`jobs.tab.${id}`)}
-            </button>
-          ))}
+        <div className="job-bar">
+          <div className="job-tabs" role="group" aria-label={t('jobs.views')}>
+            {TABS.map((id) => (
+              <button key={id} type="button" aria-pressed={tab === id} onClick={() => setParams(id === 'list' ? {} : { tab: id }, { viewTransition: true, preventScrollReset: true })}>
+                {t(`jobs.tab.${id}`)}
+              </button>
+            ))}
+          </div>
+          <JobSheet />
         </div>
-        <JobSheet />
       </div>
 
       {tab === 'letters' && <LetterTemplates />}

@@ -17,6 +17,6 @@ export function useRefCodeCleanup(): void {
     if (!settled) return
     const search = searchWithoutRefCode(location.search)
     if (search === null) return
-    navigate({ pathname: location.pathname, search, hash: location.hash }, { replace: true, state: location.state })
+    navigate({ pathname: location.pathname, search, hash: location.hash }, { replace: true, state: location.state, preventScrollReset: true })
   }, [settled, location, navigate])
 }

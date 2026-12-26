@@ -38,7 +38,7 @@ export default function AdminHomePage() {
           <span className="eyebrow">Admin</span>
           <h1>{t('home.title')}</h1>
         </div>
-        <Link className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>
+        <Link viewTransition className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>
       </div>
 
       <Numbers />
@@ -104,7 +104,7 @@ function Interviews() {
         {booked.map((j) => (
           <li key={j.id}>
             <span className="ah-main">
-              <strong><Link to={`/admin/jobs/${j.id}`}>{j.company}</Link></strong>
+              <strong><Link viewTransition to={`/admin/jobs/${j.id}`}>{j.company}</Link></strong>
               <span className="muted">{j.role ?? '–'}</span>
             </span>
             <time className="ah-when" dateTime={j.nextInterview!}>{clock(j.nextInterview!)}</time>
@@ -162,7 +162,7 @@ function Attention({ now }: { now: number }) {
       <ul className="ah-todo">
         {rows.map((r) => (
           <li key={r.key}>
-            <Link to={r.to}>
+            <Link viewTransition to={r.to}>
               <strong>{r.title}</strong>
               <span className="muted">{r.text}</span>
             </Link>
@@ -185,8 +185,7 @@ function Panel({ title, to, linkText, children }: PanelProps) {
     <section className="admin-card ah-panel">
       <div className="ah-panel-head">
         <h2>{title}</h2>
-        {/* Router-länkar scrollar inte till ett ankare, vanliga länkar gör det. */}
-        {to.includes('#') ? <a href={to}>{linkText}</a> : <Link to={to}>{linkText}</Link>}
+        <Link viewTransition to={to}>{linkText}</Link>
       </div>
       {children}
     </section>

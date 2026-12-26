@@ -16,7 +16,9 @@
     "language": "Switch to English"
   },
   "app": {
-    "notFound": "Sidan finns inte."
+    "notFound": "Sidan finns inte.",
+    "error": "Något gick fel. Sajten kan ha uppdaterats medan du hade den öppen.",
+    "reload": "Ladda om sidan"
   },
   "hero": {
     "openToWork": "● Öppen för jobb",

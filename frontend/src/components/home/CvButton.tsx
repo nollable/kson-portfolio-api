@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackClick } from '../../api/stats'
+import Reveal from '../Reveal'
 import { cvUrl, useCvLanguages } from '../../hooks/useCv'
 
 /**
@@ -51,11 +52,11 @@ export default function CvButton() {
       >
         {t('contact.cv')}
       </button>
-      {open && (
+      <Reveal open={open} className="cv-reveal">
         <div id="cv-pick" className="cv-pick" role="group" aria-label={t('contact.cvPick')} onKeyDown={onKeyDown}>
           {languages.map(l => link(l, t(l === 'sv' ? 'contact.cvSv' : 'contact.cvEn')))}
         </div>
-      )}
+      </Reveal>
     </>
   )
 }

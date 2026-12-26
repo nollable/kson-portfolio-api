@@ -66,7 +66,7 @@ export default function JobBoard({ jobs, busyId, onStatus, onShow }: JobBoardPro
                     onDragEnd={stop}
                   >
                     <div>
-                      <Link to={`/admin/jobs/${job.id}`} draggable={false}>{job.company}</Link>
+                      <Link viewTransition to={`/admin/jobs/${job.id}`} draggable={false}>{job.company}</Link>
                       {job.role && <span className="job-role">{job.role}</span>}
                       <span className="job-meta">
                         {job.nextInterview ? t('jobs.interviewAt', { when: clock(job.nextInterview) }) : shortDay(job.appliedOn)}

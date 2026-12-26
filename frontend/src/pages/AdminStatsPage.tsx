@@ -150,7 +150,7 @@ export default function AdminStatsPage() {
             key={id}
             type="button"
             aria-pressed={tab === id}
-            onClick={() => setParams(id === 'overview' ? {} : { tab: id })}
+            onClick={() => setParams(id === 'overview' ? {} : { tab: id }, { viewTransition: true, preventScrollReset: true })}
           >
             {t(`stats.tab.${id}`)}
           </button>

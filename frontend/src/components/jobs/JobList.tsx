@@ -71,7 +71,7 @@ export default function JobList({ jobs, links, now, busyId, status, onFilter, on
           return (
             <li key={job.id} className="job-row">
               <div className="job-main">
-                <Link to={`/admin/jobs/${job.id}`}>{job.company}</Link>
+                <Link viewTransition to={`/admin/jobs/${job.id}`}>{job.company}</Link>
                 {job.rating && <span className="job-stars" title={t('jobs.ratingOf', { rating: job.rating })}>{'★'.repeat(job.rating)}</span>}
                 <span className="job-role">{job.role ?? '–'}</span>
                 <span className="job-meta">
