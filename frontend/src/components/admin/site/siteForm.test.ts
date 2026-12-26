@@ -27,8 +27,8 @@ describe('texts', () => {
   })
 
   it('keeps the settings that are not in the form', () => {
-    const other = { ...saved, theme: { mode: 'NEUTRAL', name: null } }
-    expect(toSettings(other, toForm(other))).toHaveProperty('theme', other.theme)
+    const other = { ...saved, weather: { enabled: false } }
+    expect(toSettings(other, toForm(other))).toHaveProperty('weather', other.weather)
   })
 })
 
@@ -97,6 +97,16 @@ describe('the custom situation', () => {
   })
 })
 
+describe('the theme', () => {
+  it('follows the date until another one is saved', () => {
+    expect(form.theme).toEqual({ mode: 'AUTO', name: null })
+    const theme = { mode: 'FIXED', name: 'lucia' } as const
+    const changed = toSettings(saved, { ...form, theme })
+    expect(changed.theme).toEqual(theme)
+    expect(toForm(changed).theme).toEqual(theme)
+  })
+})
+
 describe('the sections', () => {
   it('are saved in their order, with what is hidden', () => {
     const sections = moveItem(form.sections, 4, 0).map((section) => ({ ...section, visible: section.id !== 'karta' }))
@@ -130,6 +140,7 @@ describe('after a change', () => {
 describe('the cards', () => {
   const change: Record<(typeof CARDS)[number], Partial<SiteForm>> = {
     situation: { situation: { type: 'EMPLOYED', until: null, then: null, custom: null } },
+    theme: { theme: { mode: 'FIXED', name: 'lucia' } },
     sections: { sections: moveItem(form.sections, 0, 1) },
     hero: withTitle('Ny', 'New'),
     about: { texts: { ...form.texts, 'about.p1': { sv: 'Ny', en: 'New' } } },
@@ -156,7 +167,7 @@ describe('the cards', () => {
 
   it.each([
     ['texts.hero.title.sv', 'hero'], ['texts.situation.EMPLOYED.line.sv', 'situation'], ['situation.custom', 'situation'],
-    ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['sections[1].id', 'sections'], ['features.nope', 'features'],
+    ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['theme.name', 'theme'], ['sections[1].id', 'sections'], ['features.nope', 'features'],
     ['comment', undefined], [null, undefined],
   ])('%s is in %s', (field, card) => {
     expect(cardOf(field)).toBe(card)

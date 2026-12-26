@@ -14,7 +14,22 @@
     "title": "Förhandsvisning",
     "text": "Du ser utkastet. Besökarna ser den publicerade sidan.",
     "noDraft": "Det finns inget utkast. Du ser den publicerade sidan.",
+    "theme": "Tema",
+    "themeSetting": "Som i inställningen",
     "back": "Till admin"
+  },
+  "themes": {
+    "neutral": "Neutralt",
+    "spring": "Vår",
+    "summer": "Sommar",
+    "autumn": "Höst",
+    "winter": "Vinter",
+    "halloween": "Halloween",
+    "lucia": "Lucia",
+    "christmas": "Jul",
+    "new-year": "Nyår",
+    "easter": "Påsk",
+    "midsummer": "Midsommar"
   },
   "header": {
     "projects": "Projekt",

@@ -6,6 +6,7 @@ import { setFeatures } from './features'
 import { setLists } from './lists'
 import { setSections } from './sections'
 import { setSituation } from './situation'
+import { setTheme } from './theme'
 
 /** Så länge får sidan vänta på inställningarna. Kommer de senare än så visas standardsidan. */
 export const MAX_WAIT_MS = 800
@@ -25,7 +26,7 @@ async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, sektionerna, situationen och vilka delar som är på. Tidigare ändringar försvinner först. */
+/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, sektionerna, situationen, temat och vilka delar som är på. Tidigare ändringar försvinner först. */
 export function applySite(settings: SiteSettings): void {
   // Utan deep läggs en kopia in. Annars skrivs ändringarna in i själva sv och en, och standardtexten är borta.
   i18n.addResourceBundle('sv', 'translation', sv)
@@ -38,6 +39,7 @@ export function applySite(settings: SiteSettings): void {
   setLists(settings.lists)
   setSections(settings.sections)
   setSituation(settings.situation)
+  setTheme(settings.theme)
 }
 
 /**
@@ -59,7 +61,7 @@ export async function loadSite(location: Pick<Location, 'pathname' | 'search'>):
     applySite(found ? found.settings : await published)
     preview = found && (found.hasDraft ? 'draft' : 'published')
   } catch {
-    // Standardtexterna ligger redan i i18n, och alla delar är på.
+    // Standardtexterna ligger redan i i18n, alla delar är på och temat är neutralt.
   } finally {
     clearTimeout(timer)
   }

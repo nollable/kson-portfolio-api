@@ -24,11 +24,14 @@ public final class SiteSettingsRules {
             "contact.linkedin", "contact.github",
             "situation.JOB_SEEKING.line", "situation.INTERNSHIP.line", "situation.EMPLOYED.line", "situation.VACATION.line");
 
-    // Only the standard choices exist so far. Clothes, animations and themes are added with the parts that draw them.
+    /** The looks that can be chosen as a fixed theme. The frontend has the same names in theme.ts and themes.css. */
+    public static final Set<String> THEMES = Set.of("spring", "summer", "autumn", "winter",
+            "halloween", "lucia", "christmas", "new-year", "easter", "midsummer");
+
+    // Only the standard choices exist so far. Clothes and animations are added with the parts that draw them.
     private static final Set<String> CLOTHES = Set.of(Figure.AUTO, Figure.NONE);
     private static final Set<String> IDLE_MOVES = Set.of("bob");
     private static final Set<String> CLICK_MOVES = Set.of("pop");
-    private static final Set<String> THEMES = Set.of();
 
     private SiteSettingsRules() {
     }
