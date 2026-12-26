@@ -6,10 +6,12 @@ import PreviewBar from './components/layout/PreviewBar'
 import Terminal from './components/terminal/Terminal'
 import { useCanonical } from './hooks/useCanonical'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
+import { useFeatures } from './site/features'
 
 /** Ramen runt alla sidor. Själva sidorna står i router.tsx och visas där <Outlet /> är. */
 export default function App() {
   const [terminal, setTerminal] = useState(false)
+  const features = useFeatures()
   useRefCodeCleanup()
   useCanonical()
   return (
@@ -20,7 +22,7 @@ export default function App() {
       </main>
       <Footer />
       <PreviewBar />
-      {terminal && <Terminal onExit={() => setTerminal(false)} />}
+      {features.terminal && terminal && <Terminal onExit={() => setTerminal(false)} />}
       {/* Ny sida börjar överst, bakåt går till där man var, och /#projekt scrollar till sektionen. */}
       <ScrollRestoration />
     </>

@@ -3,6 +3,17 @@
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
 }
+.site-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 4px 16px;
+}
+.site-features .af-check {
+  min-height: 44px;
+}
+.site-features input {
+  flex: none;
+}
 .site-versions {
   list-style: none;
   margin: 0;

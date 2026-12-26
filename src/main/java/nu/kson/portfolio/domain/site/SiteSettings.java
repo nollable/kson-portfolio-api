@@ -23,8 +23,9 @@ public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<
     /** The ids on the page, in the standard order. */
     public static final List<String> SECTIONS = List.of("hero", "karta", "projekt", "homelab", "om");
 
-    /** Parts that can be turned off. All are on by default. */
-    public static final List<String> FEATURES = List.of("terminal");
+    /** Parts that can be turned off. All are on by default. The frontend has the same names in features.ts. */
+    public static final List<String> FEATURES = List.of("terminal", "robots", "overclock", "game", "outages", "deploys",
+            "uptime", "visitors");
 
     public SiteSettings {
         texts = withoutNulls(texts);

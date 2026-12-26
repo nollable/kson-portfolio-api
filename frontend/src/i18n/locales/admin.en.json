@@ -77,6 +77,18 @@
     "sv": "Swedish",
     "en": "English",
     "standardHint": "Clear the field to get the standard text back.",
+    "featuresTitle": "Features",
+    "featuresHint": "What is off is not shown and fetches no data. Visits are still counted in the statistics when the visitor counter is off.",
+    "features": {
+      "terminal": "The terminal",
+      "robots": "The robots (header, footer and Konami code)",
+      "overclock": "The overclocking",
+      "game": "The game",
+      "outages": "The outage buttons",
+      "deploys": "The deploy timeline",
+      "uptime": "The uptime bars",
+      "visitors": "The visitor counter"
+    },
     "save": "Save draft",
     "preview": "Preview",
     "publish": "Publish",

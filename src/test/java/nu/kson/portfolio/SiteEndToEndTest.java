@@ -62,6 +62,17 @@ class SiteEndToEndTest {
     }
 
     @Test
+    void aFeatureThatIsTurnedOffIsPublished() throws Exception {
+        mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"features": {"robots": false}}
+                        """)).andExpect(status().isOk());
+        publicSite().andExpect(jsonPath("$.features.robots").value(true));
+        publish(1);
+        publicSite().andExpect(jsonPath("$.features.robots").value(false)).andExpect(jsonPath("$.features.game").value(true));
+    }
+
+    @Test
     void theSecondTabGets409() throws Exception {
         save("Flik 1", 0).andExpect(status().isOk());
         save("Flik 2", 0).andExpect(status().isConflict()).andExpect(jsonPath("$.currentVersion").value(1));

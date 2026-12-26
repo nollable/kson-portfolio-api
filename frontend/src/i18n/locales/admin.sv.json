@@ -77,6 +77,18 @@
     "sv": "Svenska",
     "en": "Engelska",
     "standardHint": "Töm fältet för att få tillbaka standardtexten.",
+    "featuresTitle": "Funktioner",
+    "featuresHint": "Det som är av syns inte och hämtar ingen data. Besök räknas i statistiken även när besökarräknaren är av.",
+    "features": {
+      "terminal": "Terminalen",
+      "robots": "Robotarna (headern, footern och konami-koden)",
+      "overclock": "Överklockningen",
+      "game": "Spelet",
+      "outages": "Avbrottsknapparna",
+      "deploys": "Deploy-tidslinjen",
+      "uptime": "Upptidsstaplarna",
+      "visitors": "Besökarräknaren"
+    },
     "save": "Spara utkast",
     "preview": "Förhandsvisa",
     "publish": "Publicera",

@@ -14,14 +14,15 @@ export function triggerKonami(): void {
   window.dispatchEvent(new Event(EVENT))
 }
 
-/** Kör onTrigger när någon skriver ↑↑↓↓←→←→BA på tangentbordet eller klickar på knappen i footern. */
-export function useKonami(onTrigger: () => void): void {
+/** Kör onTrigger när någon skriver ↑↑↓↓←→←→BA på tangentbordet eller klickar på knappen i footern. enabled=false lyssnar inte alls. */
+export function useKonami(onTrigger: () => void, enabled = true): void {
   const callback = useRef(onTrigger)
   useEffect(() => {
     callback.current = onTrigger
   })
 
   useEffect(() => {
+    if (!enabled) return
     let index = 0
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
@@ -40,7 +41,7 @@ export function useKonami(onTrigger: () => void): void {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener(EVENT, onEvent)
     }
-  }, [])
+  }, [enabled])
 }
 
 /** [på, slåPå]. slåPå() sätter flaggan till true i ms millisekunder. Gör inget om den redan är på. */
