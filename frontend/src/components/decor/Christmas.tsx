@@ -5,9 +5,9 @@ import { useInView } from '../../hooks/useInView'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { GIFT_BOX, GIFT_LID, LEGS_IN, LEGS_OUT, REINDEER, SLEIGH, SNOWDRIFT } from './christmasArt'
 import './Decor.css'
-import MiniCv from './MiniCv'
 import PixelImage from './PixelImage'
 import Snow from './Snow'
+import { useMiniCv } from './useMiniCv'
 import { useRides } from './useRides'
 
 const LIGHTS = ['red', 'gold', 'green', 'blue'] as const
@@ -36,7 +36,7 @@ export default function Christmas() {
   const inView = useInView(lane)
   const { ride, riding, done } = useRides(inView && !still)
   const [dropped, setDropped] = useState<Gift | null>(null)
-  const [cv, setCv] = useState<'unopened' | 'open' | 'closed'>('unopened')
+  const cv = useMiniCv()
 
   // Släden ska tappa paketet precis där det ligger, så vi räknar ut när säcken är där. Bara på första turen:
   // ändras väntan senare börjar paketet om från början.
@@ -53,13 +53,13 @@ export default function Christmas() {
 
   const openCv = () => {
     trackClick('fun:gift')
-    setCv('open')
+    cv.show()
   }
 
   /** Paketet ramlar rakt ner från säcken, men hamnar aldrig utanför kanten. */
   const drop = () => {
     trackClick('fun:sleigh')
-    if (still) return setCv('open')
+    if (still) return cv.show()
     if (!lane.current || !team.current) return
     const { left: start, width } = lane.current.getBoundingClientRect()
     const box = team.current.getBoundingClientRect()
@@ -102,7 +102,7 @@ export default function Christmas() {
             type="button"
             ref={present}
             key={gift.id}
-            className={`gift${cv === 'open' ? ' is-open' : ''}`}
+            className={`gift${cv.isOpen ? ' is-open' : ''}`}
             style={gift.left ? { left: gift.left, '--wait': '0s' } as CSSProperties : undefined}
             aria-label={t('decor.gift')}
             aria-haspopup="dialog"
@@ -118,8 +118,7 @@ export default function Christmas() {
           </button>
         )}
       </div>
-      {/* Byggs först när paketet öppnas, så att figuren och CV-statusen inte hämtas i onödan. */}
-      {cv !== 'unopened' && <MiniCv open={cv === 'open'} onClose={() => setCv('closed')} />}
+      {cv.dialog}
     </>
   )
 }

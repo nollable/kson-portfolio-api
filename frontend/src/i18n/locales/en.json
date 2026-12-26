@@ -294,6 +294,8 @@
   },
   "decor": {
     "gift": "Open the present",
+    "egg": "Open the Easter egg",
+    "pumpkin": "Open the pumpkin",
     "cvOpen": "Open the full CV",
     "cvLoading": "Loading the CV …",
     "cvMissing": "The full CV can't be shown right now."

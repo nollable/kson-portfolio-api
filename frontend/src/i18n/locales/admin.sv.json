@@ -317,7 +317,7 @@
       "uptime": "Upptidsstaplarna",
       "visitors": "Besökarräknaren",
       "scene": "Scenen bakom figuren (dag, natt och väder)",
-      "decor": "Temats pynt (snö, ljusslinga och släden i jultemat)"
+      "decor": "Temats pynt (till exempel släden i jultemat och fyrverkerierna på nyår)"
     },
     "save": "Spara utkast",
     "previewButton": "Förhandsvisa",
@@ -571,6 +571,8 @@
     "robotHeader": "Roboten i headern",
     "sleigh": "Släden",
     "gift": "Paketet med CV:t",
+    "egg": "Påskägget med CV:t",
+    "pumpkin": "Pumpan med CV:t",
     "robotFooter": "Roboten i footern",
     "konami": "Skrev konami-koden"
   },

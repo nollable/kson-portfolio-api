@@ -294,6 +294,8 @@
   },
   "decor": {
     "gift": "Öppna paketet",
+    "egg": "Öppna påskägget",
+    "pumpkin": "Öppna pumpan",
     "cvOpen": "Öppna hela CV:t",
     "cvLoading": "Hämtar CV:t …",
     "cvMissing": "Hela CV:t går inte att visa just nu."
