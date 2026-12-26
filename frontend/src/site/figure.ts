@@ -1,9 +1,10 @@
-import type { SiteSettings } from '../api/types'
+import type { SiteSettings, Theme } from '../api/types'
 import { useNow } from '../hooks/useNow'
 import { chooseOutfit, clothesForWeather, type FigureClothes, type Outfit, STANDARD_CLOTHES } from './clothes'
 import { type FigureMoves, STANDARD_MOVES } from './moves'
 import { createStore } from './store'
 import { isSunUp } from './sun'
+import { useTheme } from './theme'
 import { useWeather } from './weather'
 
 const store = createStore(STANDARD_CLOTHES)
@@ -29,10 +30,9 @@ export const setFigure = (saved: SiteSettings['figure']): void => {
 export const useClothes = store.useValue
 export const useMoves = movesStore.useValue
 
-/** Vad figuren har på sig med de här valen, i vädret just nu. */
-export function useOutfit(chosen: FigureClothes, weatherOn?: boolean): Outfit {
+/** Vad figuren har på sig med de här valen, i temat och vädret just nu. Admin skickar med det som står i formuläret. */
+export function useOutfit(chosen: FigureClothes, weatherOn?: boolean, themeSetting?: Theme): Outfit {
   const weather = useWeather(weatherOn)
   const sunUp = isSunUp(useNow(60_000))
-  // Temat kopplas in här när temana finns (S6). Till dess är det aldrig något tema.
-  return chooseOutfit(chosen, null, weather ? clothesForWeather(weather, sunUp) : {})
+  return chooseOutfit(chosen, useTheme(themeSetting), weather ? clothesForWeather(weather, sunUp) : {})
 }

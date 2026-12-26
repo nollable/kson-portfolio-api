@@ -11,6 +11,7 @@ import '@fontsource/silkscreen/400.css'
 import '@fontsource/jetbrains-mono/400.css'
 import './i18n'
 import './index.css'
+import './themes.css'
 import { router } from './router'
 import { loadSite } from './site/site'
 

@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -179,8 +180,30 @@ class SiteSettingsRulesTest {
 
     @Test
     void rejectsAFixedThemeWithoutAName() {
-        Theme theme = new Theme(ThemeMode.FIXED, null);
-        assertRejected(new SiteSettings(null, null, null, null, null, theme, null, null), "theme.name");
+        assertRejected(withTheme(null), "theme.name");
+    }
+
+    @Test
+    void rejectsAnUnknownTheme() {
+        assertRejected(withTheme("disco"), "theme.name");
+    }
+
+    @Test
+    void acceptsEveryTheme() {
+        assertThat(SiteSettingsRules.THEMES).hasSize(10)
+                .allSatisfy(name -> assertThatCode(() -> SiteSettingsRules.check(withTheme(name))).doesNotThrowAnyException());
+    }
+
+    /** The themes are drawn by the frontend. A theme that is renamed there must be renamed here too. */
+    @Test
+    void theThemesAreTheOnesInTheFrontend() throws IOException {
+        String css = Files.readString(Path.of("frontend/src/themes.css"));
+        assertThat(Pattern.compile("\\[data-theme='([a-z-]+)'\\]").matcher(css).results().map(match -> match.group(1)))
+                .containsExactlyInAnyOrderElementsOf(SiteSettingsRules.THEMES);
+    }
+
+    private static SiteSettings withTheme(String name) {
+        return new SiteSettings(null, null, null, null, null, new Theme(ThemeMode.FIXED, name), null, null);
     }
 
     /** The keys are the frontend's. A text that is renamed there must be renamed here too. */

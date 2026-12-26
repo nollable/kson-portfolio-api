@@ -24,6 +24,10 @@ public final class SiteSettingsRules {
             "contact.linkedin", "contact.github",
             "situation.JOB_SEEKING.line", "situation.INTERNSHIP.line", "situation.EMPLOYED.line", "situation.VACATION.line");
 
+    /** The looks that can be chosen as a fixed theme. The frontend has the same names in theme.ts and themes.css. */
+    public static final Set<String> THEMES = Set.of("spring", "summer", "autumn", "winter",
+            "halloween", "lucia", "christmas", "new-year", "easter", "midsummer");
+
     // The clothes have the same names as in the frontend's clothes.ts.
     private static final Set<String> HEAD = clothes("beanie", "santa", "cap", "straw-hat", "southwester", "witch-hat",
             "midsummer-wreath", "headphones");
@@ -36,9 +40,6 @@ public final class SiteSettingsRules {
     // The movements have the same names as in the frontend's moves.ts.
     private static final Set<String> IDLE_MOVES = Set.of("bob", "breathe", "nod", "still");
     private static final Set<String> CLICK_MOVES = Set.of("pop", "jump", "shake", "spin");
-
-    // Only the standard theme exists so far. Themes are added with the part that draws them.
-    private static final Set<String> THEMES = Set.of();
 
     private SiteSettingsRules() {
     }

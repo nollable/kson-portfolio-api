@@ -330,6 +330,12 @@ export interface SectionSetting {
   visible: boolean
 }
 
+/** AUTO följer datumet, FIXED är alltid temat i name och NEUTRAL är sidans vanliga färger. name är null utom vid FIXED. */
+export interface Theme {
+  mode: 'AUTO' | 'FIXED' | 'NEUTRAL'
+  name: string | null
+}
+
 /**
  * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Det som inte står här används inte än
  * och skickas tillbaka orört när utkastet sparas.
@@ -343,6 +349,8 @@ export interface SiteSettings {
   /** En sektion som saknas syns, sist på sidan. */
   sections?: SectionSetting[]
   situation?: Situation
+  /** Saknas det gäller AUTO. */
+  theme?: Theme
   figure?: Partial<FigureClothes & FigureMoves>
   /** Vädret på figuren och i pratbubblan. Är på om det saknas. */
   weather?: { enabled: boolean }

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { WeatherResponse } from '../../../api/types'
+import type { Theme, WeatherResponse } from '../../../api/types'
 import { type FigureClothes, STANDARD_CLOTHES } from '../../../site/clothes'
 import { CLICK_ANIMATIONS, type FigureMoves, STANDARD_MOVES } from '../../../site/moves'
 import { click, installFakeDom, render, send } from '../../../test/fakeDom'
@@ -22,13 +22,15 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals())
 
-async function open(weatherOn: boolean) {
+const neutral: Theme = { mode: 'NEUTRAL', name: null }
+
+async function open(weatherOn: boolean, theme = neutral) {
   const FigureFields = (await import('./FigureFields')).default
   function Fields() {
     const [clothes, setClothes] = useState<FigureClothes>(STANDARD_CLOTHES)
     const [moves, setMoves] = useState<FigureMoves>(STANDARD_MOVES)
     const [weather, setWeather] = useState(weatherOn)
-    return <FigureFields clothes={clothes} moves={moves} weather={weather} onClothes={setClothes} onMoves={setMoves} onWeather={setWeather} />
+    return <FigureFields clothes={clothes} moves={moves} weather={weather} theme={theme} onClothes={setClothes} onMoves={setMoves} onWeather={setWeather} />
   }
   const { page, unmount } = await render(<QueryClientProvider client={new QueryClient()}><Fields /></QueryClientProvider>)
   const wears = (name: string) => page.all().some((element) => element.tagName === 'IMG' && element.getAttribute('src')?.includes(name))
@@ -60,6 +62,16 @@ it('the figure ignores the weather when it is turned off', async () => {
   const { wears, unmount } = await open(false)
   expect(wears('body-')).toBe(false)
   expect(asked).toBe(0)
+  await unmount()
+})
+
+it('the figure wears the clothes of the theme in the form, before the weather', async () => {
+  const { wears, choose, unmount } = await open(true, { mode: 'FIXED', name: 'christmas' })
+  await vi.waitFor(() => expect(wears('neck-scarf')).toBe(true))
+  expect(wears('head-santa')).toBe(true)
+  expect(wears('body-christmas-sweater')).toBe(true)
+  await choose(1, 'cap')
+  expect(wears('head-cap')).toBe(true)
   await unmount()
 })
 

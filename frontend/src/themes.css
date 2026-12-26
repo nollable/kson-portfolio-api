@@ -1,0 +1,197 @@
+/* Startsidans teman. Ett tema byter bara variablerna i :root i index.css, via data-theme på <html> (site/theme.ts).
+   Utan attribut gäller :root, det neutrala temat. themes.test.ts kontrollerar kontrasten i varje tema.
+   Färger som betyder något byts inte: --ok, --warn, --danger och --lan. */
+[data-theme] {
+  --line: var(--border);
+  --track: var(--border);
+}
+
+/* Vår: mossa och nya blad */
+[data-theme='spring'] {
+  --bg: #0c1710;
+  --surface: #132218;
+  --surface-2: #101d14;
+  --surface-3: #1b2f22;
+  --border: #25402f;
+  --border-strong: #30503c;
+  --text-2: #b6c8ba;
+  --text-3: #c6d6c9;
+  --muted: #9db3a2;
+  --accent: #bef264;
+  --accent-hover: #d9f99d;
+  --accent-dark: #3f5a1c;
+  --accent-bg: #18270f;
+  --on-accent: #16210a;
+  --tag-bg: #1b3524;
+}
+
+/* Sommar: hav och sol */
+[data-theme='summer'] {
+  --bg: #06171d;
+  --surface: #0d232c;
+  --surface-2: #0a1d25;
+  --surface-3: #14313c;
+  --border: #1c414f;
+  --border-strong: #265362;
+  --text-2: #b0c8cf;
+  --text-3: #c2d6dc;
+  --muted: #97b2bb;
+  --accent: #ffd54a;
+  --accent-hover: #ffe58a;
+  --accent-dark: #5c4a12;
+  --accent-bg: #242108;
+  --on-accent: #241c02;
+  --tag-bg: #123947;
+}
+
+/* Höst: jord och rostiga löv */
+[data-theme='autumn'] {
+  --bg: #17100b;
+  --surface: #231911;
+  --surface-2: #1d150e;
+  --surface-3: #32241a;
+  --border: #433123;
+  --border-strong: #57402e;
+  --text-2: #d1c1b2;
+  --text-3: #dccfc2;
+  --muted: #b9a695;
+  --accent: #f0a35e;
+  --accent-hover: #f8c493;
+  --accent-dark: #603712;
+  --accent-bg: #2b1a0c;
+  --on-accent: #2a1503;
+  --tag-bg: #3b2816;
+}
+
+/* Vinter: is och kall himmel */
+[data-theme='winter'] {
+  --bg: #0a1322;
+  --surface: #121e33;
+  --surface-2: #0e192b;
+  --surface-3: #1b2a45;
+  --border: #273a5b;
+  --border-strong: #334970;
+  --text-2: #b8c6dc;
+  --text-3: #c9d4e6;
+  --muted: #9dafca;
+  --accent: #a5e3fb;
+  --accent-hover: #d3f2fe;
+  --accent-dark: #1c4c63;
+  --accent-bg: #0d2536;
+  --on-accent: #04202c;
+  --tag-bg: #1a3154;
+}
+
+/* Halloween: natt och pumpa */
+[data-theme='halloween'] {
+  --bg: #120b1b;
+  --surface: #1d132a;
+  --surface-2: #180f23;
+  --surface-3: #2a1c3c;
+  --border: #3a2851;
+  --border-strong: #4b3568;
+  --text-2: #c9bbd8;
+  --text-3: #d6cbe2;
+  --muted: #ae9dc2;
+  --accent: #ff9a3d;
+  --accent-hover: #ffbd80;
+  --accent-dark: #653207;
+  --accent-bg: #2c180b;
+  --on-accent: #2b1300;
+  --tag-bg: #35234c;
+}
+
+/* Lucia: mörk morgon och levande ljus */
+[data-theme='lucia'] {
+  --bg: #14110b;
+  --surface: #211c12;
+  --surface-2: #1a160e;
+  --surface-3: #2e271a;
+  --border: #40361f;
+  --border-strong: #54472a;
+  --text-2: #d3c9b3;
+  --text-3: #dfd7c5;
+  --muted: #b8ac92;
+  --accent: #ffcb6b;
+  --accent-hover: #ffe0a3;
+  --accent-dark: #60450f;
+  --accent-bg: #2a200c;
+  --on-accent: #271a00;
+  --tag-bg: #3a3018;
+}
+
+/* Jul: tomterött och granris */
+[data-theme='christmas'] {
+  --bg: #1b0a0e;
+  --surface: #2a1117;
+  --surface-2: #220d12;
+  --surface-3: #3a1921;
+  --border: #51242e;
+  --border-strong: #68303c;
+  --text-2: #dcbfc4;
+  --text-3: #e6d0d3;
+  --muted: #c3a0a6;
+  --accent: #6fe08f;
+  --accent-hover: #a4f0b8;
+  --accent-dark: #1d5532;
+  --accent-bg: #0f2817;
+  --on-accent: #06240f;
+  --tag-bg: #4a1c27;
+}
+
+/* Nyår: midnatt och champagne */
+[data-theme='new-year'] {
+  --bg: #07081a;
+  --surface: #101230;
+  --surface-2: #0c0e25;
+  --surface-3: #1a1d44;
+  --border: #262a5c;
+  --border-strong: #343974;
+  --text-2: #bfc2de;
+  --text-3: #cfd1e8;
+  --muted: #a4a8cb;
+  --accent: #f3e2a9;
+  --accent-hover: #fbf2d3;
+  --accent-dark: #57491f;
+  --accent-bg: #232013;
+  --on-accent: #221c08;
+  --tag-bg: #222758;
+}
+
+/* Påsk: lila krokus och kycklinggult */
+[data-theme='easter'] {
+  --bg: #160e20;
+  --surface: #221732;
+  --surface-2: #1c132a;
+  --surface-3: #302146;
+  --border: #41305c;
+  --border-strong: #533e73;
+  --text-2: #cabfdb;
+  --text-3: #d8cfe5;
+  --muted: #b0a2c6;
+  --accent: #fde047;
+  --accent-hover: #fef08a;
+  --accent-dark: #594d0b;
+  --accent-bg: #282309;
+  --on-accent: #241f00;
+  --tag-bg: #3b2a56;
+}
+
+/* Midsommar: äng och blåklint */
+[data-theme='midsummer'] {
+  --bg: #08180d;
+  --surface: #102616;
+  --surface-2: #0c1f11;
+  --surface-3: #193520;
+  --border: #23472c;
+  --border-strong: #2f5a3a;
+  --text-2: #b4cdb9;
+  --text-3: #c5dac9;
+  --muted: #9ab8a1;
+  --accent: #b3c0ff;
+  --accent-hover: #d4dcff;
+  --accent-dark: #323f7a;
+  --accent-bg: #171f38;
+  --on-accent: #0c1330;
+  --tag-bg: #1b3f5a;
+}

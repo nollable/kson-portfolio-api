@@ -248,6 +248,30 @@
       "then": "Därefter",
       "untilHint": "Sidan byter själv dagen efter, svensk tid."
     },
+    "theme": {
+      "title": "Tema",
+      "mode": "Färger",
+      "modes": {
+        "AUTO": "Efter datum",
+        "FIXED": "Ett fast tema",
+        "NEUTRAL": "Neutralt"
+      },
+      "name": "Tema",
+      "today": "Idag är det: {{theme}}. Högtider går före årstiden, och bytet sker vid midnatt svensk tid.",
+      "hint": "Temat byter färgerna på sidorna som besökarna ser. På halloween, jul och midsommar får figuren egna kläder på de platser som står på Auto. Admin ser alltid likadan ut. I förhandsvisningen går det att prova alla teman utan att spara.",
+      "periods": {
+        "spring": "mars till maj",
+        "summer": "juni till augusti",
+        "autumn": "september till november",
+        "winter": "december till februari",
+        "halloween": "25 till 31 oktober",
+        "lucia": "13 december",
+        "christmas": "14 till 30 december",
+        "new-year": "31 december och 1 januari",
+        "easter": "skärtorsdag till annandag påsk",
+        "midsummer": "midsommarafton till söndagen"
+      }
+    },
     "featuresTitle": "Funktioner",
     "featuresHint": "Det som är av syns inte och hämtar ingen data. Besök räknas i statistiken även när besökarräknaren är av.",
     "features": {

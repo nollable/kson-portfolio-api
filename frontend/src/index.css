@@ -1,4 +1,5 @@
-/* Globala stilar och designtokens för kson.nu. Given fil: ändra inte i tasks. */
+/* Globala stilar och designtokens för kson.nu. Given fil: ändra inte i tasks.
+   :root är det neutrala temat. De andra temana i themes.css byter färgerna här. */
 :root {
   /* Lager på kartan, lägst först. Hover-rutan ligger alltid överst. */
   --z-hot: 1;
@@ -13,6 +14,9 @@
   --surface-3: #1a2232;
   --border: #232c3d;
   --border-strong: #2b3648;
+  /* Tunna linjer runt headern, footern och kartan, och spåret bakom kablar och mätare. */
+  --line: #1c2433;
+  --track: #243044;
   --text: #e6edf6;
   --text-2: #b4c0cf;
   --text-3: #c3cdda;
@@ -21,6 +25,9 @@
   --accent-hover: #86efac;
   --accent-dark: #1f4d33;
   --accent-bg: #0f2219;
+  --on-accent: #06210f;
+  /* I drift. Samma i alla teman, precis som warn, danger och lan. */
+  --ok: #4ade80;
   --warn: #f6a04d;
   --danger: #f87171;
   --lan: #7cc4ff;
@@ -221,7 +228,7 @@ body {
 
 /* ---------- Header ---------- */
 .site-header {
-  border-bottom: 1px solid #1c2433;
+  border-bottom: 1px solid var(--line);
 }
 .site-header nav {
   position: relative;
@@ -259,7 +266,7 @@ body {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  border-top: 1px solid #1c2433;
+  border-top: 1px solid var(--line);
 }
 .site-footer .container {
   display: flex;
@@ -327,10 +334,10 @@ body {
 }
 .btn.primary {
   background: var(--accent);
-  color: #06210f;
+  color: var(--on-accent);
 }
 .btn.primary:hover {
-  color: #06210f;
+  color: var(--on-accent);
   background: var(--accent-hover);
 }
 .btn.ghost {
@@ -403,7 +410,7 @@ body {
   mask-composite: exclude;
 }
 .card::after {
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(74 222 128 / 0.07), transparent 60%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%);
 }
 .card:hover::before,
 .card:hover::after {
@@ -487,7 +494,7 @@ body {
   width: 100%;
   aspect-ratio: 16 / 9;
   background: var(--surface-3);
-  color: #6f7d90;
+  color: var(--muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -508,7 +515,7 @@ body {
   background: currentColor;
 }
 .badge.live {
-  color: var(--accent);
+  color: var(--ok);
 }
 .badge.live::before {
   animation: blink 1.2s steps(1) infinite;
@@ -856,8 +863,8 @@ body {
 .st {
   font-family: var(--font-pixel);
   font-size: 11px;
-  fill: var(--accent);
-  color: var(--accent);
+  fill: var(--ok);
+  color: var(--ok);
 }
 .st.off {
   fill: var(--danger);
@@ -871,7 +878,7 @@ body {
 /* ---------- Nätverkskartan ---------- */
 .map-card {
   background: var(--surface-2);
-  border: 1px solid #1c2433;
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -943,7 +950,7 @@ body {
 }
 .cable {
   fill: none;
-  stroke: #243044;
+  stroke: var(--track);
   stroke-width: 12;
   stroke-linejoin: miter;
 }
@@ -953,11 +960,11 @@ body {
 }
 .pulse {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--ok);
   stroke-width: 4;
   stroke-dasharray: 16 200;
   animation: flow 2.2s linear infinite;
-  filter: drop-shadow(0 0 4px var(--accent));
+  filter: drop-shadow(0 0 4px var(--ok));
 }
 .pulse.off {
   display: none;
@@ -1091,7 +1098,7 @@ body {
 }
 .gauge-bg {
   fill: none;
-  stroke: #243044;
+  stroke: var(--track);
   stroke-width: 10;
 }
 .gauge-val {
@@ -1150,10 +1157,10 @@ body {
 }
 @keyframes hue {
   from {
-    filter: hue-rotate(0deg) drop-shadow(0 0 6px var(--accent));
+    filter: hue-rotate(0deg) drop-shadow(0 0 6px var(--ok));
   }
   to {
-    filter: hue-rotate(360deg) drop-shadow(0 0 6px var(--accent));
+    filter: hue-rotate(360deg) drop-shadow(0 0 6px var(--ok));
   }
 }
 .smoke {
@@ -1267,7 +1274,7 @@ body {
   font-family: var(--font-pixel);
   font-size: 14px;
   line-height: 1.7;
-  box-shadow: 0 0 0 2px var(--accent-dark), 8px 8px 0 2px #000c, 0 0 40px #4ade8022;
+  box-shadow: 0 0 0 2px var(--accent-dark), 8px 8px 0 2px #000c, 0 0 40px color-mix(in srgb, var(--accent) 13%, transparent);
   animation: term-open 0.2s steps(4);
   cursor: text;
 }
@@ -1453,13 +1460,13 @@ body {
 .kbot svg {
   image-rendering: pixelated;
   animation: kbot-hop 9s steps(1) infinite;
-  filter: drop-shadow(0 0 4px #4ade8033);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 20%, transparent));
   transition: filter 0.2s;
 }
 .kbot:hover svg,
 .kbot:focus-visible svg {
   animation: kbot-wiggle 0.4s steps(2) infinite;
-  filter: drop-shadow(0 0 8px #4ade8099);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 60%, transparent));
 }
 .kbot:focus-visible {
   outline: 2px solid var(--accent);
@@ -1643,7 +1650,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(11, 15, 23, 0.72);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   pointer-events: none;
   animation: robot-scene 6.3s ease forwards;
 }
@@ -2343,7 +2350,7 @@ body {
   background: var(--surface-3);
 }
 .uptime-bar.ok {
-  background: var(--accent);
+  background: var(--ok);
 }
 .uptime-bar.warn {
   background: var(--warn);

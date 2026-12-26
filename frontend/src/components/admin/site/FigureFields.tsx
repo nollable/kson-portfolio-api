@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Theme } from '../../../api/types'
 import { CLOTHES, type FigureClothes, SLOTS } from '../../../site/clothes'
 import type { Pose } from '../../../site/clothesImages'
 import { useOutfit } from '../../../site/figure'
@@ -13,17 +14,19 @@ interface FigureFieldsProps {
   clothes: FigureClothes
   moves: FigureMoves
   weather: boolean
+  /** Temat i formuläret, som kan ge figuren högtidskläder. */
+  theme: Theme
   onClothes: (clothes: FigureClothes) => void
   onMoves: (moves: FigureMoves) => void
   onWeather: (on: boolean) => void
 }
 
 /** Vad figuren har på sig, plats för plats, och hur den rör sig. Figuren bredvid byter om och rör sig direkt. */
-export default function FigureFields({ clothes, moves, weather, onClothes, onMoves, onWeather }: FigureFieldsProps) {
+export default function FigureFields({ clothes, moves, weather, theme, onClothes, onMoves, onWeather }: FigureFieldsProps) {
   const { t } = useTranslation('admin')
   const [pose, setPose] = useState<Pose>('arms')
   const figure = useRef<HTMLSpanElement>(null)
-  const outfit = useOutfit(clothes, weather)
+  const outfit = useOutfit(clothes, weather, theme)
   return (
     <>
       <div className="site-figure">
