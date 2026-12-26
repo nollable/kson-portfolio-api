@@ -20,12 +20,12 @@ afterEach(async () => {
 
 const shown = () => dom.document.documentElement.getAttribute('data-theme')
 
-/** Sidan med remsan i förhandsvisningen. theme är det som är inställt, null när backend inte svarar. */
-async function open(theme: Theme | null, { path = '/', search = '' } = {}) {
+/** Sidan med remsan i förhandsvisningen. theme är det som är inställt, undefined när inställningen saknas och null när backend inte svarar. */
+async function open(theme: Theme | null | undefined, { path = '/', search = '' } = {}) {
   const requests: string[] = []
   vi.stubGlobal('fetch', async (url: string) => {
     requests.push(url)
-    if (!theme) throw new Error('down')
+    if (theme === null) throw new Error('down')
     const settings = { texts: {}, theme }
     return new Response(JSON.stringify(url === '/api/site' ? settings : { settings, hasDraft: true, version: 1, updatedAt: null }))
   })
@@ -60,6 +60,11 @@ describe('the theme on the page', () => {
     await unmount()
     await open({ mode: 'NEUTRAL', name: null })
     expect(shown()).toBeNull()
+  })
+
+  it('follows the date when the settings have no theme', async () => {
+    await open(undefined)
+    expect(shown()).toBe('winter')
   })
 
   it('is neutral when the backend is down', async () => {
