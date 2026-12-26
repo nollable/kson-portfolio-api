@@ -6,15 +6,16 @@ import thumbs from '../../assets/me-thumbs.png'
 import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import ContactDialog from './ContactDialog'
 import CvButton from './CvButton'
+import { contactLines } from './contactLines'
 import { useTranslation } from 'react-i18next'
+import { useFeatures } from '../../site/features'
 
 const EMAIL = 'andreas@kson.nu'
 
-/** Repliker i pratbubblan. Klick på figuren bläddrar vidare. */
-const LINES = ['hello', 'nerd', 'build', 'before', 'reach', 'psst'] as const
-
 export default function ContactCard() {
   const { t } = useTranslation()
+  const { robots } = useFeatures()
+  const lines = contactLines(robots)
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
@@ -39,7 +40,7 @@ export default function ContactCard() {
     return () => window.clearTimeout(t)
   }, [])
 
-  const text = t(`contact.lines.${LINES[line]}`)
+  const text = t(`contact.lines.${lines[line % lines.length]}`)
   const facts = [
     [t('contact.facts.location'), 'Stockholm'],
     ['stack', 'Java · C#/.NET · React'],
@@ -99,7 +100,7 @@ export default function ContactCard() {
           onClick={() => {
             trackClick('fun:avatar')
             setCount(0)
-            setLine(l => (l + 1) % LINES.length)
+            setLine(l => (l + 1) % lines.length)
           }}
           aria-label={t('contact.talk')}
         >

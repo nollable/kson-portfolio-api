@@ -5,6 +5,7 @@ import MachineCard from './MachineCard'
 import DeployTimeline from '../deploys/DeployTimeline'
 import { useUptime, uptimeFor } from '../../hooks/useUptime'
 import { useTranslation } from 'react-i18next'
+import { useFeatures } from '../../site/features'
 
 interface HomelabSectionProps {
   summary: HomelabSummary | undefined
@@ -20,7 +21,8 @@ export default function HomelabSection({
   sim,
 }: HomelabSectionProps) {
   const { t } = useTranslation()
-  const uptime = useUptime()
+  const features = useFeatures()
+  const uptime = useUptime(features.uptime)
   const note = summary?.stale || (summary && error) ? t('homelab.stale') : t('homelab.updates')
   
   let content
@@ -30,7 +32,7 @@ export default function HomelabSection({
       <div className="grid-cards">
         {summary.nodes.map((node) => {
           const s = cardStatus(node, sim)
-          return <MachineCard key={node.id} node={node} status={s.status} statusText={s.statusText} uptime={uptimeFor(uptime.data, node.id)} />
+          return <MachineCard key={node.id} node={node} status={s.status} statusText={s.statusText} uptime={features.uptime ? uptimeFor(uptime.data, node.id) : undefined} />
         })}
       </div>
     )
@@ -50,7 +52,7 @@ export default function HomelabSection({
         <span className="section-note">{note}</span>
       </div>
       {content}
-      <DeployTimeline />
+      {features.deploys && <DeployTimeline />}
     </section>
   )
 }

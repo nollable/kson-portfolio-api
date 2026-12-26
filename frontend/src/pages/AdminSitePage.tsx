@@ -10,6 +10,7 @@ import AdminNav from '../components/admin/AdminNav'
 import { shownText, withText } from '../components/admin/siteTexts'
 import { clock } from '../components/admin/statsView'
 import { TextArea, TextInput } from '../components/form/TextInput'
+import { FEATURES, readFeatures } from '../site/features'
 import { applySite } from '../site/site'
 import './AdminProjectsPage.css'
 import './AdminSitePage.css'
@@ -98,20 +99,26 @@ function SiteForm({ draft, busy, onChange }: SiteFormProps) {
   const { t } = useTranslation('admin')
   const saved = shownText(draft.settings, 'hero.title')
   const [title, setTitle] = useState(saved)
+  const savedFeatures = readFeatures(draft.settings.features)
+  const [features, setFeatures] = useState(savedFeatures)
   const [comment, setComment] = useState('')
   const { version, hasDraft } = draft
-  const dirty = title.sv !== saved.sv || title.en !== saved.en
+  const dirty = title.sv !== saved.sv || title.en !== saved.en || FEATURES.some((name) => features[name] !== savedFeatures[name])
   const canPublish = hasDraft && !dirty && !busy
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    onChange({ run: () => saveSiteDraft(withText(draft.settings, 'hero.title', title), version), done: 'saved' })
+    const settings = { ...withText(draft.settings, 'hero.title', title), features }
+    onChange({ run: () => saveSiteDraft(settings, version), done: 'saved' })
   }
 
   function discard() {
     if (!window.confirm(t('site.confirmDiscard'))) return
     if (hasDraft) onChange({ run: () => discardSiteDraft(version), done: 'discarded' })
-    else setTitle(saved)
+    else {
+      setTitle(saved)
+      setFeatures(savedFeatures)
+    }
   }
 
   function restore(id: number) {
@@ -135,6 +142,19 @@ function SiteForm({ draft, busy, onChange }: SiteFormProps) {
             </label>
           </div>
           <span className="af-hint">{t('site.standardHint')}</span>
+        </section>
+
+        <section className="admin-card af-fields">
+          <h2 id="site-features">{t('site.featuresTitle')}</h2>
+          <div className="site-features" role="group" aria-labelledby="site-features" aria-describedby="site-features-hint">
+            {FEATURES.map((name) => (
+              <label key={name} className="af-check">
+                <input type="checkbox" role="switch" checked={features[name]} onChange={(e) => setFeatures({ ...features, [name]: e.target.checked })} />
+                {t(`site.features.${name}`)}
+              </label>
+            ))}
+          </div>
+          <span className="af-hint" id="site-features-hint">{t('site.featuresHint')}</span>
         </section>
 
         <section className="admin-card af-fields">

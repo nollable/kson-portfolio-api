@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -65,6 +66,13 @@ class SiteSettingsRulesTest {
     }
 
     @Test
+    void acceptsEveryFeatureTurnedOff() {
+        Map<String, Boolean> off = SiteSettings.FEATURES.stream().collect(Collectors.toMap(name -> name, name -> false));
+        assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, off, null, null, null, null)))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
     void rejectsAnUnknownFeature() {
         assertRejected(new SiteSettings(null, null, null, Map.of("nope", true), null, null, null, null), "features.nope");
     }
@@ -99,5 +107,12 @@ class SiteSettingsRulesTest {
         JsonNode texts = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/sv.json"));
         assertThat(SiteSettingsRules.TEXT_KEYS)
                 .allSatisfy(key -> assertThat(texts.at("/" + key.replace('.', '/')).isString()).as(key).isTrue());
+    }
+
+    /** Every switch has a label in admin with the same name. */
+    @Test
+    void theFeaturesAreTheSameInTheFrontend() {
+        JsonNode texts = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/admin.sv.json"));
+        assertThat(texts.at("/site/features").propertyNames()).containsExactlyInAnyOrderElementsOf(SiteSettings.FEATURES);
     }
 }

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { useVisitors } from './useVisitors'
+import { useVisit } from './useVisitors'
 import { searchWithoutRefCode } from '../api/refCode'
 
 /**
@@ -8,10 +8,9 @@ import { searchWithoutRefCode } from '../api/refCode'
  * när adressen kopieras eller sidan laddas om.
  */
 export function useRefCodeCleanup(): void {
-  const visitors = useVisitors()
+  const settled = useVisit()
   const location = useLocation()
   const navigate = useNavigate()
-  const settled = visitors.isSuccess || visitors.isError
 
   useEffect(() => {
     if (!settled) return

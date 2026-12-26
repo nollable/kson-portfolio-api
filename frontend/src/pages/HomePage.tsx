@@ -16,11 +16,13 @@ import { useOverclock, applyOverclock, OVERCLOCK_TARGET } from '../fx/overclock'
 import { useDefendGame } from '../fx/game'
 import { usePageView, useSectionViews } from '../hooks/useTracking'
 import { useTranslation } from 'react-i18next'
+import { useFeatures } from '../site/features'
 
 const TRACKED_SECTIONS = ['karta', 'projekt', 'homelab', 'om', 'kontakt'] as const
 
 export default function HomePage() {
   const { t } = useTranslation()
+  const features = useFeatures()
   usePageView('page:home')
   useSectionViews(TRACKED_SECTIONS)
   const { data, isPending, error } = useHomelab()
@@ -30,7 +32,7 @@ export default function HomePage() {
   const summary = applyOverclock(data, oc.phase)
   const map = deriveMap(summary, sim)
   const [robot, showRobot] = useTimedFlag(ROBOT_MS)
-  useKonami(showRobot)
+  useKonami(showRobot, features.robots)
   const { game, start, hit, close } = useDefendGame()
   // Drar man ur Pi 5:an (eller routern) mitt i en överklockning slocknar den direkt.
   const pi5Down = map.machines.find((m) => m.machine.id === OVERCLOCK_TARGET)?.status !== 'online'

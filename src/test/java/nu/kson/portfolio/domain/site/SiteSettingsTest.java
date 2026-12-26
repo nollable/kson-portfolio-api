@@ -3,6 +3,7 @@ package nu.kson.portfolio.domain.site;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,7 +20,9 @@ class SiteSettingsTest {
         assertThat(settings.lists()).isEqualTo(new SiteLists(null, null, null));
         assertThat(settings.sections()).extracting(SectionSetting::id).containsExactly("hero", "karta", "projekt", "homelab", "om");
         assertThat(settings.sections()).allMatch(SectionSetting::visible);
-        assertThat(settings.features()).containsEntry("terminal", true);
+        assertThat(settings.features()).containsOnlyKeys("terminal", "robots", "overclock", "game", "outages", "deploys",
+                "uptime", "visitors");
+        assertThat(settings.features()).allSatisfy((name, on) -> assertThat(on).as(name).isTrue());
         assertThat(settings.situation()).isEqualTo(new Situation(SituationType.JOB_SEEKING, null, null, null));
         assertThat(settings.theme()).isEqualTo(new Theme(ThemeMode.AUTO, null));
         assertThat(settings.figure()).isEqualTo(new Figure("AUTO", "AUTO", "AUTO", "AUTO", "NONE", "bob", "pop"));
@@ -31,6 +34,12 @@ class SiteSettingsTest {
         SiteSettings settings = withSections(List.of(new SectionSetting("om", false), new SectionSetting("hero", true)));
         assertThat(settings.sections()).extracting(SectionSetting::id).containsExactly("om", "hero", "karta", "projekt", "homelab");
         assertThat(settings.sections().getFirst().visible()).isFalse();
+    }
+
+    @Test
+    void aFeatureThatIsNotMentionedIsOn() {
+        SiteSettings settings = new SiteSettings(null, null, null, Map.of("game", false), null, null, null, null);
+        assertThat(settings.features()).containsEntry("game", false).containsEntry("terminal", true).containsEntry("robots", true);
     }
 
     @Test

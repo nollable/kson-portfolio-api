@@ -1,3 +1,5 @@
+import type { Features } from '../site/features'
+
 // Speglar ProjectResponse.java. Instant serialiseras som ISO-sträng.
 // HIDDEN syns bara i admin. ARCHIVED syns publikt, sist och med grå etikett.
 export type ProjectStatus = 'ACTIVE' | 'IN_PROGRESS' | 'ARCHIVED' | 'HIDDEN'
@@ -293,12 +295,14 @@ export interface Translated {
 }
 
 /**
- * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Bara texterna används än.
+ * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Texterna och brytarna används än så länge.
  * Resten skickas tillbaka orörd när utkastet sparas.
  */
 export interface SiteSettings {
   /** Bara det som skiljer sig från sv.json och en.json, t.ex. "hero.title". */
   texts: Record<string, Translated>
+  /** Delar som är av eller på. En del som saknas är på. */
+  features?: Partial<Features>
 }
 
 /** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */
