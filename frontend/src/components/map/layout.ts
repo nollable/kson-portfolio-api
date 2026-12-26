@@ -49,7 +49,8 @@ export const horizontal: MapLayout = {
   texts: {
     internet: { x: 186, y: 160, anchor: 'start' },
     tunnel: { x: 440, y: 160, anchor: 'start' },
-    lan: { x: 782, y: 258, anchor: 'start' },
+    // Mitt emellan kabelns hörn och maskinens sprite, så att även den engelska texten får plats.
+    lan: { x: 817, y: 258, anchor: 'middle' },
   },
   packetAt: (t) => ({ left: `${13 + t * 41}%`, top: '50%' }),
   smokeAt: { left: 80, top: 16 },
@@ -61,7 +62,9 @@ export const horizontal: MapLayout = {
 const VW = 400
 const VH = 740
 const CX = 200
-const FORK_Y = 540
+/** Under routerns namn- och statusrad, så att kabeln inte går genom texten. */
+const TRUNK_Y = 510
+const FORK_Y = 550
 const MACHINE_Y = 640
 /** Liggande rad 90 → vänster, 270 → höger, 180 → mitten. */
 const colX = (rowY: number) => Math.round(100 + ((rowY - 90) / 180) * 200)
@@ -85,14 +88,14 @@ export const vertical: MapLayout = {
   paths: {
     internet: `M ${CX} 150 V 210`,
     tunnel: `M ${CX} 330 V 390`,
-    trunk: `M ${CX} 470 V ${FORK_Y}`,
+    trunk: `M ${CX} ${TRUNK_Y} V ${FORK_Y}`,
     branch: (y) => `M ${CX} ${FORK_Y} H ${colX(y)} V 600`,
-    machine: (y) => `M ${CX} 470 V ${FORK_Y} H ${colX(y)} V 600`,
+    machine: (y) => `M ${CX} ${TRUNK_Y} V ${FORK_Y} H ${colX(y)} V 600`,
   },
   texts: {
     internet: { x: CX + 14, y: 186, anchor: 'start' },
     tunnel: { x: CX + 14, y: 366, anchor: 'start' },
-    lan: { x: CX, y: FORK_Y - 14, anchor: 'middle' },
+    lan: { x: CX + 14, y: FORK_Y - 14, anchor: 'start' },
   },
   // Paketen följer kabeln nedåt från Du (y 150) till routern (y 395).
   packetAt: (t) => ({ left: '50%', top: `${((150 + t * 245) / VH) * 100}%` }),
