@@ -109,11 +109,11 @@ Den svåraste delen. Resten bygger på den.
 - [x] **S3.6** `<script>` och `<b>` i ett textfält visas som text på sidan.
 
 ### S4. Sektionernas ordning
-- [ ] **S4.1** En lista i admin med hero, karta, projekt, homelab och om. Dra och släpp med `useDragSort`, som redan klarar mus, finger och piltangenter.
-- [ ] **S4.2** Varje sektion går att dölja. Inga lås: allt går att flytta och dölja.
-- [ ] **S4.3** Numren ("01 / Projekt", "02 / Homelab", "03 / Om mig") räknas ut efter synlig ordning. I dag står de i texterna och i `HomelabSection.tsx`.
-- [ ] **S4.4** Länkar till en dold sektion försvinner ur headern och hero. Kontaktkortet hör till "om" och följer den.
-- [ ] **S4.5** Kontrollerat på 390 px och 1280 px bredd med omvänd ordning, med skärmbilder i PR:en.
+- [x] **S4.1** En lista i admin med hero, karta, projekt, homelab och om. Dra och släpp med `useDragSort`, som redan klarar mus, finger och piltangenter.
+- [x] **S4.2** Varje sektion går att dölja. Inga lås: allt går att flytta och dölja.
+- [x] **S4.3** Numren ("01 / Projekt", "02 / Homelab", "03 / Om mig") räknas ut efter synlig ordning. I dag står de i texterna och i `HomelabSection.tsx`.
+- [x] **S4.4** Länkar till en dold sektion försvinner ur headern och hero. Kontaktkortet hör till "om" och följer den.
+- [x] **S4.5** Kontrollerat på 390 px och 1280 px bredd med omvänd ordning, med skärmbilder i PR:en.
 
 ### S5. Varning och genväg till admin
 - [ ] **S5.1** Lämnar man ett ändrat formulär kommer en fråga, både vid länkar inom sidan och när fliken stängs. En gemensam hook används i startsidans inställningar, projekt, jobb, brevmallar och kontaktformuläret.
