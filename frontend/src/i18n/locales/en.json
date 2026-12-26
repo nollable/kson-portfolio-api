@@ -7,7 +7,8 @@
   "common": {
     "close": "Close",
     "loading": "Loading...",
-    "notSignedIn": "Not signed in"
+    "notSignedIn": "Not signed in",
+    "unsaved": "What you have written is not saved or sent. Leave the page anyway?"
   },
   "preview": {
     "title": "Preview",

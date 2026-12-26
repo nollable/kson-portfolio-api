@@ -7,7 +7,8 @@
   "common": {
     "close": "Stäng",
     "loading": "Laddar...",
-    "notSignedIn": "Inte inloggad"
+    "notSignedIn": "Inte inloggad",
+    "unsaved": "Det du har skrivit är inte sparat eller skickat. Vill du lämna sidan ändå?"
   },
   "preview": {
     "title": "Förhandsvisning",

@@ -101,6 +101,20 @@ class SiteEndToEndTest {
                 .andExpect(content().string(not(containsString("Hemlig text"))));
     }
 
+    /** Nothing new has to be published for the text to go away. */
+    @Test
+    void aCustomSituationWhoseEndDateHasPassedIsNotPublic() throws Exception {
+        jdbc.sql("""
+                insert into site_version (content, published_at) values (cast(:content as jsonb), '2026-01-01T10:00:00Z')""")
+                .param("content", """
+                        {"situation": {"type": "CUSTOM", "until": "2026-01-02", "then": "EMPLOYED",
+                          "custom": {"sv": "Hemlig text", "en": ""}}}
+                        """).update();
+        publicSite().andExpect(jsonPath("$.situation.type").value("EMPLOYED"))
+                .andExpect(jsonPath("$.situation.until").isEmpty())
+                .andExpect(content().string(not(containsString("Hemlig text"))));
+    }
+
     @Test
     void theSecondTabGets409() throws Exception {
         save("Flik 1", 0).andExpect(status().isOk());

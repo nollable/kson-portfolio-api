@@ -18,6 +18,7 @@ import {
 import { standardText } from '../components/admin/site/siteTexts'
 import TextPair from '../components/admin/site/TextPair'
 import { TextInput } from '../components/form/TextInput'
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { FEATURES } from '../site/features'
 import { type Lists, STANDARD_LISTS } from '../site/lists'
 import { applySite } from '../site/site'
@@ -113,6 +114,7 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
   // Kommentaren hör till ett utkast. När det har publicerats är fältet tomt igen.
   const comment = note.version === version ? note.text : ''
   const dirty = isDirty(draft.settings, form)
+  useUnsavedChanges(dirty)
   const gaps = countGaps(form)
   const canPublish = hasDraft && !dirty && !busy
 

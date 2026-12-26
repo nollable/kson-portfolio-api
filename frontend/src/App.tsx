@@ -4,8 +4,10 @@ import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import PreviewBar from './components/layout/PreviewBar'
 import Terminal from './components/terminal/Terminal'
+import { useAdminShortcut } from './hooks/useAdminShortcut'
 import { useCanonical } from './hooks/useCanonical'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
+import { useLeaveGuard } from './hooks/useUnsavedChanges'
 import { useFeatures } from './site/features'
 
 /** Ramen runt alla sidor. Själva sidorna står i router.tsx och visas där <Outlet /> är. */
@@ -14,6 +16,8 @@ export default function App() {
   const features = useFeatures()
   useRefCodeCleanup()
   useCanonical()
+  useLeaveGuard()
+  useAdminShortcut()
   return (
     <>
       <Header onTerminal={() => setTerminal(true)} />

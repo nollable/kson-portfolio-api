@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import '../../i18n/admin'
 import { type LetterLanguage, type Letters, saveLetter } from '../../api/jobs'
+import { leavesTab, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import AdminError from '../admin/AdminError'
 import { TextArea } from '../form/TextInput'
 import { LETTERS_KEY, useLetters } from './useJobs'
@@ -35,6 +36,7 @@ function Letter({ language, saved, title, example }: { language: LetterLanguage;
     onSuccess: (letters: Letters) => queryClient.setQueryData(LETTERS_KEY, letters),
   })
   const dirty = text.trim() !== saved.trim()
+  useUnsavedChanges(dirty, leavesTab)
 
   function submit(e: FormEvent) {
     e.preventDefault()

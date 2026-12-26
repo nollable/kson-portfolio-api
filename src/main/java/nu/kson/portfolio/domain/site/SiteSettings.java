@@ -1,5 +1,6 @@
 package nu.kson.portfolio.domain.site;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -40,6 +41,11 @@ public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<
 
     public static SiteSettings defaults() {
         return new SiteSettings(null, null, null, null, null, null, null, null);
+    }
+
+    /** The settings as they apply on a day, see {@link Situation#on}. */
+    public SiteSettings on(LocalDate day) {
+        return new SiteSettings(texts, lists, sections, features, situation.on(day), theme, figure, weather);
     }
 
     private static Map<String, Translated> withoutNulls(Map<String, Translated> texts) {

@@ -5,6 +5,7 @@ import '../../i18n/admin'
 import { AdminApiError } from '../../api/admin'
 import { type Job, type JobInput, WORK_MODES, type WorkMode, updateJob } from '../../api/jobs'
 import type { TrackedLink } from '../../api/types'
+import { isChanged, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import LetterField from './LetterField'
 import { SOURCES } from './jobsView'
 import { useStoreJob } from './useJobs'
@@ -19,21 +20,22 @@ export default function JobForm({ job, links }: { job: Job; links: TrackedLink[]
   const store = useStoreJob()
   const [form, setForm] = useState<JobInput>(job)
   const [tech, setTech] = useState(job.technologies.join(', '))
-  const [dirty, setDirty] = useState(false)
+  // Fälten som de såg ut när de senast sparades. Det man skriver medan det sparas räknas som ändrat.
+  const [saved, setSaved] = useState({ form, tech })
+  const dirty = isChanged(saved, { form, tech })
+  useUnsavedChanges(dirty)
 
   const save = useMutation({
-    mutationFn: () => updateJob(job.id, { ...form, technologies: tech.split(',').map((s) => s.trim()).filter(Boolean) }),
-    onSuccess: (file) => {
-      setDirty(false)
+    mutationFn: (sent: typeof saved) =>
+      updateJob(job.id, { ...sent.form, technologies: sent.tech.split(',').map((s) => s.trim()).filter(Boolean) }),
+    onSuccess: (file, sent) => {
+      setSaved(sent)
       store(file)
     },
   })
   const badField = save.error instanceof AdminApiError ? save.error.field : null
 
-  const set = (values: Partial<JobInput>) => {
-    setForm((f) => ({ ...f, ...values }))
-    setDirty(true)
-  }
+  const set = (values: Partial<JobInput>) => setForm((f) => ({ ...f, ...values }))
   const text = (field: TextField) => ({
     value: form[field] ?? '',
     'aria-invalid': badField === field,
@@ -42,7 +44,7 @@ export default function JobForm({ job, links }: { job: Job; links: TrackedLink[]
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    save.mutate()
+    save.mutate({ form, tech })
   }
 
   return (
@@ -63,7 +65,7 @@ export default function JobForm({ job, links }: { job: Job; links: TrackedLink[]
           </select>
         </Field>
         <Field label={t('jobs.field.technologies')} wide>
-          <TextInput value={tech} placeholder="Java, Spring Boot" onChange={(e) => { setTech(e.target.value); setDirty(true) }} maxLength={500} />
+          <TextInput value={tech} placeholder="Java, Spring Boot" onChange={(e) => setTech(e.target.value)} maxLength={500} />
         </Field>
         <Field label={t('jobs.field.rating')}>
           <select value={form.rating ?? ''} onChange={(e) => set({ rating: e.target.value ? Number(e.target.value) : null })}>
