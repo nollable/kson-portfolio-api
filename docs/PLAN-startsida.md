@@ -140,23 +140,23 @@ En ny tråd som inte har byggt något går igenom varje mål, kör kontrollerna 
 Figuren är 64x64 pixlar och har två poser: armar i kors (`me-arms`) och tummen upp (`me-thumbs`), var och en med en blinkbild.
 
 **Lager**
-- [ ] **S7.1** Plaggen är genomskinliga PNG på 64x64 som läggs ovanpå figuren i ordningen kropp, hals, ögon, huvud, tillbehör. De följer med i alla rörelser. Bara de plagg som visas laddas ner.
-- [ ] **S7.2** Kroppsplagg har en bild per pose och följer armarna. Händer och tumme syns. Prova om huvud- och ögonplagg kan dela bild mellan poserna, annars två.
-- [ ] **S7.3** **Stopp för godkännande:** rita först mössa, solglasögon, halsduk och regnjacka. Lägg en förstoring av båda poserna i PR:en och vänta på Andreas innan fler ritas.
-- [ ] **S7.4** Därefter minst:
+- [x] **S7.1** Plaggen är genomskinliga PNG på 64x64 som läggs ovanpå figuren i ordningen kropp, hals, ögon, huvud, tillbehör. De följer med i alla rörelser. Bara de plagg som visas laddas ner.
+- [x] **S7.2** Kroppsplagg har en bild per pose och följer armarna. Händer och tumme syns. Prova om huvud- och ögonplagg kan dela bild mellan poserna, annars två.
+- [x] **S7.3** **Stopp för godkännande:** rita först mössa, solglasögon, halsduk och regnjacka. Lägg en förstoring av båda poserna i PR:en och vänta på Andreas innan fler ritas.
+- [x] **S7.4** Därefter minst:
   - huvud: mössa, tomteluva, keps, stråhatt, sydväst, häxhatt, midsommarkrans, hörlurar
   - ögon: solglasögon, runda glasögon, skidglasögon
   - hals: halsduk, bandana, slips
   - kropp: hoodie, regnjacka, vinterjacka, skinnjacka, flanellskjorta, hawaiiskjorta, jultröja, kavaj
   - tillbehör: papegoja på axeln, liten Raspberry Pi
-- [ ] **S7.5** I admin väljs varje plats för sig: Auto, Inget eller ett bestämt plagg, med figuren bredvid som ändras direkt.
-- [ ] **S7.6** Ett eget val går före temat, temat före vädret, vädret före standard (test).
+- [x] **S7.5** I admin väljs varje plats för sig: Auto, Inget eller ett bestämt plagg, med figuren bredvid som ändras direkt.
+- [x] **S7.6** Ett eget val går före temat, temat före vädret, vädret före standard (test).
 
 **Väder**
-- [ ] **S7.7** `GET /api/weather` ger temperatur och vädertyp för Stockholm. Backend hämtar från SMHI, med cache i 15 minuter och timeout på 3 sekunder. Besökarens webbläsare pratar aldrig med SMHI.
-- [ ] **S7.8** Data äldre än 3 timmar används inte. Då gäller vanlig första replik och standardkläder.
-- [ ] **S7.9** Första repliken blir till exempel "Hej! 4° och regn i Stockholm." och på engelska "Hi! 4° and rain in Stockholm." Orten står alltid med, så att besökare från andra länder förstår kläderna.
-- [ ] **S7.10** Kläderna väljs av en ren funktion med test för varje rad:
+- [x] **S7.7** `GET /api/weather` ger temperatur och vädertyp för Stockholm. Backend hämtar från SMHI, med cache i 15 minuter och timeout på 3 sekunder. Besökarens webbläsare pratar aldrig med SMHI.
+- [x] **S7.8** Data äldre än 3 timmar används inte. Då gäller vanlig första replik och standardkläder.
+- [x] **S7.9** Första repliken blir till exempel "Hej! 4° och regn i Stockholm." och på engelska "Hi! 4° and rain in Stockholm." Orten står alltid med, så att besökare från andra länder förstår kläderna.
+- [x] **S7.10** Kläderna väljs av en ren funktion med test för varje rad:
 
 | Väder | Kläder |
 |---|---|
@@ -168,8 +168,8 @@ Figuren är 64x64 pixlar och har två poser: armar i kors (`me-arms`) och tummen
 | Snö | vinterjacka, mössa, halsduk |
 | Klart och solen uppe | dessutom solglasögon |
 
-- [ ] **S7.11** En brytare i admin stänger av vädret helt. Då görs inga anrop till SMHI.
-- [ ] **S7.12** SMHI anges som källa på sidan.
+- [x] **S7.11** En brytare i admin stänger av vädret helt. Då görs inga anrop till SMHI.
+- [x] **S7.12** SMHI anges som källa på sidan.
 
 **SMHI-fakta** (hämtat 2026-12-26). Använd `snow1g`, inte det äldre `pmp3g`:
 `https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/18.07/lat/59.33/data.json`
