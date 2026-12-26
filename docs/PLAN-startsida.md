@@ -253,9 +253,9 @@ Andreas önskemål den 26 december 2026, efter att etapp 1 och 2 hade gått live
 - [ ] **S12.4** Det neutrala temat har inget pynt.
 
 ### S13. Sparade småsaker
-- [ ] **S13.1** Slås vädret på i ett utkast när det är av på den publicerade sidan, säger admin att det syns först efter publicering.
-- [ ] **S13.2** Tester för att startsidan använder de sparade valen för väder och figur (`applySite` i `site/site.ts`). De blir röda om raderna tas bort.
-- [ ] **S13.3** "Ny ansökan" och intervju frågar innan de stängs med text i (test).
+- [x] **S13.1** Slås vädret på i ett utkast när det är av på den publicerade sidan, säger admin att det syns först efter publicering.
+- [x] **S13.2** Tester för att startsidan använder de sparade valen för väder och figur (`applySite` i `site/site.ts`). De blir röda om raderna tas bort.
+- [x] **S13.3** "Ny ansökan" och intervju frågar innan de stängs med text i (test).
 
 ### Granskning av etapp 3
 Som etapp 1. Dessutom skärmbilder av pyntet i varje tema, på dator och mobil.

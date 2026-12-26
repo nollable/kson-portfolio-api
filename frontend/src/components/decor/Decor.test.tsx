@@ -53,12 +53,17 @@ interface Settings {
   cv?: { updatedAt: string | null; updatedAtEn: string | null }
   language?: 'sv' | 'en'
   hidden?: string[]
+  /** Så länge dröjer svaret om vilka CV:n som finns. */
+  cvDelay?: number
 }
 
 const UPLOADED = '2026-01-01T10:00:00Z'
 
-async function open({ theme = 'christmas', decor = true, cv, language = 'sv', hidden = [] }: Settings = {}) {
-  vi.stubGlobal('fetch', async () => Response.json(cv ?? { updatedAt: UPLOADED, updatedAtEn: UPLOADED }))
+async function open({ theme = 'christmas', decor = true, cv, language = 'sv', hidden = [], cvDelay = 0 }: Settings = {}) {
+  vi.stubGlobal('fetch', async () => {
+    if (cvDelay > 0) await new Promise((done) => setTimeout(done, cvDelay))
+    return Response.json(cv ?? { updatedAt: UPLOADED, updatedAtEn: UPLOADED })
+  })
   vi.doMock('../../api/stats', () => ({ trackClick: (target: string) => events.push(target) }))
   const { applySite } = await import('../../site/site')
   applySite({
@@ -339,6 +344,17 @@ describe('the small CV', () => {
     await openGift()
     expect(cvLink()?.getAttribute('href')).toBe('/api/cv?lang=en')
     expect(cvLink()?.textContent).toBe('Öppna hela CV:t (Engelska)')
+  })
+
+  it('says that the CV is loading, and not that it is missing, until the answer comes', async () => {
+    const { page, cvLink, openGift, wait } = await open({ hidden: ['om'], cvDelay: 3000 })
+    await openGift()
+    expect(page.textContent).toContain('Hämtar CV:t …')
+    expect(page.textContent).not.toContain('Hela CV:t går inte att visa just nu.')
+    expect(cvLink()).toBeUndefined()
+    await wait(3000)
+    expect(page.textContent).not.toContain('Hämtar CV:t …')
+    expect(cvLink()).toBeDefined()
   })
 
   it('points to the contact card when no CV is uploaded', async () => {

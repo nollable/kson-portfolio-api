@@ -4,6 +4,7 @@ import '../i18n/admin'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError } from '../api/admin'
 import { discardSiteDraft, getSiteDraft, listSiteVersions, publishSite, restoreSiteVersion, saveSiteDraft } from '../api/adminSite'
+import { getPublishedSite } from '../api/client'
 import type { SiteDraft } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
@@ -36,6 +37,7 @@ import './AdminProjectsPage.css'
 import './AdminSitePage.css'
 
 const DRAFT_KEY = ['admin-site']
+const PUBLISHED_KEY = ['admin-site-published']
 const VERSIONS_KEY = ['admin-site-versions']
 
 /** Längre texter får ett fält med flera rader. */
@@ -69,6 +71,7 @@ export default function AdminSitePage() {
       if (done !== 'publishedNow') return
       // Startsidan ska visa det nya även om man går dit utan att ladda om.
       applySite(next.settings)
+      queryClient.setQueryData(PUBLISHED_KEY, next.settings)
       void queryClient.invalidateQueries({ queryKey: VERSIONS_KEY })
     },
   })
@@ -137,6 +140,7 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   const outfit = useOutfit(form.clothes, form.weather, form.theme)
   const summary = (card: Card) => cardSummary(card, form, { t, site, language: i18n.language, now, outfit })
   const card = (name: Card) => ({ icon: name, summary: summary(name), status: status(name) })
+  const { data: published } = useQuery({ queryKey: PUBLISHED_KEY, queryFn: getPublishedSite, retry: false })
   const canPublish = hasDraft && !dirty && !busy
 
   // Uppdaterar från det senaste värdet, så att två ändringar tätt inpå varandra inte tar ut varandra.
@@ -201,6 +205,7 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
                 clothes={form.clothes}
                 moves={form.moves}
                 weather={form.weather}
+                weatherWaits={form.weather && published?.weather?.enabled === false}
                 onClothes={(clothes) => set({ clothes })}
                 onMoves={(moves) => set({ moves })}
                 onWeather={(weather) => set({ weather })}

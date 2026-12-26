@@ -6,6 +6,7 @@ import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import Reveal from '../components/Reveal'
 import { useNow } from '../hooks/useNow'
+import { useCloseGuard } from '../hooks/useUnsavedChanges'
 import { JOB_STATUSES, type JobStatus } from '../api/jobs'
 import JobBoard from '../components/jobs/JobBoard'
 import JobList from '../components/jobs/JobList'
@@ -31,6 +32,10 @@ export default function AdminJobsPage() {
   const links = useTrackedLinks()
   const setStatus = useSetStatus()
   const [adding, setAdding] = useState(false)
+  const { onChanged, mayClose } = useCloseGuard()
+  const toggleAdding = () => {
+    if (!adding || mayClose()) setAdding(!adding)
+  }
   const [params, setParams] = useSearchParams()
   const wanted = params.get('tab')
   const tab: Tab = isTab(wanted) ? wanted : 'list'
@@ -51,7 +56,7 @@ export default function AdminJobsPage() {
           <span className="eyebrow">Admin</span>
           <h1>{t('jobs.title')}</h1>
         </div>
-        <button type="button" className="btn primary job-new" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+        <button type="button" className="btn primary job-new" aria-expanded={adding} onClick={toggleAdding}>
           {adding ? t('common.close') : t('jobs.new')}
         </button>
       </div>
@@ -59,7 +64,7 @@ export default function AdminJobsPage() {
       {/* Samma ruta i rutnätet, annars hoppar mellanrummet till när formuläret fälls ut. */}
       <div>
         <Reveal open={adding} className="job-quick-reveal">
-          <QuickAdd jobs={data ?? []} links={links.data ?? []} />
+          <QuickAdd jobs={data ?? []} links={links.data ?? []} onChanged={onChanged} />
         </Reveal>
 
         <div className="job-bar">
