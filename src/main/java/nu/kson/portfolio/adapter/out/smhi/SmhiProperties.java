@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.net.URI;
 import java.time.Duration;
 
-/** @param timeout for connecting and for reading, each */
+/** @param timeout how long the whole answer may take */
 @ConfigurationProperties("weather.smhi")
 public record SmhiProperties(URI baseUrl, Duration timeout) {
 
