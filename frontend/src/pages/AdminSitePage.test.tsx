@@ -30,6 +30,25 @@ beforeEach(() => {
   inputs.length = 0
 })
 
+/** Adminsidan som HTML, med de här inställningarna i utkastet. */
+function pageWith(settings: SiteSettings): string {
+  const client = new QueryClient()
+  const draft: LoadedDraft = { draft: { settings, hasDraft: true, version: 1, updatedAt: null }, form: 0 }
+  client.setQueryData(['admin-site'], draft)
+  return renderToStaticMarkup(
+    <QueryClientProvider client={client}><MemoryRouter><AdminSitePage /></MemoryRouter></QueryClientProvider>,
+  )
+}
+
+it('has the cards in this order, with the figure right before the lines it says', () => {
+  const titles = [...pageWith({ texts: {} }).matchAll(/<button[^>]*class="site-fold"[^>]*>([^<]*)<\/button>/g)].map(([, title]) => title)
+  const { situation, theme, sections, groups, lists, figure, featuresTitle, versions } = admin.site
+  expect(titles).toEqual([
+    situation.title, theme.title, sections.title, groups.hero, groups.about, lists.timeline, lists.offline,
+    figure.title, lists.lines, groups.contact, featuresTitle, versions,
+  ])
+})
+
 describe('the box "Syns"', () => {
   const sections: SectionSetting[] = [{ id: 'hero', visible: true }, { id: 'projekt', visible: false }]
 
@@ -53,16 +72,9 @@ describe('the box "Syns"', () => {
 })
 
 describe('the warning about the English text', () => {
-  /** Listans kort på adminsidan som HTML, med de här inställningarna i utkastet. */
-  function card(name: 'offline' | 'lines', settings: SiteSettings): string {
-    const client = new QueryClient()
-    const draft: LoadedDraft = { draft: { settings, hasDraft: true, version: 1, updatedAt: null }, form: 0 }
-    client.setQueryData(['admin-site'], draft)
-    const html = renderToStaticMarkup(
-      <QueryClientProvider client={client}><MemoryRouter><AdminSitePage /></MemoryRouter></QueryClientProvider>,
-    )
-    return html.split('<section').find((part) => part.includes(`>${admin.site.lists[name]}</button></h2>`)) ?? ''
-  }
+  /** Listans kort på adminsidan. */
+  const card = (name: 'offline' | 'lines', settings: SiteSettings): string =>
+    pageWith(settings).split('<section').find((part) => part.includes(`>${admin.site.lists[name]}</button></h2>`)) ?? ''
 
   it.each(['offline', 'lines'] as const)('is shown under a line in %s where only the Swedish text is changed', (name) => {
     const [first, ...rest] = STANDARD_LISTS[name]

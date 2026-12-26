@@ -47,6 +47,7 @@ const MARKS: Record<Feature, string[]> = {
   deploys: ['class="deploys"'],
   uptime: ['class="uptime"'],
   visitors: ['class="digits"'],
+  scene: ['class="scene '],
 }
 
 afterEach(() => vi.unstubAllGlobals())

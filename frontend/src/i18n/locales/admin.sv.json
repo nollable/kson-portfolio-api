@@ -98,7 +98,7 @@
       "tshirt": "Inget (t-shirt)",
       "hint": "Auto följer temat och vädret. Figuren visar hur det blir just nu.",
       "weather": "Vädret i Stockholm",
-      "weatherHint": "Styr kläderna på Auto och första repliken i pratbubblan. Avstängt hämtas inget från SMHI.",
+      "weatherHint": "Styr kläderna på Auto, första repliken i pratbubblan och vädret i scenen bakom figuren. Avstängt hämtas inget från SMHI.",
       "places": {
         "extra": "Tillbehör",
         "head": "Huvud",
@@ -282,7 +282,8 @@
       "outages": "Avbrottsknapparna",
       "deploys": "Deploy-tidslinjen",
       "uptime": "Upptidsstaplarna",
-      "visitors": "Besökarräknaren"
+      "visitors": "Besökarräknaren",
+      "scene": "Scenen bakom figuren (dag, natt och väder)"
     },
     "save": "Spara utkast",
     "preview": "Förhandsvisa",

@@ -1,0 +1,83 @@
+/* Scenen fyller rutan bakom figuren. Den ligger först i .contact-stage, så att pratbubblan och figuren ritas ovanpå. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-1) 25%, var(--sky-2) 25% 50%, var(--sky-3) 50% 70%, var(--ground) 70%);
+}
+.scene-day {
+  --sky-1: #2a6592;
+  --sky-2: #33729f;
+  --sky-3: #4080ab;
+  --ground: var(--accent-dark);
+}
+.scene-twilight {
+  --sky-1: #2b2350;
+  --sky-2: #5a3562;
+  --sky-3: #a0545a;
+  --ground: color-mix(in srgb, var(--accent-dark) 50%, var(--accent-bg));
+}
+.scene-night {
+  --sky-1: #070b1b;
+  --sky-2: #0c132a;
+  --sky-3: #131d3b;
+  --ground: var(--accent-bg);
+}
+
+/* Bilderna upprepas. Ett lager flyttas precis en bild, så att det inte syns när det börjar om. */
+.scene i {
+  position: absolute;
+  inset: 0 0 30%;
+}
+.scene-stars {
+  background: url('../../assets/scene/stars.svg');
+  animation: scene-twinkle 4s steps(3) infinite;
+}
+.scene i.scene-clouds {
+  inset: 54px 0 auto -384px;
+  height: 102px;
+  background: url('../../assets/scene/clouds.svg') repeat-x;
+  opacity: 0.6;
+  animation: scene-drift 90s steps(128) infinite;
+}
+.scene-twilight i.scene-clouds {
+  opacity: 0.3;
+}
+.scene-night i.scene-clouds {
+  opacity: 0.16;
+}
+.scene i.scene-rain,
+.scene i.scene-snow {
+  inset: -192px 0 0;
+}
+.scene-rain {
+  background: url('../../assets/scene/rain.svg');
+  animation: scene-fall 0.8s steps(16) infinite;
+}
+.scene-snow {
+  background: url('../../assets/scene/snow.svg');
+  animation: scene-fall 10s steps(64) infinite;
+}
+@keyframes scene-fall {
+  to { transform: translateY(192px); }
+}
+@keyframes scene-drift {
+  to { transform: translateX(384px); }
+}
+@keyframes scene-twinkle {
+  50% { opacity: 0.45; }
+}
+.scene.is-paused i {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene i {
+    animation: none !important;
+  }
+}
+
+/* Himlen kan ha samma ljushet som temats färg. En mörk ring innanför en ljus syns mot allt. */
+.scene ~ .contact-avatar:focus-visible {
+  outline-color: var(--text);
+  box-shadow: 0 0 0 4px var(--bg);
+}
