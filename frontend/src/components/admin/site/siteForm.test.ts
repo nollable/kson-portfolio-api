@@ -149,10 +149,18 @@ describe('the cards', () => {
     expect(changedCards(saved, { ...form, weather: false })).toEqual(['figure'])
   })
 
-  it('the movements of the figure are saved untouched', () => {
-    const figure = { head: 'cap', idle: 'breathe' } as SiteSettings['figure']
-    const settings = toSettings({ ...saved, figure }, { ...form, clothes: { ...form.clothes, head: 'santa' } })
-    expect(settings.figure).toMatchObject({ head: 'santa', idle: 'breathe' })
+  it('the movements of the figure are kept when the clothes change', () => {
+    const before: SiteSettings = { ...saved, figure: { head: 'cap', idle: 'breathe', click: 'spin' } }
+    const opened = toForm(before)
+    const settings = toSettings(before, { ...opened, clothes: { ...opened.clothes, head: 'santa' } })
+    expect(settings.figure).toMatchObject({ head: 'santa', idle: 'breathe', click: 'spin' })
+  })
+
+  it('the figure is changed when a movement is', () => {
+    expect(form.moves).toEqual({ idle: 'bob', click: 'pop' })
+    const moved: SiteForm = { ...form, moves: { idle: 'nod', click: 'jump' } }
+    expect(changedCards(saved, moved)).toEqual(['figure'])
+    expect(toForm(toSettings(saved, moved)).moves).toEqual(moved.moves)
   })
 
   it('are all unchanged when the form is', () => {

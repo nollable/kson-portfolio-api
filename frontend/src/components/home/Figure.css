@@ -3,6 +3,8 @@
   position: relative;
   display: block;
   filter: drop-shadow(0 0 1px #ffffff30);
+  transform-origin: bottom center;
+  animation: var(--idle) var(--idle-time) infinite;
 }
 .figure img {
   position: absolute;
@@ -14,4 +16,38 @@
 .figure-clothes[hidden] {
   display: block;
   visibility: hidden;
+}
+
+/* Vilolägena, IDLE_MOVES i moves.ts. Rörelserna vid klick spelas av playMove i samma fil. */
+.idle-bob {
+  --idle: figure-bob steps(2);
+  --idle-time: 2.4s;
+}
+.idle-breathe {
+  --idle: figure-breathe steps(4);
+  --idle-time: 4s;
+}
+.idle-nod {
+  --idle: figure-nod steps(2);
+  --idle-time: 3.6s;
+}
+.idle-still {
+  --idle: none;
+  --idle-time: 0s;
+}
+@keyframes figure-bob {
+  50% { transform: translateY(-4px); }
+}
+@keyframes figure-breathe {
+  50% { transform: scale(1.015, 1.03); }
+}
+/* Två korta nickar och sedan en paus. */
+@keyframes figure-nod {
+  0%, 20%, 40%, 100% { transform: none; }
+  10%, 30% { transform: translateY(3px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure {
+    animation: none !important;
+  }
 }

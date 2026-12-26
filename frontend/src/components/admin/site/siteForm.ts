@@ -1,8 +1,9 @@
 import type { SectionSetting, SiteDraft, SiteLists, SiteSettings, Situation, TimelineItem, Translated } from '../../../api/types'
 import type { FigureClothes } from '../../../site/clothes'
 import { type Features, readFeatures } from '../../../site/features'
-import { readClothes } from '../../../site/figure'
+import { readClothes, readMoves } from '../../../site/figure'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
+import type { FigureMoves } from '../../../site/moves'
 import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
 import { shownText, standardText, withText } from './siteTexts'
@@ -39,6 +40,7 @@ export interface SiteForm {
   sections: SectionSetting[]
   situation: Situation
   clothes: FigureClothes
+  moves: FigureMoves
   weather: boolean
   features: Features
 }
@@ -61,6 +63,7 @@ export function toForm(settings: SiteSettings): SiteForm {
     sections: readSections(settings.sections),
     situation: settings.situation ?? STANDARD_SITUATION,
     clothes: readClothes(settings.figure),
+    moves: readMoves(settings.figure),
     weather: settings.weather?.enabled ?? true,
     features: readFeatures(settings.features),
   }
@@ -106,8 +109,7 @@ export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
     lists: toLists(form),
     sections: form.sections,
     situation: toSituation(form.situation),
-    // Rörelserna ligger också i figure och ska följa med.
-    figure: { ...settings.figure, ...form.clothes },
+    figure: { ...settings.figure, ...form.clothes, ...form.moves },
     weather: { enabled: form.weather },
     features: form.features,
   }

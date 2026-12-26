@@ -171,8 +171,10 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
         <FoldCard title={t('site.figure.title')} startsOpen status={status('figure')}>
           <FigureFields
             clothes={form.clothes}
+            moves={form.moves}
             weather={form.weather}
             onClothes={(clothes) => set({ clothes })}
+            onMoves={(moves) => set({ moves })}
             onWeather={(weather) => set({ weather })}
           />
         </FoldCard>

@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Translated, WeatherResponse } from '../../api/types'
-import { click, installFakeDom, render } from '../../test/fakeDom'
+import { CLICK_ANIMATIONS, CLICK_MOVES, type ClickMove, IDLE_MOVES } from '../../site/moves'
+import { click, installFakeDom, render, send } from '../../test/fakeDom'
 
 vi.mock('./CvButton', () => ({ default: () => null }))
 vi.mock('./ContactDialog', () => ({ default: () => null }))
@@ -24,6 +25,8 @@ async function card(...lines: Translated[]) {
     images: () => page.all().filter((element) => element.tagName === 'IMG').map((element) => element.getAttribute('src') ?? ''),
     text: () => page.textContent,
     bubble: () => byClass('contact-bubble').textContent,
+    figure: () => page.find((element) => element.getAttribute('class')?.startsWith('figure ') ?? false),
+    point: () => send('mouseover', byClass('contact')),
     clickFigure: () => click(byClass('contact-avatar')),
     waitForText: () => act(() => vi.advanceTimersByTimeAsync(2000)),
   }
@@ -101,6 +104,53 @@ describe('the weather', () => {
     await waitForText()
     expect(bubble()).toBe('Hej!')
     expect(asked).toEqual([])
+    await unmount()
+  })
+})
+
+describe('the movements', () => {
+  const choose = async (moves: { idle?: (typeof IDLE_MOVES)[number]; click?: ClickMove }) =>
+    (await import('../../site/figure')).setFigure(moves)
+
+  it('are the bob and the pop as standard', async () => {
+    const { figure, clickFigure, unmount } = await card(line('Hej!'))
+    expect(figure().getAttribute('class')).toBe('figure idle-bob')
+    await clickFigure()
+    expect(figure().played).toEqual([CLICK_ANIMATIONS.pop.frames])
+    await unmount()
+  })
+
+  it.each(IDLE_MOVES)('%s is used at rest', async (idle) => {
+    await choose({ idle })
+    const { figure, unmount } = await card(line('Hej!'))
+    expect(figure().getAttribute('class')).toBe(`figure idle-${idle}`)
+    await unmount()
+  })
+
+  it.each(CLICK_MOVES)('%s is played at every click, on the whole figure', async (move) => {
+    await choose({ click: move })
+    const { figure, clickFigure, unmount } = await card(line('Hej!'))
+    await clickFigure()
+    await clickFigure()
+    const { frames } = CLICK_ANIMATIONS[move]
+    expect(figure().played).toEqual([frames, frames])
+    await unmount()
+  })
+
+  it.each<[ClickMove, number]>([['pop', 1], ['spin', 0]])('%s is played %i times when the card is pointed at', async (move, times) => {
+    await choose({ click: move })
+    const { figure, point, unmount } = await card(line('Hej!'))
+    await point()
+    expect(figure().played).toHaveLength(times)
+    await unmount()
+  })
+
+  it('are not played for those who prefer reduced motion', async () => {
+    Object.assign(window, { matchMedia: (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }) })
+    const { figure, point, clickFigure, unmount } = await card(line('Hej!'))
+    await point()
+    await clickFigure()
+    expect(figure().played).toEqual([])
     await unmount()
   })
 })

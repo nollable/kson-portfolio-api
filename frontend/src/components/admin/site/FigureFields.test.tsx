@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { WeatherResponse } from '../../../api/types'
 import { type FigureClothes, STANDARD_CLOTHES } from '../../../site/clothes'
+import { CLICK_ANIMATIONS, type FigureMoves, STANDARD_MOVES } from '../../../site/moves'
 import { click, installFakeDom, render, send } from '../../../test/fakeDom'
 
 let asked = 0
@@ -25,12 +26,13 @@ async function open(weatherOn: boolean) {
   const FigureFields = (await import('./FigureFields')).default
   function Fields() {
     const [clothes, setClothes] = useState<FigureClothes>(STANDARD_CLOTHES)
+    const [moves, setMoves] = useState<FigureMoves>(STANDARD_MOVES)
     const [weather, setWeather] = useState(weatherOn)
-    return <FigureFields clothes={clothes} weather={weather} onClothes={setClothes} onWeather={setWeather} />
+    return <FigureFields clothes={clothes} moves={moves} weather={weather} onClothes={setClothes} onMoves={setMoves} onWeather={setWeather} />
   }
   const { page, unmount } = await render(<QueryClientProvider client={new QueryClient()}><Fields /></QueryClientProvider>)
   const wears = (name: string) => page.all().some((element) => element.tagName === 'IMG' && element.getAttribute('src')?.includes(name))
-  /** Uppifrån: tillbehör, huvud, ögon, hals, kropp. */
+  /** Uppifrån: tillbehör, huvud, ögon, hals, kropp, rörelse i vila, rörelse vid klick. */
   const choose = async (place: number, value: string) => {
     const select = page.all().filter((element) => element.tagName === 'SELECT')[place]
     Object.assign(select, { value })
@@ -63,5 +65,17 @@ it('shows the clothes in the other pose', async () => {
   expect(wears('me-arms')).toBe(true)
   await click(page.find((element) => element.tagName === 'BUTTON'))
   expect(wears('me-thumbs')).toBe(true)
+  await unmount()
+})
+
+it('the figure shows a movement as soon as it is chosen', async () => {
+  const { page, choose, unmount } = await open(false)
+  const figure = () => page.find((element) => element.getAttribute('class')?.startsWith('figure ') ?? false)
+  expect(figure().getAttribute('class')).toBe('figure idle-bob')
+  await choose(5, 'nod')
+  expect(figure().getAttribute('class')).toBe('figure idle-nod')
+  expect(figure().played).toEqual([])
+  await choose(6, 'spin')
+  expect(figure().played).toEqual([CLICK_ANIMATIONS.spin.frames])
   await unmount()
 })

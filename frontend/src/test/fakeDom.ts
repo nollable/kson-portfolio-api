@@ -16,6 +16,8 @@ export class FakeElement extends EventTarget {
   nodeValue = ''
   type = 'text'
   isContentEditable = false
+  /** Rörelserna som animate har spelat, i ordning. Hur de ser ut syns bara i en riktig webbläsare. */
+  readonly played: Keyframe[][] = []
 
   constructor(name: string) {
     super()
@@ -41,6 +43,9 @@ export class FakeElement extends EventTarget {
   getAttribute(name: string) { return this.attributes.get(name) ?? null }
   hasAttribute(name: string) { return this.attributes.has(name) }
   removeAttribute(name: string) { this.attributes.delete(name) }
+
+  animate(frames: Keyframe[]) { this.played.push(frames) }
+  getAnimations() { return [] }
 
   appendChild(child: FakeElement) { return this.insertBefore(child, null) }
   insertBefore(child: FakeElement, before: FakeElement | null) {

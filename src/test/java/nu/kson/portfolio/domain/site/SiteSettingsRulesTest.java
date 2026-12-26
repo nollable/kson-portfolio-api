@@ -3,6 +3,8 @@ package nu.kson.portfolio.domain.site;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.support.TestSiteSettings;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -158,6 +160,21 @@ class SiteSettingsRulesTest {
     void rejectsAGarmentInTheWrongPlace() {
         Figure figure = new Figure(null, "beanie", null, null, null, null, null);
         assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null), "figure.eyes");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"bob,pop", "breathe,jump", "nod,shake", "still,spin"})
+    void everyMovementCanBeChosen(String idle, String click) {
+        Figure figure = new Figure(null, null, null, null, null, idle, click);
+        assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null)))
+                .doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"jump,,figure.idle", ",breathe,figure.click"})
+    void rejectsAMovementInTheWrongPlace(String idle, String click, String field) {
+        Figure figure = new Figure(null, null, null, null, null, idle, click);
+        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null), field);
     }
 
     @Test

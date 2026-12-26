@@ -131,6 +131,18 @@
         "blazer": "Blazer",
         "parrot": "Parrot",
         "raspberry-pi": "Raspberry Pi"
+      },
+      "idle": "Movement at rest",
+      "click": "Movement on click",
+      "moves": {
+        "bob": "Bob",
+        "breathe": "Breathe",
+        "nod": "Nod",
+        "still": "Stand still",
+        "pop": "Pop",
+        "jump": "Jump",
+        "shake": "Shake its head",
+        "spin": "Spin"
       }
     },
     "groups": {

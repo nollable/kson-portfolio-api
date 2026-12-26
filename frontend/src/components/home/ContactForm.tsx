@@ -5,7 +5,7 @@ import { trackClick } from '../../api/stats'
 import type { ContactField, ContactInput } from '../../api/types'
 import { isChanged, openMailWithoutAsking, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { EMPTY_CONTACT, validateContact } from './contactValidation'
-import { useClothes, useOutfit } from '../../site/figure'
+import { useClothes, useMoves, useOutfit } from '../../site/figure'
 import Figure from './Figure'
 import { useTranslation } from 'react-i18next'
 import { TextArea, TextInput } from '../form/TextInput'
@@ -88,6 +88,7 @@ function Field({ field, label, values, error, onChange, onBlur, type = 'text', a
 export default function ContactForm({ directEmail, onClose }: ContactFormProps) {
   const { t } = useTranslation()
   const outfit = useOutfit(useClothes())
+  const { idle } = useMoves()
   const [values, setValues] = useState<ContactInput>(EMPTY_CONTACT)
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({})
   const [tried, setTried] = useState(false)
@@ -136,9 +137,9 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
             <span key={i} className="cf-confetti" style={style} />
           ))}
           <div className="cf-cheer-figure">
-            <Figure pose="thumbs" outfit={outfit} size={128} alt="" />
+            <Figure pose="thumbs" outfit={outfit} idle={idle} size={128} alt="" />
             <span className="cf-cheer-blink">
-              <Figure pose="thumbs" blink outfit={outfit} size={128} alt="" />
+              <Figure pose="thumbs" blink outfit={outfit} idle={idle} size={128} alt="" />
             </span>
           </div>
           <p className="cf-cheer-bubble">{t('contactForm.cheer')}</p>
