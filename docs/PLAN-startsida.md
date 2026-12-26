@@ -86,10 +86,10 @@ Den svåraste delen. Resten bygger på den.
 **Granskning av S1 (egen tråd):** ta tillfälligt bort 409-kontrollen, och låt `GET /api/site` läsa utkastet. Testerna ska bli röda i båda fallen. Återställ sedan. Blir de inte röda är S1 inte klar.
 
 ### S2. Funktioner av och på
-- [ ] **S2.1** Brytare i admin för: terminalen, robotarna (header och konami), överklockningen, spelet, avbrottsknapparna, deploy-tidslinjen, upptidsstaplarna och besökarräknaren.
-- [ ] **S2.2** Det som är av syns inte, går inte att nå med tangentbordet och hämtar ingen data.
-- [ ] **S2.3** Allt är på som standard, och då ser sidan ut som i dag.
-- [ ] **S2.4** Repliken om roboten i headern visas inte när robotarna är av.
+- [x] **S2.1** Brytare i admin för: terminalen, robotarna (header och konami), överklockningen, spelet, avbrottsknapparna, deploy-tidslinjen, upptidsstaplarna och besökarräknaren.
+- [x] **S2.2** Det som är av syns inte, går inte att nå med tangentbordet och hämtar ingen data.
+- [x] **S2.3** Allt är på som standard, och då ser sidan ut som i dag.
+- [x] **S2.4** Repliken om roboten i headern visas inte när robotarna är av.
 
 ### S3. Texter och situation
 - [ ] **S3.1** Alla synliga texter i hero, Om mig och kontaktkortet går att ändra på svenska och engelska, sida vid sida.
