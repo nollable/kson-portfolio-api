@@ -89,6 +89,38 @@
       "gaps_other": "English missing in {{count}} places",
       "error": "The server said no: {{message}}"
     },
+    "cardGroups": {
+      "look": "Look and figure",
+      "lookHint": "The colours, the figure and what it says.",
+      "texts": "Texts",
+      "textsHint": "What the page says, from top to bottom.",
+      "layout": "Layout",
+      "layoutHint": "What is shown, and in which order."
+    },
+    "preview": {
+      "title": "How it will look",
+      "next": "Next line",
+      "hint": "Click the figure for the next line."
+    },
+    "summary": {
+      "themeByDate": "{{theme}}, by date",
+      "themeFixed": "{{theme}}, fixed theme",
+      "tshirt": "T-shirt",
+      "weatherOn": "weather on",
+      "weatherOff": "weather off",
+      "lines_one": "{{count}} line",
+      "lines_other": "{{count}} lines",
+      "noLines": "No speech bubble",
+      "until": "{{now}} until {{day}}, then {{then}}",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "empty": "Empty",
+      "last": "latest {{title}}",
+      "hidden": "Hidden: {{names}}",
+      "allOn": "Everything is on",
+      "someOn": "{{on}} of {{all}} are on",
+      "latest": "Latest is version {{id}}, {{when}}"
+    },
     "figure": {
       "title": "The figure and the weather",
       "preview": "The figure in the chosen clothes",
@@ -286,7 +318,7 @@
       "scene": "The scene behind the figure (day, night and weather)"
     },
     "save": "Save draft",
-    "preview": "Preview",
+    "previewButton": "Preview",
     "publish": "Publish",
     "discard": "Discard draft",
     "comment": "Comment for the version (optional)",

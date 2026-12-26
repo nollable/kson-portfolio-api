@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from 'react'
+import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import '../i18n/admin'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -9,6 +9,8 @@ import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import { clock } from '../components/admin/statsView'
 import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
+import CardGroup from '../components/admin/site/CardGroup'
+import FigurePreview from '../components/admin/site/FigurePreview'
 import FigureFields from '../components/admin/site/FigureFields'
 import ListEditor from '../components/admin/site/ListEditor'
 import SectionList from '../components/admin/site/SectionList'
@@ -19,12 +21,16 @@ import {
   listGap, type LoadedDraft, newRow, type SiteForm, situationLines, TEXT_GROUPS, type TextKey, textGap, TIMELINE_PARTS,
   timelineStandards, toForm, toSettings,
 } from '../components/admin/site/siteForm'
+import { cardSummary } from '../components/admin/site/siteSummary'
 import { standardText } from '../components/admin/site/siteTexts'
 import TextPair from '../components/admin/site/TextPair'
 import { TextInput } from '../components/form/TextInput'
+import { useNow } from '../hooks/useNow'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { FEATURES } from '../site/features'
+import { useOutfit } from '../site/figure'
 import { type Lists, STANDARD_LISTS } from '../site/lists'
+import { playMove } from '../site/moves'
 import { applySite } from '../site/site'
 import './AdminProjectsPage.css'
 import './AdminSitePage.css'
@@ -113,6 +119,9 @@ interface DraftFormProps {
 
 function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   const { t } = useTranslation('admin')
+  const { t: site, i18n } = useTranslation()
+  const figure = useRef<HTMLSpanElement>(null)
+  const now = useNow(60_000)
   const [form, setForm] = useState(() => toForm(draft.settings))
   const [note, setNote] = useState({ version: draft.version, text: '' })
   const { version, hasDraft } = draft
@@ -125,6 +134,9 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   const failed = error instanceof AdminApiError ? cardOf(error.field) : undefined
   const status = (card: Card): CardStatus =>
     ({ changed: changed.includes(card), gaps: cardGaps(card, form), error: error && failed === card ? error.message : null })
+  const outfit = useOutfit(form.clothes, form.weather, form.theme)
+  const summary = (card: Card) => cardSummary(card, form, { t, site, language: i18n.language, now, outfit })
+  const card = (name: Card) => ({ icon: name, summary: summary(name), status: status(name) })
   const canPublish = hasDraft && !dirty && !busy
 
   // Uppdaterar från det senaste värdet, så att två ändringar tätt inpå varandra inte tar ut varandra.
@@ -165,6 +177,7 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
     <ListEditor
       name={name}
       rows={form[name]}
+      summary={summary(name)}
       status={status(name)}
       empty={emptyText}
       onChange={(rows) => set({ [name]: rows })}
@@ -177,69 +190,84 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   return (
     <>
       <form className="af" onSubmit={submit}>
-        <FoldCard title={t('site.situation.title')} startsOpen status={status('situation')}>
-          <span className="af-hint">{t('site.situation.hint')}</span>
-          <SituationFields value={form.situation} onChange={(situation) => set({ situation })} />
-          {situationLines(form.situation).map(text)}
-        </FoldCard>
-        <FoldCard title={t('site.theme.title')} status={status('theme')}>
-          <ThemeFields value={form.theme} onChange={(theme) => set({ theme })} />
-        </FoldCard>
-        <SectionList sections={form.sections} status={status('sections')} onChange={(sections) => set({ sections })} />
-        <FoldCard title={t('site.groups.hero')} status={status('hero')}>
-          <span className="af-hint">{t('site.standardHint')}</span>
-          {TEXT_GROUPS.hero.map(text)}
-        </FoldCard>
-        <FoldCard title={t('site.groups.about')} status={status('about')}>
-          {TEXT_GROUPS.about.map(text)}
-        </FoldCard>
-        <ListEditor
-          name="timeline"
-          rows={form.timeline}
-          status={status('timeline')}
-          empty={emptyTimelineItem}
-          onChange={(timeline) => set({ timeline })}
-          onReset={reset('timeline')}
-        >
-          {(item, change, label) => TIMELINE_PARTS.map((part) => (
-            <TextPair
-              key={part}
-              label={`${label}: ${t(`site.lists.${part}`)}`}
-              value={item[part]}
-              onChange={(value) => change({ ...item, [part]: value })}
-              gap={listGap(item[part], timelineStandards(part))}
-              multiline={part === 'text'}
-            />
-          ))}
-        </ListEditor>
-        {textList('offline')}
-        <FoldCard title={t('site.figure.title')} startsOpen status={status('figure')}>
-          <FigureFields
-            clothes={form.clothes}
-            moves={form.moves}
-            weather={form.weather}
-            theme={form.theme}
-            onClothes={(clothes) => set({ clothes })}
-            onMoves={(moves) => set({ moves })}
-            onWeather={(weather) => set({ weather })}
-          />
-        </FoldCard>
-        {textList('lines')}
-        <FoldCard title={t('site.groups.contact')} status={status('contact')}>
-          {TEXT_GROUPS.contact.map(text)}
-        </FoldCard>
-
-        <FoldCard title={t('site.featuresTitle')} startsOpen status={status('features')}>
-          <div className="site-features" role="group" aria-label={t('site.featuresTitle')} aria-describedby="site-features-hint">
-            {FEATURES.map((name) => (
-              <label key={name} className="af-check">
-                <input type="checkbox" role="switch" checked={form.features[name]} onChange={(e) => set({ features: { ...form.features, [name]: e.target.checked } })} />
-                {t(`site.features.${name}`)}
-              </label>
-            ))}
+        <CardGroup name="look">
+          <FigurePreview form={form} outfit={outfit} figure={figure} />
+          <div className="site-cards">
+            <FoldCard title={t('site.theme.title')} {...card('theme')}>
+              <ThemeFields value={form.theme} onChange={(theme) => set({ theme })} />
+            </FoldCard>
+            <FoldCard title={t('site.figure.title')} {...card('figure')}>
+              <FigureFields
+                clothes={form.clothes}
+                moves={form.moves}
+                weather={form.weather}
+                onClothes={(clothes) => set({ clothes })}
+                onMoves={(moves) => set({ moves })}
+                onWeather={(weather) => set({ weather })}
+                onTryMove={(move) => playMove(figure.current, move)}
+              />
+            </FoldCard>
+            {textList('lines')}
           </div>
-          <span className="af-hint" id="site-features-hint">{t('site.featuresHint')}</span>
-        </FoldCard>
+        </CardGroup>
+
+        <CardGroup name="texts">
+          <div className="site-cards">
+            <FoldCard title={t('site.situation.title')} {...card('situation')}>
+              <span className="af-hint">{t('site.situation.hint')}</span>
+              <SituationFields value={form.situation} onChange={(situation) => set({ situation })} />
+              {situationLines(form.situation).map(text)}
+            </FoldCard>
+            <FoldCard title={t('site.groups.hero')} {...card('hero')}>
+              <span className="af-hint">{t('site.standardHint')}</span>
+              {TEXT_GROUPS.hero.map(text)}
+            </FoldCard>
+            <FoldCard title={t('site.groups.about')} {...card('about')}>
+              {TEXT_GROUPS.about.map(text)}
+            </FoldCard>
+            <ListEditor
+              name="timeline"
+              rows={form.timeline}
+              summary={summary('timeline')}
+              status={status('timeline')}
+              empty={emptyTimelineItem}
+              onChange={(timeline) => set({ timeline })}
+              onReset={reset('timeline')}
+            >
+              {(item, change, label) => TIMELINE_PARTS.map((part) => (
+                <TextPair
+                  key={part}
+                  label={`${label}: ${t(`site.lists.${part}`)}`}
+                  value={item[part]}
+                  onChange={(value) => change({ ...item, [part]: value })}
+                  gap={listGap(item[part], timelineStandards(part))}
+                  multiline={part === 'text'}
+                />
+              ))}
+            </ListEditor>
+            {textList('offline')}
+            <FoldCard title={t('site.groups.contact')} {...card('contact')}>
+              {TEXT_GROUPS.contact.map(text)}
+            </FoldCard>
+          </div>
+        </CardGroup>
+
+        <CardGroup name="layout">
+          <div className="site-cards">
+            <SectionList sections={form.sections} summary={summary('sections')} status={status('sections')} onChange={(sections) => set({ sections })} />
+            <FoldCard title={t('site.featuresTitle')} {...card('features')}>
+              <div className="site-features" role="group" aria-label={t('site.featuresTitle')} aria-describedby="site-features-hint">
+                {FEATURES.map((name) => (
+                  <label key={name} className="af-check">
+                    <input type="checkbox" role="switch" checked={form.features[name]} onChange={(e) => set({ features: { ...form.features, [name]: e.target.checked } })} />
+                    {t(`site.features.${name}`)}
+                  </label>
+                ))}
+              </div>
+              <span className="af-hint" id="site-features-hint">{t('site.featuresHint')}</span>
+            </FoldCard>
+          </div>
+        </CardGroup>
 
         <section className="admin-card af-fields" aria-label={t('site.comment')}>
           {gaps > 0 && <p className="site-gap">{t('site.englishCount', { count: gaps })}</p>}
@@ -257,7 +285,7 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
           <div className="af-submit">
             <button type="submit" className="btn primary" disabled={!dirty || busy}>{t('site.save')}</button>
             <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open('/?preview=1', '_blank', 'noopener')}>
-              {t('site.preview')}
+              {t('site.previewButton')}
             </button>
             <button
               type="button"
@@ -279,27 +307,35 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
 function Versions({ busy, onRestore }: { busy: boolean; onRestore: (id: number) => void }) {
   const { t } = useTranslation('admin')
   const { data, error } = useQuery({ queryKey: VERSIONS_KEY, queryFn: listSiteVersions, retry: false, staleTime: 0 })
+  const latest = data?.[0]
   return (
-    <FoldCard title={t('site.versions')} startsOpen>
-      {error && <AdminError error={error} what={t('errors.what.versions')} />}
-      {!data && !error && <p className="muted">{t('stats.fetching')}</p>}
-      {data?.length === 0 && <p className="muted">{t('site.noVersions')}</p>}
-      <ul className="site-versions">
-        {data?.map((v, i) => (
-          <li key={v.id}>
-            <span className="site-version">
-              <strong>{t('site.version', { id: v.id })}{i === 0 && <span className="site-current"> · {t('site.current')}</span>}</strong>
-              <span className="muted">
-                <time dateTime={v.publishedAt}>{clock(v.publishedAt)}</time>
-                {v.comment && ` · ${v.comment}`}
+    <div className="site-cards">
+      <FoldCard
+        title={t('site.versions')}
+        icon="versions"
+        heading="h2"
+        summary={latest && t('site.summary.latest', { id: latest.id, when: clock(latest.publishedAt) })}
+      >
+        {error && <AdminError error={error} what={t('errors.what.versions')} />}
+        {!data && !error && <p className="muted">{t('stats.fetching')}</p>}
+        {data?.length === 0 && <p className="muted">{t('site.noVersions')}</p>}
+        <ul className="site-versions">
+          {data?.map((v, i) => (
+            <li key={v.id}>
+              <span className="site-version">
+                <strong>{t('site.version', { id: v.id })}{i === 0 && <span className="site-current"> · {t('site.current')}</span>}</strong>
+                <span className="muted">
+                  <time dateTime={v.publishedAt}>{clock(v.publishedAt)}</time>
+                  {v.comment && ` · ${v.comment}`}
+                </span>
               </span>
-            </span>
-            <button type="button" className="inbox-btn" disabled={busy} aria-label={t('site.restoreLabel', { id: v.id })} onClick={() => onRestore(v.id)}>
-              {t('site.restore')}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </FoldCard>
+              <button type="button" className="inbox-btn" disabled={busy} aria-label={t('site.restoreLabel', { id: v.id })} onClick={() => onRestore(v.id)}>
+                {t('site.restore')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </FoldCard>
+    </div>
   )
 }
