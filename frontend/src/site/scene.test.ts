@@ -21,6 +21,8 @@ describe('the light in Stockholm', () => {
     ['midwinter, eight in the morning', '2026-12-21T07:00:00Z', 'twilight'],
     ['midwinter, noon', NOON, 'day'],
     ['midwinter, ten past three in the afternoon', DUSK, 'twilight'],
+    ['midwinter, just before the sun is 6 degrees down', '2026-12-21T14:42:00Z', 'twilight'],
+    ['midwinter, just after the sun is 6 degrees down', '2026-12-21T14:46:00Z', 'night'],
     ['midwinter, four in the afternoon', '2026-12-21T15:00:00Z', 'night'],
     ['midwinter, midnight', MIDNIGHT, 'night'],
   ])('at %s', (_, time, light) => {

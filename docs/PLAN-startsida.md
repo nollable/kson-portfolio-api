@@ -194,11 +194,11 @@ SMHI är troligen spärrat i trådarnas miljö. Testa med WireMock och hela svar
 - [x] **S8.5** Inga nya poser i den här planen. Varje ny pose kräver att alla kroppsplagg ritas om.
 
 ### S9. Levande scen
-- [ ] **S9.1** Rutan bakom figuren visar dag, skymning eller natt efter solen i Stockholm, uträknat utan extern tjänst (test för midsommar och midvinter).
-- [ ] **S9.2** Regn, snö, moln och stjärnor efter vädret. Med vädret avstängt visas bara tiden på dygnet.
-- [ ] **S9.3** Egen brytare i admin. Avstängd ser rutan ut som i dag.
-- [ ] **S9.4** Pausar utanför bild och i dolda flikar. Stillastående med `prefers-reduced-motion`.
-- [ ] **S9.5** Pratbubblan är lika läsbar i alla lägen.
+- [x] **S9.1** Rutan bakom figuren visar dag, skymning eller natt efter solen i Stockholm, uträknat utan extern tjänst (test för midsommar och midvinter).
+- [x] **S9.2** Regn, snö, moln och stjärnor efter vädret. Med vädret avstängt visas bara tiden på dygnet.
+- [x] **S9.3** Egen brytare i admin. Avstängd ser rutan ut som i dag.
+- [x] **S9.4** Pausar utanför bild och i dolda flikar. Stillastående med `prefers-reduced-motion`.
+- [x] **S9.5** Pratbubblan är lika läsbar i alla lägen.
 
 ### Granskning av etapp 2
 Som etapp 1. Dessutom skärmbilder av figuren i varje tema och varje väderrad.
