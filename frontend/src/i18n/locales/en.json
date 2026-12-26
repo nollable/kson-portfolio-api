@@ -134,7 +134,7 @@
       "THUNDER": "thunder",
       "SLEET": "sleet",
       "SNOW": "snow",
-      "source": "Weather from SMHI"
+      "source": "{{temperature}}° {{weather}} · Weather from SMHI"
     },
     "talk": "Talk to Andreas",
     "portrait": "Pixel portrait of Andreas",

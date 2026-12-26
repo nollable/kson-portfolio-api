@@ -27,7 +27,15 @@ export function useWeather(on?: boolean): Weather | null {
   return usableWeather(enabled ? data : undefined, useNow(60_000))
 }
 
-/** "Hej! 4° och regn i Stockholm." */
-export const weatherLine = ({ temperature, type }: Weather, t: TFunction): string =>
+/** Det texterna om vädret fylls i med. */
+const weatherValues = ({ temperature, type }: Weather, t: TFunction) =>
   // + 0 gör om -0 till 0.
-  t('contact.weather.line', { temperature: Math.round(temperature) + 0, weather: t(`contact.weather.${type}`) })
+  ({ temperature: Math.round(temperature) + 0, weather: t(`contact.weather.${type}`) })
+
+/** "Hej! 4° och regn i Stockholm." */
+export const weatherLine = (weather: Weather, t: TFunction): string =>
+  t('contact.weather.line', weatherValues(weather, t))
+
+/** "4° regn · Väder från SMHI". Står under figuren, vilken replik som än visas. */
+export const weatherSource = (weather: Weather, t: TFunction): string =>
+  t('contact.weather.source', weatherValues(weather, t))

@@ -13,7 +13,7 @@ import { playMove } from '../../site/moves'
 import { useRobots } from '../../site/sections'
 import { useSituation } from '../../site/situation'
 import { pick } from '../../site/translated'
-import { useWeather, weatherLine } from '../../site/weather'
+import { useWeather, weatherLine, weatherSource } from '../../site/weather'
 
 const EMAIL = 'andreas@kson.nu'
 
@@ -131,7 +131,7 @@ export default function ContactCard() {
       </div>
       {weather && (
         <a className="contact-weather" href="https://www.smhi.se/">
-          {t('contact.weather.source')}
+          {weatherSource(weather, t)}
         </a>
       )}
 
