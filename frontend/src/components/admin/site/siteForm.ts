@@ -155,7 +155,7 @@ export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
 /** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'theme', 'figure', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
+export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 
