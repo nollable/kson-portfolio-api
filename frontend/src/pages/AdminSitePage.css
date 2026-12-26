@@ -108,62 +108,181 @@
   }
 }
 
-/* Korten fälls ihop med rubriken. */
-.admin-card.site-card {
-  padding-block: 8px;
+/* ---------- Grupperna ---------- */
+.site-group {
+  --group: var(--accent);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 16px;
 }
-.site-fold-head {
+.site-group-texts {
+  --group: #7cc4ff;
+}
+.site-group-layout {
+  --group: #c4a5ff;
+}
+.site-group-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
+  align-items: baseline;
+  gap: 2px 12px;
 }
-.admin-card .site-fold-head h2 {
-  flex: 1 1 auto;
-  margin: 0;
+.site-group-head h2 {
+  font-size: 1.25rem;
+}
+.site-group-head p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+/* Raderna i en grupp ligger i samma ruta. */
+.site-cards {
+  min-width: 0;
+  overflow: clip;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.site-card + .site-card {
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- En rad som fälls ut med rubriken ---------- */
+/* Ikon, namn, det som är valt, varningar och pilen. Hela raden går att klicka på (.site-fold::after). */
+.site-fold-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 240px) minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 56px;
+  padding: 6px 18px 6px 16px;
+}
+.site-fold-head:hover {
+  background: var(--surface-3);
+}
+.site-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--group, var(--muted));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-fold-head :is(h2, h3) {
+  font-size: 1rem;
 }
 .site-fold {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
+  padding: 4px 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.site-fold::before {
+.site-fold::after {
   content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-inline: 3px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(-45deg);
+  position: absolute;
+  inset: 0;
 }
-.site-fold[aria-expanded='true']::before {
-  transform: rotate(45deg);
+.site-fold:focus-visible {
+  outline: none;
 }
-.site-fold:hover {
-  color: var(--accent);
+.site-fold:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.site-fold-summary {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .site-fold-status {
+  grid-column: 4;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
   color: var(--text-2);
   font-size: 0.85rem;
 }
-.site-fold-body:not([hidden]) {
+.site-fold-changed {
+  padding: 1px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+}
+/* Pilen: ner när raden är ihopfälld, upp när den är öppen. */
+.site-fold-head::after {
+  content: '';
+  grid-row: 1;
+  grid-column: 5;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 2px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform var(--fold);
+}
+.is-open > .site-fold-head::after {
+  transform: translateY(4px) rotate(225deg);
+}
+.site-fold-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  /* Syns tills kortet har glidit ihop. Ihopfällt går det inte att tabba in i. */
+  transition: grid-template-rows var(--fold), visibility var(--fold);
+}
+.site-fold-body > div {
+  min-height: 0;
+  overflow: clip;
+}
+.is-open > .site-fold-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--fold);
+}
+/* Klipper bara medan kortet glider, annars försvinner fokusramarna. */
+.is-open > .site-fold-body > div {
+  overflow: visible;
+  animation: reveal-clip var(--fold);
+}
+.is-at-once > .site-fold-body {
+  transition: none;
+}
+.site-fold-content {
   display: grid;
   gap: 16px;
-  padding-block: 4px 12px;
+  padding: 8px 18px 20px;
+}
+@media (max-width: 720px) {
+  .site-fold-head {
+    grid-template-columns: 24px minmax(0, 1fr) 14px;
+    padding-block: 9px;
+  }
+  .site-fold {
+    padding: 0;
+  }
+  .site-fold-summary,
+  .site-fold-status {
+    grid-column: 2;
+  }
+  .site-icon,
+  .site-fold-head::after {
+    grid-row: 1 / span 2;
+  }
+  .site-fold-head::after {
+    grid-column: 3;
+  }
+  .site-fold-content {
+    padding-inline: 14px;
+  }
 }
 /* Ligger kvar längst ner i fönstret så länge formuläret syns. */
 .site-bar {
@@ -185,6 +304,11 @@
 html:has(.site-bar) {
   scroll-padding-bottom: 180px;
 }
+@media (max-width: 900px) and (min-height: 561px) {
+  html:has(.site-preview) {
+    scroll-padding-top: 160px;
+  }
+}
 @media (max-width: 720px) {
   .site-bar .af-submit {
     display: grid;
@@ -197,24 +321,114 @@ html:has(.site-bar) {
   }
 }
 
-/* Figuren bredvid valen. På smala skärmar hamnar den ovanför. */
-.site-figure {
+/* ---------- Figuren och valen ---------- */
+/* Figuren står bredvid raderna och följer med, så att den syns medan man väljer. */
+.site-group-look {
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 16px;
+}
+.site-group-look .site-group-head {
+  grid-column: 1 / -1;
+}
+.site-preview {
+  position: sticky;
+  top: 16px;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.site-preview-stage {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 0;
+  background: linear-gradient(var(--surface) 70%, var(--accent-bg) 70%);
 }
-.site-figure-preview {
-  display: grid;
-  justify-items: center;
-  align-content: start;
+.site-preview-stage .contact-avatar {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.site-preview-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
 }
-/* Rörelserna står under figuren, så att den syns medan man väljer. */
-.site-figure-preview .af-field {
-  justify-self: stretch;
+.site-preview-foot .inbox-btn {
+  flex: none;
 }
+@media (min-width: 901px) {
+  /* Samma höjd för korta och långa repliker, så att figuren inte hoppar. */
+  .site-preview-stage {
+    min-height: 300px;
+  }
+}
+@media (max-width: 900px) {
+  .site-group-look {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* En låg remsa: figuren till vänster och det den säger till höger. */
+  .site-preview {
+    top: 8px;
+    box-shadow: 0 8px 20px #0008;
+  }
+  .site-preview-stage {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 14px;
+    height: 136px;
+    padding: 0 12px 0 4px;
+  }
+  .site-preview-stage i.scene-clouds {
+    top: 0;
+    height: 90px;
+  }
+  .site-preview-stage .contact-avatar {
+    flex: none;
+  }
+  .site-preview-stage .contact-bubble {
+    flex: 1;
+    align-self: start;
+    min-width: 0;
+    max-height: 5.6em;
+    min-height: 0;
+    margin-top: 12px;
+    overflow-y: auto;
+  }
+  .site-preview-stage .contact-bubble::after {
+    content: none;
+  }
+  .site-preview-foot {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 0;
+  }
+  .site-preview-foot span {
+    display: none;
+  }
+}
+/* Med tangentbordet uppe på mobilen behövs höjden till fältet man skriver i. */
+@media (max-width: 900px) and (max-height: 560px) {
+  .site-preview {
+    position: static;
+  }
+}
+.site-figure {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px 24px;
+}
+/* Rörelserna och platserna delar kolumner. */
+.site-figure-moves,
 .site-figure-places {
-  display: grid;
-  flex: 1 1 220px;
-  gap: 12px;
+  display: contents;
 }

@@ -53,6 +53,9 @@ export function forgetUnsavedChanges(): void {
   listen()
 }
 
+/** Om webbläsaren frågar innan sidan lämnas. */
+export const hasUnsavedChanges = (): boolean => changed.size > 0
+
 export const losesChanges: Leaves = (from, to) => [...changed.values()].some((leaves) => leaves(from, to))
 
 /** Frågar innan man lämnar formuläret, både vid länkar inom sidan och när fliken stängs. */
