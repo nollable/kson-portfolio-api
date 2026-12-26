@@ -1,7 +1,7 @@
 import { createStore } from './store'
 
 /** Delarna som går att stänga av i admin. Samma namn som SiteSettings.FEATURES i backend. */
-export const FEATURES = ['terminal', 'robots', 'overclock', 'game', 'outages', 'deploys', 'uptime', 'visitors', 'scene'] as const
+export const FEATURES = ['terminal', 'robots', 'overclock', 'game', 'outages', 'deploys', 'uptime', 'visitors', 'scene', 'decor'] as const
 
 export type Feature = (typeof FEATURES)[number]
 export type Features = Record<Feature, boolean>

@@ -291,6 +291,11 @@
     "wake": "Påskägg: väck robotarmen (konami-koden)",
     "clickMe": "psst! klicka på mig"
   },
+  "decor": {
+    "gift": "Öppna paketet",
+    "cvOpen": "Öppna hela CV:t",
+    "cvMissing": "Hela CV:t går inte att visa just nu."
+  },
   "footer": {
     "konami": "Konami-kod: robotarmen",
     "visitors": "Besökare",

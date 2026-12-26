@@ -225,13 +225,13 @@ Andreas önskemål den 26 december 2026, efter att etapp 1 och 2 hade gått live
 - [ ] **S10.9** Fungerar på svenska och engelska, och på 1280 och 390 pixlars bredd utan att sidan går att rulla i sidled (skärmbilder).
 
 ### S11. Julpynt
-- [ ] **S11.1** I jultemat faller lagom med snö, bakom texten, och en tydlig ljusslinga blinkar under menyn.
-- [ ] **S11.2** En ren i pixelstil drar en släde med en säck paket förbi ibland.
-- [ ] **S11.3** Klick på släden släpper ett paket som blir liggande. Missar man släden ligger paketet framme när den har åkt förbi.
-- [ ] **S11.4** Paketet öppnar ett litet låtsas-CV i pixelstil med namn, titel och några rader, och en knapp till det riktiga CV:t på det språk som är aktivt. Går att använda med tangentbord. Den vanliga CV-knappen är kvar.
-- [ ] **S11.5** Pyntet har en egen brytare under Funktioner. Avstängt ser sidan ut som i dag.
-- [ ] **S11.6** Med `prefers-reduced-motion` rör sig inget och blinkar inget, och paketet går ändå att öppna. Pausar i dolda flikar.
-- [ ] **S11.7** Pyntet täcker inga knappar eller länkar, all text är lika läsbar, och sidan går inte att rulla i sidled på 390 pixlars bredd.
+- [x] **S11.1** I jultemat faller lagom med snö, bakom texten, och en tydlig ljusslinga blinkar under menyn.
+- [x] **S11.2** En ren i pixelstil drar en släde med en säck paket förbi ibland.
+- [x] **S11.3** Klick på släden släpper ett paket som blir liggande. Missar man släden ligger paketet framme när den har åkt förbi.
+- [x] **S11.4** Paketet öppnar ett litet låtsas-CV i pixelstil med namn, titel och några rader, och en knapp till det riktiga CV:t på det språk som är aktivt. Går att använda med tangentbord. Den vanliga CV-knappen är kvar.
+- [x] **S11.5** Pyntet har en egen brytare under Funktioner. Avstängt ser sidan ut som i dag.
+- [x] **S11.6** Med `prefers-reduced-motion` rör sig inget och blinkar inget, och paketet går ändå att öppna. Pausar i dolda flikar.
+- [x] **S11.7** Pyntet täcker inga knappar eller länkar, all text är lika läsbar, och sidan går inte att rulla i sidled på 390 pixlars bredd.
 
 ### S12. Pynt i de andra temana
 - [ ] **S12.1** Varje tema har eget pynt i samma stil, med samma brytare som S11.5:

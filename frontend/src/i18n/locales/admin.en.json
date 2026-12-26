@@ -315,7 +315,8 @@
       "deploys": "The deploy timeline",
       "uptime": "The uptime bars",
       "visitors": "The visitor counter",
-      "scene": "The scene behind the figure (day, night and weather)"
+      "scene": "The scene behind the figure (day, night and weather)",
+      "decor": "The theme's decorations (snow, string lights and the sleigh at Christmas)"
     },
     "save": "Save draft",
     "previewButton": "Preview",
@@ -567,6 +568,8 @@
     "mapPi4": "Map: HA Pi4",
     "avatar": "Clicked the character",
     "robotHeader": "Robot in the header",
+    "sleigh": "The sleigh",
+    "gift": "The present with the CV",
     "robotFooter": "Robot in the footer",
     "konami": "Typed the Konami code"
   },

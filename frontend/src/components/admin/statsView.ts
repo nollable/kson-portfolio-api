@@ -41,6 +41,8 @@ const CLICK_NAMES = {
   'fun:map:ha-pi4': 'click.mapPi4',
   'fun:avatar': 'click.avatar',
   'fun:robot:header': 'click.robotHeader',
+  'fun:sleigh': 'click.sleigh',
+  'fun:gift': 'click.gift',
   'fun:robot:footer': 'click.robotFooter',
   'fun:robot:keys': 'click.konami',
 } as const

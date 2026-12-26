@@ -315,7 +315,8 @@
       "deploys": "Deploy-tidslinjen",
       "uptime": "Upptidsstaplarna",
       "visitors": "Besökarräknaren",
-      "scene": "Scenen bakom figuren (dag, natt och väder)"
+      "scene": "Scenen bakom figuren (dag, natt och väder)",
+      "decor": "Temats pynt (snö, ljusslinga och släden i jultemat)"
     },
     "save": "Spara utkast",
     "previewButton": "Förhandsvisa",
@@ -567,6 +568,8 @@
     "mapPi4": "Kartan: HA Pi4",
     "avatar": "Klickade på figuren",
     "robotHeader": "Roboten i headern",
+    "sleigh": "Släden",
+    "gift": "Paketet med CV:t",
     "robotFooter": "Roboten i footern",
     "konami": "Skrev konami-koden"
   },
