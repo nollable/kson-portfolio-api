@@ -67,21 +67,21 @@ Startsidan ska alltid visas. Svarar inte API:t används standardtexterna, standa
 Den svåraste delen. Resten bygger på den.
 
 **Backend**
-- [ ] **S1.1** Ny Flyway-migrering med nästa lediga nummer: ett utkast (en rad) och publicerade versioner (id, innehåll som `jsonb`, tidpunkt, valfri kommentar).
-- [ ] **S1.2** `GET /api/site` ger den publicerade versionen. Utan någon publicerad version kommer standardvärdena med 200. Utkastet kan aldrig komma ut här (test).
-- [ ] **S1.3** Under `/api/admin/site`: hämta och spara utkast, publicera, lista versioner, återställ en version till utkastet, kasta utkastet.
-- [ ] **S1.4** Att spara ett gammalt utkast ger 409, så att två flikar inte skriver över varandra (samma idé som `@Version` på projekten).
-- [ ] **S1.5** Att återställa en gammal version och publicera skapar en **ny** version. Historiken ändras aldrig.
-- [ ] **S1.6** Ogiltiga värden ger 400 med fältets namn: okänd textnyckel, okänd sektion, dubblett, för lång text.
-- [ ] **S1.7** Ett test läser ett sparat JSON-dokument där senare fält saknas och får standardvärden.
-- [ ] **S1.8** Lagringen testas mot riktig Postgres med Testcontainers.
+- [x] **S1.1** Ny Flyway-migrering med nästa lediga nummer: ett utkast (en rad) och publicerade versioner (id, innehåll som `jsonb`, tidpunkt, valfri kommentar).
+- [x] **S1.2** `GET /api/site` ger den publicerade versionen. Utan någon publicerad version kommer standardvärdena med 200. Utkastet kan aldrig komma ut här (test).
+- [x] **S1.3** Under `/api/admin/site`: hämta och spara utkast, publicera, lista versioner, återställ en version till utkastet, kasta utkastet.
+- [x] **S1.4** Att spara ett gammalt utkast ger 409, så att två flikar inte skriver över varandra (samma idé som `@Version` på projekten).
+- [x] **S1.5** Att återställa en gammal version och publicera skapar en **ny** version. Historiken ändras aldrig.
+- [x] **S1.6** Ogiltiga värden ger 400 med fältets namn: okänd textnyckel, okänd sektion, dubblett, för lång text.
+- [x] **S1.7** Ett test läser ett sparat JSON-dokument där senare fält saknas och får standardvärden.
+- [x] **S1.8** Lagringen testas mot riktig Postgres med Testcontainers.
 
 **Frontend**
-- [ ] **S1.9** Ny flik "Startsida" i admin, `/admin/site`, med knapparna Spara utkast, Förhandsvisa, Publicera och Kasta utkast, samt en versionslista med Återställ.
-- [ ] **S1.10** `/?preview=1` visar riktiga startsidan med utkastet och en tydlig remsa "Förhandsvisning". Utkastet hämtas från `/api/admin/site`, så utan inloggning visas den vanliga sidan.
-- [ ] **S1.11** Förhandsvisningen räknas inte i statistiken.
-- [ ] **S1.12** Ingen blinkning från standardtext till ny text: hämtningen startar före första renderingen och väntar högst 800 ms, sedan visas standard.
-- [ ] **S1.13** Utan backend visas startsidan med standardvärden (kontrollerat med avstängt API).
+- [x] **S1.9** Ny flik "Startsida" i admin, `/admin/site`, med knapparna Spara utkast, Förhandsvisa, Publicera och Kasta utkast, samt en versionslista med Återställ.
+- [x] **S1.10** `/?preview=1` visar riktiga startsidan med utkastet och en tydlig remsa "Förhandsvisning". Utkastet hämtas från `/api/admin/site`, så utan inloggning visas den vanliga sidan.
+- [x] **S1.11** Förhandsvisningen räknas inte i statistiken.
+- [x] **S1.12** Ingen blinkning från standardtext till ny text: hämtningen startar före första renderingen och väntar högst 800 ms, sedan visas standard.
+- [x] **S1.13** Utan backend visas startsidan med standardvärden (kontrollerat med avstängt API).
 
 **Granskning av S1 (egen tråd):** ta tillfälligt bort 409-kontrollen, och låt `GET /api/site` läsa utkastet. Testerna ska bli röda i båda fallen. Återställ sedan. Blir de inte röda är S1 inte klar.
 
