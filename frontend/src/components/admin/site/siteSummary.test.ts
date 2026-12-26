@@ -1,9 +1,11 @@
 import type { TFunction } from 'i18next'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { SiteSettings } from '../../../api/types'
-import type { Card } from './siteForm'
+import sv from '../../../i18n/locales/sv.json'
+import type { Card, SiteForm } from './siteForm'
 
 const now = Date.parse('2026-12-26T10:00:00Z')
+let summarize: (card: Card, change: (form: SiteForm) => void) => string
 let summary: (card: Card, settings?: Partial<SiteSettings>, language?: 'sv' | 'en') => string
 
 beforeAll(async () => {
@@ -12,9 +14,15 @@ beforeAll(async () => {
   await import('../../../i18n/admin')
   const { toForm } = await import('./siteForm')
   const { cardSummary } = await import('./siteSummary')
-  summary = (card, settings = {}, language = 'sv') => cardSummary(card, toForm({ texts: {}, ...settings }), {
+  const inLanguage = (card: Card, form: SiteForm, language: 'sv' | 'en') => cardSummary(card, form, {
     t: i18n.getFixedT(language, 'admin'), site: i18n.getFixedT(language) as TFunction, language, now, outfit: { head: 'santa', body: 'christmas-sweater' },
   })
+  summary = (card, settings = {}, language = 'sv') => inLanguage(card, toForm({ texts: {}, ...settings }), language)
+  summarize = (card, change) => {
+    const form = toForm({ texts: {} })
+    change(form)
+    return inLanguage(card, form, 'sv')
+  }
 })
 
 describe('what is chosen in a card', () => {
@@ -52,5 +60,10 @@ describe('what is chosen in a card', () => {
 
   it('shows the text itself for the texts', () => {
     expect(summary('hero', { texts: { 'hero.title': { sv: 'Hej', en: 'Hi' } } }, 'en')).toBe('Hi')
+  })
+
+  it('shows the standard text when the field is emptied, as the page does', () => {
+    const text = summarize('about', (form) => { form.texts['about.heading'] = { sv: ' ', en: 'Something else' } })
+    expect(text).toBe(sv.about.heading)
   })
 })

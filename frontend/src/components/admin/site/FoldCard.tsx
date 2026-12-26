@@ -70,8 +70,9 @@ export default function FoldCard({ title, icon, summary, heading: Heading = 'h3'
           </span>
         )}
       </div>
-      {/* Tre lager: det yttre glider, det mellersta klipper och det inre har luften. Ihopfällt är det visibility: hidden. */}
-      <div className="site-fold-body" id={`${id}-body`}>
+      {/* Tre lager: det yttre glider, det mellersta klipper och det inre har luften. Ihopfällt är det visibility: hidden.
+          inert gäller redan medan kortet glider ihop, så att Tab inte hamnar i något som försvinner. */}
+      <div className="site-fold-body" id={`${id}-body`} inert={!open}>
         <div>
           <div className="site-fold-content">{children}</div>
         </div>
