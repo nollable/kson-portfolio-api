@@ -39,6 +39,7 @@ async function open(settings: SiteSettings) {
     return {
       toggle: () => click(header),
       isOpen: () => header.getAttribute('aria-expanded') === 'true' && (body.parentNode?.getAttribute('class') ?? '').split(' ').includes('is-open'),
+      isInert: () => body.hasAttribute('inert'),
       /** Det som läses upp ihop med rubriken. */
       status: () => {
         const id = described('status')
@@ -59,6 +60,31 @@ async function write(field: FakeElement, value: string) {
 
 const { situation, theme, figure, sections, groups, lists } = admin.site
 
+describe('the figure on the admin page', () => {
+  it('follows the theme, the clothes and the lines in the form before anything is saved', async () => {
+    const { page, card } = await open({ texts: {}, theme: { mode: 'NEUTRAL', name: null } })
+    const stage = page.find((element) => element.getAttribute('class') === 'site-preview-stage')
+    const wears = (name: string) => stage.all().some((element) => element.tagName === 'IMG' && element.getAttribute('src')?.includes(name))
+    const says = () => stage.find((element) => element.getAttribute('class') === 'contact-bubble').textContent
+    expect(stage.hasAttribute('data-theme')).toBe(false)
+    expect(wears('head-')).toBe(false)
+
+    const colours = card(theme.title)
+    await write(colours.field(0), 'FIXED')
+    await write(colours.field(1), 'midsummer')
+    expect(stage.getAttribute('data-theme')).toBe('midsummer')
+    expect(wears('head-midsummer-wreath')).toBe(true)
+
+    // Fälten i kortet: två rörelser, tillbehör, huvud, ögon, hals och kropp.
+    await write(card(figure.title).field(3), 'cap')
+    expect(wears('head-cap')).toBe(true)
+    expect(wears('head-midsummer-wreath')).toBe(false)
+
+    await write(card(lists.lines).field(0), 'En ny replik')
+    expect(says()).toBe('En ny replik')
+  })
+})
+
 describe('the cards in admin', () => {
   it('all start folded, so that the whole page fits in one view', async () => {
     const { card } = await open({ texts: {} })
@@ -75,6 +101,15 @@ describe('the cards in admin', () => {
     expect(colours.summary()).toBe('Lucia, fast tema')
     await write(colours.field(1), 'summer')
     expect(colours.summary()).toBe('Sommar, fast tema')
+  })
+
+  it('cannot be reached with the keyboard while they are folded', async () => {
+    const hero = (await open({ texts: {} })).card(groups.hero)
+    expect(hero.isInert()).toBe(true)
+    await hero.toggle()
+    expect(hero.isInert()).toBe(false)
+    await hero.toggle()
+    expect(hero.isInert()).toBe(true)
   })
 
   it('unfold and fold with the title', async () => {
