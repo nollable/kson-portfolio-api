@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import Lane from './Lane'
-import Pixels from './Pixels'
+import PixelImage from './PixelImage'
 import { BUTTERFLIES, butterfly, SUMMER_GRASS } from './summerArt'
 import Tile from './Tile'
 
@@ -15,8 +15,8 @@ export default function Summer() {
           return (
             <div key={at} className="butterfly" style={{ left: at, '--up': up, '--start': `${start}s` } as CSSProperties}>
               <svg viewBox="0 0 9 7" shapeRendering="crispEdges">
-                <Pixels art={open} className="frame-a" />
-                <Pixels art={folded} className="frame-b" />
+                <PixelImage art={open} className="frame-a" />
+                <PixelImage art={folded} className="frame-b" />
               </svg>
             </div>
           )

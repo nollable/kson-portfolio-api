@@ -5,7 +5,7 @@ import { useInView } from '../../hooks/useInView'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { GIFT_BOX, GIFT_LID, LEGS_IN, LEGS_OUT, REINDEER, SLEIGH, SNOWDRIFT } from './christmasArt'
 import './Decor.css'
-import Pixels from './Pixels'
+import PixelImage from './PixelImage'
 import Snow from './Snow'
 import { useMiniCv } from './useMiniCv'
 import { useRides } from './useRides'
@@ -89,11 +89,11 @@ export default function Christmas() {
             onAnimationEnd={done}
           >
             <svg viewBox={`0 0 ${TEAM.width} ${TEAM.height}`} shapeRendering="crispEdges">
-              <Pixels art={SLEIGH} y={1} />
+              <PixelImage art={SLEIGH} y={1} />
               <path d="M27 10h16v1h-16z" fill="#ffd166" />
-              <Pixels art={REINDEER} x={32} />
-              <Pixels art={LEGS_OUT} x={32} y={16} className="legs-out" />
-              <Pixels art={LEGS_IN} x={32} y={16} className="legs-in" />
+              <PixelImage art={REINDEER} x={32} />
+              <PixelImage art={LEGS_OUT} x={32} y={16} className="legs-out" />
+              <PixelImage art={LEGS_IN} x={32} y={16} className="legs-in" />
             </svg>
           </div>
         )}
@@ -109,10 +109,10 @@ export default function Christmas() {
             onClick={openCv}
           >
             <svg viewBox="0 0 22 17" shapeRendering="crispEdges">
-              <Pixels art={SNOWDRIFT} y={13} />
+              <PixelImage art={SNOWDRIFT} y={13} />
               <g className="gift-fall">
-                <Pixels art={GIFT_BOX} x={5} y={8} />
-                <Pixels art={GIFT_LID} x={5} y={3} className="gift-lid" />
+                <PixelImage art={GIFT_BOX} x={5} y={8} />
+                <PixelImage art={GIFT_LID} x={5} y={3} className="gift-lid" />
               </g>
             </svg>
           </button>

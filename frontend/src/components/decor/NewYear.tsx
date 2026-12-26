@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { useInView } from '../../hooks/useInView'
 import { BIG_FIREWORKS, burst, CYCLE_S, type Firework, FIREWORKS, SKYLINE } from './fireworks'
 import Lane from './Lane'
-import Pixels from './Pixels'
+import PixelImage from './PixelImage'
 import Tile from './Tile'
 
 function Rocket({ at, up, color, start }: Firework) {
@@ -12,9 +12,9 @@ function Rocket({ at, up, color, start }: Firework) {
   return (
     <svg className="firework" style={style} viewBox="0 0 17 17" shapeRendering="crispEdges">
       <path className="firework-rocket" fill={color} d="M8 8h1v3h-1z" />
-      <Pixels art={small} className="firework-small" />
-      <Pixels art={middle} className="firework-middle" />
-      <Pixels art={large} className="firework-large" />
+      <PixelImage art={small} className="firework-small" />
+      <PixelImage art={middle} className="firework-middle" />
+      <PixelImage art={large} className="firework-large" />
     </svg>
   )
 }
