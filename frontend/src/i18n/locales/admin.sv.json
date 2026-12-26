@@ -89,6 +89,38 @@
       "gaps_other": "Engelskan saknas på {{count}} ställen",
       "error": "Servern sa nej: {{message}}"
     },
+    "cardGroups": {
+      "look": "Utseende och figur",
+      "lookHint": "Färgerna, figuren och vad den säger.",
+      "texts": "Texter",
+      "textsHint": "Det som står på sidan, uppifrån och ner.",
+      "layout": "Upplägg",
+      "layoutHint": "Vad som syns och i vilken ordning."
+    },
+    "preview": {
+      "title": "Så här blir det",
+      "next": "Nästa replik",
+      "hint": "Klicka på figuren för nästa replik."
+    },
+    "summary": {
+      "themeByDate": "{{theme}}, efter datum",
+      "themeFixed": "{{theme}}, fast tema",
+      "tshirt": "T-shirt",
+      "weatherOn": "vädret på",
+      "weatherOff": "vädret av",
+      "lines_one": "{{count}} replik",
+      "lines_other": "{{count}} repliker",
+      "noLines": "Ingen pratbubbla",
+      "until": "{{now}} till och med {{day}}, sedan {{then}}",
+      "items_one": "{{count}} punkt",
+      "items_other": "{{count}} punkter",
+      "empty": "Tom",
+      "last": "senast {{title}}",
+      "hidden": "Dolt: {{names}}",
+      "allOn": "Allt är på",
+      "someOn": "{{on}} av {{all}} är på",
+      "latest": "Senast version {{id}}, {{when}}"
+    },
     "figure": {
       "title": "Figuren och vädret",
       "preview": "Figuren med de valda kläderna",
@@ -286,7 +318,7 @@
       "scene": "Scenen bakom figuren (dag, natt och väder)"
     },
     "save": "Spara utkast",
-    "preview": "Förhandsvisa",
+    "previewButton": "Förhandsvisa",
     "publish": "Publicera",
     "discard": "Kasta utkast",
     "comment": "Kommentar till versionen (valfri)",

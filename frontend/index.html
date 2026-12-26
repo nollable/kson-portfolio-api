@@ -73,9 +73,15 @@
     </script>
   </head>
   <body>
+    <!-- Admin behöver inte den statiska sidan nedan. Den skulle blinka till innan React har startat (index.css). -->
+    <script>
+      if (/^\/admin(\/|$)/.test(location.pathname))
+        document.documentElement.setAttribute('data-arriving', '')
+    </script>
     <div id="root">
       <!-- Statisk version för sökmotorer och AI-agenter som inte kör JavaScript. React ersätter detta vid start. -->
       <main
+        class="static-page"
         style="
           max-width: 720px;
           margin: 64px auto;

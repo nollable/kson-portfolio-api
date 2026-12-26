@@ -35,14 +35,16 @@ async function open(settings: SiteSettings) {
   const card = (title: string) => {
     const header = page.find((element) => element.getAttribute('class') === 'site-fold' && element.textContent === title)
     const body = page.find((element) => element.getAttribute('id') === header.getAttribute('aria-controls'))
+    const described = (part: string) => header.getAttribute('aria-describedby')?.split(' ').find((id) => id.endsWith(`-${part}`))
     return {
       toggle: () => click(header),
-      isOpen: () => header.getAttribute('aria-expanded') === 'true' && !body.hasAttribute('hidden'),
+      isOpen: () => header.getAttribute('aria-expanded') === 'true' && (body.parentNode?.getAttribute('class') ?? '').split(' ').includes('is-open'),
       /** Det som läses upp ihop med rubriken. */
       status: () => {
-        const id = header.getAttribute('aria-describedby')
-        return id === null ? '' : page.find((element) => element.getAttribute('id') === id).textContent
+        const id = described('status')
+        return id === undefined ? '' : page.find((element) => element.getAttribute('id') === id).textContent
       },
+      summary: () => page.find((element) => element.getAttribute('id') === described('summary')).textContent,
       field: (index = 0) => body.all().filter((element) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName))[index],
     }
   }
@@ -55,14 +57,24 @@ async function write(field: FakeElement, value: string) {
   await send(field.tagName === 'SELECT' ? 'change' : 'input', field)
 }
 
-const { situation, sections, groups, lists } = admin.site
+const { situation, theme, figure, sections, groups, lists } = admin.site
 
 describe('the cards in admin', () => {
-  it('starts with the long ones folded', async () => {
+  it('all start folded, so that the whole page fits in one view', async () => {
     const { card } = await open({ texts: {} })
-    const isOpen = (titles: string[]) => titles.map((title) => card(title).isOpen())
-    expect(isOpen([situation.title, sections.title, admin.site.featuresTitle, admin.site.versions])).toEqual([true, true, true, true])
-    expect(isOpen([groups.hero, groups.about, groups.contact, lists.timeline, lists.offline, lists.lines])).toEqual(Array(6).fill(false))
+    const titles = [
+      theme.title, figure.title, lists.lines, situation.title, groups.hero, groups.about, lists.timeline, lists.offline, groups.contact,
+      sections.title, admin.site.featuresTitle, admin.site.versions,
+    ]
+    expect(titles.filter((title) => card(title).isOpen())).toEqual([])
+  })
+
+  it('say what is chosen, also before it is saved', async () => {
+    const { card } = await open({ texts: {}, theme: { mode: 'FIXED', name: 'lucia' } })
+    const colours = card(theme.title)
+    expect(colours.summary()).toBe('Lucia, fast tema')
+    await write(colours.field(1), 'summer')
+    expect(colours.summary()).toBe('Sommar, fast tema')
   })
 
   it('unfold and fold with the title', async () => {
@@ -98,7 +110,6 @@ describe('the cards in admin', () => {
   it('unfold when a field in them stops the form from being saved', async () => {
     const { card } = await open({ texts: {}, situation: { type: 'CUSTOM', until: null, then: null, custom: { sv: 'x', en: 'x' } } })
     const own = card(situation.title)
-    await own.toggle()
     expect(own.isOpen()).toBe(false)
     await send('invalid', own.field(2))
     expect(own.isOpen()).toBe(true)

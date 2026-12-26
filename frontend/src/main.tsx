@@ -19,8 +19,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000 } },
 })
 
-// Väntar högst 800 ms (site.ts). Under tiden syns den statiska sidan i index.html.
-void loadSite(window.location).then(() => {
+/** Adminsidornas kod hämtas för sig. Väntar in den en stund, så att admin tonar fram färdig i stället för med en laddtext. */
+const adminLoaded = new Promise<void>((resolve) => {
+  if (!window.location.pathname.startsWith('/admin') || router.state.initialized) return resolve()
+  const stop = router.subscribe(({ initialized }) => {
+    if (!initialized) return
+    stop()
+    resolve()
+  })
+  window.setTimeout(resolve, 1000)
+})
+
+// Väntar högst 800 ms på inställningarna (site.ts). Under tiden syns den statiska sidan i index.html, men inte i admin.
+void Promise.all([loadSite(window.location), adminLoaded]).then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

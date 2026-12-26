@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Theme, WeatherResponse } from '../../../api/types'
 import { type FigureClothes, STANDARD_CLOTHES } from '../../../site/clothes'
-import { CLICK_ANIMATIONS, type FigureMoves, STANDARD_MOVES } from '../../../site/moves'
+import { STANDARD_LISTS } from '../../../site/lists'
+import { CLICK_ANIMATIONS, type FigureMoves, playMove, STANDARD_MOVES } from '../../../site/moves'
+import admin from '../../../i18n/locales/admin.sv.json'
 import { click, installFakeDom, render, send } from '../../../test/fakeDom'
 
 let asked = 0
@@ -25,12 +27,32 @@ afterEach(() => vi.unstubAllGlobals())
 const neutral: Theme = { mode: 'NEUTRAL', name: null }
 
 async function open(weatherOn: boolean, theme = neutral) {
+  await import('../../../i18n/admin')
   const FigureFields = (await import('./FigureFields')).default
+  const FigurePreview = (await import('./FigurePreview')).default
+  const { useOutfit } = await import('../../../site/figure')
+  const { toForm } = await import('./siteForm')
+  const saved = toForm({ texts: {} })
   function Fields() {
     const [clothes, setClothes] = useState<FigureClothes>(STANDARD_CLOTHES)
     const [moves, setMoves] = useState<FigureMoves>(STANDARD_MOVES)
     const [weather, setWeather] = useState(weatherOn)
-    return <FigureFields clothes={clothes} moves={moves} weather={weather} theme={theme} onClothes={setClothes} onMoves={setMoves} onWeather={setWeather} />
+    const figure = useRef<HTMLSpanElement>(null)
+    const outfit = useOutfit(clothes, weather, theme)
+    return (
+      <>
+        <FigurePreview form={{ ...saved, theme, moves, weather }} outfit={outfit} figure={figure} />
+        <FigureFields
+          clothes={clothes}
+          moves={moves}
+          weather={weather}
+          onClothes={setClothes}
+          onMoves={setMoves}
+          onWeather={setWeather}
+          onTryMove={(move) => playMove(figure.current, move)}
+        />
+      </>
+    )
   }
   const { page, unmount } = await render(<QueryClientProvider client={new QueryClient()}><Fields /></QueryClientProvider>)
   const wears = (name: string) => page.all().some((element) => element.tagName === 'IMG' && element.getAttribute('src')?.includes(name))
@@ -39,9 +61,9 @@ async function open(weatherOn: boolean, theme = neutral) {
     Object.assign(select, { value })
     await send('change', select)
   }
-  /** Under figuren: i vila och vid klick. */
+  /** Först: i vila och vid klick. */
   const chooseMove = (index: 0 | 1, value: string) => chooseIn(index, value)
-  /** Bredvid figuren, uppifrån: tillbehör, huvud, ögon, hals, kropp. */
+  /** Sedan, uppifrån: tillbehör, huvud, ögon, hals, kropp. */
   const choose = (place: number, value: string) => chooseIn(place + 2, value)
   return { page, unmount, wears, choose, chooseMove }
 }
@@ -78,7 +100,7 @@ it('the figure wears the clothes of the theme in the form, before the weather', 
 it('shows the clothes in the other pose', async () => {
   const { page, wears, unmount } = await open(false)
   expect(wears('me-arms')).toBe(true)
-  await click(page.find((element) => element.tagName === 'BUTTON'))
+  await click(page.find((element) => element.tagName === 'BUTTON' && element.textContent === admin.site.figure.pose))
   expect(wears('me-thumbs')).toBe(true)
   await unmount()
 })
@@ -92,5 +114,16 @@ it('the figure shows a movement as soon as it is chosen', async () => {
   expect(figure().played).toEqual([])
   await chooseMove(1, 'spin')
   expect(figure().played).toEqual([CLICK_ANIMATIONS.spin.frames])
+  await unmount()
+})
+
+it('the figure has the colours of the theme in the form, and says the weather first and then the lines', async () => {
+  const { page, unmount } = await open(true, { mode: 'FIXED', name: 'christmas' })
+  const stage = page.find((element) => element.getAttribute('class') === 'site-preview-stage')
+  expect(stage.getAttribute('data-theme')).toBe('christmas')
+  const says = () => page.find((element) => element.getAttribute('class') === 'contact-bubble').textContent
+  await vi.waitFor(() => expect(says()).toContain('-3°'))
+  await click(page.find((element) => element.getAttribute('class') === 'contact-avatar'))
+  expect(says()).toBe(STANDARD_LISTS.lines[1].sv)
   await unmount()
 })
