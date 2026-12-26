@@ -236,4 +236,46 @@ class SiteServiceTest {
     void deletingAnUnknownVersionIsNotFound() {
         assertThatThrownBy(() -> site.delete(9)).isInstanceOf(SiteVersionNotFoundException.class);
     }
+
+    /** Version 1 is "Semestertemat", version 2 has no name. */
+    private void publishNamedAndUnnamed() {
+        publish("Semester");
+        site.describe(1, "Semestertemat", "Sol");
+        publish("Vardag");
+    }
+
+    @Test
+    void theNameFollowsARestoredVersionWhenItIsPublished() {
+        publishNamedAndUnnamed();
+        SiteDraft restored = site.restore(1, site.draft().version());
+        site.publish(restored.version(), null);
+        assertThat(site.versions()).extracting(SiteVersion::name).containsExactly("Semestertemat", null, "Semestertemat");
+        assertThat(site.versions().getFirst().comment()).isNull();
+    }
+
+    @Test
+    void theNameStaysWhenTheRestoredDraftIsChanged() {
+        publishNamedAndUnnamed();
+        site.restore(1, site.draft().version());
+        publish("Semester, justerad");
+        assertThat(site.versions().getFirst().name()).isEqualTo("Semestertemat");
+    }
+
+    @Test
+    void discardingTheDraftForgetsTheName() {
+        publishNamedAndUnnamed();
+        SiteDraft restored = site.restore(1, site.draft().version());
+        site.discardDraft(restored.version());
+        publish("Nytt");
+        assertThat(site.versions().getFirst().name()).isNull();
+    }
+
+    @Test
+    void restoringAnUnnamedVersionForgetsTheName() {
+        publishNamedAndUnnamed();
+        SiteDraft restored = site.restore(1, site.draft().version());
+        restored = site.restore(2, restored.version());
+        site.publish(restored.version(), null);
+        assertThat(site.versions().getFirst().name()).isNull();
+    }
 }

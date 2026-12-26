@@ -17,6 +17,7 @@ public class InMemorySiteStore implements SiteStore {
 
     private final List<Published> history = new ArrayList<>();
     private long lastId;
+    private String draftName;
     private StoredDraft draft = new StoredDraft(null, 0, null);
 
     @Override
@@ -34,17 +35,27 @@ public class InMemorySiteStore implements SiteStore {
     }
 
     @Override
+    public boolean restoreDraft(SiteSettings settings, String name, long expectedVersion, Instant at) {
+        if (!saveDraft(settings, expectedVersion, at)) {
+            return false;
+        }
+        draftName = name;
+        return true;
+    }
+
+    @Override
     public boolean clearDraft(long expectedVersion, Instant at) {
-        return saveDraft(null, expectedVersion, at);
+        return restoreDraft(null, null, expectedVersion, at);
     }
 
     @Override
     public boolean publishDraft(long expectedVersion, String comment, Instant at) {
         SiteSettings settings = draft.settings();
+        String name = draftName;
         if (settings == null || !clearDraft(expectedVersion, at)) {
             return false;
         }
-        history.addFirst(new Published(new SiteVersion(++lastId, at, null, comment), settings));
+        history.addFirst(new Published(new SiteVersion(++lastId, at, name, comment), settings));
         return true;
     }
 

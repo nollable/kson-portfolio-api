@@ -24,7 +24,10 @@ public interface SiteAdminUseCase {
     /** Newest first. */
     List<SiteVersion> versions();
 
-    /** Copies a published version to the draft. Nothing changes for visitors until it is published. */
+    /**
+     * Copies a published version to the draft. Nothing changes for visitors until it is published.
+     * The name of the version comes along, also if the draft is changed before that.
+     */
     SiteDraft restore(long versionId, long expectedVersion);
 
     /** Replaces the name and comment of a published version. Blank or {@code null} removes the text. */

@@ -19,11 +19,15 @@ public interface SiteStore {
 
     StoredDraft draft();
 
+    /** Keeps the name that the draft got when a version was restored. */
     boolean saveDraft(SiteSettings settings, long expectedVersion, Instant at);
+
+    /** Like {@link #saveDraft}, but the draft gets {@code name}, which may be {@code null}. */
+    boolean restoreDraft(SiteSettings settings, String name, long expectedVersion, Instant at);
 
     boolean clearDraft(long expectedVersion, Instant at);
 
-    /** Adds the draft to the history and clears it, both or neither. {@code false} also when there is no draft. */
+    /** Adds the draft, with its name, to the history and clears it, both or neither. {@code false} also when there is no draft. */
     boolean publishDraft(long expectedVersion, String comment, Instant at);
 
     Optional<SiteSettings> latestPublished();
