@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
+import PreviewBar from './components/layout/PreviewBar'
 import Terminal from './components/terminal/Terminal'
 import { useCanonical } from './hooks/useCanonical'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
@@ -18,6 +19,7 @@ export default function App() {
         <Outlet />
       </main>
       <Footer />
+      <PreviewBar />
       {terminal && <Terminal onExit={() => setTerminal(false)} />}
       {/* Ny sida börjar överst, bakåt går till där man var, och /#projekt scrollar till sektionen. */}
       <ScrollRestoration />

@@ -9,6 +9,11 @@
     "loading": "Loading...",
     "notSignedIn": "Not signed in"
   },
+  "preview": {
+    "title": "Preview",
+    "text": "You are looking at the draft. Visitors see the published page.",
+    "back": "Go to admin"
+  },
   "header": {
     "projects": "Projects",
     "about": "About",

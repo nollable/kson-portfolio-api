@@ -1,0 +1,141 @@
+package nu.kson.portfolio.application.site;
+
+import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.site.SiteDraft;
+import nu.kson.portfolio.domain.site.SiteSettings;
+import nu.kson.portfolio.domain.site.SiteVersion;
+import nu.kson.portfolio.support.InMemorySiteStore;
+import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+
+import static nu.kson.portfolio.support.TestSiteSettings.titled;
+import static nu.kson.portfolio.support.TestSiteSettings.withText;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class SiteServiceTest {
+
+    private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
+
+    private final SiteService site = new SiteService(new InMemorySiteStore(), Clock.fixed(NOW, ZoneOffset.UTC));
+
+    private void publish(String title) {
+        SiteDraft saved = site.saveDraft(titled(title), site.draft().version());
+        site.publish(saved.version(), null);
+    }
+
+    @Test
+    void givesTheDefaultsWhenNothingIsPublished() {
+        assertThat(site.published()).isEqualTo(SiteSettings.defaults());
+        assertThat(site.draft()).isEqualTo(new SiteDraft(SiteSettings.defaults(), false, 0, null));
+    }
+
+    @Test
+    void aSavedDraftIsNotPublished() {
+        SiteDraft draft = site.saveDraft(titled("Utkast"), 0);
+        assertThat(draft).isEqualTo(new SiteDraft(titled("Utkast"), true, 1, NOW));
+        assertThat(site.published()).isEqualTo(SiteSettings.defaults());
+    }
+
+    @Test
+    void publishingMakesTheDraftPublicAndEmptiesIt() {
+        site.saveDraft(titled("Ny"), 0);
+        SiteDraft after = site.publish(1, " Ny rubrik ");
+        assertThat(site.published()).isEqualTo(titled("Ny"));
+        assertThat(after.exists()).isFalse();
+        assertThat(after.settings()).isEqualTo(titled("Ny"));
+        assertThat(site.versions()).containsExactly(new SiteVersion(1, NOW, "Ny rubrik"));
+    }
+
+    @Test
+    void savingAnOldDraftIsAConflict() {
+        site.saveDraft(titled("Flik 1"), 0);
+        assertThatThrownBy(() -> site.saveDraft(titled("Flik 2"), 0))
+                .isInstanceOfSatisfying(SiteDraftConflictException.class, e -> assertThat(e.getCurrentVersion()).isEqualTo(1));
+        assertThat(site.draft().settings()).isEqualTo(titled("Flik 1"));
+    }
+
+    @Test
+    void savingIsAConflictAfterTheDraftWasDiscardedInAnotherTab() {
+        site.saveDraft(titled("Utkast"), 0);
+        site.discardDraft(1);
+        assertThatThrownBy(() -> site.saveDraft(titled("Gammal flik"), 1)).isInstanceOf(SiteDraftConflictException.class);
+    }
+
+    @Test
+    void publishingAnOldDraftIsAConflict() {
+        site.saveDraft(titled("Ett"), 0);
+        site.saveDraft(titled("Två"), 1);
+        assertThatThrownBy(() -> site.publish(1, null)).isInstanceOf(SiteDraftConflictException.class);
+        assertThat(site.versions()).isEmpty();
+    }
+
+    @Test
+    void discardingAnOldDraftIsAConflict() {
+        site.saveDraft(titled("Ett"), 0);
+        assertThatThrownBy(() -> site.discardDraft(0)).isInstanceOf(SiteDraftConflictException.class);
+        assertThat(site.draft().exists()).isTrue();
+    }
+
+    @Test
+    void discardingGoesBackToWhatIsPublished() {
+        publish("Publicerad");
+        SiteDraft saved = site.saveDraft(titled("Utkast"), site.draft().version());
+        SiteDraft after = site.discardDraft(saved.version());
+        assertThat(after.exists()).isFalse();
+        assertThat(after.settings()).isEqualTo(titled("Publicerad"));
+    }
+
+    @Test
+    void thereMustBeADraftToPublish() {
+        assertThatThrownBy(() -> site.publish(0, null))
+                .isInstanceOfSatisfying(DomainValidationException.class, e -> assertThat(e.getField()).isEqualTo("draft"));
+    }
+
+    @Test
+    void rejectsATooLongComment() {
+        site.saveDraft(titled("Ny"), 0);
+        assertThatThrownBy(() -> site.publish(1, "x".repeat(201)))
+                .isInstanceOfSatisfying(DomainValidationException.class, e -> assertThat(e.getField()).isEqualTo("comment"));
+    }
+
+    @Test
+    void restoringOnlyChangesTheDraft() {
+        publish("Ett");
+        publish("Två");
+        SiteDraft draft = site.restore(1, site.draft().version());
+        assertThat(draft.exists()).isTrue();
+        assertThat(draft.settings()).isEqualTo(titled("Ett"));
+        assertThat(site.published()).isEqualTo(titled("Två"));
+    }
+
+    @Test
+    void publishingARestoredVersionAddsANewOne() {
+        publish("Ett");
+        publish("Två");
+        SiteDraft draft = site.restore(1, site.draft().version());
+        site.publish(draft.version(), null);
+        assertThat(site.versions()).extracting(SiteVersion::id).containsExactly(3L, 2L, 1L);
+        assertThat(site.published()).isEqualTo(titled("Ett"));
+    }
+
+    @Test
+    void restoringWithAnOldDraftIsAConflict() {
+        publish("Ett");
+        assertThatThrownBy(() -> site.restore(1, 0)).isInstanceOf(SiteDraftConflictException.class);
+    }
+
+    @Test
+    void anUnknownVersionCannotBeRestored() {
+        assertThatThrownBy(() -> site.restore(7, 0)).isInstanceOf(SiteVersionNotFoundException.class);
+    }
+
+    @Test
+    void invalidSettingsAreNotSaved() {
+        assertThatThrownBy(() -> site.saveDraft(withText("nope", "x"), 0)).isInstanceOf(DomainValidationException.class);
+        assertThat(site.draft().exists()).isFalse();
+    }
+}

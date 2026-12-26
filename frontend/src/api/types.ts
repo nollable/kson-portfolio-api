@@ -285,3 +285,34 @@ export interface TrackedLinkInput {
   role: string | null
   sentOn: string | null
 }
+
+/** En text på båda språken. Ett tomt språk betyder att standardtexten gäller. */
+export interface Translated {
+  sv: string
+  en: string
+}
+
+/**
+ * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Bara texterna används än.
+ * Resten skickas tillbaka orörd när utkastet sparas.
+ */
+export interface SiteSettings {
+  /** Bara det som skiljer sig från sv.json och en.json, t.ex. "hero.title". */
+  texts: Record<string, Translated>
+}
+
+/** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */
+export interface SiteDraft {
+  settings: SiteSettings
+  /** false när settings är det som redan är publicerat. */
+  hasDraft: boolean
+  version: number
+  updatedAt: string | null
+}
+
+/** En publicerad version av startsidan. */
+export interface SiteVersion {
+  id: number
+  publishedAt: string
+  comment: string | null
+}

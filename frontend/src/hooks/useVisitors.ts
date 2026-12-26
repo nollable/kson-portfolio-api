@@ -4,6 +4,7 @@ import { getVisitors, registerVisit } from '../api/client'
 import type { VisitorStats } from '../api/client'
 import { ignoresOwnVisits } from '../api/ownVisits'
 import { readRefCode } from '../api/refCode'
+import { isPreview } from '../site/site'
 
 const SESSION_KEY = 'kson:visit-counted'
 
@@ -21,6 +22,7 @@ function countOnce(): Promise<VisitorStats> {
   // Bara riktiga sidor räknar besök. Adminsidorna och 404-sidan läser bara totalen.
   const path = window.location.pathname
   if (path !== '/' && !path.startsWith('/projects/')) return getVisitors()
+  if (isPreview()) return getVisitors()
   // Avstängt i admin för den här webbläsaren. Då räknas inte heller egna test av spårbara länkar.
   if (ignoresOwnVisits()) return getVisitors()
   // Kom besökaren via en spårbar länk skickas besöket alltid, så koden kommer fram även om fliken redan räknats.
