@@ -1,0 +1,36 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { CLOTHES, type Outfit, type Slot, SLOTS } from '../../site/clothes'
+import { clothesImage, type Pose } from '../../site/clothesImages'
+import Figure from './Figure'
+
+const POSES: Pose[] = ['arms', 'thumbs']
+const garments = SLOTS.flatMap((slot) => CLOTHES[slot].map((garment): [Slot, string] => [slot, garment]))
+
+const images = (outfit: Outfit, pose: Pose = 'arms') =>
+  [...renderToStaticMarkup(<Figure pose={pose} outfit={outfit} size={192} alt="Andreas" />).matchAll(/src="[^"]*\/([^"/]+)\.png/g)].map((m) => m[1])
+
+describe('the figure', () => {
+  it.each(garments)('has an image for %s %s in both poses', (slot, garment) => {
+    for (const pose of POSES) expect(clothesImage(slot, garment, pose)).toContain(`${slot}-${garment}`)
+  })
+
+  it('has no image that cannot be chosen', () => {
+    const all = Object.values(import.meta.glob<string>('../../assets/clothes/*.png', { eager: true, import: 'default', query: '?no-inline' }))
+    const used = new Set(garments.flatMap(([slot, garment]) => POSES.map((pose) => clothesImage(slot, garment, pose))))
+    expect(all).toHaveLength(40)
+    expect(all.filter((image) => !used.has(image))).toEqual([])
+  })
+
+  it('draws the body first and the extra last', () => {
+    const outfit: Outfit = { extra: 'parrot', head: 'beanie', eyes: 'sunglasses', neck: 'scarf', body: 'raincoat' }
+    expect(images(outfit).slice(0, 6)).toEqual([
+      'me-arms', 'body-raincoat-arms', 'neck-scarf-arms', 'eyes-sunglasses-arms', 'head-beanie', 'extra-parrot-arms',
+    ])
+  })
+
+  it('only loads the clothes that are worn', () => {
+    expect(images({ head: 'cap' })).toEqual(['me-arms', 'head-cap', 'head-cap'])
+    expect(images({}, 'thumbs')).toEqual(['me-thumbs'])
+  })
+})

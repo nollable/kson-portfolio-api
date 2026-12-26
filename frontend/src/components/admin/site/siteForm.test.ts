@@ -130,6 +130,7 @@ describe('after a change', () => {
 describe('the cards', () => {
   const change: Record<(typeof CARDS)[number], Partial<SiteForm>> = {
     situation: { situation: { type: 'EMPLOYED', until: null, then: null, custom: null } },
+    figure: { clothes: { ...form.clothes, head: 'cap' } },
     sections: { sections: moveItem(form.sections, 0, 1) },
     hero: withTitle('Ny', 'New'),
     about: { texts: { ...form.texts, 'about.p1': { sv: 'Ny', en: 'New' } } },
@@ -144,6 +145,16 @@ describe('the cards', () => {
     expect(changedCards(saved, { ...form, ...change[card] })).toEqual([card])
   })
 
+  it('the figure is changed when the weather is turned off', () => {
+    expect(changedCards(saved, { ...form, weather: false })).toEqual(['figure'])
+  })
+
+  it('the movements of the figure are saved untouched', () => {
+    const figure = { head: 'cap', idle: 'breathe' } as SiteSettings['figure']
+    const settings = toSettings({ ...saved, figure }, { ...form, clothes: { ...form.clothes, head: 'santa' } })
+    expect(settings.figure).toMatchObject({ head: 'santa', idle: 'breathe' })
+  })
+
   it('are all unchanged when the form is', () => {
     expect(changedCards(saved, form)).toEqual([])
   })
@@ -156,7 +167,7 @@ describe('the cards', () => {
 
   it.each([
     ['texts.hero.title.sv', 'hero'], ['texts.situation.EMPLOYED.line.sv', 'situation'], ['situation.custom', 'situation'],
-    ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['sections[1].id', 'sections'], ['features.nope', 'features'],
+    ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['sections[1].id', 'sections'], ['figure.head', 'figure'], ['weather.enabled', 'figure'], ['features.nope', 'features'],
     ['comment', undefined], [null, undefined],
   ])('%s is in %s', (field, card) => {
     expect(cardOf(field)).toBe(card)

@@ -3,9 +3,11 @@ import i18n from '../i18n'
 import en from '../i18n/locales/en.json'
 import sv from '../i18n/locales/sv.json'
 import { setFeatures } from './features'
+import { setClothes } from './figure'
 import { setLists } from './lists'
 import { setSections } from './sections'
 import { setSituation } from './situation'
+import { setWeatherOn } from './weather'
 
 /** Så länge får sidan vänta på inställningarna. Kommer de senare än så visas standardsidan. */
 export const MAX_WAIT_MS = 800
@@ -25,7 +27,7 @@ async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, sektionerna, situationen och vilka delar som är på. Tidigare ändringar försvinner först. */
+/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, sektionerna, situationen, figurens kläder, vädret och vilka delar som är på. Tidigare ändringar försvinner först. */
 export function applySite(settings: SiteSettings): void {
   // Utan deep läggs en kopia in. Annars skrivs ändringarna in i själva sv och en, och standardtexten är borta.
   i18n.addResourceBundle('sv', 'translation', sv)
@@ -38,6 +40,8 @@ export function applySite(settings: SiteSettings): void {
   setLists(settings.lists)
   setSections(settings.sections)
   setSituation(settings.situation)
+  setClothes(settings.figure)
+  setWeatherOn(settings.weather)
 }
 
 /**

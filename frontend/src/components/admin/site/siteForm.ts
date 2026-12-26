@@ -1,5 +1,7 @@
 import type { SectionSetting, SiteDraft, SiteLists, SiteSettings, Situation, TimelineItem, Translated } from '../../../api/types'
+import type { FigureClothes } from '../../../site/clothes'
 import { type Features, readFeatures } from '../../../site/features'
+import { readClothes } from '../../../site/figure'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
 import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
@@ -36,6 +38,8 @@ export interface SiteForm {
   lines: Row<Translated>[]
   sections: SectionSetting[]
   situation: Situation
+  clothes: FigureClothes
+  weather: boolean
   features: Features
 }
 
@@ -56,6 +60,8 @@ export function toForm(settings: SiteSettings): SiteForm {
     lines: lists.lines.map(newRow),
     sections: readSections(settings.sections),
     situation: settings.situation ?? STANDARD_SITUATION,
+    clothes: readClothes(settings.figure),
+    weather: settings.weather?.enabled ?? true,
     features: readFeatures(settings.features),
   }
 }
@@ -95,7 +101,16 @@ function toSituation(situation: Situation): Situation {
 /** Det som ska sparas. Inställningar som formuläret inte känner till följer med orörda. */
 export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
   const settings = TEXT_KEYS.reduce((result, key) => withText(result, key, form.texts[key]), base)
-  return { ...settings, lists: toLists(form), sections: form.sections, situation: toSituation(form.situation), features: form.features }
+  return {
+    ...settings,
+    lists: toLists(form),
+    sections: form.sections,
+    situation: toSituation(form.situation),
+    // Rörelserna ligger också i figure och ska följa med.
+    figure: { ...settings.figure, ...form.clothes },
+    weather: { enabled: form.weather },
+    features: form.features,
+  }
 }
 
 /** Om formuläret skiljer sig från det som är sparat. */
@@ -134,7 +149,7 @@ export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
 /** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
+export const CARDS = ['situation', 'figure', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 
@@ -171,6 +186,7 @@ function cardSettings(card: Card, settings: SiteSettings): unknown {
   const texts = (keys: readonly TextKey[]) => keys.map((key) => settings.texts[key])
   switch (card) {
     case 'situation': return [settings.situation, texts(TEXT_GROUPS.situation)]
+    case 'figure': return [settings.figure, settings.weather]
     case 'sections': return settings.sections
     case 'features': return settings.features
     case 'hero':
@@ -191,7 +207,7 @@ export function changedCards(saved: SiteSettings, form: SiteForm): Card[] {
 export function cardOf(field: string | null): Card | undefined {
   const path = (field ?? '').split(/[.[]/)
   const name = path[0] === 'texts' || path[0] === 'lists' ? path[1] : path[0]
-  return CARDS.find((card) => card === name)
+  return name === 'weather' ? 'figure' : CARDS.find((card) => card === name)
 }
 
 export type Done = 'saved' | 'publishedNow' | 'discarded' | 'restored'
