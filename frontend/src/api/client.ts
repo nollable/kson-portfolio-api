@@ -1,4 +1,6 @@
-import type { CvStatus, DeployHistory, HomelabSummary, Project, UptimeResponse, VisitorCount, WeatherResponse } from './types'
+import type {
+  CvStatus, DeployHistory, HomelabSummary, Project, SiteSettings, UptimeResponse, VisitorCount, WeatherResponse,
+} from './types'
 import { readRefCode } from './refCode'
 import { sessionId } from './session'
 
@@ -31,6 +33,9 @@ export const getHomelabSummary = () => get<HomelabSummary>('/api/homelab/summary
 export const getHealth = () => get<{ status: string }>('/actuator/health')
 
 export const getDeploys = () => get<DeployHistory>('/api/deploys')
+
+/** Startsidans publicerade inställningar. Startsidan själv hämtar dem i site/site.ts, innan den ritas. */
+export const getPublishedSite = () => get<SiteSettings>('/api/site')
 
 /** Vädret i Stockholm. Svarar alltid, men available är false när det är okänt eller avstängt. */
 export const getWeather = () => get<WeatherResponse>('/api/weather')

@@ -9,6 +9,8 @@ interface FigureFieldsProps {
   clothes: FigureClothes
   moves: FigureMoves
   weather: boolean
+  /** Vädret är på här men av på den publicerade sidan. Då hämtas det inte förrän det är publicerat. */
+  weatherWaits: boolean
   onClothes: (clothes: FigureClothes) => void
   onMoves: (moves: FigureMoves) => void
   onWeather: (on: boolean) => void
@@ -17,7 +19,7 @@ interface FigureFieldsProps {
 }
 
 /** Vad figuren har på sig, plats för plats, och hur den rör sig. Figuren i FigurePreview byter om och rör sig direkt. */
-export default function FigureFields({ clothes, moves, weather, onClothes, onMoves, onWeather, onTryMove }: FigureFieldsProps) {
+export default function FigureFields({ clothes, moves, weather, weatherWaits, onClothes, onMoves, onWeather, onTryMove }: FigureFieldsProps) {
   const { t } = useTranslation('admin')
   return (
     <>
@@ -64,6 +66,7 @@ export default function FigureFields({ clothes, moves, weather, onClothes, onMov
         {t('site.figure.weather')}
       </label>
       <span className="af-hint">{t('site.figure.weatherHint')}</span>
+      {weatherWaits && <p className="site-gap">{t('site.figure.weatherWaits')}</p>}
     </>
   )
 }

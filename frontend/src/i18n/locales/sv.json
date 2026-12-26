@@ -8,7 +8,8 @@
     "close": "Stäng",
     "loading": "Laddar...",
     "notSignedIn": "Inte inloggad",
-    "unsaved": "Det du har skrivit är inte sparat eller skickat. Vill du lämna sidan ändå?"
+    "unsaved": "Det du har skrivit är inte sparat eller skickat. Vill du lämna sidan ändå?",
+    "unsavedClose": "Det du har skrivit är inte sparat. Vill du stänga ändå?"
   },
   "preview": {
     "title": "Förhandsvisning",
@@ -294,6 +295,7 @@
   "decor": {
     "gift": "Öppna paketet",
     "cvOpen": "Öppna hela CV:t",
+    "cvLoading": "Hämtar CV:t …",
     "cvMissing": "Hela CV:t går inte att visa just nu."
   },
   "footer": {

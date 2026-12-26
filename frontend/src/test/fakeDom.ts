@@ -44,6 +44,9 @@ export class FakeElement extends EventTarget {
   hasAttribute(name: string) { return this.attributes.has(name) }
   removeAttribute(name: string) { this.attributes.delete(name) }
 
+  /** React anropar den för autoFocus. */
+  focus() {}
+
   animate(frames: Keyframe[]) { this.played.push(frames) }
   getAnimations() { return [] }
 

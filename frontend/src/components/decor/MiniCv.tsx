@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackClick } from '../../api/stats'
-import { cvUrl, useCvLanguages } from '../../hooks/useCv'
+import { cvUrl, useCvLanguages, useCvLoading } from '../../hooks/useCv'
 import { useClothes, useOutfit } from '../../site/figure'
 import { useLists } from '../../site/lists'
 import { useSections } from '../../site/sections'
@@ -32,6 +32,7 @@ export default function MiniCv({ open, onClose }: MiniCvProps) {
   const { timeline } = useLists()
   const outfit = useOutfit(useClothes())
   const languages = useCvLanguages()
+  const loading = useCvLoading()
   const showsContact = useSections().includes('om')
   const wanted = i18n.language === 'en' ? 'en' : 'sv'
   // Finns CV:t bara på det andra språket är det bättre än inget, men då säger knappen det.
@@ -97,6 +98,8 @@ export default function MiniCv({ open, onClose }: MiniCvProps) {
             {t('decor.cvOpen')}
             {language !== wanted && ` (${t(language === 'sv' ? 'contact.cvSv' : 'contact.cvEn')})`}
           </a>
+        ) : loading ? (
+          <p className="mini-cv-missing">{t('decor.cvLoading')}</p>
         ) : (
           <>
             <p className="mini-cv-missing">{t('decor.cvMissing')}</p>
