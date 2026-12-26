@@ -129,16 +129,69 @@ export const timelineStandards = (part: keyof TimelineItem) => STANDARD_LISTS.ti
 export const chosenSituations = ({ type, until, then }: Situation) =>
   SITUATIONS.filter((name) => name === type || (until !== null && name === then))
 
+/** Raderna under namnet som syns i formuläret: de för de valda situationerna. */
+export const situationLines = (situation: Situation) =>
+  TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
+
+/** Korten på adminsidan som går att ändra i. */
+export const CARDS = ['situation', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
+
+export type Card = (typeof CARDS)[number]
+
+function gapsIn(card: Card, form: SiteForm): EnglishGap[] {
+  const inTexts = (keys: readonly TextKey[]) => keys.map((key) => textGap(key, form.texts[key]))
+  switch (card) {
+    case 'situation': {
+      const { custom } = form.situation
+      const own = custom && chosenSituations(form.situation).includes('CUSTOM') ? ownGap(custom) : null
+      return [...inTexts(situationLines(form.situation)), own]
+    }
+    case 'hero':
+    case 'about':
+    case 'contact':
+      return inTexts(TEXT_GROUPS[card])
+    case 'timeline':
+      return form.timeline.flatMap(({ value }) => TIMELINE_PARTS.map((part) => listGap(value[part], timelineStandards(part))))
+    case 'offline':
+    case 'lines':
+      return form[card].map(({ value }) => listGap(value, STANDARD_LISTS[card]))
+    default:
+      return []
+  }
+}
+
+/** Hur många synliga texter i ett kort som saknar engelska. */
+export const cardGaps = (card: Card, form: SiteForm): number => gapsIn(card, form).filter(Boolean).length
+
 /** Hur många synliga texter som saknar engelska. */
-export function countGaps(form: SiteForm): number {
-  const { custom } = form.situation
-  const gaps = [
-    ...TEXT_KEYS.map((key) => textGap(key, form.texts[key])),
-    ...form.timeline.flatMap(({ value }) => TIMELINE_PARTS.map((part) => listGap(value[part], timelineStandards(part)))),
-    ...(['offline', 'lines'] as const).flatMap((name) => form[name].map(({ value }) => listGap(value, STANDARD_LISTS[name]))),
-    custom && chosenSituations(form.situation).includes('CUSTOM') ? ownGap(custom) : null,
-  ]
-  return gaps.filter(Boolean).length
+export const countGaps = (form: SiteForm): number => CARDS.reduce((sum, card) => sum + cardGaps(card, form), 0)
+
+/** Det i inställningarna som ändras i ett kort. */
+function cardSettings(card: Card, settings: SiteSettings): unknown {
+  const texts = (keys: readonly TextKey[]) => keys.map((key) => settings.texts[key])
+  switch (card) {
+    case 'situation': return [settings.situation, texts(TEXT_GROUPS.situation)]
+    case 'sections': return settings.sections
+    case 'features': return settings.features
+    case 'hero':
+    case 'about':
+    case 'contact':
+      return texts(TEXT_GROUPS[card])
+    default: return settings.lists?.[card]
+  }
+}
+
+/** Korten med ändringar som inte är sparade. */
+export function changedCards(saved: SiteSettings, form: SiteForm): Card[] {
+  const [before, after] = [toSettings(saved, toForm(saved)), toSettings(saved, form)]
+  return CARDS.filter((card) => !same(cardSettings(card, before), cardSettings(card, after)))
+}
+
+/** Kortet där fältet finns. field är sökvägen i serverns svar, t.ex. "texts.hero.title.sv" eller "lists.lines[2].en". */
+export function cardOf(field: string | null): Card | undefined {
+  const path = (field ?? '').split(/[.[]/)
+  const name = path[0] === 'texts' || path[0] === 'lists' ? path[1] : path[0]
+  return CARDS.find((card) => card === name)
 }
 
 export type Done = 'saved' | 'publishedNow' | 'discarded' | 'restored'

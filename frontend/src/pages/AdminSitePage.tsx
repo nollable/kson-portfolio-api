@@ -8,12 +8,14 @@ import type { SiteDraft } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import { clock } from '../components/admin/statsView'
+import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
 import ListEditor from '../components/admin/site/ListEditor'
 import SectionList from '../components/admin/site/SectionList'
 import SituationFields from '../components/admin/site/SituationFields'
 import {
-  afterChange, chosenSituations, countGaps, type Done, emptyText, emptyTimelineItem, isDirty, isStandardList, listGap,
-  type LoadedDraft, newRow, type SiteForm, TEXT_GROUPS, type TextKey, textGap, TIMELINE_PARTS, timelineStandards, toForm, toSettings,
+  afterChange, type Card, cardGaps, cardOf, changedCards, countGaps, type Done, emptyText, emptyTimelineItem, isDirty, isStandardList,
+  listGap, type LoadedDraft, newRow, type SiteForm, situationLines, TEXT_GROUPS, type TextKey, textGap, TIMELINE_PARTS,
+  timelineStandards, toForm, toSettings,
 } from '../components/admin/site/siteForm'
 import { standardText } from '../components/admin/site/siteTexts'
 import TextPair from '../components/admin/site/TextPair'
@@ -84,7 +86,7 @@ export default function AdminSitePage() {
       {draft.error && <AdminError error={draft.error} what={t('errors.what.site')} />}
       {draft.isPending && <p className="muted">{t('site.loading')}</p>}
       {draft.data && (
-        <DraftForm key={draft.data.form} draft={draft.data.draft} busy={change.isPending} onChange={change.mutate}>
+        <DraftForm key={draft.data.form} draft={draft.data.draft} busy={change.isPending} error={change.error} onChange={change.mutate}>
           {change.error && (
             <div className="af-inline" role="alert">
               <span className="error">{conflict ? t('site.conflict') : t('site.failed', { message: change.error.message })}</span>
@@ -101,12 +103,13 @@ export default function AdminSitePage() {
 interface DraftFormProps {
   draft: SiteDraft
   busy: boolean
+  error: Error | null
   onChange: (change: Change) => void
   /** Hur det gick, bredvid knapparna. */
   children: ReactNode
 }
 
-function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
+function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   const { t } = useTranslation('admin')
   const [form, setForm] = useState(() => toForm(draft.settings))
   const [note, setNote] = useState({ version: draft.version, text: '' })
@@ -116,6 +119,10 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
   const dirty = isDirty(draft.settings, form)
   useUnsavedChanges(dirty)
   const gaps = countGaps(form)
+  const changed = changedCards(draft.settings, form)
+  const failed = error instanceof AdminApiError ? cardOf(error.field) : undefined
+  const status = (card: Card): CardStatus =>
+    ({ changed: changed.includes(card), gaps: cardGaps(card, form), error: error && failed === card ? error.message : null })
   const canPublish = hasDraft && !dirty && !busy
 
   // Uppdaterar från det senaste värdet, så att två ändringar tätt inpå varandra inte tar ut varandra.
@@ -155,23 +162,27 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
   return (
     <>
       <form className="af" onSubmit={submit}>
-        <section className="admin-card af-fields">
-          <h2>{t('site.situation.title')}</h2>
+        <FoldCard title={t('site.situation.title')} startsOpen status={status('situation')}>
           <span className="af-hint">{t('site.situation.hint')}</span>
           <SituationFields value={form.situation} onChange={(situation) => set({ situation })} />
-          {TEXT_GROUPS.situation.filter((key) => chosenSituations(form.situation).some((name) => key.includes(`.${name}.`))).map(text)}
-        </section>
-        <SectionList sections={form.sections} onChange={(sections) => set({ sections })} />
-        <section className="admin-card af-fields">
-          <h2>{t('site.groups.hero')}</h2>
+          {situationLines(form.situation).map(text)}
+        </FoldCard>
+        <SectionList sections={form.sections} status={status('sections')} onChange={(sections) => set({ sections })} />
+        <FoldCard title={t('site.groups.hero')} status={status('hero')}>
           <span className="af-hint">{t('site.standardHint')}</span>
           {TEXT_GROUPS.hero.map(text)}
-        </section>
-        <section className="admin-card af-fields">
-          <h2>{t('site.groups.about')}</h2>
+        </FoldCard>
+        <FoldCard title={t('site.groups.about')} status={status('about')}>
           {TEXT_GROUPS.about.map(text)}
-        </section>
-        <ListEditor name="timeline" rows={form.timeline} empty={emptyTimelineItem} onChange={(timeline) => set({ timeline })} onReset={reset('timeline')}>
+        </FoldCard>
+        <ListEditor
+          name="timeline"
+          rows={form.timeline}
+          status={status('timeline')}
+          empty={emptyTimelineItem}
+          onChange={(timeline) => set({ timeline })}
+          onReset={reset('timeline')}
+        >
           {(item, change, label) => TIMELINE_PARTS.map((part) => (
             <TextPair
               key={part}
@@ -184,18 +195,24 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
           ))}
         </ListEditor>
         {(['offline', 'lines'] as const).map((name) => (
-          <ListEditor key={name} name={name} rows={form[name]} empty={emptyText} onChange={(rows) => set({ [name]: rows })} onReset={reset(name)}>
+          <ListEditor
+            key={name}
+            name={name}
+            rows={form[name]}
+            status={status(name)}
+            empty={emptyText}
+            onChange={(rows) => set({ [name]: rows })}
+            onReset={reset(name)}
+          >
             {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={listGap(value, STANDARD_LISTS[name])} />}
           </ListEditor>
         ))}
-        <section className="admin-card af-fields">
-          <h2>{t('site.groups.contact')}</h2>
+        <FoldCard title={t('site.groups.contact')} status={status('contact')}>
           {TEXT_GROUPS.contact.map(text)}
-        </section>
+        </FoldCard>
 
-        <section className="admin-card af-fields">
-          <h2 id="site-features">{t('site.featuresTitle')}</h2>
-          <div className="site-features" role="group" aria-labelledby="site-features" aria-describedby="site-features-hint">
+        <FoldCard title={t('site.featuresTitle')} startsOpen status={status('features')}>
+          <div className="site-features" role="group" aria-label={t('site.featuresTitle')} aria-describedby="site-features-hint">
             {FEATURES.map((name) => (
               <label key={name} className="af-check">
                 <input type="checkbox" role="switch" checked={form.features[name]} onChange={(e) => set({ features: { ...form.features, [name]: e.target.checked } })} />
@@ -204,18 +221,21 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
             ))}
           </div>
           <span className="af-hint" id="site-features-hint">{t('site.featuresHint')}</span>
-        </section>
+        </FoldCard>
 
-        <section className="admin-card af-fields">
-          <p className="muted">
-            {dirty ? t('site.unsaved') : hasDraft ? t('site.draft', { when: draft.updatedAt ? clock(draft.updatedAt) : '' }) : t('site.published')}
-          </p>
-          {children}
+        <section className="admin-card af-fields" aria-label={t('site.comment')}>
           {gaps > 0 && <p className="site-gap">{t('site.englishCount', { count: gaps })}</p>}
           <label className="af-field">
             <span className="af-label">{t('site.comment')}</span>
             <TextInput maxLength={200} value={comment} disabled={!canPublish} onChange={(e) => setNote({ version, text: e.target.value })} />
           </label>
+        </section>
+
+        <div className="site-bar" role="group" aria-label={t('site.actions')}>
+          <p className="muted">
+            {dirty ? t('site.unsaved') : hasDraft ? t('site.draft', { when: draft.updatedAt ? clock(draft.updatedAt) : '' }) : t('site.published')}
+          </p>
+          {children}
           <div className="af-submit">
             <button type="submit" className="btn primary" disabled={!dirty || busy}>{t('site.save')}</button>
             <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open('/?preview=1', '_blank', 'noopener')}>
@@ -231,7 +251,7 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
             </button>
             <button type="button" className="btn ghost" disabled={busy || (!hasDraft && !dirty)} onClick={discard}>{t('site.discard')}</button>
           </div>
-        </section>
+        </div>
       </form>
       <Versions busy={busy} onRestore={restore} />
     </>
@@ -242,8 +262,7 @@ function Versions({ busy, onRestore }: { busy: boolean; onRestore: (id: number) 
   const { t } = useTranslation('admin')
   const { data, error } = useQuery({ queryKey: VERSIONS_KEY, queryFn: listSiteVersions, retry: false, staleTime: 0 })
   return (
-    <section className="admin-card">
-      <h2>{t('site.versions')}</h2>
+    <FoldCard title={t('site.versions')} startsOpen>
       {error && <AdminError error={error} what={t('errors.what.versions')} />}
       {!data && !error && <p className="muted">{t('stats.fetching')}</p>}
       {data?.length === 0 && <p className="muted">{t('site.noVersions')}</p>}
@@ -263,6 +282,6 @@ function Versions({ busy, onRestore }: { busy: boolean; onRestore: (id: number) 
           </li>
         ))}
       </ul>
-    </section>
+    </FoldCard>
   )
 }

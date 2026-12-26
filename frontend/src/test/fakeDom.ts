@@ -14,6 +14,7 @@ export class FakeElement extends EventTarget {
   parentNode: FakeElement | null = null
   childNodes: FakeElement[] = []
   nodeValue = ''
+  type = 'text'
   isContentEditable = false
 
   constructor(name: string) {
@@ -64,6 +65,9 @@ export class FakeElement extends EventTarget {
     return this.matches(selector) ? this : this.parentNode?.closest(selector) ?? null
   }
 
+  /** Alternativen i en select. */
+  get options() { return this.all().filter((element) => element.tagName === 'OPTION') }
+
   /** Alla element härunder, i ordning. */
   all(): FakeElement[] { return this.childNodes.filter((node) => node.nodeType === 1).flatMap((node) => [node, ...node.all()]) }
   find(test: (element: FakeElement) => boolean): FakeElement {
@@ -91,7 +95,10 @@ export function installFakeDom() {
     nodeType: 9,
     documentElement: new FakeElement('html'),
     activeElement: null,
+    // Finns den inte tror React att input-händelsen saknas.
+    oninput: null,
     createElement: (name: string) => new FakeElement(name),
+    createElementNS: (_: string, name: string) => new FakeElement(name),
     createTextNode: textNode,
     querySelector: () => null,
   })
