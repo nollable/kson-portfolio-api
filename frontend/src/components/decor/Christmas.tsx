@@ -1,4 +1,4 @@
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type MouseEvent, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackClick } from '../../api/stats'
 import { useInView } from '../../hooks/useInView'
@@ -7,6 +7,7 @@ import { GIFT_BOX, GIFT_LID, LEGS_IN, LEGS_OUT, REINDEER, SLEIGH, SNOWDRIFT } fr
 import './Decor.css'
 import PixelImage from './PixelImage'
 import Snow from './Snow'
+import { useGift } from './useGift'
 import { useMiniCv } from './useMiniCv'
 import { useRides } from './useRides'
 
@@ -16,12 +17,6 @@ const LIGHTS = ['red', 'gold', 'green', 'blue'] as const
 const TEAM = { width: 56, height: 20 }
 /** Var i bilden säcken är, från vänster. */
 const SACK = 0.17
-
-/** Var paketet ligger. Utan left ligger det längst till höger. */
-interface Gift {
-  id: number
-  left?: string
-}
 
 /** Turens längd i sekunder: lagom fart på dator, och inte för snabb för ett finger på en smal skärm. */
 const rideSeconds = (width: number) => 6 + width / 160
@@ -34,25 +29,28 @@ export default function Christmas() {
   const present = useRef<HTMLButtonElement>(null)
   const still = useMediaQuery('(prefers-reduced-motion: reduce)')
   const inView = useInView(lane)
-  const { ride, riding, done } = useRides(inView && !still)
-  const [dropped, setDropped] = useState<Gift | null>(null)
   const cv = useMiniCv()
+  const { opened, leaving, emptyAfter, giftOn, dropAt, remove, open, focusProps } = useGift({ cvOpen: cv.isOpen, inView, still })
+  // Så länge ett öppnat paket ligger kvar väntar renen. Sedan börjar slingan om.
+  const { ride, riding, done } = useRides(inView && !still && !opened, emptyAfter)
+  const gift = giftOn(ride)
 
-  // Släden ska tappa paketet precis där det ligger, så vi räknar ut när säcken är där. Bara på första turen:
-  // ändras väntan senare börjar paketet om från början.
+  // Släden ska tappa paketet precis där det ligger, så vi räknar ut när säcken är där. Bara på turen
+  // som har med sig paketet: ändras väntan senare börjar det om från början.
   useLayoutEffect(() => {
     if (!riding || !lane.current || !team.current) return
     const { clientWidth: width, style } = lane.current
     const { offsetWidth: length } = team.current
     const total = rideSeconds(width)
     style.setProperty('--ride', `${total}s`)
-    if (ride > 1 || !present.current) return
+    if (emptyAfter === null || ride !== emptyAfter + 1 || !present.current) return
     const place = present.current.offsetLeft + present.current.offsetWidth / 2
     style.setProperty('--wait', `${(total * (place + length * (1 - SACK))) / (width + length)}s`)
-  }, [riding, ride])
+  }, [riding, ride, emptyAfter])
 
-  const openCv = () => {
+  const openCv = (e: MouseEvent) => {
     trackClick('fun:gift')
+    open(e)
     cv.show()
   }
 
@@ -64,11 +62,8 @@ export default function Christmas() {
     const { left: start, width } = lane.current.getBoundingClientRect()
     const box = team.current.getBoundingClientRect()
     const at = (box.left + box.width * SACK - start) / width
-    setDropped({ id: (dropped?.id ?? 0) + 1, left: `${Math.min(Math.max(at, 0.1), 0.9) * 100}%` })
+    dropAt(`${Math.min(Math.max(at, 0.1), 0.9) * 100}%`)
   }
-
-  // Den som inte klickar får paketet ändå: första turen tappar det när säcken passerar platsen längst till höger.
-  const gift: Gift | null = dropped ?? (still || ride > 0 ? { id: 0 } : null)
 
   return (
     <>
@@ -82,7 +77,7 @@ export default function Christmas() {
         {(riding || still) && (
           <div
             ref={team}
-            key={ride}
+            key={`team-${ride}`}
             className={still ? 'team is-parked' : 'team'}
             aria-hidden="true"
             onClick={drop}
@@ -102,11 +97,13 @@ export default function Christmas() {
             type="button"
             ref={present}
             key={gift.id}
-            className={`gift${cv.isOpen ? ' is-open' : ''}`}
+            className={`gift${cv.isOpen ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`}
             style={gift.left ? { left: gift.left, '--wait': '0s' } as CSSProperties : undefined}
             aria-label={t('decor.gift')}
             aria-haspopup="dialog"
             onClick={openCv}
+            onAnimationEnd={() => { if (leaving) remove(ride) }}
+            {...focusProps}
           >
             <svg viewBox="0 0 22 17" shapeRendering="crispEdges">
               <PixelImage art={SNOWDRIFT} y={13} />

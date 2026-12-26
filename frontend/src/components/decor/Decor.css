@@ -173,6 +173,13 @@
   transform: translate(2px, -2px) rotate(25deg);
   animation: none;
 }
+/* Tomt paket. Tonar i hack, och sedan kommer renen med ett nytt. */
+.gift.is-leaving {
+  animation: gift-leave 0.6s steps(4) both;
+}
+@keyframes gift-leave {
+  to { opacity: 0; }
+}
 @keyframes gift-appear {
   from { visibility: hidden; }
 }

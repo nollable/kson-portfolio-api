@@ -7,7 +7,8 @@ import themesCss from '../../themes.css?raw'
 import css from './Decor.css?raw'
 import { LEAF_COLORS, PETAL_COLORS } from './fallingArt'
 import { FLAMES_LEFT, FLAMES_RIGHT } from './luciaArt'
-import { FIRST_RIDE_MS, NEXT_RIDE_MS } from './useRides'
+import { GONE_MS } from './useGift'
+import { AGAIN_MS, FIRST_RIDE_MS, NEXT_RIDE_MS } from './useRides'
 
 let unmount = async () => {}
 let events: string[]
@@ -252,7 +253,7 @@ describe('the present', () => {
     expect((byClass('gift')!.style as { left?: string }).left).toBe(place)
   })
 
-  it('falls when the sack is above its place, and only waits for the first ride', async () => {
+  it('falls when the sack is above its place, and only waits once', async () => {
     const { byClass, wait } = await open()
     const set = vi.fn<(name: string, value: string) => void>()
     Object.assign(byClass('decor-lane')!.style, { setProperty: set })
@@ -283,6 +284,149 @@ describe('the present', () => {
   })
 })
 
+describe('the loop', () => {
+  /** Första turen är klar och paketet ligger framme. */
+  async function withGift() {
+    const page = await open()
+    const { byClass, wait } = page
+    const endRide = () => send('animationend', byClass('team')!)
+    await wait(FIRST_RIDE_MS)
+    await endRide()
+    return {
+      ...page,
+      endRide,
+      isLeaving: () => byClass('gift')?.getAttribute('class')?.includes('is-leaving'),
+      /** Webbläsaren flyttar fokus till rutan när den öppnas, och tillbaka när den stängs. */
+      openWith: async (detail: number) => {
+        await send('click', byClass('gift')!, { detail })
+        await send('focusout', byClass('gift')!)
+      },
+      closeCv: async () => {
+        await click(byClass('mini-cv-close')!)
+        await send('focusin', byClass('gift')!)
+      },
+      fade: () => send('animationend', byClass('gift')!),
+    }
+  }
+
+  it('leaves the present when nobody opens it, and goes by again', async () => {
+    const { byClass, wait } = await withGift()
+    const gift = byClass('gift')
+    await wait(NEXT_RIDE_MS)
+    expect(byClass('team')).toBeDefined()
+    expect(byClass('gift')).toBe(gift)
+  })
+
+  it('takes away an opened present, and starts over with a new one', async () => {
+    const { byClass, wait, openWith, closeCv, isLeaving, fade, endRide } = await withGift()
+    const first = byClass('gift')
+    await openWith(1)
+    await closeCv()
+    await wait(GONE_MS - 1)
+    expect(isLeaving()).toBe(false)
+    await wait(1)
+    expect(isLeaving()).toBe(true)
+    await fade()
+    expect(byClass('gift')).toBeUndefined()
+
+    await wait(AGAIN_MS - 1)
+    expect(byClass('team')).toBeUndefined()
+    await wait(1)
+    expect(byClass('team')).toBeDefined()
+    expect(byClass('gift')).toBeDefined()
+    expect(byClass('gift')).not.toBe(first)
+
+    // Det nya ligger kvar tills någon öppnar det, med den vanliga väntan till nästa tur.
+    await endRide()
+    await wait(NEXT_RIDE_MS - 1)
+    expect(byClass('team')).toBeUndefined()
+    expect(byClass('gift')).toBeDefined()
+  })
+
+  it('works out again when the new present falls', async () => {
+    const { byClass, wait, openWith, closeCv, fade } = await withGift()
+    const set = vi.fn<(name: string, value: string) => void>()
+    Object.assign(byClass('decor-lane')!.style, { setProperty: set })
+    await openWith(1)
+    await closeCv()
+    await wait(GONE_MS)
+    await fade()
+    await wait(AGAIN_MS)
+    expect(set.mock.calls.map(([name]) => name)).toEqual(['--ride', '--wait'])
+  })
+
+  it('keeps the present, and the sleigh away, while the CV is open', async () => {
+    const { byClass, wait, openWith, isLeaving } = await withGift()
+    await openWith(1)
+    await wait(NEXT_RIDE_MS * 2)
+    expect(isLeaving()).toBe(false)
+    expect(byClass('team')).toBeUndefined()
+  })
+
+  it('keeps the present while the keyboard is on it', async () => {
+    const { byClass, wait, openWith, closeCv, isLeaving } = await withGift()
+    await openWith(0)
+    await closeCv()
+    await wait(NEXT_RIDE_MS)
+    expect(isLeaving()).toBe(false)
+    await send('focusout', byClass('gift')!)
+    await wait(GONE_MS)
+    expect(isLeaving()).toBe(true)
+  })
+
+  it('keeps the present when the keyboard comes back to it', async () => {
+    const { byClass, wait, openWith, closeCv, isLeaving } = await withGift()
+    await openWith(1)
+    await closeCv()
+    await send('keyup', byClass('gift')!, { key: 'Tab' })
+    await wait(GONE_MS)
+    expect(isLeaving()).toBe(false)
+  })
+
+  it('takes away the present also when the CV was closed with Escape after a click', async () => {
+    const { byClass, wait, openWith, closeCv, isLeaving } = await withGift()
+    await openWith(1)
+    await closeCv()
+    await send('keyup', byClass('gift')!, { key: 'Escape' })
+    await wait(GONE_MS)
+    expect(isLeaving()).toBe(true)
+  })
+
+  it('keeps the present when the window loses focus but the keyboard is still on it', async () => {
+    const { byClass, wait, openWith, closeCv, isLeaving } = await withGift()
+    await openWith(0)
+    await closeCv()
+    Object.assign(document, { activeElement: byClass('gift') })
+    await send('focusout', byClass('gift')!)
+    await wait(GONE_MS)
+    expect(isLeaving()).toBe(false)
+  })
+
+  it('waits while the tab is hidden', async () => {
+    const { wait, openWith, closeCv, isLeaving } = await withGift()
+    await openWith(1)
+    await closeCv()
+    await setHidden(true)
+    await wait(GONE_MS * 2)
+    expect(isLeaving()).toBe(false)
+  })
+
+  // Släden och paketet ligger bredvid varandra. Med samma key blir släden kvar utanför kanten.
+  it('leaves no sleigh behind when it has been clicked', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { byClass, wait, endRide } = await withGift()
+    for (let i = 0; i < 2; i++) {
+      await wait(NEXT_RIDE_MS)
+      await click(byClass('team')!)
+      await click(byClass('team')!)
+      await endRide()
+      expect(byClass('team')).toBeUndefined()
+    }
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+})
+
 it('everything that moves stops when paused', () => {
   expect(css).toMatch(/\.snow\.is-paused \*,\s*\.decor-lane\.is-paused \* \{\s*animation-play-state: paused;/)
 })
@@ -297,6 +441,16 @@ describe('with reduced motion', () => {
     expect(gift).toBeDefined()
     await wait(NEXT_RIDE_MS * 2)
     expect(byClass('gift')).toBe(gift)
+  })
+
+  it('the present stays also after it has been opened', async () => {
+    const { byClass, wait, openGift } = await open()
+    const gift = byClass('gift')
+    await openGift()
+    await click(byClass('mini-cv-close')!)
+    await wait(GONE_MS * 2)
+    expect(byClass('gift')).toBe(gift)
+    expect(gift?.getAttribute('class')).toBe('gift')
   })
 
   it('nothing is animated', () => {
