@@ -60,6 +60,11 @@ class SiteSettingsRulesTest {
     }
 
     @Test
+    void rejectsATextWithANulCharacter() {
+        assertRejected(TestSiteSettings.titled("a\0b"), "texts.hero.title.sv");
+    }
+
+    @Test
     void rejectsAnUnknownSection() {
         assertRejected(withSections(new SectionSetting("hero", true), new SectionSetting("blogg", true)), "sections[1].id");
     }

@@ -52,7 +52,7 @@ export default function ContactCard() {
     [t('contact.facts.background'), t('contact.facts.backgroundValue')],
   ]
 
-  // Skrivmaskinseffekt på aktuell replik.
+  // Skrivmaskinseffekt på aktuell replik. Börjar om vid varje klick (line), även när nästa replik är likadan.
   useEffect(() => {
     const id = window.setInterval(() => {
       setCount(c => {
@@ -61,7 +61,7 @@ export default function ContactCard() {
       })
     }, 35)
     return () => window.clearInterval(id)
-  }, [text])
+  }, [text, line])
   const typed = text.slice(0, count)
 
   const pose = hover ? (blink ? thumbsBlink : thumbs) : blink ? armsBlink : arms
