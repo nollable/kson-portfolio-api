@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Tables {@code site_draft} and {@code site_version} from Flyway V16. The names in the domain records are the names
+ * Tables {@code site_draft} and {@code site_version} from Flyway V16 and V17. The names in the domain records are the names
  * in the stored JSON, so renaming a record component needs a migration of the documents.
  */
 @Component
@@ -84,10 +84,23 @@ public class SiteJdbcAdapter implements SiteStore {
 
     @Override
     public List<SiteVersion> versions() {
-        return jdbc.sql("select id, published_at, comment from site_version order by id desc")
+        return jdbc.sql("select id, published_at, name, comment from site_version order by id desc")
                 .query((rs, row) -> new SiteVersion(rs.getLong("id"), rs.getTimestamp("published_at").toInstant(),
-                        rs.getString("comment")))
+                        rs.getString("name"), rs.getString("comment")))
                 .list();
+    }
+
+    @Override
+    public boolean describeVersion(long versionId, String name, String comment) {
+        return jdbc.sql("update site_version set name = :name, comment = :comment where id = :id")
+                .param("name", name).param("comment", comment).param("id", versionId).update() == 1;
+    }
+
+    /** New versions only get higher ids, so the newest one can never be removed by this. */
+    @Override
+    public boolean deleteVersion(long versionId) {
+        return jdbc.sql("delete from site_version where id = :id and id < (select max(id) from site_version)")
+                .param("id", versionId).update() == 1;
     }
 
     private boolean replaceDraft(String content, long expectedVersion, Instant at) {

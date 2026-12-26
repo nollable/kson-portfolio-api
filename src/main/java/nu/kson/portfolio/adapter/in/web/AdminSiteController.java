@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import nu.kson.portfolio.application.site.port.in.SiteAdminUseCase;
 import nu.kson.portfolio.domain.site.SiteDraft;
 import nu.kson.portfolio.domain.site.SiteSettings;
+import nu.kson.portfolio.domain.site.SiteVersion;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -69,13 +70,36 @@ public class AdminSiteController {
     @GetMapping("/versions")
     public ResponseEntity<List<SiteVersionResponse>> versions() {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(site.versions().stream()
-                .map(v -> new SiteVersionResponse(v.id(), v.publishedAt(), v.comment())).toList());
+                .map(AdminSiteController::response).toList());
     }
 
     @Operation(summary = "Copy a published version to the draft. Visitors see it when it is published again")
     @PostMapping("/versions/{id}/restore")
     public ResponseEntity<SiteDraftResponse> restore(@PathVariable("id") long id, @RequestParam("version") long version) {
         return answer(site.restore(id, version));
+    }
+
+    @Operation(summary = "Change the name and comment of a published version")
+    @ApiResponse(responseCode = "200", description = "Saved")
+    @ApiResponse(responseCode = "400", description = "Validation failed, see the field property", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such version", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @PutMapping("/versions/{id}")
+    public SiteVersionResponse describe(@PathVariable("id") long id, @RequestBody SiteVersionRequest body) {
+        return response(site.describe(id, body.name(), body.comment()));
+    }
+
+    @Operation(summary = "Delete a published version for good")
+    @ApiResponse(responseCode = "204", description = "Deleted")
+    @ApiResponse(responseCode = "404", description = "No such version", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "It is the version visitors see", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @DeleteMapping("/versions/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") long id) {
+        site.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static SiteVersionResponse response(SiteVersion version) {
+        return new SiteVersionResponse(version.id(), version.publishedAt(), version.name(), version.comment());
     }
 
     private static ResponseEntity<SiteDraftResponse> answer(SiteDraft draft) {

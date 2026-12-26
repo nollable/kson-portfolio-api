@@ -11,6 +11,7 @@ import nu.kson.portfolio.application.project.RepoNotFoundException;
 import nu.kson.portfolio.application.project.port.out.RepoInfoUnavailableException;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.application.site.SiteDraftConflictException;
+import nu.kson.portfolio.application.site.SiteVersionInUseException;
 import nu.kson.portfolio.application.site.SiteVersionNotFoundException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import org.slf4j.Logger;
@@ -111,6 +112,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Not found");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    @ExceptionHandler(SiteVersionInUseException.class)
+    public ResponseEntity<ProblemDetail> handleSiteVersionInUse(SiteVersionInUseException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Conflict");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     @ExceptionHandler(CvNotFoundException.class)

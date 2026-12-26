@@ -369,6 +369,7 @@ export interface SiteDraft {
 export interface SiteVersion {
   id: number
   publishedAt: string
+  name: string | null
   comment: string | null
 }
 
