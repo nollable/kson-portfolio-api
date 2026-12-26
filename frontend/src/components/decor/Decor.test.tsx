@@ -10,6 +10,7 @@ import { FIRST_RIDE_MS, NEXT_RIDE_MS } from './useRides'
 let unmount = async () => {}
 let events: string[]
 let reducedMotion: boolean
+let teamLeft: number
 
 beforeEach(() => {
   vi.resetModules()
@@ -17,16 +18,23 @@ beforeEach(() => {
   installFakeDom()
   events = []
   reducedMotion = false
+  teamLeft = 500
   Object.assign(window, {
     matchMedia: (query: string) => ({
       matches: reducedMotion && query.includes('reduced-motion'), addEventListener: () => {}, removeEventListener: () => {},
     }),
   })
-  // Remsan är 1000 px bred, och släden 100 px bred och mitt på den. fakeDom har ingen layout.
+  // Remsan är 1000 px bred, släden 100 px och paketet 60 px med mitten på 930. fakeDom har ingen layout.
+  Object.defineProperty(FakeElement.prototype, 'offsetWidth', {
+    configurable: true,
+    get(this: FakeElement) { return this.getAttribute('class')?.startsWith('team') ? 100 : 60 },
+  })
   Object.assign(FakeElement.prototype, {
     getBoundingClientRect(this: FakeElement) {
-      return this.getAttribute('class')?.startsWith('team') ? { left: 500, width: 100 } : { left: 0, width: 1000 }
+      return this.getAttribute('class')?.startsWith('team') ? { left: teamLeft, width: 100 } : { left: 0, width: 1000 }
     },
+    clientWidth: 1000,
+    offsetLeft: 900,
     showModal(this: FakeElement) { Object.assign(this, { open: true }) },
     close(this: FakeElement) { Object.assign(this, { open: false }) },
   })
@@ -142,6 +150,50 @@ describe('the sleigh', () => {
   })
 })
 
+describe('the present', () => {
+  it.each([[-80, '10%'], [980, '90%']])('stays inside the edge when the sleigh is at %i px', async (left, place) => {
+    const { byClass, wait } = await open()
+    await wait(FIRST_RIDE_MS)
+    teamLeft = left
+    await click(byClass('team')!)
+    expect((byClass('gift')!.style as { left?: string }).left).toBe(place)
+  })
+
+  it('falls when the sack is above its place, and only waits for the first ride', async () => {
+    const { byClass, wait } = await open()
+    const set = vi.fn<(name: string, value: string) => void>()
+    Object.assign(byClass('decor-lane')!.style, { setProperty: set })
+    const waits = () => set.mock.calls.filter(([name]) => name === '--wait').map(([, value]) => parseFloat(value))
+    await wait(FIRST_RIDE_MS)
+    const ride = parseFloat(set.mock.calls.find(([name]) => name === '--ride')![1])
+    expect(waits()).toHaveLength(1)
+    // Så långt har släden åkt då: från helt utanför till vänster till helt utanför till höger.
+    const teamAt = (waits()[0] / ride) * (1000 + 100) - 100
+    expect(teamAt + 100 * 0.17).toBeCloseTo(930)
+
+    await send('animationend', byClass('team')!)
+    await wait(NEXT_RIDE_MS)
+    expect(byClass('team')).toBeDefined()
+    expect(waits()).toHaveLength(1)
+  })
+
+  it('is hidden until then', () => {
+    expect(css).toMatch(/animation: gift-appear 1ms var\(--wait, 0s\) both;/)
+    expect(css).toMatch(/animation: gift-fall 0\.5s steps\(8\) var\(--wait, 0s\) both;/)
+    expect(css).toMatch(/@keyframes gift-appear \{\s*from \{ visibility: hidden; \}/)
+  })
+
+  it.each([['sv', 'Öppna paketet'], ['en', 'Open the present']] as const)('has a name for screen readers: %s', async (language, name) => {
+    reducedMotion = true
+    const { byClass } = await open({ language })
+    expect(byClass('gift')?.getAttribute('aria-label')).toBe(name)
+  })
+})
+
+it('everything that moves stops when paused', () => {
+  expect(css).toMatch(/\.snow\.is-paused \*,\s*\.decor-lane\.is-paused \* \{\s*animation-play-state: paused;/)
+})
+
 describe('with reduced motion', () => {
   beforeEach(() => { reducedMotion = true })
 
@@ -179,6 +231,18 @@ describe('the small CV', () => {
     await openGift()
     await click(byClass('mini-cv-close')!)
     expect(byClass('mini-cv')).toMatchObject({ open: false })
+    await openGift()
+    expect(byClass('mini-cv')).toMatchObject({ open: true })
+  })
+
+  // Vid Esc stänger webbläsaren rutan själv och skickar close.
+  it('closes the present on Escape, and can be opened again', async () => {
+    const { byClass, openGift } = await open()
+    await openGift()
+    expect(byClass('gift')?.getAttribute('class')).toBe('gift is-open')
+    Object.assign(byClass('mini-cv')!, { open: false })
+    await send('close', byClass('mini-cv')!)
+    expect(byClass('gift')?.getAttribute('class')).toBe('gift')
     await openGift()
     expect(byClass('mini-cv')).toMatchObject({ open: true })
   })
