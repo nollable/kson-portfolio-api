@@ -23,6 +23,13 @@
   border: 1px solid var(--border-strong);
   border-radius: 10px;
   box-shadow: 0 12px 32px #000c;
+  animation: row-menu-in 120ms ease-out;
+}
+@keyframes row-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-menu-list { animation: none; }
 }
 .row-menu-list > * {
   display: flex;

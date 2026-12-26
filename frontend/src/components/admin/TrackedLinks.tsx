@@ -15,6 +15,7 @@ import {
   relativeTime,
   shortDay,
 } from './statsView'
+import Reveal from '../Reveal'
 import { TextInput } from '../form/TextInput'
 
 const KEY = ['admin-links']
@@ -158,7 +159,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
         </button>
       </div>
 
-      {open && (
+      <Reveal open={open}>
         <form className="af st-link-form" onSubmit={submit}>
           <label className="af-field">
             <span className="af-label">{t('links.company')}</span>
@@ -210,7 +211,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
             </div>
           </div>
         </form>
-      )}
+      </Reveal>
 
       {links.error && <p className="muted">{t('links.loadFailed')}</p>}
       {links.isPending && !links.error && <p className="muted">{t('links.loading')}</p>}

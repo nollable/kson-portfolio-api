@@ -39,7 +39,7 @@ export default function LetterField({ job, onChange }: { job: JobInput; onChange
           <button key={l} type="button" className="inbox-btn" onClick={() => use(l)}>{t(l === 'sv' ? 'jobs.letters.useSv' : 'jobs.letters.useEn')}</button>
         ))}
         {templates && available.length === 0 && (
-          <span className="muted">{t('jobs.letters.none')} <Link to="/admin/jobs?tab=letters">{t('jobs.letters.write')}</Link></span>
+          <span className="muted">{t('jobs.letters.none')} <Link viewTransition to="/admin/jobs?tab=letters">{t('jobs.letters.write')}</Link></span>
         )}
         {letter && <button type="button" className="inbox-btn" onClick={() => void copy()}>{copied ? t('links.copied') : t('links.copy')}</button>}
       </div>

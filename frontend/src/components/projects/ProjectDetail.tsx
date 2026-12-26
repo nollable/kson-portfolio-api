@@ -14,16 +14,23 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
   const links = projectLinks(project)
   const texts = projectTexts(project)
 
+  // Både överst och underst: den som har läst klart ska inte behöva scrolla upp, särskilt på mobil.
+  const back = (
+    <Link viewTransition to="/#projekt" className="px-btn back-link">{'\u2190'} {t('project.all')}</Link>
+  )
+
   return (
     <article className="project-page">
-      <Link to="/" className="px back-link">{'\u2190'} {t('project.all')}</Link>
-      <div className="project-head">
-        <span className="eyebrow">{t('project.eyebrow')}</span>
-        <div className="project-title-row">
-          <h1>{project.title}</h1>
-          <span className={badge.className}>{badge.text}</span>
+      <div className="project-top">
+        {back}
+        <div className="project-head">
+          <span className="eyebrow">{t('project.eyebrow')}</span>
+          <div className="project-title-row">
+            <h1>{project.title}</h1>
+            <span className={badge.className}>{badge.text}</span>
+          </div>
+          <p className="project-lead">{texts.summary}</p>
         </div>
-        <p className="project-lead">{texts.summary}</p>
       </div>
       {project.imageUrl && <img className="project-shot" src={project.imageUrl} alt={imageAlt(project)} />}
       <div className="project-grid">
@@ -60,6 +67,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
           </aside>
         )}
       </div>
+      {back}
     </article>
   )
 }

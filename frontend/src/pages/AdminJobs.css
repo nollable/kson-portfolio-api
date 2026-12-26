@@ -97,6 +97,10 @@
 }
 
 /* ---------- Det korta formuläret ---------- */
+/* Luften ner till flikarna ligger innanför, så att den fälls ihop samtidigt. */
+.job-quick-reveal > div > .job-quick {
+  margin-bottom: 28px;
+}
 .job-quick {
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   align-items: end;

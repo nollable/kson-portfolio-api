@@ -111,7 +111,7 @@ export default function QuickAdd({ jobs, links }: { jobs: Job[]; links: TrackedL
         {save.error && <p className="error">{t('jobs.saveFailed', { message: save.error.message })}</p>}
         {saved && !draft.company && (
           <p className="job-saved" role="status">
-            {t('jobs.saved')} <Link to={`/admin/jobs/${saved.id}`}>{saved.company}</Link>
+            {t('jobs.saved')} <Link viewTransition to={`/admin/jobs/${saved.id}`}>{saved.company}</Link>
             {save.data?.linkFailed && <span className="job-warn">{t('jobs.linkFailed')}</span>}
             {saved.linkCode && !save.data?.linkFailed && (
               <button type="button" className="inbox-btn" onClick={() => void copy(saved.linkCode!)}>

@@ -31,6 +31,8 @@
   --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   --radius: 14px;
   --container: 1120px;
+  /* Samma tempo på allt mjukt: sidbyten, rutor och formulär. Pixelgrejerna hackar med flit och har egna. */
+  --smooth: 200ms ease-out;
 
   font-family: var(--font-body);
   font-size: 16px;
@@ -56,6 +58,61 @@ h3 {
 }
 p {
   margin: 0;
+}
+
+/* ---------- Mjuka övergångar ---------- */
+/* Sidbyten: webbläsaren tonar mellan gamla och nya sidan (viewTransition på länkarna). */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+/* Projektbilden växer från kortet till projektsidan. Fylls som på kortet, så att den inte trycks ihop på vägen. */
+::view-transition-group(project-shot) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(project-shot),
+::view-transition-new(project-shot) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+/* Fäller ut och ihop innehåll i flödet, se Reveal.tsx. */
+.reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  animation: reveal var(--smooth);
+}
+.reveal > div {
+  min-height: 0;
+  animation: reveal-clip var(--smooth);
+}
+.reveal.is-closing {
+  animation: reveal-out var(--smooth) forwards;
+}
+.reveal.is-closing > div {
+  overflow: clip;
+}
+@keyframes reveal {
+  from { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes reveal-out {
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+/* Klipper bara under rörelsen, annars försvinner fokusramarna i formulären. */
+@keyframes reveal-clip {
+  from, to { overflow: clip; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Inte none: Reveal väntar på att animationen tar slut. */
+  :root { --smooth: 1ms; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /* ---------- Layout ---------- */
@@ -395,6 +452,8 @@ body {
 /* Bilden ligger i en egen ram som klipper zoomen, så att den inte krockar med kortets lyft.
    Liten skala, mjuk kurva och eget lager gör att den glider i stället för att hacka. */
 .card-media {
+  display: block;
+  text-decoration: none;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: var(--surface-3);
@@ -740,8 +799,10 @@ body {
   padding-bottom: 20px;
 }
 /* Språkvalet för CV:t, på en egen rad under knappen. Ligger i flödet, eftersom kortet klipper det som sticker ut. */
-.cv-pick {
+.cv-reveal {
   grid-column: 1 / -1;
+}
+.cv-pick {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -2110,12 +2171,35 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 12px;
-  color: var(--muted);
-  text-decoration: none;
+  box-sizing: border-box;
+  padding: 0 16px;
 }
-.back-link:hover {
-  color: var(--accent);
+/* Mobil: knappen ovanför rubriken. Dator: till höger, i höjd med rubriken. */
+.project-top {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+@media (min-width: 721px) {
+  .project-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 24px;
+  }
+  /* Rubrikens delar blir egna rader i rutnätet, så att knappen kan ligga på samma rad som titeln. */
+  .project-top .project-head {
+    display: contents;
+  }
+  .project-top .project-head > * {
+    grid-column: 1;
+  }
+  .project-top .project-lead {
+    max-width: 760px;
+  }
+  .project-top .back-link {
+    grid-area: 2 / 2;
+    align-self: center;
+  }
 }
 .project-head {
   display: flex;
@@ -2146,6 +2230,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-3);
+  view-transition-name: project-shot;
 }
 .project-grid {
   display: grid;
@@ -2417,6 +2502,34 @@ textarea.cf-input {
 }
 .cf-dialog::backdrop {
   background: #05080dcc;
+}
+/* Tonar och glider in och ut. allow-discrete håller kvar rutan tills den har tonat klart,
+   och @starting-style är läget den börjar från. Äldre webbläsare visar den direkt som förut. */
+.cf-dialog,
+.cf-dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--smooth),
+    transform var(--smooth),
+    overlay var(--smooth) allow-discrete,
+    display var(--smooth) allow-discrete;
+}
+.cf-dialog {
+  transform: translateY(12px);
+}
+.cf-dialog[open],
+.cf-dialog[open]::backdrop {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .cf-dialog[open],
+  .cf-dialog[open]::backdrop {
+    opacity: 0;
+  }
+  .cf-dialog[open] {
+    transform: translateY(12px);
+  }
 }
 body:has(.cf-dialog[open]) {
   overflow: hidden;

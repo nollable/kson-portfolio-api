@@ -1,5 +1,5 @@
 import type { PointerEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useViewTransitionState } from 'react-router'
 import type { Project } from '../../api/types'
 import { projectTexts, statusBadge } from '../projects/projectText'
 import { trackClick } from '../../api/stats'
@@ -18,6 +18,8 @@ function trackPointer(e: PointerEvent<HTMLElement>) {
 
 export default function ProjectCard({ project }: ProjectCardProps) {
   const { t } = useTranslation()
+  // Bilden växer till den stora på projektsidan. Namnet får bara finnas på ett kort åt gången.
+  const morphing = useViewTransitionState(`/projects/${project.slug}`)
   const badge = statusBadge(project.status)
 
   let link: { href: string; text: string; kind: 'demo' | 'repo' } | null = null
@@ -29,16 +31,22 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <article className={project.featured ? 'card featured' : 'card'} onPointerMove={trackPointer}>
-      {project.imageUrl
-        ? (
-          <div className="card-media">
-            <img className="card-image" src={project.imageUrl} alt={t('projects.screenshot', { title: project.title })} loading="lazy" />
-          </div>
-        )
-        : <div className="card-image-empty">{t('projects.noScreenshot')}</div>}
+      {/* Samma mål som rubriken. Därför hoppar Tab och skärmläsare över den, så att länken inte kommer två gånger. */}
+      <Link
+        viewTransition
+        to={`/projects/${project.slug}`}
+        className="card-media"
+        style={morphing ? { viewTransitionName: 'project-shot' } : undefined}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        {project.imageUrl
+          ? <img className="card-image" src={project.imageUrl} alt="" loading="lazy" />
+          : <span className="card-image-empty">{t('projects.noScreenshot')}</span>}
+      </Link>
       <div className="card-body">
         <div className="card-title-row">
-          <h3><Link to={`/projects/${project.slug}`}>{project.title}</Link></h3>
+          <h3><Link viewTransition to={`/projects/${project.slug}`}>{project.title}</Link></h3>
           <span className={badge.className}>{badge.text}</span>
         </div>
         <p className="card-text">{projectTexts(project).summary}</p>

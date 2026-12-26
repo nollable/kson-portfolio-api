@@ -1,4 +1,5 @@
 import KonamiBot from './KonamiBot'
+import SectionLink from './SectionLink'
 import { Link } from 'react-router'
 import { trackClick } from '../../api/stats'
 import { useTranslation } from 'react-i18next'
@@ -14,15 +15,15 @@ export default function Header({ onTerminal }: HeaderProps) {
   return (
     <header className="site-header">
       <nav className="container">
-        <Link to="/" className="brand">
+        <Link viewTransition to="/" className="brand">
           kson.nu<span>_</span>
         </Link>
         <KonamiBot />
         <div className="nav-links">
-          <a href="/#projekt">{t('header.projects')}</a>
-          <a href="/#homelab">Homelab</a>
-          <a href="/#om">{t('header.about')}</a>
-          <a href="/#kontakt">{t('header.contact')}</a>
+          <SectionLink id="projekt">{t('header.projects')}</SectionLink>
+          <SectionLink id="homelab">Homelab</SectionLink>
+          <SectionLink id="om">{t('header.about')}</SectionLink>
+          <SectionLink id="kontakt">{t('header.contact')}</SectionLink>
           <button type="button" className="term-btn" onClick={() => { trackClick('header:terminal'); onTerminal() }}>
             &gt;_ Terminal
           </button>

@@ -16,7 +16,9 @@
     "language": "Byt till svenska"
   },
   "app": {
-    "notFound": "Page not found."
+    "notFound": "Page not found.",
+    "error": "Something went wrong. The site may have been updated while you had it open.",
+    "reload": "Reload the page"
   },
   "hero": {
     "openToWork": "● Open to work",

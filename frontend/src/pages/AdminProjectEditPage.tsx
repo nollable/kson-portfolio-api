@@ -107,7 +107,7 @@ export default function AdminProjectEditPage() {
           <span className="eyebrow">Admin</span>
           <h1>{slug ? t('edit.editTitle') : t('edit.newTitle')}</h1>
         </div>
-        <Link className="btn ghost" to="/admin/projects">{t('edit.all')}</Link>
+        <Link viewTransition className="btn ghost" to="/admin/projects">{t('edit.all')}</Link>
       </div>
       {slug ? <EditExisting slug={slug} /> : <NewProject />}
     </div>
@@ -256,7 +256,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries()
-      navigate('/admin/projects')
+      navigate('/admin/projects', { viewTransition: true })
     },
     onError: (e: Error) => {
       if (e instanceof AdminApiError && e.status === 409) {
@@ -458,7 +458,7 @@ function ProjectForm({ project, others, initialPosition }: FormProps) {
         <button type="submit" className="btn primary" disabled={save.isPending || upload.isPending}>
           {save.isPending ? t('edit.saving') : project ? t('edit.saveChanges') : t('edit.publish')}
         </button>
-        <Link className="btn ghost" to="/admin/projects">{t('common.cancel')}</Link>
+        <Link viewTransition className="btn ghost" to="/admin/projects">{t('common.cancel')}</Link>
       </div>
     </form>
   )

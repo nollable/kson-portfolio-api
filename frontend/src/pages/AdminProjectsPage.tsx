@@ -88,7 +88,7 @@ export default function AdminProjectsPage() {
           <span className="eyebrow">Admin</span>
           <h1>{t('projects.title')}</h1>
         </div>
-        <Link className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>
+        <Link viewTransition className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>
       </div>
 
       <CvCard />
@@ -198,7 +198,7 @@ function ProjectRow({ project, clicks, busy, dragged, style, handle, onStatus, o
         : <div className="ap-thumb empty" aria-hidden="true" />}
       <div className="ap-info">
         <div className="ap-title">
-          <Link to={`/admin/projects/${project.slug}`}>{project.title}</Link>
+          <Link viewTransition to={`/admin/projects/${project.slug}`}>{project.title}</Link>
           <span className={badge.className}>{badge.text}</span>
           {project.featured && <span className="ap-featured" title={t('projects.featured')}>★</span>}
         </div>
@@ -216,9 +216,9 @@ function ProjectRow({ project, clicks, busy, dragged, style, handle, onStatus, o
           </>
         ) : (
           <>
-            <Link className="ap-btn ap-edit" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
+            <Link viewTransition className="ap-btn ap-edit" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
             <RowMenu label={t('projects.more', { title: project.title })} disabled={busy}>
-              <Link className="ap-edit-item" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
+              <Link viewTransition className="ap-edit-item" to={`/admin/projects/${project.slug}`}>{t('common.edit')}</Link>
               <button type="button" onClick={() => onStatus(hidden ? 'ACTIVE' : 'HIDDEN')}>
                 {hidden ? t('projects.show') : t('projects.hide')}
               </button>
