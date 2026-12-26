@@ -109,6 +109,17 @@
       "background": "bkgrnd",
       "backgroundValue": "PLC och industrirobotar"
     },
+    "weather": {
+      "line": "Hej! {{temperature}}° och {{weather}} i Stockholm.",
+      "CLEAR": "klart väder",
+      "CLOUDY": "molnigt",
+      "FOG": "dimma",
+      "RAIN": "regn",
+      "THUNDER": "åska",
+      "SLEET": "snöblandat regn",
+      "SNOW": "snö",
+      "source": "Väder från SMHI"
+    },
     "talk": "Prata med Andreas",
     "portrait": "Pixelporträtt av Andreas",
     "name": "Andreas Karlsson",

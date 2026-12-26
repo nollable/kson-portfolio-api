@@ -1,0 +1,17 @@
+/* Figuren och plaggen ovanpå. Rörelser läggs på .figure, aldrig på bilderna, så att allt följer med. */
+.figure {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 0 1px #ffffff30);
+}
+.figure img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  image-rendering: pixelated;
+}
+/* Inte display: none, för då hämtar en del webbläsare inte bilderna förrän de behövs. */
+.figure-clothes[hidden] {
+  display: block;
+  visibility: hidden;
+}

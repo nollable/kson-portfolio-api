@@ -1,4 +1,4 @@
-import type { CvStatus, DeployHistory, HomelabSummary, Project, UptimeResponse, VisitorCount } from './types'
+import type { CvStatus, DeployHistory, HomelabSummary, Project, UptimeResponse, VisitorCount, WeatherResponse } from './types'
 import { readRefCode } from './refCode'
 import { sessionId } from './session'
 
@@ -31,6 +31,9 @@ export const getHomelabSummary = () => get<HomelabSummary>('/api/homelab/summary
 export const getHealth = () => get<{ status: string }>('/actuator/health')
 
 export const getDeploys = () => get<DeployHistory>('/api/deploys')
+
+/** Vädret i Stockholm. Svarar alltid, men available är false när det är okänt eller avstängt. */
+export const getWeather = () => get<WeatherResponse>('/api/weather')
 
 /** Om det finns ett CV att ladda ner. Själva filen ligger på /api/cv. */
 export const getCvStatus = () => get<CvStatus>('/api/cv/status')

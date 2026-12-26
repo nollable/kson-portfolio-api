@@ -6,12 +6,15 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -122,6 +125,34 @@ class SiteSettingsRulesTest {
     void rejectsAnUnknownGarment() {
         Figure figure = new Figure("crown", null, null, null, null, null, null);
         assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null), "figure.head");
+    }
+
+    /** The images are named place-garment, and have the pose last where it matters. */
+    @Test
+    void everyGarmentWithAnImageCanBeChosen() throws IOException {
+        List<String> names;
+        try (Stream<Path> images = Files.list(Path.of("frontend/src/assets/clothes"))) {
+            names = images.map(image -> image.getFileName().toString().replaceAll("(-arms|-thumbs)?\\.png$", ""))
+                    .distinct().toList();
+        }
+        assertThat(names).hasSize(24);
+        for (String name : names) {
+            String garment = name.substring(name.indexOf('-') + 1);
+            Figure figure = switch (name.substring(0, name.indexOf('-'))) {
+                case "head" -> new Figure(garment, null, null, null, null, null, null);
+                case "eyes" -> new Figure(null, garment, null, null, null, null, null);
+                case "neck" -> new Figure(null, null, garment, null, null, null, null);
+                case "body" -> new Figure(null, null, null, garment, null, null, null);
+                default -> new Figure(null, null, null, null, garment, null, null);
+            };
+            SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null));
+        }
+    }
+
+    @Test
+    void rejectsAGarmentInTheWrongPlace() {
+        Figure figure = new Figure(null, "beanie", null, null, null, null, null);
+        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null), "figure.eyes");
     }
 
     @Test

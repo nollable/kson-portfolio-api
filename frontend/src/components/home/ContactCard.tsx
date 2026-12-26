@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
 import { trackClick } from '../../api/stats'
-import arms from '../../assets/me-arms.png'
-import armsBlink from '../../assets/me-arms-blink.png'
-import thumbs from '../../assets/me-thumbs.png'
-import thumbsBlink from '../../assets/me-thumbs-blink.png'
 import ContactDialog from './ContactDialog'
 import CvButton from './CvButton'
+import Figure from './Figure'
 import { contactLines } from './contactLines'
 import { useTranslation } from 'react-i18next'
+import { useClothes, useOutfit } from '../../site/figure'
 import { useLists } from '../../site/lists'
 import { useRobots } from '../../site/sections'
 import { useSituation } from '../../site/situation'
 import { pick } from '../../site/translated'
+import { useWeather, weatherLine } from '../../site/weather'
 
 const EMAIL = 'andreas@kson.nu'
 
@@ -19,6 +18,8 @@ export default function ContactCard() {
   const { t, i18n } = useTranslation()
   const lines = contactLines(useLists().lines, useRobots())
   const situation = useSituation()
+  const weather = useWeather()
+  const outfit = useOutfit(useClothes())
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
@@ -44,7 +45,10 @@ export default function ContactCard() {
   }, [])
 
   // Alla repliker kan vara borttagna i admin. Då finns ingen pratbubbla.
-  const text = lines.length > 0 ? pick(lines[line % lines.length], i18n.language) : ''
+  // Vet vi vädret byts den första repliken ut mot det.
+  const index = lines.length > 0 ? line % lines.length : -1
+  const saysWeather = index === 0 && weather !== null
+  const text = saysWeather ? weatherLine(weather, t) : index < 0 ? '' : pick(lines[index], i18n.language)
   const facts = [
     [t('contact.facts.location'), t('contact.facts.locationValue')],
     [t('contact.facts.stack'), t('contact.facts.stackValue')],
@@ -63,8 +67,6 @@ export default function ContactCard() {
     return () => window.clearInterval(id)
   }, [text])
   const typed = text.slice(0, count)
-
-  const pose = hover ? (blink ? thumbsBlink : thumbs) : blink ? armsBlink : arms
 
   const copy = async () => {
     trackClick('contact:copy-email')
@@ -110,15 +112,15 @@ export default function ContactCard() {
           }}
           aria-label={t('contact.talk')}
         >
-          <img
-            src={pose}
-            alt={t('contact.portrait')}
-            width={192}
-            height={192}
-          />
+          <Figure pose={hover ? 'thumbs' : 'arms'} blink={blink} outfit={outfit} size={192} alt={t('contact.portrait')} />
           <span className="contact-shadow" aria-hidden="true" />
         </button>
       </div>
+      {weather && (
+        <a className="contact-weather" href="https://www.smhi.se/">
+          {t('contact.weather.source')}
+        </a>
+      )}
 
       <div className="contact-id">
         <h3>{t('contact.name')}</h3>
