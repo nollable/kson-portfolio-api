@@ -57,7 +57,8 @@
       "motorcycle": "Motorcycle: ESP32 electrics for a 1978 Suzuki",
       "printing": "3D printing, 3D CAD",
       "ai": "Local AI models on my own GPU",
-      "gym": "The gym, ideally once a day"
+      "gym": "The gym, ideally once a day",
+      "bikes": "My Harley chopper, stripped down and rebuilt by me"
     }
   },
   "contact": {
@@ -81,7 +82,10 @@
     "portrait": "Pixel portrait of Andreas",
     "intro": "Developer, backend and DevOps. Looking for roles in Stockholm.",
     "send": "Send message",
-    "cv": "Download CV",
+    "cv": "View CV",
+    "cvPick": "CV language",
+    "cvSv": "Swedish",
+    "cvEn": "English",
     "copied": "Copied!",
     "copyEmail": "Copy email"
   },

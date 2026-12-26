@@ -163,6 +163,8 @@ export interface StatsHour {
   weekday: number
   hour: number
   count: number
+  /** Dagarna besöken gjordes, nyast först. */
+  days: DayVisits[]
 }
 
 /** En spårbar länk (?ref=kod). places är städer, eller länder när staden saknas. */

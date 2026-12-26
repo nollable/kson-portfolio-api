@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 /** Vägen hit, äldst först. Sista punkten är "nu" och blinkar. */
 const TIMELINE = ['childhood', 'automation', 'school', 'now'] as const
 
-const OFFLINE = ['motorcycle', 'printing', 'ai', 'gym'] as const
+const OFFLINE = ['motorcycle', 'printing', 'ai', 'gym', 'bikes'] as const
 
 export default function About() {
   const { t } = useTranslation()

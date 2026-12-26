@@ -197,6 +197,18 @@ class StatsJdbcAdapterTest {
     }
 
     @Test
+    void anHourListsItsDaysNewestFirst() {
+        LocalDate monday = LocalDate.of(2005, 5, 2);
+        LocalDate next = monday.plusWeeks(1);
+        adapter.record(event(EventType.VISIT, null, visitor(), monday, 8, null, STOCKHOLM));
+        adapter.record(event(EventType.VISIT, null, visitor(), next, 8, null, STOCKHOLM));
+        adapter.record(event(EventType.VISIT, null, visitor(), next, 8, null, OSLO));
+
+        assertThat(adapter.summarize(monday, next).details().hours()).as("08:00 UTC is 10:00 in Stockholm in May")
+                .containsExactly(new HourCount(1, 10, 3, List.of(new DayVisits(next, 2), new DayVisits(monday, 1))));
+    }
+
+    @Test
     void summarizesPagesSectionsPlacesAndHours() {
         LocalDate day = LocalDate.of(2005, 3, 7); // a Monday
         String a = visitor();
@@ -216,7 +228,7 @@ class StatsJdbcAdapterTest {
         assertThat(details.countries()).containsExactly(new LabelCount("NO", 1), new LabelCount("SE", 1));
         assertThat(details.cities()).containsExactly(new LabelCount("Oslo, NO", 1), new LabelCount("Stockholm, SE", 1));
         assertThat(details.hours()).as("08:00 UTC is 09:00 in Stockholm in March")
-                .containsExactly(new HourCount(1, 9, 2));
+                .containsExactly(new HourCount(1, 9, 2, List.of(new DayVisits(day, 2))));
         assertThat(details.current()).isEqualTo(new PeriodTotals(2, 1, 1));
         assertThat(details.lastSeen()).isNotNull();
     }

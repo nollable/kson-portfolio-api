@@ -3,6 +3,7 @@ package nu.kson.portfolio.adapter.in.web;
 import nu.kson.portfolio.application.stats.port.in.StatsQueryUseCase;
 import nu.kson.portfolio.domain.stats.CampaignStats;
 import nu.kson.portfolio.domain.stats.DailyCount;
+import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.HourCount;
 import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.Location;
@@ -42,7 +43,7 @@ class AdminStatsControllerTest {
                     List.of(new LabelCount("SE", 3)),
                     List.of(new LabelCount("Stockholm, SE", 3)),
                     List.of(new CampaignStats("volvo", 2, NOON, List.of("Stockholm"), List.of(new LabelCount("contact:cv", 1)))),
-                    List.of(new HourCount(6, 12, 3)),
+                    List.of(new HourCount(6, 12, 3, List.of(new DayVisits(TO, 3)))),
                     new PeriodTotals(5, 5, 2), new PeriodTotals(1, 0, 0), NOON);
             return new StatsSummary(TO.minusDays(1), TO,
                     List.of(new DailyCount(TO.minusDays(1), 2, 1), new DailyCount(TO, 3, 4)),
@@ -101,6 +102,7 @@ class AdminStatsControllerTest {
                 .andExpect(jsonPath("$.details.campaigns[0].code").value("volvo"))
                 .andExpect(jsonPath("$.details.campaigns[0].clicks[0].label").value("contact:cv"))
                 .andExpect(jsonPath("$.details.hours[0].weekday").value(6))
+                .andExpect(jsonPath("$.details.hours[0].days[0].visits").value(3))
                 .andExpect(jsonPath("$.details.current.clickers").value(2))
                 .andExpect(jsonPath("$.details.previous.visits").value(1))
                 .andExpect(jsonPath("$.details.lastSeen").exists());
