@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Tables {@code site_draft} and {@code site_version} from Flyway V16 and V17. The names in the domain records are the names
+ * Tables {@code site_draft} and {@code site_version} from Flyway V16 to V18. The names in the domain records are the names
  * in the stored JSON, so renaming a record component needs a migration of the documents.
  */
 @Component
@@ -51,22 +51,34 @@ public class SiteJdbcAdapter implements SiteStore {
     }
 
     @Override
+    public boolean restoreDraft(SiteSettings settings, String name, long expectedVersion, Instant at) {
+        return jdbc.sql("""
+                        update site_draft set content = cast(:content as jsonb), name = :name, version = version + 1,
+                        updated_at = :at where version = :version""")
+                .param("content", JSON.writeValueAsString(settings)).param("name", name)
+                .param("at", Timestamp.from(at)).param("version", expectedVersion).update() == 1;
+    }
+
+    @Override
     public boolean clearDraft(long expectedVersion, Instant at) {
-        return replaceDraft(null, expectedVersion, at);
+        return jdbc.sql("""
+                        update site_draft set content = null, name = null, version = version + 1, updated_at = :at
+                        where version = :version""")
+                .param("at", Timestamp.from(at)).param("version", expectedVersion).update() == 1;
     }
 
     /** The lock keeps the draft unchanged between the two statements. */
     @Override
     @Transactional
     public boolean publishDraft(long expectedVersion, String comment, Instant at) {
-        Optional<String> content = jdbc.sql("""
-                        select content from site_draft where version = :version and content is not null for update""")
-                .param("version", expectedVersion).query(String.class).optional();
-        if (content.isEmpty()) {
+        int added = jdbc.sql("""
+                        insert into site_version (content, published_at, name, comment)
+                        select content, :at, name, :comment from site_draft
+                        where version = :version and content is not null for update""")
+                .param("at", Timestamp.from(at)).param("comment", comment).param("version", expectedVersion).update();
+        if (added == 0) {
             return false;
         }
-        jdbc.sql("insert into site_version (content, published_at, comment) values (cast(:content as jsonb), :at, :comment)")
-                .param("content", content.get()).param("at", Timestamp.from(at)).param("comment", comment).update();
         return clearDraft(expectedVersion, at);
     }
 

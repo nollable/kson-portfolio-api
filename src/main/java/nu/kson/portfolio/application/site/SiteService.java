@@ -73,7 +73,10 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
     @Override
     public SiteDraft restore(long versionId, long expectedVersion) {
         SiteSettings settings = store.published(versionId).orElseThrow(() -> new SiteVersionNotFoundException(versionId));
-        return saveDraft(settings, expectedVersion);
+        SiteSettingsRules.check(settings);
+        String name = store.versions().stream().filter(v -> v.id() == versionId && v.name() != null)
+                .map(SiteVersion::name).findFirst().orElse(null);
+        return changed(store.restoreDraft(settings, name, expectedVersion, clock.instant()), expectedVersion);
     }
 
     @Override
