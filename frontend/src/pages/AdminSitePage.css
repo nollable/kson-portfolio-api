@@ -209,6 +209,10 @@ html:has(.site-bar) {
   align-content: start;
   gap: 12px;
 }
+/* Rörelserna står under figuren, så att den syns medan man väljer. */
+.site-figure-preview .af-field {
+  justify-self: stretch;
+}
 .site-figure-places {
   display: grid;
   flex: 1 1 220px;

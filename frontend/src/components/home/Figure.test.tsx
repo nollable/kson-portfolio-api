@@ -2,7 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CLOTHES, type Outfit, type Slot, SLOTS } from '../../site/clothes'
 import { clothesImage, type Pose } from '../../site/clothesImages'
+import { IDLE_MOVES } from '../../site/moves'
 import Figure from './Figure'
+import css from './Figure.css?raw'
 
 const POSES: Pose[] = ['arms', 'thumbs']
 const garments = SLOTS.flatMap((slot) => CLOTHES[slot].map((garment): [Slot, string] => [slot, garment]))
@@ -32,5 +34,17 @@ describe('the figure', () => {
   it('only loads the clothes that are worn', () => {
     expect(images({ head: 'cap' })).toEqual(['me-arms', 'head-cap', 'head-cap'])
     expect(images({}, 'thumbs')).toEqual(['me-thumbs'])
+  })
+})
+
+describe('the movements at rest', () => {
+  it.each(IDLE_MOVES)('%s has a rule in the CSS', (move) => {
+    const animation = new RegExp(`\\.idle-${move} \\{\\s*--idle: ([\\w-]+)`).exec(css)?.[1]
+    expect(animation).toBe(move === 'still' ? 'none' : `figure-${move}`)
+    if (move !== 'still') expect(css).toContain(`@keyframes ${animation} {`)
+  })
+
+  it('are turned off for those who prefer reduced motion', () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.figure \{\s*animation: none !important;/)
   })
 })

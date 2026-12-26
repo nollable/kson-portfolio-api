@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,6 +26,7 @@ class WeatherServiceTest {
     private final RecordingLogger log = new RecordingLogger();
     private boolean enabled = true;
     private RuntimeException failure;
+    private Forecast answer;
     private int reads;
 
     private final WeatherService service = new WeatherService(this::read, this::settings, clock, TTL, log);
@@ -34,6 +36,9 @@ class WeatherServiceTest {
         reads++;
         if (failure != null) {
             throw failure;
+        }
+        if (answer != null) {
+            return answer;
         }
         return new Forecast(clock.instant(), IntStream.range(0, 24)
                 .mapToObj(hour -> new WeatherReport(NOW.plus(Duration.ofHours(hour)), hour, WeatherType.RAIN)).toList());
@@ -85,6 +90,23 @@ class WeatherServiceTest {
         clock.advance(Duration.ofHours(2));
         assertThat(service.current()).map(WeatherReport::temperature).contains(2.0);
         assertThat(log.at(System.Logger.Level.WARNING)).hasSize(1);
+    }
+
+    @Test
+    void keepsTheLastForecastWhenANewOneIsEmpty() {
+        service.current();
+        clock.advance(Duration.ofHours(2));
+        answer = new Forecast(clock.instant(), List.of());
+        assertThat(service.current()).map(WeatherReport::temperature).contains(2.0);
+        assertThat(log.at(System.Logger.Level.WARNING)).hasSize(1);
+    }
+
+    @Test
+    void keepsTheLastForecastWhenANewOneIsAlreadyTooOld() {
+        service.current();
+        clock.advance(Duration.ofHours(2));
+        answer = new Forecast(NOW.minus(Duration.ofHours(2)), List.of(new WeatherReport(clock.instant(), 30, WeatherType.CLEAR)));
+        assertThat(service.current()).map(WeatherReport::temperature).contains(2.0);
     }
 
     @Test

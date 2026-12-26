@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { trackClick } from '../../api/stats'
 import ContactDialog from './ContactDialog'
 import CvButton from './CvButton'
 import Figure from './Figure'
 import { contactLines } from './contactLines'
 import { useTranslation } from 'react-i18next'
-import { useClothes, useOutfit } from '../../site/figure'
+import { useClothes, useMoves, useOutfit } from '../../site/figure'
 import { useLists } from '../../site/lists'
+import { playMove } from '../../site/moves'
 import { useRobots } from '../../site/sections'
 import { useSituation } from '../../site/situation'
 import { pick } from '../../site/translated'
@@ -20,6 +21,8 @@ export default function ContactCard() {
   const situation = useSituation()
   const weather = useWeather()
   const outfit = useOutfit(useClothes())
+  const moves = useMoves()
+  const figure = useRef<HTMLSpanElement>(null)
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
@@ -43,6 +46,11 @@ export default function ContactCard() {
     loop()
     return () => window.clearTimeout(t)
   }, [])
+
+  // Poppen har alltid hälsat också när man pekar på kortet. De andra rörelserna spelas bara vid klick.
+  useEffect(() => {
+    if (hover && moves.click === 'pop') playMove(figure.current, 'pop')
+  }, [hover, moves.click])
 
   // Alla repliker kan vara borttagna i admin. Då finns ingen pratbubbla.
   // Vet vi vädret byts den första repliken ut mot det.
@@ -107,12 +115,13 @@ export default function ContactCard() {
           className="contact-avatar"
           onClick={() => {
             trackClick('fun:avatar')
+            playMove(figure.current, moves.click)
             setCount(0)
             setLine(l => l + 1)
           }}
           aria-label={t('contact.talk')}
         >
-          <Figure pose={hover ? 'thumbs' : 'arms'} blink={blink} outfit={outfit} size={192} alt={t('contact.portrait')} />
+          <Figure ref={figure} pose={hover ? 'thumbs' : 'arms'} blink={blink} outfit={outfit} idle={moves.idle} size={192} alt={t('contact.portrait')} />
           <span className="contact-shadow" aria-hidden="true" />
         </button>
       </div>

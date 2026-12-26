@@ -16,6 +16,9 @@ describe('the theme of a day', () => {
     // Midsommarafton är 25 juni 2027 och 23 juni 2028.
     ['2027-06-24', 'summer'], ['2027-06-25', 'midsummer'], ['2027-06-27', 'midsummer'], ['2027-06-28', 'summer'],
     ['2028-06-22', 'summer'], ['2028-06-23', 'midsummer'], ['2028-06-25', 'midsummer'], ['2028-06-26', 'summer'],
+    // Så tidigt och så sent som midsommarafton kan vara: 19 juni 2026 och 25 juni 2032.
+    ['2026-06-18', 'summer'], ['2026-06-19', 'midsummer'], ['2026-06-21', 'midsummer'], ['2026-06-22', 'summer'],
+    ['2032-06-24', 'summer'], ['2032-06-25', 'midsummer'], ['2032-06-27', 'midsummer'], ['2032-06-28', 'summer'],
     // Halloween
     ['2027-10-24', 'autumn'], ['2027-10-25', 'halloween'], ['2027-10-31', 'halloween'], ['2027-11-01', 'autumn'],
     // Lucia till nyårsdagen

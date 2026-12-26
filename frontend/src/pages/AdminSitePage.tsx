@@ -161,6 +161,19 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
     />
   )
 
+  const textList = (name: 'offline' | 'lines') => (
+    <ListEditor
+      name={name}
+      rows={form[name]}
+      status={status(name)}
+      empty={emptyText}
+      onChange={(rows) => set({ [name]: rows })}
+      onReset={reset(name)}
+    >
+      {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={listGap(value, STANDARD_LISTS[name])} />}
+    </ListEditor>
+  )
+
   return (
     <>
       <form className="af" onSubmit={submit}>
@@ -171,15 +184,6 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
         </FoldCard>
         <FoldCard title={t('site.theme.title')} status={status('theme')}>
           <ThemeFields value={form.theme} onChange={(theme) => set({ theme })} />
-        </FoldCard>
-        <FoldCard title={t('site.figure.title')} startsOpen status={status('figure')}>
-          <FigureFields
-            clothes={form.clothes}
-            weather={form.weather}
-            theme={form.theme}
-            onClothes={(clothes) => set({ clothes })}
-            onWeather={(weather) => set({ weather })}
-          />
         </FoldCard>
         <SectionList sections={form.sections} status={status('sections')} onChange={(sections) => set({ sections })} />
         <FoldCard title={t('site.groups.hero')} status={status('hero')}>
@@ -208,19 +212,19 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
             />
           ))}
         </ListEditor>
-        {(['offline', 'lines'] as const).map((name) => (
-          <ListEditor
-            key={name}
-            name={name}
-            rows={form[name]}
-            status={status(name)}
-            empty={emptyText}
-            onChange={(rows) => set({ [name]: rows })}
-            onReset={reset(name)}
-          >
-            {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={listGap(value, STANDARD_LISTS[name])} />}
-          </ListEditor>
-        ))}
+        {textList('offline')}
+        <FoldCard title={t('site.figure.title')} startsOpen status={status('figure')}>
+          <FigureFields
+            clothes={form.clothes}
+            moves={form.moves}
+            weather={form.weather}
+            theme={form.theme}
+            onClothes={(clothes) => set({ clothes })}
+            onMoves={(moves) => set({ moves })}
+            onWeather={(weather) => set({ weather })}
+          />
+        </FoldCard>
+        {textList('lines')}
         <FoldCard title={t('site.groups.contact')} status={status('contact')}>
           {TEXT_GROUPS.contact.map(text)}
         </FoldCard>

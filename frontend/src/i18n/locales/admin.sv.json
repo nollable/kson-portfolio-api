@@ -131,6 +131,18 @@
         "blazer": "Kavaj",
         "parrot": "Papegoja",
         "raspberry-pi": "Raspberry Pi"
+      },
+      "idle": "Rörelse i vila",
+      "click": "Rörelse vid klick",
+      "moves": {
+        "bob": "Gunga",
+        "breathe": "Andas",
+        "nod": "Nicka",
+        "still": "Stå still",
+        "pop": "Poppa",
+        "jump": "Hoppa",
+        "shake": "Skaka på huvudet",
+        "spin": "Snurra"
       }
     },
     "groups": {

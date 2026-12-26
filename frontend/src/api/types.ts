@@ -1,5 +1,6 @@
 import type { Features } from '../site/features'
 import type { FigureClothes } from '../site/clothes'
+import type { FigureMoves } from '../site/moves'
 
 // Speglar ProjectResponse.java. Instant serialiseras som ISO-sträng.
 // HIDDEN syns bara i admin. ARCHIVED syns publikt, sist och med grå etikett.
@@ -350,7 +351,7 @@ export interface SiteSettings {
   situation?: Situation
   /** Saknas det gäller AUTO. */
   theme?: Theme
-  figure?: Partial<FigureClothes>
+  figure?: Partial<FigureClothes & FigureMoves>
   /** Vädret på figuren och i pratbubblan. Är på om det saknas. */
   weather?: { enabled: boolean }
 }

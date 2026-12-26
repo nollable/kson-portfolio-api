@@ -23,6 +23,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 class SmhiForecastReaderTest {
 
@@ -109,6 +110,16 @@ class SmhiForecastReaderTest {
     void aSlowAnswerIsUnavailable() {
         wireMock.stubFor(get(urlEqualTo(SmhiForecastReader.PATH)).willReturn(okJson("{}").withFixedDelay(1500)));
         assertThatThrownBy(() -> reader().read()).isInstanceOf(ForecastUnavailableException.class);
+    }
+
+    /** Every part comes well within the limit of 500 ms, but the whole answer takes 3 seconds. */
+    @Test
+    void anAnswerThatDripsInIsUnavailableWhenTheTimeIsUp() {
+        String body = "{\"createdTime\": \"2026-01-01T10:00:00Z\", \"timeSeries\": []}";
+        wireMock.stubFor(get(urlEqualTo(SmhiForecastReader.PATH))
+                .willReturn(okJson(body).withChunkedDribbleDelay(15, 3000)));
+        assertTimeout(Duration.ofMillis(1500), () ->
+                assertThatThrownBy(() -> reader().read()).isInstanceOf(ForecastUnavailableException.class));
     }
 
     @Test

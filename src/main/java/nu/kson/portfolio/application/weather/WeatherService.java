@@ -15,7 +15,7 @@ import java.util.Optional;
 
 /**
  * The weather, with a cache so that the source is asked at most once per {@code cacheTtl} however many visitors
- * there are. A failed read counts too. The last forecast is then used until it is too old, see {@link Forecast#at}.
+ * there are. A failed read counts too, and so does a forecast without any weather for now. The last usable forecast is then used until it is too old, see {@link Forecast#at}.
  *
  * <p>Nothing is read while the weather is turned off in the published settings.
  */
@@ -54,7 +54,12 @@ public class WeatherService implements GetWeatherUseCase {
         Instant now = clock.instant();
         if (askedAt == null || !now.isBefore(askedAt.plus(cacheTtl))) {
             try {
-                latest = reader.read();
+                Forecast fresh = reader.read();
+                if (fresh.at(now).isPresent()) {
+                    latest = fresh;
+                } else {
+                    log.log(Level.WARNING, "The forecast that was read says nothing about the weather now");
+                }
             } catch (ForecastUnavailableException e) {
                 log.log(Level.WARNING, "Could not read the weather: {0}", e.getMessage());
             } catch (RuntimeException e) {

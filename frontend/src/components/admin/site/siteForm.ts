@@ -1,8 +1,9 @@
 import type { SectionSetting, SiteDraft, SiteLists, SiteSettings, Situation, Theme, TimelineItem, Translated } from '../../../api/types'
 import type { FigureClothes } from '../../../site/clothes'
 import { type Features, readFeatures } from '../../../site/features'
-import { readClothes } from '../../../site/figure'
+import { readClothes, readMoves } from '../../../site/figure'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
+import type { FigureMoves } from '../../../site/moves'
 import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
 import { STANDARD_THEME } from '../../../site/theme'
@@ -41,6 +42,7 @@ export interface SiteForm {
   situation: Situation
   theme: Theme
   clothes: FigureClothes
+  moves: FigureMoves
   weather: boolean
   features: Features
 }
@@ -64,6 +66,7 @@ export function toForm(settings: SiteSettings): SiteForm {
     situation: settings.situation ?? STANDARD_SITUATION,
     theme: settings.theme ?? STANDARD_THEME,
     clothes: readClothes(settings.figure),
+    moves: readMoves(settings.figure),
     weather: settings.weather?.enabled ?? true,
     features: readFeatures(settings.features),
   }
@@ -110,8 +113,7 @@ export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
     sections: form.sections,
     situation: toSituation(form.situation),
     theme: form.theme,
-    // Rörelserna ligger också i figure och ska följa med.
-    figure: { ...settings.figure, ...form.clothes },
+    figure: { ...settings.figure, ...form.clothes, ...form.moves },
     weather: { enabled: form.weather },
     features: form.features,
   }
@@ -153,7 +155,7 @@ export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
 /** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'theme', 'figure', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
+export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { gaugeColor } from './components/homelab/gaugeMath'
 import indexCss from './index.css?raw'
+import main from './main.tsx?raw'
 import { THEMES } from './site/theme'
 import themesCss from './themes.css?raw'
 
@@ -76,6 +78,29 @@ describe('themes.css', () => {
     const changed = themes.flatMap(({ declarations }) => declarations.map(([name]) => name))
     for (const name of ['--ok', '--warn', '--danger', '--lan']) expect(changed).not.toContain(name)
   })
+})
+
+describe('the green for what is up', () => {
+  it('is a colour of its own', () => {
+    expect(Object.fromEntries(root)['--ok']).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+
+  it.each(['.badge.live', '.st', '.pulse', '.uptime-bar.ok'])('is used by %s, not the accent of the theme', (name) => {
+    const values = rules(indexCss).filter(({ selector }) => selector === name)
+      .flatMap(({ declarations }) => declarations.map(([, value]) => value)).join(' ')
+    expect(values).toContain('var(--ok)')
+    expect(values).not.toContain('--accent')
+  })
+
+  it('is used by the gauges', () => {
+    expect(gaugeColor(0)).toBe('var(--ok)')
+  })
+})
+
+it('themes.css is loaded, after the standard colours', () => {
+  const standard = main.indexOf("import './index.css'")
+  expect(standard).toBeGreaterThan(-1)
+  expect(main.indexOf("import './themes.css'")).toBeGreaterThan(standard)
 })
 
 describe('the contrast between text and background', () => {

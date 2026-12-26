@@ -5,11 +5,12 @@ import nu.kson.portfolio.application.weather.port.out.ForecastUnavailableExcepti
 import nu.kson.portfolio.domain.weather.Forecast;
 import nu.kson.portfolio.domain.weather.WeatherReport;
 import nu.kson.portfolio.domain.weather.WeatherType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.net.http.HttpClient;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,8 +27,13 @@ public class SmhiForecastReader implements ForecastReader {
     private final RestClient restClient;
 
     public SmhiForecastReader(SmhiProperties properties) {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(properties.timeout());
+        // The read timeout of this factory covers the whole answer. SimpleClientHttpRequestFactory starts over at
+        // every read, so an answer that drips in could keep the visitor waiting for much longer.
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .connectTimeout(properties.timeout())
+                .build());
         factory.setReadTimeout(properties.timeout());
         this.restClient = RestClient.builder()
                 .baseUrl(String.valueOf(properties.baseUrl()))

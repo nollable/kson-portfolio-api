@@ -37,9 +37,9 @@ public final class SiteSettingsRules {
             "flannel-shirt", "hawaiian-shirt", "christmas-sweater", "blazer");
     private static final Set<String> EXTRA = clothes("parrot", "raspberry-pi");
 
-    // Only the standard choices exist so far. Animations are added with the parts that draw them.
-    private static final Set<String> IDLE_MOVES = Set.of("bob");
-    private static final Set<String> CLICK_MOVES = Set.of("pop");
+    // The movements have the same names as in the frontend's moves.ts.
+    private static final Set<String> IDLE_MOVES = Set.of("bob", "breathe", "nod", "still");
+    private static final Set<String> CLICK_MOVES = Set.of("pop", "jump", "shake", "spin");
 
     private SiteSettingsRules() {
     }
