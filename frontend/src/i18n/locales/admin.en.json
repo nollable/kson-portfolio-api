@@ -98,7 +98,7 @@
       "tshirt": "Nothing (t-shirt)",
       "hint": "Auto follows the theme and the weather. The figure shows how it looks right now.",
       "weather": "The weather in Stockholm",
-      "weatherHint": "Decides the clothes set to Auto and the first line in the speech bubble. When off, nothing is fetched from SMHI.",
+      "weatherHint": "Decides the clothes set to Auto, the first line in the speech bubble and the weather in the scene behind the figure. When off, nothing is fetched from SMHI.",
       "places": {
         "extra": "Extra",
         "head": "Head",
@@ -282,7 +282,8 @@
       "outages": "The outage buttons",
       "deploys": "The deploy timeline",
       "uptime": "The uptime bars",
-      "visitors": "The visitor counter"
+      "visitors": "The visitor counter",
+      "scene": "The scene behind the figure (day, night and weather)"
     },
     "save": "Save draft",
     "preview": "Preview",

@@ -25,6 +25,10 @@ async function card(...lines: Translated[]) {
     images: () => page.all().filter((element) => element.tagName === 'IMG').map((element) => element.getAttribute('src') ?? ''),
     text: () => page.textContent,
     bubble: () => byClass('contact-bubble').textContent,
+    /** Klasserna på det som ligger i rutan med figuren, underifrån och upp. */
+    stage: () => byClass('contact-stage').childNodes.map((element) => element.getAttribute('class') ?? ''),
+    /** Klasserna på vädret i scenen. */
+    sky: () => page.find((element) => element.getAttribute('class')?.startsWith('scene ') ?? false).childNodes.map((element) => element.getAttribute('class')),
     figure: () => page.find((element) => element.getAttribute('class')?.startsWith('figure ') ?? false),
     point: () => send('mouseover', byClass('contact')),
     clickFigure: () => click(byClass('contact-avatar')),
@@ -104,6 +108,41 @@ describe('the weather', () => {
     await waitForText()
     expect(bubble()).toBe('Hej!')
     expect(asked).toEqual([])
+    await unmount()
+  })
+})
+
+describe('the scene', () => {
+  const rain: WeatherResponse = { available: true, temperature: 4.2, type: 'RAIN', time: '2026-12-21T11:00:00Z' }
+  beforeEach(() => vi.setSystemTime('2026-12-21T11:00:00Z'))
+
+  it('shows the time of day and the weather, below the bubble and the figure', async () => {
+    weather = rain
+    const { stage, sky, waitForText, unmount } = await card(line('Hej!'))
+    await waitForText()
+    expect(stage()).toEqual(['scene scene-day', 'contact-bubble', 'contact-avatar'])
+    expect(sky()).toEqual(['scene-clouds', 'scene-rain'])
+    await unmount()
+  })
+
+  it('shows only the time of day when the weather is turned off', async () => {
+    weather = rain
+    const { setWeatherOn } = await import('../../site/weather')
+    setWeatherOn({ enabled: false })
+    const { stage, sky, waitForText, unmount } = await card(line('Hej!'))
+    await waitForText()
+    expect(stage()).toContain('scene scene-day')
+    expect(sky()).toEqual([])
+    await unmount()
+  })
+
+  it('is not there when it is turned off', async () => {
+    weather = rain
+    const { setFeatures } = await import('../../site/features')
+    setFeatures({ scene: false })
+    const { stage, waitForText, unmount } = await card(line('Hej!'))
+    await waitForText()
+    expect(stage()).toEqual(['contact-bubble', 'contact-avatar'])
     await unmount()
   })
 })

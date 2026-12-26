@@ -3,8 +3,10 @@ import { trackClick } from '../../api/stats'
 import ContactDialog from './ContactDialog'
 import CvButton from './CvButton'
 import Figure from './Figure'
+import Scene from './Scene'
 import { contactLines } from './contactLines'
 import { useTranslation } from 'react-i18next'
+import { useFeatures } from '../../site/features'
 import { useClothes, useMoves, useOutfit } from '../../site/figure'
 import { useLists } from '../../site/lists'
 import { playMove } from '../../site/moves'
@@ -22,6 +24,7 @@ export default function ContactCard() {
   const weather = useWeather()
   const outfit = useOutfit(useClothes())
   const moves = useMoves()
+  const { scene } = useFeatures()
   const figure = useRef<HTMLSpanElement>(null)
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
@@ -104,6 +107,7 @@ export default function ContactCard() {
       </div>
 
       <div className="contact-stage">
+        {scene && <Scene weather={weather} />}
         {lines.length > 0 && (
           <p className="contact-bubble" aria-live="polite">
             {typed}
