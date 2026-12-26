@@ -77,8 +77,12 @@ const tried = createStore<Theme | null>(null)
 export const tryTheme = tried.set
 export const useTriedTheme = tried.useValue
 
-/** Temat som visas just nu, eller null för det neutrala. Byter själv även om sidan står öppen över midnatt. */
-export function useTheme(): ThemeName | null {
+/**
+ * Temat som visas just nu, eller null för det neutrala. Byter själv även om sidan står öppen över midnatt.
+ * setting är för admin, där figuren ska följa formuläret i stället för det som är publicerat.
+ */
+export function useTheme(setting?: Theme): ThemeName | null {
   const chosen = store.useValue()
-  return currentTheme(tried.useValue() ?? chosen, useNow(60_000))
+  const trying = tried.useValue()
+  return currentTheme(setting ?? trying ?? chosen, useNow(60_000))
 }

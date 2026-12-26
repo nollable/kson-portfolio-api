@@ -124,6 +124,17 @@
       "background": "bkgrnd",
       "backgroundValue": "PLCs and industrial robots"
     },
+    "weather": {
+      "line": "Hi! {{temperature}}° and {{weather}} in Stockholm.",
+      "CLEAR": "clear skies",
+      "CLOUDY": "cloudy",
+      "FOG": "fog",
+      "RAIN": "rain",
+      "THUNDER": "thunder",
+      "SLEET": "sleet",
+      "SNOW": "snow",
+      "source": "Weather from SMHI"
+    },
     "talk": "Talk to Andreas",
     "portrait": "Pixel portrait of Andreas",
     "name": "Andreas Karlsson",

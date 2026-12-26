@@ -34,6 +34,7 @@ import nu.kson.portfolio.application.project.RepoSuggestionService;
 import nu.kson.portfolio.application.project.port.out.ProjectRepository;
 import nu.kson.portfolio.application.project.port.out.RepoInfoReader;
 import nu.kson.portfolio.application.site.SiteService;
+import nu.kson.portfolio.application.site.port.in.SiteQueryUseCase;
 import nu.kson.portfolio.application.site.port.out.SiteStore;
 import nu.kson.portfolio.application.stats.StatsService;
 import nu.kson.portfolio.application.stats.TargetAllowList;
@@ -47,6 +48,8 @@ import nu.kson.portfolio.application.stats.port.out.TrackedLinkStore;
 import nu.kson.portfolio.application.stats.port.out.WeeklyReportSender;
 import nu.kson.portfolio.application.visitor.VisitorService;
 import nu.kson.portfolio.application.visitor.port.out.VisitorCounter;
+import nu.kson.portfolio.application.weather.WeatherService;
+import nu.kson.portfolio.application.weather.port.out.ForecastReader;
 import nu.kson.portfolio.domain.stats.EventType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -176,5 +179,11 @@ public class ApplicationConfig {
     @Bean
     public SiteService siteService(SiteStore store, Clock clock) {
         return new SiteService(store, clock);
+    }
+
+    @Bean
+    public WeatherService weatherService(ForecastReader reader, SiteQueryUseCase site, Clock clock,
+                                         WeatherProperties properties) {
+        return new WeatherService(reader, site, clock, properties.cacheTtl());
     }
 }

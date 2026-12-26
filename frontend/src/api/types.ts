@@ -1,4 +1,5 @@
 import type { Features } from '../site/features'
+import type { FigureClothes } from '../site/clothes'
 
 // Speglar ProjectResponse.java. Instant serialiseras som ISO-sträng.
 // HIDDEN syns bara i admin. ARCHIVED syns publikt, sist och med grå etikett.
@@ -349,6 +350,9 @@ export interface SiteSettings {
   situation?: Situation
   /** Saknas det gäller AUTO. */
   theme?: Theme
+  figure?: Partial<FigureClothes>
+  /** Vädret på figuren och i pratbubblan. Är på om det saknas. */
+  weather?: { enabled: boolean }
 }
 
 /** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */
@@ -366,3 +370,16 @@ export interface SiteVersion {
   publishedAt: string
   comment: string | null
 }
+
+/** Samma som WeatherType i backend. SLEET är snöblandat regn. */
+export type WeatherType = 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'THUNDER' | 'SLEET' | 'SNOW'
+
+/** Vädret i Stockholm, från SMHI via backend. */
+export interface Weather {
+  temperature: number
+  type: WeatherType
+  /** Tiden som vädret gäller. */
+  time: string
+}
+
+export type WeatherResponse = ({ available: true } & Weather) | { available: false }

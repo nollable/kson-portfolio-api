@@ -1,5 +1,7 @@
 import type { SectionSetting, SiteDraft, SiteLists, SiteSettings, Situation, Theme, TimelineItem, Translated } from '../../../api/types'
+import type { FigureClothes } from '../../../site/clothes'
 import { type Features, readFeatures } from '../../../site/features'
+import { readClothes } from '../../../site/figure'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
 import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
@@ -38,6 +40,8 @@ export interface SiteForm {
   sections: SectionSetting[]
   situation: Situation
   theme: Theme
+  clothes: FigureClothes
+  weather: boolean
   features: Features
 }
 
@@ -59,6 +63,8 @@ export function toForm(settings: SiteSettings): SiteForm {
     sections: readSections(settings.sections),
     situation: settings.situation ?? STANDARD_SITUATION,
     theme: settings.theme ?? STANDARD_THEME,
+    clothes: readClothes(settings.figure),
+    weather: settings.weather?.enabled ?? true,
     features: readFeatures(settings.features),
   }
 }
@@ -104,6 +110,9 @@ export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
     sections: form.sections,
     situation: toSituation(form.situation),
     theme: form.theme,
+    // Rörelserna ligger också i figure och ska följa med.
+    figure: { ...settings.figure, ...form.clothes },
+    weather: { enabled: form.weather },
     features: form.features,
   }
 }
@@ -144,7 +153,7 @@ export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
 /** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
+export const CARDS = ['situation', 'theme', 'figure', 'sections', 'hero', 'about', 'timeline', 'offline', 'lines', 'contact', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 
@@ -182,6 +191,7 @@ function cardSettings(card: Card, settings: SiteSettings): unknown {
   switch (card) {
     case 'situation': return [settings.situation, texts(TEXT_GROUPS.situation)]
     case 'theme': return settings.theme
+    case 'figure': return [settings.figure, settings.weather]
     case 'sections': return settings.sections
     case 'features': return settings.features
     case 'hero':
@@ -202,7 +212,7 @@ export function changedCards(saved: SiteSettings, form: SiteForm): Card[] {
 export function cardOf(field: string | null): Card | undefined {
   const path = (field ?? '').split(/[.[]/)
   const name = path[0] === 'texts' || path[0] === 'lists' ? path[1] : path[0]
-  return CARDS.find((card) => card === name)
+  return name === 'weather' ? 'figure' : CARDS.find((card) => card === name)
 }
 
 export type Done = 'saved' | 'publishedNow' | 'discarded' | 'restored'

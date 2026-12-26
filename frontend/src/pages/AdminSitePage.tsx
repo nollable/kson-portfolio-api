@@ -9,6 +9,7 @@ import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import { clock } from '../components/admin/statsView'
 import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
+import FigureFields from '../components/admin/site/FigureFields'
 import ListEditor from '../components/admin/site/ListEditor'
 import SectionList from '../components/admin/site/SectionList'
 import SituationFields from '../components/admin/site/SituationFields'
@@ -170,6 +171,15 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
         </FoldCard>
         <FoldCard title={t('site.theme.title')} status={status('theme')}>
           <ThemeFields value={form.theme} onChange={(theme) => set({ theme })} />
+        </FoldCard>
+        <FoldCard title={t('site.figure.title')} startsOpen status={status('figure')}>
+          <FigureFields
+            clothes={form.clothes}
+            weather={form.weather}
+            theme={form.theme}
+            onClothes={(clothes) => set({ clothes })}
+            onWeather={(weather) => set({ weather })}
+          />
         </FoldCard>
         <SectionList sections={form.sections} status={status('sections')} onChange={(sections) => set({ sections })} />
         <FoldCard title={t('site.groups.hero')} status={status('hero')}>

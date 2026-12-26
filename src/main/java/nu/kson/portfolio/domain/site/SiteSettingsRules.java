@@ -28,8 +28,16 @@ public final class SiteSettingsRules {
     public static final Set<String> THEMES = Set.of("spring", "summer", "autumn", "winter",
             "halloween", "lucia", "christmas", "new-year", "easter", "midsummer");
 
-    // Only the standard choices exist so far. Clothes and animations are added with the parts that draw them.
-    private static final Set<String> CLOTHES = Set.of(Figure.AUTO, Figure.NONE);
+    // The clothes have the same names as in the frontend's clothes.ts.
+    private static final Set<String> HEAD = clothes("beanie", "santa", "cap", "straw-hat", "southwester", "witch-hat",
+            "midsummer-wreath", "headphones");
+    private static final Set<String> EYES = clothes("sunglasses", "round-glasses", "ski-goggles");
+    private static final Set<String> NECK = clothes("scarf", "bandana", "tie");
+    private static final Set<String> BODY = clothes("hoodie", "raincoat", "winter-jacket", "leather-jacket",
+            "flannel-shirt", "hawaiian-shirt", "christmas-sweater", "blazer");
+    private static final Set<String> EXTRA = clothes("parrot", "raspberry-pi");
+
+    // Only the standard choices exist so far. Animations are added with the parts that draw them.
     private static final Set<String> IDLE_MOVES = Set.of("bob");
     private static final Set<String> CLICK_MOVES = Set.of("pop");
 
@@ -106,13 +114,21 @@ public final class SiteSettingsRules {
     }
 
     private static void checkFigure(Figure figure) {
-        known("figure.head", figure.head(), CLOTHES);
-        known("figure.eyes", figure.eyes(), CLOTHES);
-        known("figure.neck", figure.neck(), CLOTHES);
-        known("figure.body", figure.body(), CLOTHES);
-        known("figure.extra", figure.extra(), CLOTHES);
+        known("figure.head", figure.head(), HEAD);
+        known("figure.eyes", figure.eyes(), EYES);
+        known("figure.neck", figure.neck(), NECK);
+        known("figure.body", figure.body(), BODY);
+        known("figure.extra", figure.extra(), EXTRA);
         known("figure.idle", figure.idle(), IDLE_MOVES);
         known("figure.click", figure.click(), CLICK_MOVES);
+    }
+
+    /** What a place on the figure can have: these, nothing, or whatever suits the theme and the weather. */
+    private static Set<String> clothes(String... names) {
+        Set<String> result = new HashSet<>(Set.of(names));
+        result.add(Figure.AUTO);
+        result.add(Figure.NONE);
+        return Set.copyOf(result);
     }
 
     private static void known(String field, String value, Collection<String> allowed) {
