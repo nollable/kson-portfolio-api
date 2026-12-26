@@ -44,7 +44,7 @@ public final class SiteSettingsRules {
     public static void check(SiteSettings settings) {
         settings.texts().forEach((key, text) -> {
             known("texts." + key, key, TEXT_KEYS);
-            length("texts." + key, text);
+            translated("texts." + key, text);
         });
         checkLists(settings.lists());
         checkSections(settings.sections());
@@ -60,9 +60,9 @@ public final class SiteSettingsRules {
             for (int i = 0; i < lists.timeline().size(); i++) {
                 TimelineItem item = lists.timeline().get(i);
                 String field = "lists.timeline[" + i + "]";
-                length(field + ".when", item.when());
-                length(field + ".title", item.title());
-                length(field + ".text", item.text());
+                translated(field + ".when", item.when());
+                translated(field + ".title", item.title());
+                translated(field + ".text", item.text());
             }
         }
         checkTexts("lists.offline", lists.offline());
@@ -75,7 +75,7 @@ public final class SiteSettingsRules {
         }
         size(field, texts);
         for (int i = 0; i < texts.size(); i++) {
-            length(field + "[" + i + "]", texts.get(i));
+            translated(field + "[" + i + "]", texts.get(i));
         }
     }
 
@@ -92,12 +92,12 @@ public final class SiteSettingsRules {
     }
 
     private static void checkSituation(Situation situation) {
-        length("situation.custom", situation.custom());
+        translated("situation.custom", situation.custom());
         if (situation.until() != null && situation.then() == null) {
             throw new DomainValidationException("situation.then", "An end date needs what applies after it");
         }
         Translated custom = situation.custom();
-        if (situation.usesCustom() && (custom == null || (custom.sv().isEmpty() && custom.en().isEmpty()))) {
+        if (situation.chooses(SituationType.CUSTOM) && (custom == null || (custom.sv().isEmpty() && custom.en().isEmpty()))) {
             throw new DomainValidationException("situation.custom", "Your own situation needs a text");
         }
     }
@@ -134,17 +134,21 @@ public final class SiteSettingsRules {
         }
     }
 
-    private static void length(String field, Translated text) {
+    private static void translated(String field, Translated text) {
         if (text == null) {
             return;
         }
-        length(field + ".sv", text.sv());
-        length(field + ".en", text.en());
+        text(field + ".sv", text.sv(), MAX_TEXT);
+        text(field + ".en", text.en(), MAX_TEXT);
     }
 
-    private static void length(String field, String text) {
-        if (text.length() > MAX_TEXT) {
-            throw new DomainValidationException(field, "At most " + MAX_TEXT + " characters");
+    /** Postgres cannot store a NUL character, so it is rejected here instead of failing there. */
+    public static void text(String field, String text, int maxLength) {
+        if (text.length() > maxLength) {
+            throw new DomainValidationException(field, "At most " + maxLength + " characters");
+        }
+        if (text.indexOf('\0') >= 0) {
+            throw new DomainValidationException(field, "Must not contain a NUL character");
         }
     }
 

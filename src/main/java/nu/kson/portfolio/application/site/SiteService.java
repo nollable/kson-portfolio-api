@@ -4,6 +4,7 @@ import nu.kson.portfolio.application.site.port.in.SiteAdminUseCase;
 import nu.kson.portfolio.application.site.port.in.SiteQueryUseCase;
 import nu.kson.portfolio.application.site.port.out.SiteStore;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.site.PublicSettings;
 import nu.kson.portfolio.domain.site.SiteDraft;
 import nu.kson.portfolio.domain.site.SiteSettings;
 import nu.kson.portfolio.domain.site.SiteSettingsRules;
@@ -29,17 +30,17 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
         this.clock = clock;
     }
 
-    /** The settings are public, so a custom text whose end date has passed must not be readable here. */
     @Override
     public SiteSettings published() {
-        return store.latestPublished().orElseGet(SiteSettings::defaults).on(LocalDate.ofInstant(clock.instant(), SWEDEN));
+        return PublicSettings.of(latest(), today());
     }
 
+    /** Without a draft it is everything that was published, also the texts that visitors do not get. */
     @Override
     public SiteDraft draft() {
         SiteStore.StoredDraft stored = store.draft();
         boolean exists = stored.settings() != null;
-        return new SiteDraft(exists ? stored.settings() : published(), exists, stored.version(), stored.updatedAt());
+        return new SiteDraft(exists ? stored.settings() : latest().on(today()), exists, stored.version(), stored.updatedAt());
     }
 
     @Override
@@ -51,8 +52,8 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
     @Override
     public SiteDraft publish(long expectedVersion, String comment) {
         String text = comment == null || comment.isBlank() ? null : comment.strip();
-        if (text != null && text.length() > MAX_COMMENT) {
-            throw new DomainValidationException("comment", "At most " + MAX_COMMENT + " characters");
+        if (text != null) {
+            SiteSettingsRules.text("comment", text, MAX_COMMENT);
         }
         SiteDraft draft = draft();
         if (draft.version() == expectedVersion && !draft.exists()) {
@@ -75,6 +76,14 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
     public SiteDraft restore(long versionId, long expectedVersion) {
         SiteSettings settings = store.published(versionId).orElseThrow(() -> new SiteVersionNotFoundException(versionId));
         return saveDraft(settings, expectedVersion);
+    }
+
+    private SiteSettings latest() {
+        return store.latestPublished().orElseGet(SiteSettings::defaults);
+    }
+
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), SWEDEN);
     }
 
     /** The store compares the versions, in the same statement as the change, so two tabs can never both win. */

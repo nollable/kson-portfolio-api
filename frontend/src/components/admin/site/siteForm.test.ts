@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { SiteDraft, SiteSettings, Situation } from '../../../api/types'
 import { STANDARD_LISTS } from '../../../site/lists'
 import { moveItem } from '../projectOrder'
-import { afterChange, countGaps, emptyText, isDirty, isStandardList, listGap, newRow, ownGap, textGap, toForm, toSettings } from './siteForm'
+import {
+  afterChange, CARDS, cardGaps, cardOf, changedCards, countGaps, emptyText, isDirty, isStandardList, listGap, newRow, ownGap, textGap, toForm, toSettings,
+  type SiteForm,
+} from './siteForm'
 import { standardText } from './siteTexts'
 
 const saved: SiteSettings = { texts: {} }
@@ -121,5 +124,52 @@ describe('after a change', () => {
     const sent = toSettings(saved, withTitle('Först', 'First'))
     expect(isDirty(sent, withTitle('Först', 'First'))).toBe(false)
     expect(isDirty(sent, withTitle('Först och sedan', 'First'))).toBe(true)
+  })
+})
+
+describe('the cards', () => {
+  const change: Record<(typeof CARDS)[number], Partial<SiteForm>> = {
+    situation: { situation: { type: 'EMPLOYED', until: null, then: null, custom: null } },
+    figure: { clothes: { ...form.clothes, head: 'cap' } },
+    sections: { sections: moveItem(form.sections, 0, 1) },
+    hero: withTitle('Ny', 'New'),
+    about: { texts: { ...form.texts, 'about.p1': { sv: 'Ny', en: 'New' } } },
+    timeline: { timeline: [] },
+    offline: { offline: [] },
+    lines: { lines: [] },
+    contact: { texts: { ...form.texts, 'contact.name': { sv: 'Ny', en: 'New' } } },
+    features: { features: { ...form.features, game: false } },
+  }
+
+  it.each(CARDS)('%s is the only one changed when something in it is', (card) => {
+    expect(changedCards(saved, { ...form, ...change[card] })).toEqual([card])
+  })
+
+  it('the figure is changed when the weather is turned off', () => {
+    expect(changedCards(saved, { ...form, weather: false })).toEqual(['figure'])
+  })
+
+  it('the movements of the figure are saved untouched', () => {
+    const figure = { head: 'cap', idle: 'breathe' } as SiteSettings['figure']
+    const settings = toSettings({ ...saved, figure }, { ...form, clothes: { ...form.clothes, head: 'santa' } })
+    expect(settings.figure).toMatchObject({ head: 'santa', idle: 'breathe' })
+  })
+
+  it('are all unchanged when the form is', () => {
+    expect(changedCards(saved, form)).toEqual([])
+  })
+
+  it('count the line of a situation only when it is chosen', () => {
+    const texts = { ...form.texts, 'situation.EMPLOYED.line': { ...form.texts['situation.EMPLOYED.line'], sv: 'Ny' } }
+    expect(cardGaps('situation', { ...form, texts })).toBe(0)
+    expect(cardGaps('situation', { ...form, ...change.situation, texts })).toBe(1)
+  })
+
+  it.each([
+    ['texts.hero.title.sv', 'hero'], ['texts.situation.EMPLOYED.line.sv', 'situation'], ['situation.custom', 'situation'],
+    ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['sections[1].id', 'sections'], ['figure.head', 'figure'], ['weather.enabled', 'figure'], ['features.nope', 'features'],
+    ['comment', undefined], [null, undefined],
+  ])('%s is in %s', (field, card) => {
+    expect(cardOf(field)).toBe(card)
   })
 })

@@ -82,6 +82,13 @@
     "englishMissing": "Engelskan saknas. Besökare på engelska ser den svenska texten.",
     "englishCount_one": "Engelskan saknas på {{count}} ställe. Det går att publicera ändå.",
     "englishCount_other": "Engelskan saknas på {{count}} ställen. Det går att publicera ändå.",
+    "actions": "Spara och publicera",
+    "fold": {
+      "changed": "Inte sparat",
+      "gaps_one": "Engelskan saknas på {{count}} ställe",
+      "gaps_other": "Engelskan saknas på {{count}} ställen",
+      "error": "Servern sa nej: {{message}}"
+    },
     "figure": {
       "title": "Figuren och vädret",
       "preview": "Figuren med de valda kläderna",

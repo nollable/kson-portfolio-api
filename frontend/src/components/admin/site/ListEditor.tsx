@@ -4,6 +4,7 @@ import type { Lists } from '../../../site/lists'
 import DragHandle from '../DragHandle'
 import { moveItem } from '../projectOrder'
 import { useDragSort } from '../useDragSort'
+import FoldCard, { type CardStatus } from './FoldCard'
 import { newRow, type Row } from './siteForm'
 
 /** Samma gräns som SiteSettingsRules.MAX_ITEMS i backend. */
@@ -12,6 +13,7 @@ const MAX_ITEMS = 30
 interface ListEditorProps<T> {
   name: keyof Lists
   rows: Row<T>[]
+  status: CardStatus
   onChange: (rows: Row<T>[]) => void
   empty: () => T
   /** null när listan redan är standardlistan. */
@@ -21,7 +23,7 @@ interface ListEditorProps<T> {
 }
 
 /** En lista där man kan lägga till, ta bort och byta ordning med mus, finger eller piltangenter. */
-export default function ListEditor<T>({ name, rows, onChange, empty, onReset, children }: ListEditorProps<T>) {
+export default function ListEditor<T>({ name, rows, status, onChange, empty, onReset, children }: ListEditorProps<T>) {
   const { t } = useTranslation('admin')
   const id = useId()
   const [moved, setMoved] = useState('')
@@ -37,16 +39,15 @@ export default function ListEditor<T>({ name, rows, onChange, empty, onReset, ch
   const { listRef, handleProps, rowStyle, draggedIndex } = useDragSort(move, false)
 
   return (
-    <section className="admin-card af-fields" aria-labelledby={`${id}-title`}>
+    <FoldCard title={title} status={status}>
       <div className="site-field-head">
-        <h2 id={`${id}-title`}>{title}</h2>
+        <span className="af-hint">{t(`site.lists.${name}Hint`)} {rows.length > 1 && t('site.lists.orderHint')}</span>
         {onReset && (
           <button type="button" className="site-link" aria-label={t('site.lists.resetLabel', { list: title })} onClick={onReset}>
             {t('site.reset')}
           </button>
         )}
       </div>
-      <span className="af-hint">{t(`site.lists.${name}Hint`)} {rows.length > 1 && t('site.lists.orderHint')}</span>
       <span className="sr-only" aria-live="polite">{moved}</span>
       <ul className={draggedIndex === null ? 'ap-list' : 'ap-list is-sorting'} ref={listRef}>
         {rows.map((row, i) => (
@@ -83,6 +84,6 @@ export default function ListEditor<T>({ name, rows, onChange, empty, onReset, ch
           {t('site.lists.add')}
         </button>
       </div>
-    </section>
+    </FoldCard>
   )
 }

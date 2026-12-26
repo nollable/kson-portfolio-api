@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Map;
 
 import static nu.kson.portfolio.support.TestSiteSettings.titled;
 import static nu.kson.portfolio.support.TestSiteSettings.withText;
@@ -154,6 +155,34 @@ class SiteServiceTest {
         clock.set(Instant.parse("2026-01-10T23:00:00Z"));
         assertThat(service.published().situation()).isEqualTo(new Situation(SituationType.VACATION, null, null, null));
         assertThat(service.draft().settings()).isEqualTo(service.published());
+    }
+
+    /** Visitors only get the line that is shown, but it is there again when that situation is chosen in admin. */
+    @Test
+    void adminKeepsTheLineOfASituationThatIsNotChosen() {
+        publishLineForAnotherSituation();
+        assertThat(site.published().texts()).isEmpty();
+        assertThat(site.draft().exists()).isFalse();
+        assertThat(site.draft().settings().texts()).containsOnlyKeys("situation.EMPLOYED.line");
+    }
+
+    @Test
+    void aRestoredVersionKeepsTheLineOfASituationThatIsNotChosen() {
+        publishLineForAnotherSituation();
+        assertThat(site.restore(1, site.draft().version()).settings().texts()).containsOnlyKeys("situation.EMPLOYED.line");
+    }
+
+    private void publishLineForAnotherSituation() {
+        site.saveDraft(new SiteSettings(Map.of("situation.EMPLOYED.line", new Translated("Hemlig rad", "")), null, null, null,
+                new Situation(SituationType.VACATION, null, null, null), null, null, null), 0);
+        site.publish(1, null);
+    }
+
+    @Test
+    void rejectsACommentWithANulCharacter() {
+        site.saveDraft(titled("Ny"), 0);
+        assertThatThrownBy(() -> site.publish(1, "a\0b"))
+                .isInstanceOfSatisfying(DomainValidationException.class, e -> assertThat(e.getField()).isEqualTo("comment"));
     }
 
     @Test

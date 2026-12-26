@@ -97,3 +97,110 @@
     justify-self: start;
   }
 }
+
+/* Korten fälls ihop med rubriken. */
+.admin-card.site-card {
+  padding-block: 8px;
+}
+.site-fold-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.admin-card .site-fold-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.site-fold {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.site-fold::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 3px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.site-fold[aria-expanded='true']::before {
+  transform: rotate(45deg);
+}
+.site-fold:hover {
+  color: var(--accent);
+}
+.site-fold-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+.site-fold-body:not([hidden]) {
+  display: grid;
+  gap: 16px;
+  padding-block: 4px 12px;
+}
+/* Ligger kvar längst ner i fönstret så länge formuläret syns. */
+.site-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-banner);
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+}
+.site-bar p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+/* Fältet man tabbar till ska inte hamna bakom raden. */
+html:has(.site-bar) {
+  scroll-padding-bottom: 180px;
+}
+@media (max-width: 720px) {
+  .site-bar .af-submit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .site-bar .btn {
+    padding-inline: 8px;
+    text-align: center;
+  }
+}
+
+/* Figuren bredvid valen. På smala skärmar hamnar den ovanför. */
+.site-figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.site-figure-preview {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+}
+.site-figure-places {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 12px;
+}

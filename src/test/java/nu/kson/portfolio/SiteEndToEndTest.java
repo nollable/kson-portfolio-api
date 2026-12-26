@@ -115,6 +115,27 @@ class SiteEndToEndTest {
                 .andExpect(content().string(not(containsString("Hemlig text"))));
     }
 
+    /** Also in a version from before this was left out. Admin still has the text. */
+    @Test
+    void theLineOfASituationThatIsNotChosenIsNotPublic() throws Exception {
+        jdbc.sql("""
+                insert into site_version (content, published_at) values (cast(:content as jsonb), '2026-01-01T10:00:00Z')""")
+                .param("content", """
+                        {"texts": {"situation.EMPLOYED.line": {"sv": "Hemlig rad", "en": ""},
+                          "situation.VACATION.line": {"sv": "Solar", "en": ""}},
+                         "situation": {"type": "VACATION"}}
+                        """).update();
+        publicSite().andExpect(jsonPath("$.texts['situation.VACATION.line'].sv").value("Solar"))
+                .andExpect(content().string(not(containsString("Hemlig rad"))));
+        mockMvc.perform(get("/api/admin/site"))
+                .andExpect(jsonPath("$.settings.texts['situation.EMPLOYED.line'].sv").value("Hemlig rad"));
+    }
+
+    @Test
+    void aNulCharacterIsAValidationError() throws Exception {
+        save("a\\u0000b", 0).andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("texts.hero.title.sv"));
+    }
+
     @Test
     void theSecondTabGets409() throws Exception {
         save("Flik 1", 0).andExpect(status().isOk());
