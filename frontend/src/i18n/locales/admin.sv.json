@@ -337,7 +337,16 @@
     "version": "Version {{id}}",
     "current": "Visas nu",
     "restore": "Återställ",
-    "restoreLabel": "Återställ version {{id}}"
+    "restoreLabel": "Återställ version {{id}}",
+    "edit": "Redigera",
+    "editLabel": "Redigera version {{id}}",
+    "delete": "Ta bort",
+    "deleteLabel": "Ta bort version {{id}}",
+    "confirmDelete": "Ta bort {{name}}? Det går inte att ångra.",
+    "versionName": "Namn (valfritt)",
+    "versionComment": "Kommentar (valfri)",
+    "saveVersion": "Spara",
+    "cancelEdit": "Avbryt"
   },
   "inbox": {
     "title": "Inkorg",

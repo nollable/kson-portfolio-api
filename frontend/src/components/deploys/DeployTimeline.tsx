@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import type { TouchEvent } from 'react'
-import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useElementWidth } from '../../hooks/useElementWidth'
 import { useDeployTimeline } from '../../hooks/useDeployTimeline'
 import { depClass, rocketClass } from './deploys'
+import { visibleRange } from './window'
 import Rocket from './Rocket'
 import DeployLaunch from './DeployLaunch'
 import { useTranslation } from 'react-i18next'
@@ -12,12 +13,10 @@ export default function DeployTimeline() {
   const t = useDeployTimeline()
   const cur = t.current
 
-  // På smal skärm visas bara ett fönster av raketer runt den valda, ingen sidscroll.
-  const narrow = useMediaQuery('(max-width: 640px)')
-  const tiny = useMediaQuery('(max-width: 400px)')
-  const size = tiny ? 3 : narrow ? 5 : t.deploys.length
-  const from = Math.max(0, Math.min(t.selected - Math.floor(size / 2), t.deploys.length - size))
-  const visible = t.deploys.map((d, i) => ({ d, i })).slice(from, from + size)
+  // Får inte alla plats visas bara ett fönster av raketer runt den valda, ingen sidscroll.
+  const [scrollRef, width] = useElementWidth()
+  const { from, to } = visibleRange(width, t.selected, t.deploys.length)
+  const visible = t.deploys.map((d, i) => ({ d, i })).slice(from, to)
 
   // Svep åt vänster = nyare, åt höger = äldre.
   const touchX = useRef<number | null>(null)
@@ -50,7 +49,7 @@ export default function DeployTimeline() {
             >
               &lt;
             </button>
-            <div className="deploys-scroll" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            <div className="deploys-scroll" ref={scrollRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               <div className="deploys-line" />
               <div className="deploys-grid">
                 {visible.map(({ d, i }) => (
@@ -66,7 +65,8 @@ export default function DeployTimeline() {
                       colors={d.colors}
                       className={rocketClass(d, t.launch?.index === i)}
                     />
-                    <span className="px dep-ago">{d.ago}</span>
+                    {/* Hårt blanksteg efter siffran: "58 min" bryts aldrig, "just now" får bli två rader. */}
+                    <span className="px dep-ago">{d.ago.replace(/^(\d+) /, '$1\u00a0')}</span>
                   </button>
                 ))}
               </div>

@@ -16,6 +16,8 @@ public class InMemorySiteStore implements SiteStore {
     }
 
     private final List<Published> history = new ArrayList<>();
+    private long lastId;
+    private String draftName;
     private StoredDraft draft = new StoredDraft(null, 0, null);
 
     @Override
@@ -33,17 +35,27 @@ public class InMemorySiteStore implements SiteStore {
     }
 
     @Override
+    public boolean restoreDraft(SiteSettings settings, String name, long expectedVersion, Instant at) {
+        if (!saveDraft(settings, expectedVersion, at)) {
+            return false;
+        }
+        draftName = name;
+        return true;
+    }
+
+    @Override
     public boolean clearDraft(long expectedVersion, Instant at) {
-        return saveDraft(null, expectedVersion, at);
+        return restoreDraft(null, null, expectedVersion, at);
     }
 
     @Override
     public boolean publishDraft(long expectedVersion, String comment, Instant at) {
         SiteSettings settings = draft.settings();
+        String name = draftName;
         if (settings == null || !clearDraft(expectedVersion, at)) {
             return false;
         }
-        history.addFirst(new Published(new SiteVersion(history.size() + 1, at, comment), settings));
+        history.addFirst(new Published(new SiteVersion(++lastId, at, name, comment), settings));
         return true;
     }
 
@@ -60,5 +72,24 @@ public class InMemorySiteStore implements SiteStore {
     @Override
     public List<SiteVersion> versions() {
         return history.stream().map(Published::version).toList();
+    }
+
+    @Override
+    public boolean describeVersion(long versionId, String name, String comment) {
+        for (int i = 0; i < history.size(); i++) {
+            SiteVersion old = history.get(i).version();
+            if (old.id() == versionId) {
+                history.set(i, new Published(new SiteVersion(versionId, old.publishedAt(), name, comment),
+                        history.get(i).settings()));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean deleteVersion(long versionId) {
+        return history.stream().skip(1).filter(p -> p.version().id() == versionId).findFirst()
+                .map(history::remove).orElse(false);
     }
 }

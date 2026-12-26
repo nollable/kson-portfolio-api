@@ -18,6 +18,7 @@ import java.util.List;
 /** The front page settings: a draft that can be saved and thrown away, and the published versions. */
 public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
 
+    private static final int MAX_NAME = 60;
     private static final int MAX_COMMENT = 200;
     /** The end date of a situation is a Swedish day, as in situation.ts. */
     private static final ZoneId SWEDEN = ZoneId.of("Europe/Stockholm");
@@ -51,10 +52,7 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
 
     @Override
     public SiteDraft publish(long expectedVersion, String comment) {
-        String text = comment == null || comment.isBlank() ? null : comment.strip();
-        if (text != null) {
-            SiteSettingsRules.text("comment", text, MAX_COMMENT);
-        }
+        String text = optionalText("comment", comment, MAX_COMMENT);
         SiteDraft draft = draft();
         if (draft.version() == expectedVersion && !draft.exists()) {
             throw new DomainValidationException("draft", "There is no draft to publish");
@@ -75,7 +73,42 @@ public class SiteService implements SiteQueryUseCase, SiteAdminUseCase {
     @Override
     public SiteDraft restore(long versionId, long expectedVersion) {
         SiteSettings settings = store.published(versionId).orElseThrow(() -> new SiteVersionNotFoundException(versionId));
-        return saveDraft(settings, expectedVersion);
+        SiteSettingsRules.check(settings);
+        String name = store.versions().stream().filter(v -> v.id() == versionId && v.name() != null)
+                .map(SiteVersion::name).findFirst().orElse(null);
+        return changed(store.restoreDraft(settings, name, expectedVersion, clock.instant()), expectedVersion);
+    }
+
+    @Override
+    public SiteVersion describe(long versionId, String name, String comment) {
+        String title = optionalText("name", name, MAX_NAME);
+        String text = optionalText("comment", comment, MAX_COMMENT);
+        if (!store.describeVersion(versionId, title, text)) {
+            throw new SiteVersionNotFoundException(versionId);
+        }
+        return store.versions().stream().filter(v -> v.id() == versionId).findFirst()
+                .orElseThrow(() -> new SiteVersionNotFoundException(versionId));
+    }
+
+    @Override
+    public void delete(long versionId) {
+        if (store.deleteVersion(versionId)) {
+            return;
+        }
+        if (store.published(versionId).isPresent()) {
+            throw new SiteVersionInUseException(versionId);
+        }
+        throw new SiteVersionNotFoundException(versionId);
+    }
+
+    /** Stripped, and {@code null} when there is nothing left. */
+    private static String optionalText(String field, String value, int maxLength) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String text = value.strip();
+        SiteSettingsRules.text(field, text, maxLength);
+        return text;
     }
 
     private SiteSettings latest() {

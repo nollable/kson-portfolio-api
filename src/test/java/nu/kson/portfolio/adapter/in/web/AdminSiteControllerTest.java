@@ -172,4 +172,49 @@ class AdminSiteControllerTest {
     void rejectsAVisibilityThatIsNotTrueOrFalse() throws Exception {
         assertRejected("{\"sections\":[{\"id\":\"om\"},{\"id\":\"hero\",\"visible\":\"maybe\"}]}", "sections[1].visible");
     }
+
+    private void publishTwo() {
+        service.saveDraft(titled("Ett"), 0);
+        service.publish(1, null);
+        service.saveDraft(titled("Två"), 2);
+        service.publish(3, null);
+    }
+
+    @Test
+    void changesTheNameAndCommentOfAVersion() throws Exception {
+        publishTwo();
+        mockMvc.perform(put("/api/admin/site/versions/1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name":"Semestertemat","comment":"Sol"}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Semestertemat"))
+                .andExpect(jsonPath("$.comment").value("Sol"));
+        mockMvc.perform(get("/api/admin/site/versions")).andExpect(jsonPath("$[1].name").value("Semestertemat"));
+    }
+
+    @Test
+    void namingAnUnknownVersionGives404() throws Exception {
+        mockMvc.perform(put("/api/admin/site/versions/9").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deletesAVersion() throws Exception {
+        publishTwo();
+        mockMvc.perform(delete("/api/admin/site/versions/1")).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/admin/site/versions")).andExpect(jsonPath("$[*].id", contains(2)));
+    }
+
+    @Test
+    void deletingTheVersionThatVisitorsSeeGives409() throws Exception {
+        publishTwo();
+        mockMvc.perform(delete("/api/admin/site/versions/2"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Conflict"));
+    }
+
+    @Test
+    void deletingAnUnknownVersionGives404() throws Exception {
+        mockMvc.perform(delete("/api/admin/site/versions/9")).andExpect(status().isNotFound());
+    }
 }
