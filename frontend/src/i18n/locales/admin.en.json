@@ -316,7 +316,7 @@
       "uptime": "The uptime bars",
       "visitors": "The visitor counter",
       "scene": "The scene behind the figure (day, night and weather)",
-      "decor": "The theme's decorations (snow, string lights and the sleigh at Christmas)"
+      "decor": "The theme's decorations (such as the sleigh at Christmas and the fireworks at New Year)"
     },
     "save": "Save draft",
     "previewButton": "Preview",
@@ -570,6 +570,8 @@
     "robotHeader": "Robot in the header",
     "sleigh": "The sleigh",
     "gift": "The present with the CV",
+    "egg": "The Easter egg with the CV",
+    "pumpkin": "The pumpkin with the CV",
     "robotFooter": "Robot in the footer",
     "konami": "Typed the Konami code"
   },

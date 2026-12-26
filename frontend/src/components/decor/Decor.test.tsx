@@ -5,6 +5,7 @@ import { THEMES } from '../../site/theme'
 import { click, FakeElement, installFakeDom, render, send } from '../../test/fakeDom'
 import themesCss from '../../themes.css?raw'
 import css from './Decor.css?raw'
+import { LEAF_COLORS, PETAL_COLORS } from './fallingArt'
 import { FIRST_RIDE_MS, NEXT_RIDE_MS } from './useRides'
 
 let unmount = async () => {}
@@ -47,7 +48,7 @@ afterEach(async () => {
 })
 
 interface Settings {
-  theme?: string
+  theme?: string | null
   decor?: boolean
   cv?: { updatedAt: string | null; updatedAtEn: string | null }
   language?: 'sv' | 'en'
@@ -62,7 +63,7 @@ async function open({ theme = 'christmas', decor = true, cv, language = 'sv', hi
   const { applySite } = await import('../../site/site')
   applySite({
     texts: {},
-    theme: { mode: 'FIXED', name: theme },
+    theme: { mode: theme ? 'FIXED' : 'NEUTRAL', name: theme },
     features: { decor },
     sections: ['hero', 'karta', 'projekt', 'homelab', 'om'].map((id) => ({ id, visible: !hidden.includes(id) })),
   } as Parameters<typeof applySite>[0])
@@ -101,8 +102,87 @@ describe('the decorations', () => {
     expect((await open({ decor: false })).page.all()).toEqual([])
   })
 
-  it.each(THEMES.filter((theme) => theme !== 'christmas'))('leave %s alone', async (theme) => {
-    expect((await open({ theme })).page.all()).toEqual([])
+  it('leave the neutral theme alone', async () => {
+    expect((await open({ theme: null })).page.all()).toEqual([])
+  })
+})
+
+describe.each(THEMES)('the decorations in %s', (theme) => {
+  const classes = (element: FakeElement) => element.getAttribute('class')?.split(' ') ?? []
+
+  // Reglerna som pausar och stänger av rörelser gäller allt i .snow och .decor-lane, men inget utanför.
+  it('stay in the two boxes that can be paused, and pause when the tab is hidden', async () => {
+    const { page } = await open({ theme })
+    await setHidden(true)
+    expect(page.childNodes.length).toBeGreaterThan(0)
+    for (const box of page.childNodes) {
+      expect(classes(box).some((name) => name === 'snow' || name === 'decor-lane')).toBe(true)
+      expect(classes(box)).toContain('is-paused')
+    }
+  })
+
+  it('go with the same switch', async () => {
+    expect((await open({ theme, decor: false })).page.all()).toEqual([])
+  })
+
+  it('are hidden from screen readers, except what can be opened', async () => {
+    reducedMotion = true
+    const { page } = await open({ theme })
+    const lane = page.childNodes.filter((box) => classes(box).includes('decor-lane')).flatMap((box) => box.childNodes)
+    for (const part of [...page.childNodes.filter((box) => classes(box).includes('snow')), ...lane]) {
+      if (part.tagName === 'BUTTON') expect(part.getAttribute('aria-label')).toBeTruthy()
+      else expect(part.getAttribute('aria-hidden')).toBe('true')
+    }
+  })
+})
+
+describe('each theme has its own', () => {
+  it.each([
+    ['lucia', 'candle-glow'], ['new-year', 'firework'], ['winter', 'is-light'], ['spring', 'is-hanging'], ['easter', 'gift'],
+    ['midsummer', 'maypole'], ['summer', 'butterfly'], ['autumn', 'snow'], ['halloween', 'bat'],
+  ])('%s: %s', async (theme, name) => {
+    expect((await open({ theme })).byClass(name)).toBeDefined()
+  })
+})
+
+describe('the hare', () => {
+  it('hops by after a while, and then about once a minute', async () => {
+    const { byClass, wait } = await open({ theme: 'easter' })
+    expect(byClass('hare')).toBeUndefined()
+    await wait(FIRST_RIDE_MS)
+    await send('animationend', byClass('hare')!)
+    expect(byClass('hare')).toBeUndefined()
+    await wait(NEXT_RIDE_MS)
+    expect(byClass('hare')).toBeDefined()
+  })
+
+  it('sits still with reduced motion', async () => {
+    reducedMotion = true
+    const { byClass } = await open({ theme: 'easter' })
+    expect(byClass('hare')?.getAttribute('class')).toBe('hare is-parked')
+  })
+})
+
+describe.each([
+  ['easter', 'fun:egg', 'Öppna påskägget', 'Open the Easter egg'],
+  ['halloween', 'fun:pumpkin', 'Öppna pumpan', 'Open the pumpkin'],
+])('the hiding place in %s', (theme, event, sv, en) => {
+  it('opens the small CV, and closes again', async () => {
+    const { byClass, openGift, cvLink } = await open({ theme })
+    expect(byClass('mini-cv')).toBeUndefined()
+    expect(byClass('gift')?.tagName).toBe('BUTTON')
+    await openGift()
+    expect(byClass('mini-cv')).toMatchObject({ open: true })
+    expect(byClass('gift')?.getAttribute('class')).toBe('gift is-open')
+    expect(cvLink()?.getAttribute('href')).toBe('/api/cv?lang=sv')
+    expect(events).toEqual([event])
+    await click(byClass('mini-cv-close')!)
+    expect(byClass('mini-cv')).toMatchObject({ open: false })
+    expect(byClass('gift')?.getAttribute('class')).toBe('gift')
+  })
+
+  it.each([['sv', sv], ['en', en]] as const)('has a name for screen readers: %s', async (language, name) => {
+    expect((await open({ theme, language })).byClass('gift')?.getAttribute('aria-label')).toBe(name)
   })
 })
 
@@ -276,27 +356,32 @@ describe('the small CV', () => {
   })
 })
 
-describe('the snow', () => {
+describe('what falls', () => {
   it('lies behind the page and never takes a click', () => {
     const rule = /\.snow \{([^}]*)\}/.exec(css)?.[1]
     expect(rule).toContain('z-index: -1;')
     expect(rule).toContain('pointer-events: none;')
   })
 
-  it('is so faint that text on top of a flake keeps the contrast 4.5:1', () => {
-    const theme = /\[data-theme='christmas'\] \{([^}]*)\}/.exec(themesCss)![1]
-    const colour = (name: string) => {
-      const hex = new RegExp(`--${name}: #([0-9a-f]{6});`).exec(theme)![1]
-      return [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
-    }
+  it.each([
+    ['christmas', ['#ffffff']],
+    ['winter', ['#ffffff']],
+    ['spring', PETAL_COLORS.flatMap((colors) => Object.values(colors))],
+    ['autumn', LEAF_COLORS.flatMap((colors) => Object.values(colors))],
+  ])('is so faint in %s that text on top of it keeps the contrast 4.5:1', (name, colors) => {
+    const theme = new RegExp(`\\[data-theme='${name}'\\] \\{([^}]*)\\}`).exec(themesCss)![1]
+    const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+    const colour = (variable: string) => rgb(new RegExp(`--${variable}: (#[0-9a-f]{6});`).exec(theme)![1])
     const opacity = Number(/\.snow-far,\s*\.snow-near \{[^}]*opacity: ([\d.]+);/.exec(css)![1])
     const luminance = (rgb: number[]) => {
       const [r, g, b] = rgb.map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
-    const flake = luminance(colour('bg').map((part) => part + (1 - part) * opacity))
-    for (const text of ['text-2', 'text-3', 'muted', 'accent']) {
-      expect((luminance(colour(text)) + 0.05) / (flake + 0.05), text).toBeGreaterThanOrEqual(4.5)
+    for (const color of colors) {
+      const flake = luminance(colour('bg').map((part, i) => part + (rgb(color)[i] - part) * opacity))
+      for (const text of ['text-2', 'text-3', 'muted', 'accent']) {
+        expect((luminance(colour(text)) + 0.05) / (flake + 0.05), text).toBeGreaterThanOrEqual(4.5)
+      }
     }
   })
 })

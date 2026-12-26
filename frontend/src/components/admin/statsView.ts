@@ -43,6 +43,8 @@ const CLICK_NAMES = {
   'fun:robot:header': 'click.robotHeader',
   'fun:sleigh': 'click.sleigh',
   'fun:gift': 'click.gift',
+  'fun:egg': 'click.egg',
+  'fun:pumpkin': 'click.pumpkin',
   'fun:robot:footer': 'click.robotFooter',
   'fun:robot:keys': 'click.konami',
 } as const
