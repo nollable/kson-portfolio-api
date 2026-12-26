@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { SiteDraft, SiteSettings } from '../../../api/types'
+import type { SiteDraft, SiteSettings, Situation } from '../../../api/types'
 import { STANDARD_LISTS } from '../../../site/lists'
 import { moveItem } from '../projectOrder'
-import { afterChange, countGaps, emptyText, isDirty, isStandardList, newRow, ownGap, textGap, toForm, toSettings } from './siteForm'
+import { afterChange, countGaps, emptyText, isDirty, isStandardList, listGap, newRow, ownGap, textGap, toForm, toSettings } from './siteForm'
 import { standardText } from './siteTexts'
 
 const saved: SiteSettings = { texts: {} }
@@ -24,8 +24,8 @@ describe('texts', () => {
   })
 
   it('keeps the settings that are not in the form', () => {
-    const other = { ...saved, sections: [{ id: 'om', visible: false }] }
-    expect(toSettings(other, toForm(other))).toHaveProperty('sections', other.sections)
+    const other = { ...saved, theme: { mode: 'NEUTRAL', name: null } }
+    expect(toSettings(other, toForm(other))).toHaveProperty('theme', other.theme)
   })
 })
 
@@ -37,6 +37,18 @@ describe('missing English', () => {
     expect(textGap('hero.title', title)).toBeNull()
     expect(ownGap({ sv: 'Ny', en: ' ' })).toBe('englishMissing')
     expect(ownGap(emptyText())).toBeNull()
+  })
+
+  it('is when the Swedish text of a standard item is changed', () => {
+    const { offline } = STANDARD_LISTS
+    const changed = { sv: 'Ny', en: offline[0].en }
+    expect(listGap(changed, offline)).toBe('englishUnchanged')
+    expect(listGap(offline[0], offline)).toBeNull()
+    expect(listGap({ sv: 'Ny', en: 'New' }, offline)).toBeNull()
+    expect(listGap({ sv: 'Ny', en: '' }, offline)).toBe('englishMissing')
+    const [first, ...rest] = STANDARD_LISTS.timeline
+    const timeline = [{ ...first, title: { ...first.title, sv: 'Ny' } }, ...rest].map(newRow)
+    expect(countGaps({ ...form, timeline, offline: [newRow(changed)] })).toBe(2)
   })
 
   it('is counted over the whole form', () => {
@@ -67,6 +79,29 @@ describe('the situation', () => {
   it('has nothing after it without an end date', () => {
     const situation = { type: 'EMPLOYED', until: null, then: 'VACATION', custom: emptyText() } as const
     expect(toSettings(saved, { ...form, situation }).situation).toEqual({ type: 'EMPLOYED', until: null, then: null, custom: null })
+  })
+})
+
+describe('the custom situation', () => {
+  const custom = { sv: 'Pluggar', en: 'Studying' }
+  const save = (situation: Situation) => toSettings(saved, { ...form, situation }).situation?.custom
+
+  it('is saved only while it is chosen', () => {
+    expect(save({ type: 'CUSTOM', until: null, then: null, custom })).toEqual(custom)
+    expect(save({ type: 'EMPLOYED', until: '2026-07-31', then: 'CUSTOM', custom })).toEqual(custom)
+    expect(save({ type: 'EMPLOYED', until: null, then: null, custom })).toBeNull()
+    expect(save({ type: 'EMPLOYED', until: '2026-07-31', then: 'VACATION', custom })).toBeNull()
+  })
+})
+
+describe('the sections', () => {
+  it('are saved in their order, with what is hidden', () => {
+    const sections = moveItem(form.sections, 4, 0).map((section) => ({ ...section, visible: section.id !== 'karta' }))
+    const changed = toSettings(saved, { ...form, sections })
+    expect(changed.sections?.map(({ id }) => id)).toEqual(['om', 'hero', 'karta', 'projekt', 'homelab'])
+    expect(changed.sections?.filter(({ visible }) => !visible)).toEqual([{ id: 'karta', visible: false }])
+    expect(isDirty(saved, { ...form, sections })).toBe(true)
+    expect(isDirty(changed, toForm(changed))).toBe(false)
   })
 })
 

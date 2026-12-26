@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getProjects } from '../../api/client'
 import ProjectCard from './ProjectCard'
+import SectionEyebrow from './SectionEyebrow'
 import { useTranslation } from 'react-i18next'
 
 export default function ProjectsSection() {
@@ -25,7 +26,7 @@ export default function ProjectsSection() {
     <section id="projekt" className="section">
       <div className="section-head">
         <div>
-          <span className="eyebrow">{t('projects.eyebrow')}</span>
+          <SectionEyebrow id="projekt">{t('projects.eyebrow')}</SectionEyebrow>
           <h2>{t('projects.heading')}</h2>
         </div>
       </div>

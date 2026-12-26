@@ -153,6 +153,20 @@ class SiteSettingsRulesTest {
                 .flatMap(p -> leaves(path.isEmpty() ? p.getKey() : path + "." + p.getKey(), p.getValue()).stream()).toList();
     }
 
+    /** Every section has a name in admin, beside the texts of the list itself. */
+    @Test
+    void theSectionsAreTheSameInTheFrontend() {
+        JsonNode texts = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/admin.sv.json"));
+        assertThat(texts.at("/site/sections/names").propertyNames()).containsExactlyInAnyOrderElementsOf(SiteSettings.SECTIONS);
+    }
+
+    @Test
+    void acceptsEverySectionHidden() {
+        SectionSetting[] hidden = SiteSettings.SECTIONS.reversed().stream().map(id -> new SectionSetting(id, false))
+                .toArray(SectionSetting[]::new);
+        assertThatCode(() -> SiteSettingsRules.check(withSections(hidden))).doesNotThrowAnyException();
+    }
+
     /** Every switch has a label in admin with the same name. */
     @Test
     void theFeaturesAreTheSameInTheFrontend() {

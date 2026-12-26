@@ -1,4 +1,5 @@
 import ContactCard from './ContactCard'
+import SectionEyebrow from './SectionEyebrow'
 import { useTranslation } from 'react-i18next'
 import { useLists } from '../../site/lists'
 import { pick } from '../../site/translated'
@@ -9,7 +10,7 @@ export default function About() {
   return (
     <section id="om" className="about">
       <div className="about-text">
-        <span className="eyebrow">03 / {t('about.eyebrow')}</span>
+        <SectionEyebrow id="om">{t('about.eyebrow')}</SectionEyebrow>
         <h2>{t('about.heading')}</h2>
         <p>{t('about.p1')}</p>
         <p>{t('about.p2')}</p>

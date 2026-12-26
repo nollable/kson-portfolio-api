@@ -1,6 +1,7 @@
-import type { SiteDraft, SiteLists, SiteSettings, Situation, TimelineItem, Translated } from '../../../api/types'
+import type { SectionSetting, SiteDraft, SiteLists, SiteSettings, Situation, TimelineItem, Translated } from '../../../api/types'
 import { type Features, readFeatures } from '../../../site/features'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
+import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
 import { shownText, standardText, withText } from './siteTexts'
 
@@ -33,6 +34,7 @@ export interface SiteForm {
   timeline: Row<TimelineItem>[]
   offline: Row<Translated>[]
   lines: Row<Translated>[]
+  sections: SectionSetting[]
   situation: Situation
   features: Features
 }
@@ -52,6 +54,7 @@ export function toForm(settings: SiteSettings): SiteForm {
     timeline: lists.timeline.map(newRow),
     offline: lists.offline.map(newRow),
     lines: lists.lines.map(newRow),
+    sections: readSections(settings.sections),
     situation: settings.situation ?? STANDARD_SITUATION,
     features: readFeatures(settings.features),
   }
@@ -82,15 +85,17 @@ function toLists(form: SiteForm): Required<SiteLists> {
   }
 }
 
-function toSituation({ type, until, then, custom }: Situation): Situation {
-  const text = custom && trimmed(custom)
-  return { type, until, then: until === null ? null : then, custom: text && !isBlank(text) ? text : null }
+/** Den egna texten sparas bara när den är vald. Inställningarna är öppna för alla, så en gammal text får inte ligga kvar. */
+function toSituation(situation: Situation): Situation {
+  const { type, until, then, custom } = situation
+  const text = custom && chosenSituations(situation).includes('CUSTOM') ? trimmed(custom) : EMPTY
+  return { type, until, then: until === null ? null : then, custom: isBlank(text) ? null : text }
 }
 
 /** Det som ska sparas. Inställningar som formuläret inte känner till följer med orörda. */
 export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
   const settings = TEXT_KEYS.reduce((result, key) => withText(result, key, form.texts[key]), base)
-  return { ...settings, lists: toLists(form), situation: toSituation(form.situation), features: form.features }
+  return { ...settings, lists: toLists(form), sections: form.sections, situation: toSituation(form.situation), features: form.features }
 }
 
 /** Om formuläret skiljer sig från det som är sparat. */
@@ -109,18 +114,31 @@ export function textGap(key: string, text: Translated): EnglishGap {
 /** I listor och egen situation finns ingen standardtext att falla tillbaka på, så där visas svenskan. */
 export const ownGap = (text: Translated): EnglishGap => (text.sv.trim() && !text.en.trim() ? 'englishMissing' : null)
 
+/** Som ownGap, men säger också till när svenskan i en standardrad är ändrad och engelskan är kvar. */
+export function listGap(text: Translated, standards: Translated[]): EnglishGap {
+  const { sv, en } = trimmed(text)
+  return sv && en && standards.some((standard) => standard.en === en && standard.sv !== sv) ? 'englishUnchanged' : ownGap(text)
+}
+
+export const TIMELINE_PARTS = ['when', 'title', 'text'] as const
+
+/** Standardtexterna för en del av tidslinjen, för listGap. */
+export const timelineStandards = (part: keyof TimelineItem) => STANDARD_LISTS.timeline.map((item) => item[part])
+
 /** De situationer som är valda: den som gäller nu, och den som gäller efter slutdatumet. */
 export const chosenSituations = ({ type, until, then }: Situation) =>
   SITUATIONS.filter((name) => name === type || (until !== null && name === then))
 
 /** Hur många synliga texter som saknar engelska. */
 export function countGaps(form: SiteForm): number {
-  const own = [
-    ...form.timeline.flatMap(({ value }) => [value.when, value.title, value.text]),
-    ...[...form.offline, ...form.lines].map((row) => row.value),
-    ...(chosenSituations(form.situation).includes('CUSTOM') && form.situation.custom ? [form.situation.custom] : []),
+  const { custom } = form.situation
+  const gaps = [
+    ...TEXT_KEYS.map((key) => textGap(key, form.texts[key])),
+    ...form.timeline.flatMap(({ value }) => TIMELINE_PARTS.map((part) => listGap(value[part], timelineStandards(part)))),
+    ...(['offline', 'lines'] as const).flatMap((name) => form[name].map(({ value }) => listGap(value, STANDARD_LISTS[name]))),
+    custom && chosenSituations(form.situation).includes('CUSTOM') ? ownGap(custom) : null,
   ]
-  return TEXT_KEYS.filter((key) => textGap(key, form.texts[key])).length + own.filter((text) => ownGap(text)).length
+  return gaps.filter(Boolean).length
 }
 
 export type Done = 'saved' | 'publishedNow' | 'discarded' | 'restored'

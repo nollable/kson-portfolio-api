@@ -141,6 +141,21 @@
         }
       }
     },
+    "sections": {
+      "title": "Section order",
+      "hint": "Links to a hidden section disappear. The contact card belongs to About me. The robots, the game, the overclocking and the outage buttons belong to the map.",
+      "visible": "Visible",
+      "show": "Show {{section}}",
+      "move": "Move {{section}}",
+      "moved": "{{section}} moved to position {{position}}",
+      "names": {
+        "hero": "Top of the page",
+        "karta": "The map",
+        "projekt": "Projects",
+        "homelab": "Homelab",
+        "om": "About me"
+      }
+    },
     "lists": {
       "timeline": "The timeline",
       "offline": "When I am not coding",

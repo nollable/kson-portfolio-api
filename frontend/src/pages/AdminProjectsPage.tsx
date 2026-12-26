@@ -12,6 +12,7 @@ import AdminError from '../components/admin/AdminError'
 import { useProjectClicks } from '../components/admin/useProjectClicks'
 import CvCard from '../components/admin/CvCard'
 import RowMenu from '../components/admin/RowMenu'
+import DragHandle from '../components/admin/DragHandle'
 import { GROUPS, type GroupName, groupOf, reorder } from '../components/admin/projectOrder'
 import { useDragSort } from '../components/admin/useDragSort'
 import './AdminProjectsPage.css'
@@ -181,17 +182,7 @@ function ProjectRow({ project, clicks, busy, dragged, style, handle, onStatus, o
   return (
     <li className={`ap-row${hidden ? ' is-hidden' : ''}${dragged ? ' is-dragged' : ''}`} style={style}>
       {handle ? (
-        <button
-          type="button"
-          id={handleId(project.slug)}
-          className="ap-handle"
-          aria-label={t('projects.move', { title: project.title })}
-          {...handle}
-        >
-          <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true">
-            <path d="M1 1h3v3H1zM8 1h3v3H8zM1 7.5h3v3H1zM8 7.5h3v3H8zM1 14h3v3H1zM8 14h3v3H8z" />
-          </svg>
-        </button>
+        <DragHandle id={handleId(project.slug)} label={t('projects.move', { title: project.title })} handle={handle} />
       ) : <span />}
       {project.imageUrl
         ? <img className="ap-thumb" src={project.imageUrl} alt="" loading="lazy" />

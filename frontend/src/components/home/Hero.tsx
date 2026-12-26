@@ -1,10 +1,12 @@
 import { trackClick } from '../../api/stats'
 import { useTranslation } from 'react-i18next'
+import { useSections } from '../../site/sections'
 import { useSituation } from '../../site/situation'
 
 export default function Hero() {
   const { t } = useTranslation()
   const { label } = useSituation()
+  const showsProjects = useSections().includes('projekt')
   return (
     <section className="hero">
       <div className="pills">
@@ -18,9 +20,11 @@ export default function Hero() {
         {t('hero.lead')}
       </p>
       <div className="actions">
-        <a href="#projekt" className="btn primary" onClick={() => trackClick('hero:projects')}>
-          {t('hero.projects')}
-        </a>
+        {showsProjects && (
+          <a href="#projekt" className="btn primary" onClick={() => trackClick('hero:projects')}>
+            {t('hero.projects')}
+          </a>
+        )}
         <a href="https://github.com/nollable" className="btn ghost" onClick={() => trackClick('hero:github')}>
           {t('hero.github')}
         </a>

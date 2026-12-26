@@ -152,7 +152,7 @@
     }
   },
   "projects": {
-    "eyebrow": "01 / Projekt",
+    "eyebrow": "Projekt",
     "heading": "Saker jag har byggt",
     "loading": "Laddar projekt...",
     "error": "Kunde inte hämta projekt: {{message}}",

@@ -85,13 +85,11 @@ public final class SiteSettingsRules {
 
     private static void checkSituation(Situation situation) {
         length("situation.custom", situation.custom());
-        boolean ends = situation.until() != null;
-        if (ends && situation.then() == null) {
+        if (situation.until() != null && situation.then() == null) {
             throw new DomainValidationException("situation.then", "An end date needs what applies after it");
         }
-        boolean needsText = situation.type() == SituationType.CUSTOM || (ends && situation.then() == SituationType.CUSTOM);
         Translated custom = situation.custom();
-        if (needsText && (custom == null || (custom.sv().isEmpty() && custom.en().isEmpty()))) {
+        if (situation.usesCustom() && (custom == null || (custom.sv().isEmpty() && custom.en().isEmpty()))) {
             throw new DomainValidationException("situation.custom", "Your own situation needs a text");
         }
     }
