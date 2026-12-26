@@ -99,7 +99,7 @@ class SiteJdbcAdapterTest {
         assertThat(store.draft().settings()).isNull();
         assertThat(store.draft().version()).isEqualTo(2);
         assertThat(store.latestPublished()).contains(titled("Ny"));
-        assertThat(store.versions()).containsExactly(new SiteVersion(1, NOW, "Ny rubrik"));
+        assertThat(store.versions()).containsExactly(new SiteVersion(1, NOW, null, "Ny rubrik"));
     }
 
     @Test
@@ -152,5 +152,39 @@ class SiteJdbcAdapterTest {
     void aFieldOrChoiceThatNoLongerExistsDoesNotStopTheReading() {
         insertPublished("{\"removed\": 1, \"situation\": {\"type\": \"REMOVED\"}}");
         assertThat(store.latestPublished()).contains(SiteSettings.defaults());
+    }
+
+    private void publish(String title) {
+        store.saveDraft(titled(title), store.draft().version(), NOW);
+        store.publishDraft(store.draft().version(), null, NOW);
+    }
+
+    @Test
+    void savesTheNameAndCommentOfAVersion() {
+        publish("Ett");
+        assertThat(store.describeVersion(1, "Semestertemat", "Sol")).isTrue();
+        assertThat(store.versions()).containsExactly(new SiteVersion(1, NOW, "Semestertemat", "Sol"));
+        assertThat(store.published(1)).contains(titled("Ett"));
+    }
+
+    @Test
+    void anUnknownVersionCannotBeNamed() {
+        assertThat(store.describeVersion(9, "Namn", null)).isFalse();
+    }
+
+    @Test
+    void deletesAnOlderVersion() {
+        publish("Ett");
+        publish("Två");
+        assertThat(store.deleteVersion(1)).isTrue();
+        assertThat(store.versions()).extracting(SiteVersion::id).containsExactly(2L);
+    }
+
+    @Test
+    void keepsTheNewestVersion() {
+        publish("Ett");
+        publish("Två");
+        assertThat(store.deleteVersion(2)).isFalse();
+        assertThat(store.latestPublished()).contains(titled("Två"));
     }
 }

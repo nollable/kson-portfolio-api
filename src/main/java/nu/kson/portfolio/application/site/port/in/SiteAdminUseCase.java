@@ -26,4 +26,10 @@ public interface SiteAdminUseCase {
 
     /** Copies a published version to the draft. Nothing changes for visitors until it is published. */
     SiteDraft restore(long versionId, long expectedVersion);
+
+    /** Replaces the name and comment of a published version. Blank or {@code null} removes the text. */
+    SiteVersion describe(long versionId, String name, String comment);
+
+    /** Removes a published version for good. Not the newest one, which is what visitors see. */
+    void delete(long versionId);
 }

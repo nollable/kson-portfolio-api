@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * One draft and a history of published versions that is only ever added to.
- * The changes return {@code false}, and do nothing, unless the draft still has the expected version.
+ * One draft and a history of published versions. The content of a version never changes.
+ * The changes of the draft return {@code false}, and do nothing, unless the draft still has the expected version.
  */
 public interface SiteStore {
 
@@ -32,4 +32,10 @@ public interface SiteStore {
 
     /** Newest first. */
     List<SiteVersion> versions();
+
+    /** @return {@code false} when there is no such version */
+    boolean describeVersion(long versionId, String name, String comment);
+
+    /** @return {@code false}, and nothing is removed, when there is no such version or it is the newest one */
+    boolean deleteVersion(long versionId);
 }

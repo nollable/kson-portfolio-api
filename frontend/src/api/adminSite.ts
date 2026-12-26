@@ -20,6 +20,14 @@ export const publishSite = (version: number, comment: string) =>
 /** Nyast först. */
 export const listSiteVersions = () => adminRequest<SiteVersion[]>(`${PATH}/versions`)
 
+/** Byter namn och kommentar. Tomt tar bort texten. Utkastet påverkas inte. */
+export const updateSiteVersion = (id: number, name: string, comment: string) =>
+  adminRequest<SiteVersion>(`${PATH}/versions/${id}`, json('PUT', { name, comment }))
+
+/** Tar bort versionen för gott. 409 för den som visas nu. */
+export const deleteSiteVersion = (id: number) =>
+  adminRequest<void>(`${PATH}/versions/${id}`, { method: 'DELETE' })
+
 /** Kopierar en gammal version till utkastet. Besökarna ser den först när den publiceras igen. */
 export const restoreSiteVersion = (id: number, version: number) =>
   adminRequest<SiteDraft>(`${PATH}/versions/${id}/restore?version=${version}`, { method: 'POST' })

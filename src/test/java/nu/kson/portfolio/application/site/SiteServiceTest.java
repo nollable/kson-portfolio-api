@@ -53,7 +53,7 @@ class SiteServiceTest {
         assertThat(site.published()).isEqualTo(titled("Ny"));
         assertThat(after.exists()).isFalse();
         assertThat(after.settings()).isEqualTo(titled("Ny"));
-        assertThat(site.versions()).containsExactly(new SiteVersion(1, NOW, "Ny rubrik"));
+        assertThat(site.versions()).containsExactly(new SiteVersion(1, NOW, null, "Ny rubrik"));
     }
 
     @Test
@@ -189,5 +189,51 @@ class SiteServiceTest {
     void invalidSettingsAreNotSaved() {
         assertThatThrownBy(() -> site.saveDraft(withText("nope", "x"), 0)).isInstanceOf(DomainValidationException.class);
         assertThat(site.draft().exists()).isFalse();
+    }
+
+    @Test
+    void aVersionCanBeNamedWithoutChangingWhatItContains() {
+        publish("Ett");
+        assertThat(site.describe(1, " Semestertemat ", " Sol ")).isEqualTo(new SiteVersion(1, NOW, "Semestertemat", "Sol"));
+        assertThat(site.published()).isEqualTo(titled("Ett"));
+    }
+
+    @Test
+    void aBlankNameAndCommentAreRemoved() {
+        publish("Ett");
+        site.describe(1, "Namn", "Kommentar");
+        assertThat(site.describe(1, " ", null)).isEqualTo(new SiteVersion(1, NOW, null, null));
+    }
+
+    @Test
+    void rejectsATooLongVersionName() {
+        publish("Ett");
+        assertThatThrownBy(() -> site.describe(1, "x".repeat(61), null))
+                .isInstanceOfSatisfying(DomainValidationException.class, e -> assertThat(e.getField()).isEqualTo("name"));
+    }
+
+    @Test
+    void namingAnUnknownVersionIsNotFound() {
+        assertThatThrownBy(() -> site.describe(9, "Namn", null)).isInstanceOf(SiteVersionNotFoundException.class);
+    }
+
+    @Test
+    void deletesAnOlderVersion() {
+        publish("Ett");
+        publish("Två");
+        site.delete(1);
+        assertThat(site.versions()).extracting(SiteVersion::id).containsExactly(2L);
+    }
+
+    @Test
+    void theVersionThatVisitorsSeeCannotBeDeleted() {
+        publish("Ett");
+        assertThatThrownBy(() -> site.delete(1)).isInstanceOf(SiteVersionInUseException.class);
+        assertThat(site.published()).isEqualTo(titled("Ett"));
+    }
+
+    @Test
+    void deletingAnUnknownVersionIsNotFound() {
+        assertThatThrownBy(() -> site.delete(9)).isInstanceOf(SiteVersionNotFoundException.class);
     }
 }

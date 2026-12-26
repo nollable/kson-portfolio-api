@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import '../i18n/admin'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError } from '../api/admin'
-import { discardSiteDraft, getSiteDraft, listSiteVersions, publishSite, restoreSiteVersion, saveSiteDraft } from '../api/adminSite'
+import { discardSiteDraft, getSiteDraft, publishSite, restoreSiteVersion, saveSiteDraft } from '../api/adminSite'
 import { getPublishedSite } from '../api/client'
 import type { SiteDraft } from '../api/types'
 import AdminError from '../components/admin/AdminError'
@@ -25,6 +25,8 @@ import {
 import { cardSummary } from '../components/admin/site/siteSummary'
 import { standardText } from '../components/admin/site/siteTexts'
 import TextPair from '../components/admin/site/TextPair'
+import Versions from '../components/admin/site/Versions'
+import { VERSIONS_KEY } from '../components/admin/site/versionsKey'
 import { TextInput } from '../components/form/TextInput'
 import { useNow } from '../hooks/useNow'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
@@ -38,7 +40,6 @@ import './AdminSitePage.css'
 
 const DRAFT_KEY = ['admin-site']
 const PUBLISHED_KEY = ['admin-site-published']
-const VERSIONS_KEY = ['admin-site-versions']
 
 /** Längre texter får ett fält med flera rader. */
 const MULTILINE: readonly TextKey[] = ['hero.title', 'hero.lead', 'about.p1', 'about.p2', 'about.p3']
@@ -306,41 +307,5 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
       </form>
       <Versions busy={busy} onRestore={restore} />
     </>
-  )
-}
-
-function Versions({ busy, onRestore }: { busy: boolean; onRestore: (id: number) => void }) {
-  const { t } = useTranslation('admin')
-  const { data, error } = useQuery({ queryKey: VERSIONS_KEY, queryFn: listSiteVersions, retry: false, staleTime: 0 })
-  const latest = data?.[0]
-  return (
-    <div className="site-cards">
-      <FoldCard
-        title={t('site.versions')}
-        icon="versions"
-        heading="h2"
-        summary={latest && t('site.summary.latest', { id: latest.id, when: clock(latest.publishedAt) })}
-      >
-        {error && <AdminError error={error} what={t('errors.what.versions')} />}
-        {!data && !error && <p className="muted">{t('stats.fetching')}</p>}
-        {data?.length === 0 && <p className="muted">{t('site.noVersions')}</p>}
-        <ul className="site-versions">
-          {data?.map((v, i) => (
-            <li key={v.id}>
-              <span className="site-version">
-                <strong>{t('site.version', { id: v.id })}{i === 0 && <span className="site-current"> · {t('site.current')}</span>}</strong>
-                <span className="muted">
-                  <time dateTime={v.publishedAt}>{clock(v.publishedAt)}</time>
-                  {v.comment && ` · ${v.comment}`}
-                </span>
-              </span>
-              <button type="button" className="inbox-btn" disabled={busy} aria-label={t('site.restoreLabel', { id: v.id })} onClick={() => onRestore(v.id)}>
-                {t('site.restore')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </FoldCard>
-    </div>
   )
 }

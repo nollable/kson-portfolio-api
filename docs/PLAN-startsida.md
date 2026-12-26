@@ -72,7 +72,7 @@ Den svåraste delen. Resten bygger på den.
 - [x] **S1.2** `GET /api/site` ger den publicerade versionen. Utan någon publicerad version kommer standardvärdena med 200. Utkastet kan aldrig komma ut här (test).
 - [x] **S1.3** Under `/api/admin/site`: hämta och spara utkast, publicera, lista versioner, återställ en version till utkastet, kasta utkastet.
 - [x] **S1.4** Att spara ett gammalt utkast ger 409, så att två flikar inte skriver över varandra (samma idé som `@Version` på projekten).
-- [x] **S1.5** Att återställa en gammal version och publicera skapar en **ny** version. Historiken ändras aldrig.
+- [x] **S1.5** Att återställa en gammal version och publicera skapar en **ny** version. Innehållet i en version ändras aldrig. (Senare tillägg: namn och kommentar går att redigera, och äldre versioner går att ta bort.)
 - [x] **S1.6** Ogiltiga värden ger 400 med fältets namn: okänd textnyckel, okänd sektion, dubblett, för lång text.
 - [x] **S1.7** Ett test läser ett sparat JSON-dokument där senare fält saknas och får standardvärden.
 - [x] **S1.8** Lagringen testas mot riktig Postgres med Testcontainers.

@@ -337,7 +337,16 @@
     "version": "Version {{id}}",
     "current": "Live now",
     "restore": "Restore",
-    "restoreLabel": "Restore version {{id}}"
+    "restoreLabel": "Restore version {{id}}",
+    "edit": "Edit",
+    "editLabel": "Edit version {{id}}",
+    "delete": "Delete",
+    "deleteLabel": "Delete version {{id}}",
+    "confirmDelete": "Delete {{name}}? This cannot be undone.",
+    "versionName": "Name (optional)",
+    "versionComment": "Comment (optional)",
+    "saveVersion": "Save",
+    "cancelEdit": "Cancel"
   },
   "inbox": {
     "title": "Inbox",
