@@ -114,6 +114,17 @@ describe('an interview', () => {
     expect(field(place)).toBeUndefined()
   })
 
+  it('does not ask when a new one is opened after the text was thrown away', async () => {
+    const { press, field } = await open()
+    await press(jobs.bookInterview)
+    await write(field(place), 'Storgatan')
+    await press(common.close)
+    expect(asked()).toEqual([QUESTION])
+    await press(jobs.bookInterview)
+    expect(field(place)?.value).toBe('')
+    expect(asked()).toEqual([QUESTION])
+  })
+
   it('asks before another interview takes its place, but not when the same one is chosen again', async () => {
     const { choose, field } = await open()
     await choose('Kontoret')
