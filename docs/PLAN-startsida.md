@@ -187,11 +187,11 @@ Ett tidssteg ser ut så här (förkortat, tider i UTC):
 SMHI är troligen spärrat i trådarnas miljö. Testa med WireMock och hela svaret som testfil. Saknas det, be Andreas om det.
 
 ### S8. Animationer
-- [ ] **S8.1** Val för viloläge: gunga (dagens), andas, nicka, stå still. Val vid klick: poppa (dagens), hoppa, skaka på huvudet, snurra.
-- [ ] **S8.2** Alla fungerar med alla plagg i båda poserna, eftersom hela figuren rör sig som en enhet.
-- [ ] **S8.3** Med `prefers-reduced-motion` står figuren still.
-- [ ] **S8.4** Admin visar animationen direkt när man väljer den.
-- [ ] **S8.5** Inga nya poser i den här planen. Varje ny pose kräver att alla kroppsplagg ritas om.
+- [x] **S8.1** Val för viloläge: gunga (dagens), andas, nicka, stå still. Val vid klick: poppa (dagens), hoppa, skaka på huvudet, snurra.
+- [x] **S8.2** Alla fungerar med alla plagg i båda poserna, eftersom hela figuren rör sig som en enhet.
+- [x] **S8.3** Med `prefers-reduced-motion` står figuren still.
+- [x] **S8.4** Admin visar animationen direkt när man väljer den.
+- [x] **S8.5** Inga nya poser i den här planen. Varje ny pose kräver att alla kroppsplagg ritas om.
 
 ### S9. Levande scen
 - [ ] **S9.1** Rutan bakom figuren visar dag, skymning eller natt efter solen i Stockholm, uträknat utan extern tjänst (test för midsommar och midvinter).
