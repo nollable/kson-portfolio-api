@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SiteSettings } from '../../api/types'
+import type { SiteSettings } from '../../../api/types'
 import { shownText, standardText, withText } from './siteTexts'
 
 const KEY = 'hero.title'

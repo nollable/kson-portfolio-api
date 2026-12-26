@@ -1,5 +1,9 @@
-/** Repliker i pratbubblan. Klick på figuren bläddrar vidare. */
-const LINES = ['hello', 'nerd', 'build', 'before', 'reach', 'psst'] as const
+import type { Translated } from '../../api/types'
+import en from '../../i18n/locales/en.json'
+import sv from '../../i18n/locales/sv.json'
 
-/** psst handlar om roboten i headern, så den hoppas över när robotarna är av. */
-export const contactLines = (robots: boolean) => LINES.filter((line) => robots || line !== 'psst')
+/** Standardrepliken om roboten i headern. */
+const isAboutRobot = (line: Translated) => line.sv === sv.contact.lines.psst || line.en === en.contact.lines.psst
+
+/** Pratbubblans repliker. Den om roboten hoppas över när robotarna är av. */
+export const contactLines = (lines: Translated[], robots: boolean) => lines.filter((line) => robots || !isAboutRobot(line))

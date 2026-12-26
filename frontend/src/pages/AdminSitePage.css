@@ -39,3 +39,53 @@
   color: var(--accent);
   font-size: 0.9rem;
 }
+.site-pair,
+.site-row-fields {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.site-row-fields {
+  gap: 14px;
+}
+.site-pair-label {
+  font-weight: 500;
+}
+.site-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 26px;
+}
+.site-link {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 400 0.85rem var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.site-link:hover {
+  color: var(--accent-hover);
+}
+.site-gap {
+  margin: 0;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+/* Raderna delar utseende och dra och släpp med projektlistan, men har textfält i stället för bild. */
+.ap-row.site-row {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  background: var(--surface-2);
+}
+@media (max-width: 720px) {
+  .ap-row.site-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .site-row > .ap-btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

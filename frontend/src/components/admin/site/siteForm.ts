@@ -1,0 +1,138 @@
+import type { SiteDraft, SiteLists, SiteSettings, Situation, TimelineItem, Translated } from '../../../api/types'
+import { type Features, readFeatures } from '../../../site/features'
+import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
+import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
+import { shownText, standardText, withText } from './siteTexts'
+
+/** Texterna som går att ändra, i samma ordning som på sidan. Samma nycklar som SiteSettingsRules.TEXT_KEYS i backend. */
+export const TEXT_GROUPS = {
+  hero: ['hero.selfHosted', 'hero.title', 'hero.lead', 'hero.projects', 'hero.github'],
+  about: ['about.eyebrow', 'about.heading', 'about.p1', 'about.p2', 'about.p3', 'about.offlineLabel'],
+  contact: [
+    'contact.title', 'contact.name', 'contact.intro',
+    'contact.facts.location', 'contact.facts.locationValue', 'contact.facts.stack', 'contact.facts.stackValue',
+    'contact.facts.likes', 'contact.facts.likesValue', 'contact.facts.background', 'contact.facts.backgroundValue',
+    'contact.send', 'contact.cv', 'contact.cvSv', 'contact.cvEn', 'contact.copyEmail', 'contact.copied',
+    'contact.linkedin', 'contact.github',
+  ],
+  situation: ['situation.JOB_SEEKING.line', 'situation.INTERNSHIP.line', 'situation.EMPLOYED.line', 'situation.VACATION.line'],
+} as const
+
+export type TextKey = (typeof TEXT_GROUPS)[keyof typeof TEXT_GROUPS][number]
+
+const TEXT_KEYS: readonly TextKey[] = Object.values(TEXT_GROUPS).flat()
+
+/** En rad i en lista. id följer raden när den flyttas och sparas aldrig. */
+export interface Row<T> {
+  id: number
+  value: T
+}
+
+export interface SiteForm {
+  texts: Record<TextKey, Translated>
+  timeline: Row<TimelineItem>[]
+  offline: Row<Translated>[]
+  lines: Row<Translated>[]
+  situation: Situation
+  features: Features
+}
+
+const EMPTY: Translated = { sv: '', en: '' }
+export const emptyText = (): Translated => ({ ...EMPTY })
+export const emptyTimelineItem = (): TimelineItem => ({ when: EMPTY, title: EMPTY, text: EMPTY })
+
+let lastId = 0
+export const newRow = <T>(value: T): Row<T> => ({ id: ++lastId, value })
+
+/** Fälten i formuläret, med standardvärden där inget är ändrat. */
+export function toForm(settings: SiteSettings): SiteForm {
+  const lists = readLists(settings.lists)
+  return {
+    texts: Object.fromEntries(TEXT_KEYS.map((key) => [key, shownText(settings, key)])) as SiteForm['texts'],
+    timeline: lists.timeline.map(newRow),
+    offline: lists.offline.map(newRow),
+    lines: lists.lines.map(newRow),
+    situation: settings.situation ?? STANDARD_SITUATION,
+    features: readFeatures(settings.features),
+  }
+}
+
+const trimmed = ({ sv, en }: Translated): Translated => ({ sv: sv.trim(), en: en.trim() })
+const isBlank = ({ sv, en }: Translated) => !sv && !en
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+const trimmedItem = (item: TimelineItem): TimelineItem =>
+  ({ when: trimmed(item.when), title: trimmed(item.title), text: trimmed(item.text) })
+
+/** Listan som ska sparas: utan tomma rader, och null när den är samma som standardlistan. */
+function savedList<K extends keyof Lists>(name: K, items: Lists[K]): Lists[K] | null {
+  return same(items, STANDARD_LISTS[name]) ? null : items
+}
+
+/** Om listan är samma som standardlistan. Då finns inget att återställa. */
+export const isStandardList = <K extends keyof Lists>(name: K, form: SiteForm): boolean => toLists(form)[name] === null
+
+function toLists(form: SiteForm): Required<SiteLists> {
+  const texts = (rows: Row<Translated>[]) => rows.map((row) => trimmed(row.value)).filter((text) => !isBlank(text))
+  return {
+    timeline: savedList('timeline', form.timeline.map((row) => trimmedItem(row.value))
+      .filter((item) => ![item.when, item.title, item.text].every(isBlank))),
+    offline: savedList('offline', texts(form.offline)),
+    lines: savedList('lines', texts(form.lines)),
+  }
+}
+
+function toSituation({ type, until, then, custom }: Situation): Situation {
+  const text = custom && trimmed(custom)
+  return { type, until, then: until === null ? null : then, custom: text && !isBlank(text) ? text : null }
+}
+
+/** Det som ska sparas. Inställningar som formuläret inte känner till följer med orörda. */
+export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
+  const settings = TEXT_KEYS.reduce((result, key) => withText(result, key, form.texts[key]), base)
+  return { ...settings, lists: toLists(form), situation: toSituation(form.situation), features: form.features }
+}
+
+/** Om formuläret skiljer sig från det som är sparat. */
+export const isDirty = (saved: SiteSettings, form: SiteForm): boolean =>
+  !same(toSettings(saved, form), toSettings(saved, toForm(saved)))
+
+export type EnglishGap = 'englishUnchanged' | 'englishMissing' | null
+
+/** Svenskan är ändrad men engelskan är tom eller fortfarande standardtexten. */
+export function textGap(key: string, text: Translated): EnglishGap {
+  const standard = standardText(key)
+  const { sv, en } = trimmed(text)
+  return sv && sv !== standard.sv && (!en || en === standard.en) ? 'englishUnchanged' : null
+}
+
+/** I listor och egen situation finns ingen standardtext att falla tillbaka på, så där visas svenskan. */
+export const ownGap = (text: Translated): EnglishGap => (text.sv.trim() && !text.en.trim() ? 'englishMissing' : null)
+
+/** De situationer som är valda: den som gäller nu, och den som gäller efter slutdatumet. */
+export const chosenSituations = ({ type, until, then }: Situation) =>
+  SITUATIONS.filter((name) => name === type || (until !== null && name === then))
+
+/** Hur många synliga texter som saknar engelska. */
+export function countGaps(form: SiteForm): number {
+  const own = [
+    ...form.timeline.flatMap(({ value }) => [value.when, value.title, value.text]),
+    ...[...form.offline, ...form.lines].map((row) => row.value),
+    ...(chosenSituations(form.situation).includes('CUSTOM') && form.situation.custom ? [form.situation.custom] : []),
+  ]
+  return TEXT_KEYS.filter((key) => textGap(key, form.texts[key])).length + own.filter((text) => ownGap(text)).length
+}
+
+export type Done = 'saved' | 'publishedNow' | 'discarded' | 'restored'
+
+/** Utkastet med numret på formuläret som visar det. Nytt nummer ger ett nytt formulär med de sparade värdena. */
+export interface LoadedDraft {
+  draft: SiteDraft
+  form: number
+}
+
+/** Efter Spara och Publicera ligger formuläret kvar, så att det man hann skriva under tiden inte försvinner. */
+export const afterChange = (before: LoadedDraft | undefined, draft: SiteDraft, done: Done): LoadedDraft => {
+  const form = before?.form ?? 0
+  return { draft, form: done === 'saved' || done === 'publishedNow' ? form : form + 1 }
+}

@@ -19,7 +19,7 @@ import TrackedLinks from '../components/admin/TrackedLinks'
 import VisitorChart from '../components/admin/VisitorChart'
 import { eventsByDay } from '../components/admin/chartEvents'
 import { useJobs } from '../components/jobs/useJobs'
-import { useNow } from '../components/admin/useNow'
+import { useNow } from '../hooks/useNow'
 import { useVisitors } from '../hooks/useVisitors'
 import {
   SECTION_ORDER,

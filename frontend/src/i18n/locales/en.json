@@ -12,6 +12,7 @@
   "preview": {
     "title": "Preview",
     "text": "You are looking at the draft. Visitors see the published page.",
+    "noDraft": "There is no draft. You are looking at the published page.",
     "back": "Go to admin"
   },
   "header": {
@@ -26,13 +27,32 @@
     "reload": "Reload the page"
   },
   "hero": {
-    "openToWork": "● Open to work",
     "selfHosted": "Self-hosted · Stockholm",
     "title": "This site runs on a Raspberry Pi in my home. Go ahead, pull the plug below and see what happens.",
-    "lead": "A developer writing Java, C#/.NET and React, with a soft spot for where code meets operations: Linux, containers, CI/CD and my own infrastructure. Background in automation and industrial robots, and self-taught in most of what I tinker with in my spare time. Everything you see here runs at home, live."
+    "lead": "A developer writing Java, C#/.NET and React, with a soft spot for where code meets operations: Linux, containers, CI/CD and my own infrastructure. Background in automation and industrial robots, and self-taught in most of what I tinker with in my spare time. Everything you see here runs at home, live.",
+    "projects": "Projects",
+    "github": "GitHub"
+  },
+  "situation": {
+    "JOB_SEEKING": {
+      "label": "Open to work",
+      "line": "Looking for roles in Stockholm."
+    },
+    "INTERNSHIP": {
+      "label": "On internship",
+      "line": "Currently on an internship."
+    },
+    "EMPLOYED": {
+      "label": "Employed",
+      "line": "Currently employed."
+    },
+    "VACATION": {
+      "label": "On vacation",
+      "line": "Currently on vacation."
+    }
   },
   "about": {
-    "eyebrow": "03 / About me",
+    "eyebrow": "About me",
     "heading": "From robot cells to backend",
     "p1": "I have always needed to understand how things work. As a kid it was mopeds, which turned into motorcycles, and then came PLC systems and industrial robots. That is where I got hooked for real: the feeling when code I wrote makes something physical move.",
     "p2": "Moving on to software felt natural. Today I write Java, C#/.NET and React, but what I enjoy most is where code meets operations. Linux, containers, CI/CD and my own hardware. That is why everything you see here runs at my place, on servers in a rack I 3D-printed myself.",
@@ -70,7 +90,6 @@
   },
   "contact": {
     "title": "contact.exe",
-    "status": "OPEN TO WORK",
     "lines": {
       "hello": "Hi! My name is Andreas.",
       "nerd": "I am a true nerd.",
@@ -81,20 +100,27 @@
     },
     "facts": {
       "location": "location",
+      "locationValue": "Stockholm",
+      "stack": "stack",
+      "stackValue": "Java · C#/.NET · React",
       "likes": "likes",
+      "likesValue": "Infra · DevOps · Linux",
       "background": "bkgrnd",
       "backgroundValue": "PLCs and industrial robots"
     },
     "talk": "Talk to Andreas",
     "portrait": "Pixel portrait of Andreas",
-    "intro": "Developer, backend and DevOps. Looking for roles in Stockholm.",
+    "name": "Andreas Karlsson",
+    "intro": "Developer, backend and DevOps.",
     "send": "Send message",
     "cv": "View CV",
     "cvPick": "CV language",
     "cvSv": "Swedish",
     "cvEn": "English",
     "copied": "Copied!",
-    "copyEmail": "Copy email"
+    "copyEmail": "Copy email",
+    "linkedin": "LinkedIn",
+    "github": "GitHub"
   },
   "contactForm": {
     "dialogTitle": "new_message.txt",

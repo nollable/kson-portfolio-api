@@ -7,6 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,10 @@ class SiteSettingsRulesTest {
 
     private static SiteSettings withLists(SiteLists lists) {
         return new SiteSettings(null, lists, null, null, null, null, null, null);
+    }
+
+    private static SiteSettings withSituation(Situation situation) {
+        return new SiteSettings(null, null, null, null, situation, null, null, null);
     }
 
     @Test
@@ -90,6 +95,30 @@ class SiteSettingsRulesTest {
     }
 
     @Test
+    void acceptsASituationWithAnEndDate() {
+        Situation situation = new Situation(SituationType.VACATION, LocalDate.parse("2026-07-31"), SituationType.CUSTOM,
+                new Translated("Pluggar", ""));
+        assertThatCode(() -> SiteSettingsRules.check(withSituation(situation))).doesNotThrowAnyException();
+    }
+
+    @Test
+    void rejectsAnEndDateWithoutWhatComesAfter() {
+        assertRejected(withSituation(new Situation(SituationType.VACATION, LocalDate.parse("2026-07-31"), null, null)),
+                "situation.then");
+    }
+
+    @Test
+    void rejectsACustomSituationWithoutText() {
+        assertRejected(withSituation(new Situation(SituationType.CUSTOM, null, null, new Translated(" ", ""))), "situation.custom");
+    }
+
+    @Test
+    void rejectsACustomSituationWithoutTextAfterTheEndDate() {
+        assertRejected(withSituation(new Situation(SituationType.VACATION, LocalDate.parse("2026-07-31"), SituationType.CUSTOM, null)),
+                "situation.custom");
+    }
+
+    @Test
     void rejectsAnUnknownGarment() {
         Figure figure = new Figure("crown", null, null, null, null, null, null);
         assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null), "figure.head");
@@ -107,6 +136,21 @@ class SiteSettingsRulesTest {
         JsonNode texts = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/sv.json"));
         assertThat(SiteSettingsRules.TEXT_KEYS)
                 .allSatisfy(key -> assertThat(texts.at("/" + key.replace('.', '/')).isString()).as(key).isTrue());
+    }
+
+    /** Every text can be edited in admin, where its label has the same name. */
+    @Test
+    void theTextKeysAreTheSameInAdmin() {
+        JsonNode labels = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/admin.sv.json")).at("/site/texts");
+        assertThat(leaves("", labels)).containsExactlyInAnyOrderElementsOf(SiteSettingsRules.TEXT_KEYS);
+    }
+
+    private static List<String> leaves(String path, JsonNode node) {
+        if (!node.isObject()) {
+            return List.of(path);
+        }
+        return node.propertyStream()
+                .flatMap(p -> leaves(path.isEmpty() ? p.getKey() : path + "." + p.getKey(), p.getValue()).stream()).toList();
     }
 
     /** Every switch has a label in admin with the same name. */

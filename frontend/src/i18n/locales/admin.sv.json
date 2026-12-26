@@ -73,10 +73,103 @@
     "published": "Allt är publicerat.",
     "draft": "Det finns ett utkast som inte är publicerat, sparat {{when}}.",
     "unsaved": "Du har ändringar som inte är sparade. Spara dem för att förhandsvisa eller publicera.",
-    "heroTitle": "Rubrik",
     "sv": "Svenska",
     "en": "Engelska",
-    "standardHint": "Töm fältet för att få tillbaka standardtexten.",
+    "reset": "Återställ",
+    "resetLabel": "Återställ {{field}}, {{language}}",
+    "standardHint": "Töm ett fält eller tryck Återställ för att få tillbaka standardtexten.",
+    "englishUnchanged": "Engelskan är inte ändrad. Besökare på engelska ser standardtexten.",
+    "englishMissing": "Engelskan saknas. Besökare på engelska ser den svenska texten.",
+    "englishCount_one": "Engelskan saknas på {{count}} ställe. Det går att publicera ändå.",
+    "englishCount_other": "Engelskan saknas på {{count}} ställen. Det går att publicera ändå.",
+    "groups": {
+      "hero": "Överst på sidan",
+      "about": "Om mig",
+      "contact": "Kontaktkortet"
+    },
+    "texts": {
+      "hero": {
+        "selfHosted": "Andra etiketten",
+        "title": "Rubrik",
+        "lead": "Ingress",
+        "projects": "Knappen till projekten",
+        "github": "Knappen till GitHub"
+      },
+      "about": {
+        "eyebrow": "Liten rubrik",
+        "heading": "Rubrik",
+        "p1": "Stycke 1",
+        "p2": "Stycke 2",
+        "p3": "Stycke 3",
+        "offlineLabel": "Rubrik för \"När jag inte kodar\""
+      },
+      "contact": {
+        "title": "Fönstrets namn",
+        "name": "Namn",
+        "intro": "Raden under namnet, före situationen",
+        "facts": {
+          "location": "Fakta 1, namn",
+          "locationValue": "Fakta 1, värde",
+          "stack": "Fakta 2, namn",
+          "stackValue": "Fakta 2, värde",
+          "likes": "Fakta 3, namn",
+          "likesValue": "Fakta 3, värde",
+          "background": "Fakta 4, namn",
+          "backgroundValue": "Fakta 4, värde"
+        },
+        "send": "Knappen för meddelande",
+        "cv": "CV-knappen",
+        "cvSv": "CV-knappen, svenskt CV",
+        "cvEn": "CV-knappen, engelskt CV",
+        "copyEmail": "Knappen för e-post",
+        "copied": "Knappen för e-post, efter klick",
+        "linkedin": "Knappen till LinkedIn",
+        "github": "Knappen till GitHub"
+      },
+      "situation": {
+        "JOB_SEEKING": {
+          "line": "Raden under namnet: Öppen för jobb"
+        },
+        "INTERNSHIP": {
+          "line": "Raden under namnet: På LIA"
+        },
+        "EMPLOYED": {
+          "line": "Raden under namnet: Jobbar"
+        },
+        "VACATION": {
+          "line": "Raden under namnet: Semester"
+        }
+      }
+    },
+    "lists": {
+      "timeline": "Tidslinjen",
+      "offline": "När jag inte kodar",
+      "lines": "Pratbubblans repliker",
+      "timelineHint": "Äldst först. Den sista punkten blinkar.",
+      "offlineHint": "En tom lista döljer hela delen.",
+      "linesHint": "Den första visas direkt, resten när man klickar på figuren. Repliken om roboten i headern döljs när robotarna är av, så länge den svenska eller engelska texten är standardtexten.",
+      "when": "När",
+      "title": "Rubrik",
+      "text": "Text",
+      "add": "Lägg till",
+      "addLabel": "Lägg till i {{list}}",
+      "remove": "Ta bort punkt {{position}}",
+      "move": "Flytta punkt {{position}}",
+      "moved": "Flyttad till plats {{position}}",
+      "item": "Punkt {{position}}",
+      "resetLabel": "Återställ {{list}}",
+      "orderHint": "Dra i handtaget för att ändra ordningen, eller markera det och använd piltangenterna."
+    },
+    "situation": {
+      "title": "Situation",
+      "hint": "Ändrar etiketten överst på sidan, statusen i kontaktkortet och raden under namnet.",
+      "type": "Just nu",
+      "custom": "Egen text",
+      "hasEnd": "Har ett slutdatum",
+      "until": "Till och med",
+      "then": "Därefter",
+      "untilHint": "Sidan byter själv dagen efter, svensk tid."
+    },
     "featuresTitle": "Funktioner",
     "featuresHint": "Det som är av syns inte och hämtar ingen data. Besök räknas i statistiken även när besökarräknaren är av.",
     "features": {
