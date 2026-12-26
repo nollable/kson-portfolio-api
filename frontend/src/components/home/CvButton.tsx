@@ -5,7 +5,7 @@ import { cvUrl, useCvLanguages } from '../../hooks/useCv'
 
 /**
  * CV-knappen. Finns CV:t på båda språken får besökaren välja först, oavsett vilket språk sidan visas på.
- * Finns bara ett laddas det ner direkt, och finns inget visas ingen knapp.
+ * Finns bara ett öppnas det direkt, och finns inget visas ingen knapp.
  */
 export default function CvButton() {
   const { t } = useTranslation()
@@ -52,8 +52,7 @@ export default function CvButton() {
         {t('contact.cv')}
       </button>
       {open && (
-        <div id="cv-pick" className="cv-pick" role="group" aria-labelledby="cv-pick-label" onKeyDown={onKeyDown}>
-          <span id="cv-pick-label">{t('contact.cvPick')}</span>
+        <div id="cv-pick" className="cv-pick" role="group" aria-label={t('contact.cvPick')} onKeyDown={onKeyDown}>
           {languages.map(l => link(l, t(l === 'sv' ? 'contact.cvSv' : 'contact.cvEn')))}
         </div>
       )}
