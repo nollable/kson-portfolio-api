@@ -116,11 +116,11 @@ Den svåraste delen. Resten bygger på den.
 - [x] **S4.5** Kontrollerat på 390 px och 1280 px bredd med omvänd ordning, med skärmbilder i PR:en.
 
 ### S5. Varning och genväg till admin
-- [ ] **S5.1** Lämnar man ett ändrat formulär kommer en fråga, både vid länkar inom sidan och när fliken stängs. En gemensam hook används i startsidans inställningar, projekt, jobb, brevmallar och kontaktformuläret.
-- [ ] **S5.2** Ingen fråga när inget är ändrat eller när man precis har sparat.
-- [ ] **S5.3** Slutar hero-rubriken med punkt är punkten en gömd knapp till `/admin`. Den ser ut som en vanlig punkt, även vid hover. Skärmläsare läser rubriken som vanligt.
-- [ ] **S5.4** Skriver man `admin` på tangentbordet utanför ett textfält kommer man också dit.
-- [ ] **S5.5** Genvägarna är ingen säkerhet. Låset är Cloudflare Access, och inget i det ändras.
+- [x] **S5.1** Lämnar man ett ändrat formulär kommer en fråga, både vid länkar inom sidan och när fliken stängs. En gemensam hook används i startsidans inställningar, projekt, jobb, brevmallar och kontaktformuläret.
+- [x] **S5.2** Ingen fråga när inget är ändrat eller när man precis har sparat.
+- [x] **S5.3** Slutar hero-rubriken med punkt är punkten en gömd knapp till `/admin`. Den ser ut som en vanlig punkt, även vid hover. Skärmläsare läser rubriken som vanligt.
+- [x] **S5.4** Skriver man `admin` på tangentbordet utanför ett textfält kommer man också dit.
+- [x] **S5.5** Genvägarna är ingen säkerhet. Låset är Cloudflare Access, och inget i det ändras.
 
 ### Granskning av etapp 1
 En ny tråd som inte har byggt något går igenom varje mål, kör kontrollerna själv och bockar av. Avvikelser skrivs som en lista. Granskaren rättar inte själv. Därefter provar Andreas via förhandsvisningen innan PR till `main`.
