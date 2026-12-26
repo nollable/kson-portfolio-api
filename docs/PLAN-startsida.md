@@ -211,18 +211,18 @@ Som etapp 1. Dessutom skärmbilder av figuren i varje tema och varje väderrad.
 Andreas önskemål den 26 december 2026, efter att etapp 1 och 2 hade gått live. Texten på kartan som hamnade bakom maskinerna är redan rättad i PR 52.
 
 ### S10. Enklare och mjukare admin
-- [ ] **S10.1** Punkten i rubriken och ordet `admin` tonar ner startsidan och tonar fram admin. Varken den statiska sidan i `index.html` eller en laddtext blinkar till emellan (film).
-- [ ] **S10.2** Genvägen laddar fortfarande om sidan på riktigt, så att Cloudflare Access kan visa inloggningen (test). Går man bakåt syns startsidan igen (test).
-- [ ] **S10.3** Raderna på `/admin/site` glider upp och ner. Det som är skrivet finns kvar, och det går inte att tabba in i en ihopfälld rad.
-- [ ] **S10.4** Med `prefers-reduced-motion` sker allt i S10.1 och S10.3 direkt, utan rörelse.
-- [ ] **S10.5** Raderna ligger i tre grupper (test):
+- [x] **S10.1** Punkten i rubriken och ordet `admin` tonar ner startsidan och tonar fram admin. Varken den statiska sidan i `index.html` eller en laddtext blinkar till emellan (film).
+- [x] **S10.2** Genvägen laddar fortfarande om sidan på riktigt, så att Cloudflare Access kan visa inloggningen (test). Går man bakåt syns startsidan igen (test).
+- [x] **S10.3** Raderna på `/admin/site` glider upp och ner. Det som är skrivet finns kvar, och det går inte att tabba in i en ihopfälld rad.
+- [x] **S10.4** Med `prefers-reduced-motion` sker allt i S10.1 och S10.3 direkt, utan rörelse.
+- [x] **S10.5** Raderna ligger i tre grupper (test):
   - Utseende och figur: Tema, Figuren och vädret, Pratbubblans repliker
   - Texter: Situation, Överst på sidan, Om mig, Tidslinjen, När jag inte kodar, Kontaktkortet
   - Upplägg: Sektionernas ordning, Funktioner
-- [ ] **S10.6** Varje rad har en egen ikon och visar vad som är valt, till exempel "Jul, efter datum", även innan det är sparat (test). Alla rader börjar ihopfällda.
-- [ ] **S10.7** Figuren syns i första gruppen med formulärets tema, kläder, väder och repliker, och ändras direkt (test).
-- [ ] **S10.8** "Inte sparat", saknad engelska, serverfel, varningen för osparat och förhandsvisningen fungerar som förut.
-- [ ] **S10.9** Fungerar på svenska och engelska, och på 1280 och 390 pixlars bredd utan att sidan går att rulla i sidled (skärmbilder).
+- [x] **S10.6** Varje rad har en egen ikon och visar vad som är valt, till exempel "Jul, efter datum", även innan det är sparat (test). Alla rader börjar ihopfällda.
+- [x] **S10.7** Figuren syns i första gruppen med formulärets tema, kläder, väder och repliker, och ändras direkt (test).
+- [x] **S10.8** "Inte sparat", saknad engelska, serverfel, varningen för osparat och förhandsvisningen fungerar som förut.
+- [x] **S10.9** Fungerar på svenska och engelska, och på 1280 och 390 pixlars bredd utan att sidan går att rulla i sidled (skärmbilder).
 
 ### S11. Julpynt
 - [x] **S11.1** I jultemat faller lagom med snö, bakom texten, och en tydlig ljusslinga blinkar under menyn.
