@@ -2,15 +2,24 @@ import { useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
+import PreviewBar from './components/layout/PreviewBar'
 import Terminal from './components/terminal/Terminal'
+import { useAdminShortcut } from './hooks/useAdminShortcut'
 import { useCanonical } from './hooks/useCanonical'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
+import { useThemeAttribute } from './hooks/useThemeAttribute'
+import { useLeaveGuard } from './hooks/useUnsavedChanges'
+import { useFeatures } from './site/features'
 
 /** Ramen runt alla sidor. Själva sidorna står i router.tsx och visas där <Outlet /> är. */
 export default function App() {
   const [terminal, setTerminal] = useState(false)
+  const features = useFeatures()
   useRefCodeCleanup()
   useCanonical()
+  useLeaveGuard()
+  useAdminShortcut()
+  useThemeAttribute()
   return (
     <>
       <Header onTerminal={() => setTerminal(true)} />
@@ -18,7 +27,8 @@ export default function App() {
         <Outlet />
       </main>
       <Footer />
-      {terminal && <Terminal onExit={() => setTerminal(false)} />}
+      <PreviewBar />
+      {features.terminal && terminal && <Terminal onExit={() => setTerminal(false)} />}
       {/* Ny sida börjar överst, bakåt går till där man var, och /#projekt scrollar till sektionen. */}
       <ScrollRestoration />
     </>

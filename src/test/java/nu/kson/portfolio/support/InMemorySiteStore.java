@@ -1,0 +1,64 @@
+package nu.kson.portfolio.support;
+
+import nu.kson.portfolio.application.site.port.out.SiteStore;
+import nu.kson.portfolio.domain.site.SiteSettings;
+import nu.kson.portfolio.domain.site.SiteVersion;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Behaves like the tables: ids from 1, and a change with a stale draft version does nothing. */
+public class InMemorySiteStore implements SiteStore {
+
+    private record Published(SiteVersion version, SiteSettings settings) {
+    }
+
+    private final List<Published> history = new ArrayList<>();
+    private StoredDraft draft = new StoredDraft(null, 0, null);
+
+    @Override
+    public StoredDraft draft() {
+        return draft;
+    }
+
+    @Override
+    public boolean saveDraft(SiteSettings settings, long expectedVersion, Instant at) {
+        if (draft.version() != expectedVersion) {
+            return false;
+        }
+        draft = new StoredDraft(settings, expectedVersion + 1, at);
+        return true;
+    }
+
+    @Override
+    public boolean clearDraft(long expectedVersion, Instant at) {
+        return saveDraft(null, expectedVersion, at);
+    }
+
+    @Override
+    public boolean publishDraft(long expectedVersion, String comment, Instant at) {
+        SiteSettings settings = draft.settings();
+        if (settings == null || !clearDraft(expectedVersion, at)) {
+            return false;
+        }
+        history.addFirst(new Published(new SiteVersion(history.size() + 1, at, comment), settings));
+        return true;
+    }
+
+    @Override
+    public Optional<SiteSettings> latestPublished() {
+        return history.stream().findFirst().map(Published::settings);
+    }
+
+    @Override
+    public Optional<SiteSettings> published(long versionId) {
+        return history.stream().filter(p -> p.version().id() == versionId).findFirst().map(Published::settings);
+    }
+
+    @Override
+    public List<SiteVersion> versions() {
+        return history.stream().map(Published::version).toList();
+    }
+}

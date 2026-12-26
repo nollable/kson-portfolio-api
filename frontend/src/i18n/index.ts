@@ -41,7 +41,11 @@ void i18n.use(initReactI18next).init({
   fallbackLng: DEFAULT_LANGUAGE,
   // Utan detta laddas texterna först efter en timeout, och de vanliga funktionerna hinner fråga för tidigt.
   initAsync: false,
-  interpolation: { escapeValue: false }, // React skyddar redan mot HTML i texten
+  interpolation: {
+    escapeValue: false, // React skyddar redan mot HTML i texten
+    // Inga texter hänvisar till varandra med $t(...). Står det i en text från admin ska det visas som det skrevs.
+    nestingPrefix: '\0',
+  },
 })
 
 export default i18n

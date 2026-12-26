@@ -7,7 +7,29 @@
   "common": {
     "close": "Stäng",
     "loading": "Laddar...",
-    "notSignedIn": "Inte inloggad"
+    "notSignedIn": "Inte inloggad",
+    "unsaved": "Det du har skrivit är inte sparat eller skickat. Vill du lämna sidan ändå?"
+  },
+  "preview": {
+    "title": "Förhandsvisning",
+    "text": "Du ser utkastet. Besökarna ser den publicerade sidan.",
+    "noDraft": "Det finns inget utkast. Du ser den publicerade sidan.",
+    "theme": "Tema",
+    "themeSetting": "Som i inställningen",
+    "back": "Till admin"
+  },
+  "themes": {
+    "neutral": "Neutralt",
+    "spring": "Vår",
+    "summer": "Sommar",
+    "autumn": "Höst",
+    "winter": "Vinter",
+    "halloween": "Halloween",
+    "lucia": "Lucia",
+    "christmas": "Jul",
+    "new-year": "Nyår",
+    "easter": "Påsk",
+    "midsummer": "Midsommar"
   },
   "header": {
     "projects": "Projekt",
@@ -21,13 +43,32 @@
     "reload": "Ladda om sidan"
   },
   "hero": {
-    "openToWork": "● Öppen för jobb",
     "selfHosted": "Självhostat · Stockholm",
     "title": "Den här sidan körs på en Raspberry Pi hemma hos mig. Dra gärna ur sladden nedan och se vad som händer.",
-    "lead": "Utvecklare som skriver Java, C#/.NET och React, med extra intresse för där koden möter driften: Linux, containrar, CI/CD och egen infrastruktur. Bakgrund i automation och industrirobotar, och självlärd i det mesta jag pysslar med på fritiden. Allt du ser här körs hemma, live."
+    "lead": "Utvecklare som skriver Java, C#/.NET och React, med extra intresse för där koden möter driften: Linux, containrar, CI/CD och egen infrastruktur. Bakgrund i automation och industrirobotar, och självlärd i det mesta jag pysslar med på fritiden. Allt du ser här körs hemma, live.",
+    "projects": "Projekt",
+    "github": "GitHub"
+  },
+  "situation": {
+    "JOB_SEEKING": {
+      "label": "Öppen för jobb",
+      "line": "Söker roller i Stockholm."
+    },
+    "INTERNSHIP": {
+      "label": "På LIA",
+      "line": "Gör just nu LIA."
+    },
+    "EMPLOYED": {
+      "label": "Jobbar",
+      "line": "Har jobb just nu."
+    },
+    "VACATION": {
+      "label": "Semester",
+      "line": "Har semester just nu."
+    }
   },
   "about": {
-    "eyebrow": "03 / Om mig",
+    "eyebrow": "Om mig",
     "heading": "Från robotceller till backend",
     "p1": "Jag har alltid behövt förstå hur saker fungerar. Som liten var det mopeder som gick över till motorcyklar, sen blev det PLC-system och industrirobotar. Det var där jag fastnade på riktigt: känslan när kod jag skrivit får något fysiskt att röra sig.",
     "p2": "Steget till mjukvara kändes naturligt. I dag skriver jag Java, C#/.NET och React, men roligast tycker jag det är där koden möter driften. Linux, containrar, CI/CD och egen hårdvara. Därför körs allt du ser här hemma hos mig, på servrar i ett rack jag printat själv.",
@@ -65,7 +106,6 @@
   },
   "contact": {
     "title": "kontakt.exe",
-    "status": "SÖKER JOBB",
     "lines": {
       "hello": "Hej! Jag heter Andreas.",
       "nerd": "Jag är en tvättäkta nörd.",
@@ -76,20 +116,38 @@
     },
     "facts": {
       "location": "plats",
+      "locationValue": "Stockholm",
+      "stack": "stack",
+      "stackValue": "Java · C#/.NET · React",
       "likes": "gillar",
+      "likesValue": "Infra · DevOps · Linux",
       "background": "bkgrnd",
       "backgroundValue": "PLC och industrirobotar"
     },
+    "weather": {
+      "line": "Hej! {{temperature}}° och {{weather}} i Stockholm.",
+      "CLEAR": "klart väder",
+      "CLOUDY": "molnigt",
+      "FOG": "dimma",
+      "RAIN": "regn",
+      "THUNDER": "åska",
+      "SLEET": "snöblandat regn",
+      "SNOW": "snö",
+      "source": "Väder från SMHI"
+    },
     "talk": "Prata med Andreas",
     "portrait": "Pixelporträtt av Andreas",
-    "intro": "Utvecklare, backend och DevOps. Söker roller i Stockholm.",
+    "name": "Andreas Karlsson",
+    "intro": "Utvecklare, backend och DevOps.",
     "send": "Skicka meddelande",
     "cv": "Visa CV",
     "cvPick": "Språk på CV:t",
     "cvSv": "Svenska",
     "cvEn": "Engelska",
     "copied": "Kopierad!",
-    "copyEmail": "Kopiera e-post"
+    "copyEmail": "Kopiera e-post",
+    "linkedin": "LinkedIn",
+    "github": "GitHub"
   },
   "contactForm": {
     "dialogTitle": "nytt_meddelande.txt",
@@ -121,7 +179,7 @@
     }
   },
   "projects": {
-    "eyebrow": "01 / Projekt",
+    "eyebrow": "Projekt",
     "heading": "Saker jag har byggt",
     "loading": "Laddar projekt...",
     "error": "Kunde inte hämta projekt: {{message}}",

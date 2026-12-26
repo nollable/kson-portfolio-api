@@ -4,6 +4,8 @@ import { getVisitors, registerVisit } from '../api/client'
 import type { VisitorStats } from '../api/client'
 import { ignoresOwnVisits } from '../api/ownVisits'
 import { readRefCode } from '../api/refCode'
+import { useFeatures } from '../site/features'
+import { isPreview } from '../site/site'
 
 const SESSION_KEY = 'kson:visit-counted'
 
@@ -14,24 +16,16 @@ function today(): string {
 }
 
 /**
- * Räknar besöket en gång per flik och dag (sessionStorage). En omladdning eller en ny sida i samma flik samma dag
- * läser bara. Flaggan sätts före anropet, så två anrop samtidigt (React StrictMode i dev) räknar ändå bara en gång.
+ * Om besöket ska räknas: en gång per flik och dag (sessionStorage). En omladdning eller en ny sida i samma flik samma dag
+ * räknas inte. Flaggan sätts direkt, före anropet, så två anrop samtidigt (React StrictMode i dev) räknar ändå bara en gång.
  */
-function countOnce(): Promise<VisitorStats> {
+function claimVisit(): boolean {
   // Bara riktiga sidor räknar besök. Adminsidorna och 404-sidan läser bara totalen.
   const path = window.location.pathname
-  if (path !== '/' && !path.startsWith('/projects/')) return getVisitors()
+  if (path !== '/' && !path.startsWith('/projects/')) return false
+  if (isPreview()) return false
   // Avstängt i admin för den här webbläsaren. Då räknas inte heller egna test av spårbara länkar.
-  if (ignoresOwnVisits()) return getVisitors()
-  // Kom besökaren via en spårbar länk skickas besöket alltid, så koden kommer fram även om fliken redan räknats.
-  if (readRefCode()) {
-    try {
-      sessionStorage.setItem(SESSION_KEY, today())
-    } catch {
-      // Se nedan.
-    }
-    return registerVisit()
-  }
+  if (ignoresOwnVisits()) return false
   let counted = false
   try {
     counted = sessionStorage.getItem(SESSION_KEY) === today()
@@ -39,10 +33,32 @@ function countOnce(): Promise<VisitorStats> {
   } catch {
     // sessionStorage kan saknas (vissa privata lägen). Då räknas varje sidladdning.
   }
-  return counted ? getVisitors() : registerVisit()
+  // Kom besökaren via en spårbar länk skickas besöket alltid, så koden kommer fram även om fliken redan räknats.
+  return !counted || readRefCode() !== null
+}
+
+/** Räknar besöket om det ska räknas, och ger totalen. */
+export const countOnce = (): Promise<VisitorStats> => (claimVisit() ? registerVisit() : getVisitors())
+
+/** Räknaren är av: besöket skickas till statistiken och de spårbara länkarna, men totalen hämtas aldrig. */
+export const sendOnly = async (): Promise<null> => {
+  if (claimVisit()) await registerVisit()
+  return null
 }
 
 /** data: { count, serverMs }. Hämtas en gång per sidladdning, aldrig igen. */
 export function useVisitors() {
   return useQuery({ queryKey: ['visitors'], queryFn: countOnce, staleTime: Infinity, retry: false })
+}
+
+/** Skickar besöket, med eller utan räknare på sidan. Ger true när det är klart eller har misslyckats. */
+export function useVisit(): boolean {
+  const { visitors: shown } = useFeatures()
+  const { isSuccess, isError } = useQuery<VisitorStats | null>({
+    queryKey: [shown ? 'visitors' : 'visit'],
+    queryFn: shown ? countOnce : sendOnly,
+    staleTime: Infinity,
+    retry: false,
+  })
+  return isSuccess || isError
 }

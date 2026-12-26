@@ -3,10 +3,11 @@ import { ApiError } from './client'
 import { ignoresOwnVisits } from './ownVisits'
 import type { AdminStats, RecentVisit } from './types'
 import { sessionId } from './session'
+import { isPreview } from '../site/site'
 
 type EventKind = 'click' | 'pageview' | 'section'
 
-/** Adminsidorna skickar aldrig något. */
+/** Adminsidorna och förhandsvisningen skickar aldrig något. */
 function isAdminPage(): boolean {
   return window.location.pathname.startsWith('/admin')
 }
@@ -16,7 +17,7 @@ function isAdminPage(): boolean {
  * Fel sväljs: statistik får aldrig störa sidan.
  */
 function sendEvent(type: EventKind, target: string): void {
-  if (isAdminPage() || ignoresOwnVisits()) return
+  if (isAdminPage() || isPreview() || ignoresOwnVisits()) return
   const body = JSON.stringify({ type, target, session: sessionId() })
   try {
     if (navigator.sendBeacon?.('/api/events', new Blob([body], { type: 'application/json' }))) return

@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Start",
+    "site": "Startsida",
     "stats": "Statistik",
     "projects": "Projekt",
     "jobs": "Jobbsök",
@@ -32,7 +33,9 @@
       "links": "hämta länkarna",
       "jobs": "hämta ansökningarna",
       "job": "hämta ansökan",
-      "letters": "hämta breven"
+      "letters": "hämta breven",
+      "site": "hämta startsidan",
+      "versions": "hämta versionerna"
     }
   },
   "home": {
@@ -63,6 +66,244 @@
     },
     "interviews": "Kommande intervjuer",
     "allJobs": "Alla ansökningar"
+  },
+  "site": {
+    "title": "Startsida",
+    "loading": "Hämtar startsidan...",
+    "published": "Allt är publicerat.",
+    "draft": "Det finns ett utkast som inte är publicerat, sparat {{when}}.",
+    "unsaved": "Du har ändringar som inte är sparade. Spara dem för att förhandsvisa eller publicera.",
+    "sv": "Svenska",
+    "en": "Engelska",
+    "reset": "Återställ",
+    "resetLabel": "Återställ {{field}}, {{language}}",
+    "standardHint": "Töm ett fält eller tryck Återställ för att få tillbaka standardtexten.",
+    "englishUnchanged": "Engelskan är inte ändrad. Besökare på engelska ser standardtexten.",
+    "englishMissing": "Engelskan saknas. Besökare på engelska ser den svenska texten.",
+    "englishCount_one": "Engelskan saknas på {{count}} ställe. Det går att publicera ändå.",
+    "englishCount_other": "Engelskan saknas på {{count}} ställen. Det går att publicera ändå.",
+    "actions": "Spara och publicera",
+    "fold": {
+      "changed": "Inte sparat",
+      "gaps_one": "Engelskan saknas på {{count}} ställe",
+      "gaps_other": "Engelskan saknas på {{count}} ställen",
+      "error": "Servern sa nej: {{message}}"
+    },
+    "figure": {
+      "title": "Figuren och vädret",
+      "preview": "Figuren med de valda kläderna",
+      "pose": "Byt pose",
+      "auto": "Auto",
+      "none": "Inget",
+      "tshirt": "Inget (t-shirt)",
+      "hint": "Auto följer temat och vädret. Figuren visar hur det blir just nu.",
+      "weather": "Vädret i Stockholm",
+      "weatherHint": "Styr kläderna på Auto, första repliken i pratbubblan och vädret i scenen bakom figuren. Avstängt hämtas inget från SMHI.",
+      "places": {
+        "extra": "Tillbehör",
+        "head": "Huvud",
+        "eyes": "Ögon",
+        "neck": "Hals",
+        "body": "Kropp"
+      },
+      "clothes": {
+        "beanie": "Mössa",
+        "santa": "Tomteluva",
+        "cap": "Keps",
+        "straw-hat": "Stråhatt",
+        "southwester": "Sydväst",
+        "witch-hat": "Häxhatt",
+        "midsummer-wreath": "Midsommarkrans",
+        "headphones": "Hörlurar",
+        "sunglasses": "Solglasögon",
+        "round-glasses": "Runda glasögon",
+        "ski-goggles": "Skidglasögon",
+        "scarf": "Halsduk",
+        "bandana": "Bandana",
+        "tie": "Slips",
+        "hoodie": "Hoodie",
+        "raincoat": "Regnjacka",
+        "winter-jacket": "Vinterjacka",
+        "leather-jacket": "Skinnjacka",
+        "flannel-shirt": "Flanellskjorta",
+        "hawaiian-shirt": "Hawaiiskjorta",
+        "christmas-sweater": "Jultröja",
+        "blazer": "Kavaj",
+        "parrot": "Papegoja",
+        "raspberry-pi": "Raspberry Pi"
+      },
+      "idle": "Rörelse i vila",
+      "click": "Rörelse vid klick",
+      "moves": {
+        "bob": "Gunga",
+        "breathe": "Andas",
+        "nod": "Nicka",
+        "still": "Stå still",
+        "pop": "Poppa",
+        "jump": "Hoppa",
+        "shake": "Skaka på huvudet",
+        "spin": "Snurra"
+      }
+    },
+    "groups": {
+      "hero": "Överst på sidan",
+      "about": "Om mig",
+      "contact": "Kontaktkortet"
+    },
+    "texts": {
+      "hero": {
+        "selfHosted": "Andra etiketten",
+        "title": "Rubrik",
+        "lead": "Ingress",
+        "projects": "Knappen till projekten",
+        "github": "Knappen till GitHub"
+      },
+      "about": {
+        "eyebrow": "Liten rubrik",
+        "heading": "Rubrik",
+        "p1": "Stycke 1",
+        "p2": "Stycke 2",
+        "p3": "Stycke 3",
+        "offlineLabel": "Rubrik för \"När jag inte kodar\""
+      },
+      "contact": {
+        "title": "Fönstrets namn",
+        "name": "Namn",
+        "intro": "Raden under namnet, före situationen",
+        "facts": {
+          "location": "Fakta 1, namn",
+          "locationValue": "Fakta 1, värde",
+          "stack": "Fakta 2, namn",
+          "stackValue": "Fakta 2, värde",
+          "likes": "Fakta 3, namn",
+          "likesValue": "Fakta 3, värde",
+          "background": "Fakta 4, namn",
+          "backgroundValue": "Fakta 4, värde"
+        },
+        "send": "Knappen för meddelande",
+        "cv": "CV-knappen",
+        "cvSv": "CV-knappen, svenskt CV",
+        "cvEn": "CV-knappen, engelskt CV",
+        "copyEmail": "Knappen för e-post",
+        "copied": "Knappen för e-post, efter klick",
+        "linkedin": "Knappen till LinkedIn",
+        "github": "Knappen till GitHub"
+      },
+      "situation": {
+        "JOB_SEEKING": {
+          "line": "Raden under namnet: Öppen för jobb"
+        },
+        "INTERNSHIP": {
+          "line": "Raden under namnet: På LIA"
+        },
+        "EMPLOYED": {
+          "line": "Raden under namnet: Jobbar"
+        },
+        "VACATION": {
+          "line": "Raden under namnet: Semester"
+        }
+      }
+    },
+    "sections": {
+      "title": "Sektionernas ordning",
+      "hint": "Länkar till en dold sektion försvinner. Kontaktkortet hör till Om mig. Robotarna, spelet, överklockningen och avbrottsknapparna hör till kartan.",
+      "visible": "Syns",
+      "show": "Visa {{section}}",
+      "move": "Flytta {{section}}",
+      "moved": "{{section}} flyttad till plats {{position}}",
+      "names": {
+        "hero": "Överst på sidan",
+        "karta": "Kartan",
+        "projekt": "Projekt",
+        "homelab": "Homelab",
+        "om": "Om mig"
+      }
+    },
+    "lists": {
+      "timeline": "Tidslinjen",
+      "offline": "När jag inte kodar",
+      "lines": "Pratbubblans repliker",
+      "timelineHint": "Äldst först. Den sista punkten blinkar.",
+      "offlineHint": "En tom lista döljer hela delen.",
+      "linesHint": "Den första visas direkt, resten när man klickar på figuren. Repliken om roboten i headern döljs när robotarna är av, så länge den svenska eller engelska texten är standardtexten.",
+      "when": "När",
+      "title": "Rubrik",
+      "text": "Text",
+      "add": "Lägg till",
+      "addLabel": "Lägg till i {{list}}",
+      "remove": "Ta bort punkt {{position}}",
+      "move": "Flytta punkt {{position}}",
+      "moved": "Flyttad till plats {{position}}",
+      "item": "Punkt {{position}}",
+      "resetLabel": "Återställ {{list}}",
+      "orderHint": "Dra i handtaget för att ändra ordningen, eller markera det och använd piltangenterna."
+    },
+    "situation": {
+      "title": "Situation",
+      "hint": "Ändrar etiketten överst på sidan, statusen i kontaktkortet och raden under namnet.",
+      "type": "Just nu",
+      "custom": "Egen text",
+      "hasEnd": "Har ett slutdatum",
+      "until": "Till och med",
+      "then": "Därefter",
+      "untilHint": "Sidan byter själv dagen efter, svensk tid."
+    },
+    "theme": {
+      "title": "Tema",
+      "mode": "Färger",
+      "modes": {
+        "AUTO": "Efter datum",
+        "FIXED": "Ett fast tema",
+        "NEUTRAL": "Neutralt"
+      },
+      "name": "Tema",
+      "today": "Idag är det: {{theme}}. Högtider går före årstiden, och bytet sker vid midnatt svensk tid.",
+      "hint": "Temat byter färgerna på sidorna som besökarna ser. På halloween, jul och midsommar får figuren egna kläder på de platser som står på Auto. Admin ser alltid likadan ut. I förhandsvisningen går det att prova alla teman utan att spara.",
+      "periods": {
+        "spring": "mars till maj",
+        "summer": "juni till augusti",
+        "autumn": "september till november",
+        "winter": "december till februari",
+        "halloween": "25 till 31 oktober",
+        "lucia": "13 december",
+        "christmas": "14 till 30 december",
+        "new-year": "31 december och 1 januari",
+        "easter": "skärtorsdag till annandag påsk",
+        "midsummer": "midsommarafton till söndagen"
+      }
+    },
+    "featuresTitle": "Funktioner",
+    "featuresHint": "Det som är av syns inte och hämtar ingen data. Besök räknas i statistiken även när besökarräknaren är av.",
+    "features": {
+      "terminal": "Terminalen",
+      "robots": "Robotarna (headern, footern och konami-koden)",
+      "overclock": "Överklockningen",
+      "game": "Spelet",
+      "outages": "Avbrottsknapparna",
+      "deploys": "Deploy-tidslinjen",
+      "uptime": "Upptidsstaplarna",
+      "visitors": "Besökarräknaren",
+      "scene": "Scenen bakom figuren (dag, natt och väder)"
+    },
+    "save": "Spara utkast",
+    "preview": "Förhandsvisa",
+    "publish": "Publicera",
+    "discard": "Kasta utkast",
+    "comment": "Kommentar till versionen (valfri)",
+    "saved": "Utkastet är sparat.",
+    "publishedNow": "Publicerat. Besökarna ser ändringen nu.",
+    "discarded": "Utkastet är kastat.",
+    "restored": "Versionen ligger nu i utkastet. Publicera för att visa den för besökarna.",
+    "failed": "Det gick inte: {{message}}",
+    "conflict": "Utkastet har ändrats någon annanstans sedan du öppnade det.",
+    "confirmDiscard": "Kasta utkastet? Det går inte att ångra.",
+    "confirmRestore": "Utkastet ersätts av den gamla versionen. Fortsätta?",
+    "versions": "Publicerade versioner",
+    "noVersions": "Inget är publicerat än. Startsidan visar standardtexterna.",
+    "version": "Version {{id}}",
+    "current": "Visas nu",
+    "restore": "Återställ",
+    "restoreLabel": "Återställ version {{id}}"
   },
   "inbox": {
     "title": "Inkorg",

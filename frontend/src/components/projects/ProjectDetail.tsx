@@ -3,6 +3,7 @@ import { trackClick } from '../../api/stats'
 import type { Project } from '../../api/types'
 import { imageAlt, paragraphs, projectLinks, projectTexts, statusBadge } from './projectText'
 import { useTranslation } from 'react-i18next'
+import { useSections } from '../../site/sections'
 
 export interface ProjectDetailProps {
   project: Project
@@ -10,13 +11,16 @@ export interface ProjectDetailProps {
 
 export default function ProjectDetail({ project }: ProjectDetailProps) {
   const { t } = useTranslation()
+  const showsProjects = useSections().includes('projekt')
   const badge = statusBadge(project.status)
   const links = projectLinks(project)
   const texts = projectTexts(project)
 
   // Både överst och underst: den som har läst klart ska inte behöva scrolla upp, särskilt på mobil.
   const back = (
-    <Link viewTransition to="/#projekt" className="px-btn back-link">{'\u2190'} {t('project.all')}</Link>
+    <Link viewTransition to={showsProjects ? '/#projekt' : '/'} className="px-btn back-link">
+      {'\u2190'} {showsProjects ? t('project.all') : t('project.home')}
+    </Link>
   )
 
   return (

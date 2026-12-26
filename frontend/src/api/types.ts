@@ -1,3 +1,7 @@
+import type { Features } from '../site/features'
+import type { FigureClothes } from '../site/clothes'
+import type { FigureMoves } from '../site/moves'
+
 // Speglar ProjectResponse.java. Instant serialiseras som ISO-sträng.
 // HIDDEN syns bara i admin. ARCHIVED syns publikt, sist och med grå etikett.
 export type ProjectStatus = 'ACTIVE' | 'IN_PROGRESS' | 'ARCHIVED' | 'HIDDEN'
@@ -285,3 +289,98 @@ export interface TrackedLinkInput {
   role: string | null
   sentOn: string | null
 }
+
+/** En text på båda språken. Ett tomt språk betyder att standardtexten gäller. */
+export interface Translated {
+  sv: string
+  en: string
+}
+
+/** Ett steg i tidslinjen under Om mig. */
+export interface TimelineItem {
+  when: Translated
+  title: Translated
+  text: Translated
+}
+
+/** null eller saknad betyder standardlistan. En tom lista är tom. */
+export interface SiteLists {
+  timeline?: TimelineItem[] | null
+  offline?: Translated[] | null
+  /** Pratbubblans repliker. */
+  lines?: Translated[] | null
+}
+
+export type SituationType = 'JOB_SEEKING' | 'INTERNSHIP' | 'EMPLOYED' | 'VACATION' | 'CUSTOM'
+
+export interface Situation {
+  type: SituationType
+  /** Sista dagen type gäller, "2026-12-31". Därefter gäller then. */
+  until: string | null
+  then: SituationType | null
+  /** Texten för CUSTOM. */
+  custom: Translated | null
+}
+
+export type SectionId = 'hero' | 'karta' | 'projekt' | 'homelab' | 'om'
+
+/** En sektion på startsidan. Platsen i listan är platsen på sidan. */
+export interface SectionSetting {
+  id: SectionId
+  visible: boolean
+}
+
+/** AUTO följer datumet, FIXED är alltid temat i name och NEUTRAL är sidans vanliga färger. name är null utom vid FIXED. */
+export interface Theme {
+  mode: 'AUTO' | 'FIXED' | 'NEUTRAL'
+  name: string | null
+}
+
+/**
+ * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Det som inte står här används inte än
+ * och skickas tillbaka orört när utkastet sparas.
+ */
+export interface SiteSettings {
+  /** Bara det som skiljer sig från sv.json och en.json, t.ex. "hero.title". */
+  texts: Record<string, Translated>
+  /** Delar som är av eller på. En del som saknas är på. */
+  features?: Partial<Features>
+  lists?: SiteLists
+  /** En sektion som saknas syns, sist på sidan. */
+  sections?: SectionSetting[]
+  situation?: Situation
+  /** Saknas det gäller AUTO. */
+  theme?: Theme
+  figure?: Partial<FigureClothes & FigureMoves>
+  /** Vädret på figuren och i pratbubblan. Är på om det saknas. */
+  weather?: { enabled: boolean }
+}
+
+/** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */
+export interface SiteDraft {
+  settings: SiteSettings
+  /** false när settings är det som redan är publicerat. */
+  hasDraft: boolean
+  version: number
+  updatedAt: string | null
+}
+
+/** En publicerad version av startsidan. */
+export interface SiteVersion {
+  id: number
+  publishedAt: string
+  comment: string | null
+}
+
+/** Samma som WeatherType i backend. SLEET är snöblandat regn. */
+export type WeatherType = 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'THUNDER' | 'SLEET' | 'SNOW'
+
+/** Vädret i Stockholm, från SMHI via backend. */
+export interface Weather {
+  temperature: number
+  type: WeatherType
+  /** Tiden som vädret gäller. */
+  time: string
+}
+
+export type WeatherResponse = ({ available: true } & Weather) | { available: false }

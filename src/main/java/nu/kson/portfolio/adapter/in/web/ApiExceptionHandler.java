@@ -10,16 +10,25 @@ import nu.kson.portfolio.application.project.ProjectVersionConflictException;
 import nu.kson.portfolio.application.project.RepoNotFoundException;
 import nu.kson.portfolio.application.project.port.out.RepoInfoUnavailableException;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
+import nu.kson.portfolio.application.site.SiteDraftConflictException;
+import nu.kson.portfolio.application.site.SiteVersionNotFoundException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+
+import java.util.List;
 
 /**
  * Turns exceptions into {@link ProblemDetail} responses. The base class handles Spring's own errors
@@ -36,6 +45,33 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Validation failed");
         problem.setProperty("field", ex.getField());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+    }
+
+    /** JSON with a value of the wrong kind, such as an unknown enum name: the same answer as for a validation error. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers,
+                                                                  HttpStatusCode status, WebRequest request) {
+        if (ex.getCause() instanceof DatabindException cause && !cause.getPath().isEmpty()) {
+            String field = fieldPath(cause.getPath());
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Invalid value for " + field);
+            problem.setTitle("Validation failed");
+            problem.setProperty("field", field);
+            return handleExceptionInternal(ex, problem, headers, status, request);
+        }
+        return super.handleHttpMessageNotReadable(ex, headers, status, request);
+    }
+
+    /** For example {@code sections[1].visible}. */
+    private static String fieldPath(List<JacksonException.Reference> path) {
+        StringBuilder field = new StringBuilder();
+        for (JacksonException.Reference step : path) {
+            if (step.getPropertyName() == null) {
+                field.append('[').append(step.getIndex()).append(']');
+            } else {
+                field.append(field.isEmpty() ? "" : ".").append(step.getPropertyName());
+            }
+        }
+        return field.toString();
     }
 
     @ExceptionHandler(ProjectNotFoundException.class)
@@ -60,6 +96,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty("currentVersion", ex.getCurrentVersion());
         }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(SiteDraftConflictException.class)
+    public ResponseEntity<ProblemDetail> handleSiteDraftConflict(SiteDraftConflictException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Version conflict");
+        problem.setProperty("currentVersion", ex.getCurrentVersion());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(SiteVersionNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleSiteVersionNotFound(SiteVersionNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
     }
 
     @ExceptionHandler(CvNotFoundException.class)

@@ -7,6 +7,7 @@ import { saveTrackedLink } from '../../api/admin'
 import { createJob, type Job } from '../../api/jobs'
 import type { TrackedLink } from '../../api/types'
 import { linkUrl, shortDay } from '../admin/statsView'
+import { isChanged, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { EMPTY_JOB, SOURCES, freeLinkCode, guessSource, sameCompany, todayIso } from './jobsView'
 import { JOBS_KEY } from './useJobs'
 import { TextInput } from '../form/TextInput'
@@ -18,6 +19,8 @@ export default function QuickAdd({ jobs, links }: { jobs: Job[]; links: TrackedL
   const { t } = useTranslation('admin')
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState(emptyDraft)
+  const [blank, setBlank] = useState(draft)
+  useUnsavedChanges(isChanged(blank, draft))
   const [copied, setCopied] = useState(false)
   const set = (values: Partial<ReturnType<typeof emptyDraft>>) => setDraft((d) => ({ ...d, ...values }))
 
@@ -43,7 +46,9 @@ export default function QuickAdd({ jobs, links }: { jobs: Job[]; links: TrackedL
       }
     },
     onSuccess: () => {
-      setDraft(emptyDraft())
+      const next = emptyDraft()
+      setBlank(next)
+      setDraft(next)
       setCopied(false)
     },
     onSettled: () => {

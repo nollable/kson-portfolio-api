@@ -6,6 +6,7 @@ import {
   type Interview, JOB_STATUSES, type JobFile, type JobStatus, addInterview, deleteInterview, deleteJobEvent, updateInterview,
 } from '../../api/jobs'
 import { clock, shortDay } from '../admin/statsView'
+import { isChanged, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { todayIso } from './jobsView'
 import { useSetStatus, useStoreJob } from './useJobs'
 import { TextArea, TextInput } from '../form/TextInput'
@@ -18,13 +19,20 @@ export function JobHistory({ file }: { file: JobFile }) {
   const [status, setStatus] = useState<JobStatus>('REPLIED')
   const [on, setOn] = useState(todayIso)
   const [note, setNote] = useState('')
+  const [saved, setSaved] = useState({ status, on, note })
+  useUnsavedChanges(isChanged(saved, { status, on, note }))
   const add = useSetStatus()
   const remove = useMutation({ mutationFn: (eventId: number) => deleteJobEvent(job.id, eventId), onSuccess: store })
   const error = add.error ?? remove.error
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    add.mutate({ id: job.id, status, on, note: note || null }, { onSuccess: () => setNote('') })
+    add.mutate({ id: job.id, status, on, note: note || null }, {
+      onSuccess: () => {
+        setNote('')
+        setSaved({ status, on, note: '' })
+      },
+    })
   }
 
   return (
@@ -104,6 +112,8 @@ function InterviewForm({ jobId, interview, onDone }: { jobId: number; interview:
   const [kind, setKind] = useState(interview?.kind ?? '')
   const [place, setPlace] = useState(interview?.place ?? '')
   const [notes, setNotes] = useState(interview?.notes ?? '')
+  const [initial] = useState({ startsAt, kind, place, notes })
+  useUnsavedChanges(isChanged(initial, { startsAt, kind, place, notes }))
   const onSuccess = (file: JobFile) => {
     store(file)
     onDone()

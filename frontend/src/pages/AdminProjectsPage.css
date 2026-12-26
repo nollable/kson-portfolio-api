@@ -323,6 +323,7 @@
   border: 0;
 }
 .af-submit .btn.ghost {
+  background: none;
   border: 1px solid var(--border-strong);
 }
 .af-submit .btn:disabled {

@@ -3,9 +3,10 @@ import type { CSSProperties, FormEvent } from 'react'
 import { CONTACT_LIMITS, ContactApiError, sendContact } from '../../api/contact'
 import { trackClick } from '../../api/stats'
 import type { ContactField, ContactInput } from '../../api/types'
+import { isChanged, openMailWithoutAsking, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { EMPTY_CONTACT, validateContact } from './contactValidation'
-import thumbs from '../../assets/me-thumbs.png'
-import thumbsBlink from '../../assets/me-thumbs-blink.png'
+import { useClothes, useMoves, useOutfit } from '../../site/figure'
+import Figure from './Figure'
 import { useTranslation } from 'react-i18next'
 import { TextArea, TextInput } from '../form/TextInput'
 
@@ -86,11 +87,16 @@ function Field({ field, label, values, error, onChange, onBlur, type = 'text', a
 /** Kontaktformuläret: validering medan man skriver, skickar-läge och tack-läge. */
 export default function ContactForm({ directEmail, onClose }: ContactFormProps) {
   const { t } = useTranslation()
+  const outfit = useOutfit(useClothes())
+  const { idle } = useMoves()
   const [values, setValues] = useState<ContactInput>(EMPTY_CONTACT)
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({})
   const [tried, setTried] = useState(false)
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
+
+  // När det är skickat ligger värdena kvar tills man stänger, men då finns inget att förlora.
+  useUnsavedChanges(status !== 'sent' && isChanged(EMPTY_CONTACT, values))
 
   const errors = validateContact(values)
   const shown = (field: ContactField) => (touched[field] || tried ? errors[field] : undefined)
@@ -131,8 +137,10 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
             <span key={i} className="cf-confetti" style={style} />
           ))}
           <div className="cf-cheer-figure">
-            <img src={thumbs} alt="" width={128} height={128} />
-            <img src={thumbsBlink} alt="" width={128} height={128} className="cf-cheer-blink" />
+            <Figure pose="thumbs" outfit={outfit} idle={idle} size={128} alt="" />
+            <span className="cf-cheer-blink">
+              <Figure pose="thumbs" blink outfit={outfit} idle={idle} size={128} alt="" />
+            </span>
           </div>
           <p className="cf-cheer-bubble">{t('contactForm.cheer')}</p>
         </div>
@@ -188,7 +196,7 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
         <button type="submit" className="px-btn primary" disabled={status === 'sending'}>
           {status === 'sending' ? t('contactForm.sending') : t('contactForm.send')}
         </button>
-        <a className="cf-direct" href={`mailto:${directEmail}`} onClick={() => trackClick('contact:email')}>
+        <a className="cf-direct" href={`mailto:${directEmail}`} onClick={() => { trackClick('contact:email'); openMailWithoutAsking() }}>
           {t('contactForm.direct')}
         </a>
       </div>

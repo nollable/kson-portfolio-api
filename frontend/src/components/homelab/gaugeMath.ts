@@ -11,7 +11,7 @@ export const TEMP_MAX_C = 85
 
 /** Grönt under 60 %, orange under 80 %, annars rött. */
 export function gaugeColor(percent: number): string {
-  if (percent < 60) return 'var(--accent)'
+  if (percent < 60) return 'var(--ok)'
   if (percent < 80) return 'var(--warn)'
   return 'var(--danger)'
 }

@@ -23,6 +23,7 @@ export const router = createBrowserRouter([
         HydrateFallback: PageLoading,
         children: [
           { index: true, HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminHomePage')).default } },
+          { path: 'site', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminSitePage')).default } },
           { path: 'stats', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminStatsPage')).default } },
           { path: 'inbox', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminInboxPage')).default } },
           { path: 'jobs', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminJobsPage')).default } },

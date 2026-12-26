@@ -1,0 +1,89 @@
+import { type ReactNode, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Lists } from '../../../site/lists'
+import DragHandle from '../DragHandle'
+import { moveItem } from '../projectOrder'
+import { useDragSort } from '../useDragSort'
+import FoldCard, { type CardStatus } from './FoldCard'
+import { newRow, type Row } from './siteForm'
+
+/** Samma gräns som SiteSettingsRules.MAX_ITEMS i backend. */
+const MAX_ITEMS = 30
+
+interface ListEditorProps<T> {
+  name: keyof Lists
+  rows: Row<T>[]
+  status: CardStatus
+  onChange: (rows: Row<T>[]) => void
+  empty: () => T
+  /** null när listan redan är standardlistan. */
+  onReset: (() => void) | null
+  /** Fälten för en rad. label säger vilken rad det är. */
+  children: (value: T, onChange: (value: T) => void, label: string) => ReactNode
+}
+
+/** En lista där man kan lägga till, ta bort och byta ordning med mus, finger eller piltangenter. */
+export default function ListEditor<T>({ name, rows, status, onChange, empty, onReset, children }: ListEditorProps<T>) {
+  const { t } = useTranslation('admin')
+  const id = useId()
+  const [moved, setMoved] = useState('')
+  const title = t(`site.lists.${name}`)
+  const handleId = (row: Row<T>) => `${id}-${row.id}`
+
+  const move = (from: number, to: number) => {
+    onChange(moveItem(rows, from, to))
+    setMoved(t('site.lists.moved', { position: to + 1 }))
+    // Raden byter plats i sidan och tappar då fokus. Samma lösning som i projektlistan.
+    window.setTimeout(() => document.getElementById(handleId(rows[from]))?.focus({ preventScroll: true }), 50)
+  }
+  const { listRef, handleProps, rowStyle, draggedIndex } = useDragSort(move, false)
+
+  return (
+    <FoldCard title={title} status={status}>
+      <div className="site-field-head">
+        <span className="af-hint">{t(`site.lists.${name}Hint`)} {rows.length > 1 && t('site.lists.orderHint')}</span>
+        {onReset && (
+          <button type="button" className="site-link" aria-label={t('site.lists.resetLabel', { list: title })} onClick={onReset}>
+            {t('site.reset')}
+          </button>
+        )}
+      </div>
+      <span className="sr-only" aria-live="polite">{moved}</span>
+      <ul className={draggedIndex === null ? 'ap-list' : 'ap-list is-sorting'} ref={listRef}>
+        {rows.map((row, i) => (
+          <li key={row.id} className={i === draggedIndex ? 'ap-row site-row is-dragged' : 'ap-row site-row'} style={rowStyle(i)}>
+            {rows.length > 1 ? (
+              <DragHandle id={handleId(row)} label={t('site.lists.move', { position: i + 1 })} handle={handleProps(i)} />
+            ) : <span />}
+            <div className="site-row-fields">
+              {children(
+                row.value,
+                (value) => onChange(rows.map((other) => (other.id === row.id ? { ...other, value } : other))),
+                t('site.lists.item', { position: i + 1 }),
+              )}
+            </div>
+            <button
+              type="button"
+              className="ap-btn danger"
+              aria-label={t('site.lists.remove', { position: i + 1 })}
+              onClick={() => onChange(rows.filter((other) => other.id !== row.id))}
+            >
+              {t('common.remove')}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <button
+          type="button"
+          className="ap-btn"
+          disabled={rows.length >= MAX_ITEMS}
+          aria-label={t('site.lists.addLabel', { list: title })}
+          onClick={() => onChange([...rows, newRow(empty())])}
+        >
+          {t('site.lists.add')}
+        </button>
+      </div>
+    </FoldCard>
+  )
+}
