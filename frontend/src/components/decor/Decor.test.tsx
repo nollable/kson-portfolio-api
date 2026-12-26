@@ -6,6 +6,7 @@ import { click, FakeElement, installFakeDom, render, send } from '../../test/fak
 import themesCss from '../../themes.css?raw'
 import css from './Decor.css?raw'
 import { LEAF_COLORS, PETAL_COLORS } from './fallingArt'
+import { FLAMES_LEFT, FLAMES_RIGHT } from './luciaArt'
 import { FIRST_RIDE_MS, NEXT_RIDE_MS } from './useRides'
 
 let unmount = async () => {}
@@ -148,6 +149,13 @@ describe('each theme has its own', () => {
   ])('%s: %s', async (theme, name) => {
     expect((await open({ theme })).byClass(name)).toBeDefined()
   })
+})
+
+it('the candles have two flames that take turns', async () => {
+  const { byClass } = await open({ theme: 'lucia' })
+  const flame = (name: string) => (byClass(name)?.style as { backgroundImage?: string }).backgroundImage
+  expect(flame('frame-a')).toBe(FLAMES_LEFT.image)
+  expect(flame('frame-b')).toBe(FLAMES_RIGHT.image)
 })
 
 describe('the hare', () => {

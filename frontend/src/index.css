@@ -1471,6 +1471,8 @@ body {
 /* Pixelroboten i headern: påskäggets ingång */
 .kbot {
   position: absolute;
+  /* Bubblan hänger ner under menyn, och ska ligga framför temats pynt där. */
+  z-index: 1;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
