@@ -32,20 +32,6 @@ export default function FigureFields({ clothes, moves, weather, onClothes, onMov
           <button type="button" className="inbox-btn" onClick={() => setPose(pose === 'arms' ? 'thumbs' : 'arms')}>
             {t('site.figure.pose')}
           </button>
-        </div>
-        <div className="site-figure-places">
-          {PLACES.map((slot) => (
-            <label key={slot} className="af-field">
-              <span className="af-label">{t(`site.figure.places.${slot}`)}</span>
-              <select value={clothes[slot]} onChange={(e) => onClothes({ ...clothes, [slot]: e.target.value })}>
-                <option value="AUTO">{t('site.figure.auto')}</option>
-                <option value="NONE">{t(slot === 'body' ? 'site.figure.tshirt' : 'site.figure.none')}</option>
-                {CLOTHES[slot].map((garment) => (
-                  <option key={garment} value={garment}>{t(`site.figure.clothes.${garment}`)}</option>
-                ))}
-              </select>
-            </label>
-          ))}
           <label className="af-field">
             <span className="af-label">{t('site.figure.idle')}</span>
             <select value={moves.idle} onChange={(e) => onMoves({ ...moves, idle: e.target.value as IdleMove })}>
@@ -65,6 +51,20 @@ export default function FigureFields({ clothes, moves, weather, onClothes, onMov
               {CLICK_MOVES.map((move) => <option key={move} value={move}>{t(`site.figure.moves.${move}`)}</option>)}
             </select>
           </label>
+        </div>
+        <div className="site-figure-places">
+          {PLACES.map((slot) => (
+            <label key={slot} className="af-field">
+              <span className="af-label">{t(`site.figure.places.${slot}`)}</span>
+              <select value={clothes[slot]} onChange={(e) => onClothes({ ...clothes, [slot]: e.target.value })}>
+                <option value="AUTO">{t('site.figure.auto')}</option>
+                <option value="NONE">{t(slot === 'body' ? 'site.figure.tshirt' : 'site.figure.none')}</option>
+                {CLOTHES[slot].map((garment) => (
+                  <option key={garment} value={garment}>{t(`site.figure.clothes.${garment}`)}</option>
+                ))}
+              </select>
+            </label>
+          ))}
         </div>
       </div>
       <span className="af-hint">{t('site.figure.hint')}</span>

@@ -32,13 +32,16 @@ async function open(weatherOn: boolean) {
   }
   const { page, unmount } = await render(<QueryClientProvider client={new QueryClient()}><Fields /></QueryClientProvider>)
   const wears = (name: string) => page.all().some((element) => element.tagName === 'IMG' && element.getAttribute('src')?.includes(name))
-  /** Uppifrån: tillbehör, huvud, ögon, hals, kropp, rörelse i vila, rörelse vid klick. */
-  const choose = async (place: number, value: string) => {
-    const select = page.all().filter((element) => element.tagName === 'SELECT')[place]
+  const chooseIn = async (index: number, value: string) => {
+    const select = page.all().filter((element) => element.tagName === 'SELECT')[index]
     Object.assign(select, { value })
     await send('change', select)
   }
-  return { page, unmount, wears, choose }
+  /** Under figuren: i vila och vid klick. */
+  const chooseMove = (index: 0 | 1, value: string) => chooseIn(index, value)
+  /** Bredvid figuren, uppifrån: tillbehör, huvud, ögon, hals, kropp. */
+  const choose = (place: number, value: string) => chooseIn(place + 2, value)
+  return { page, unmount, wears, choose, chooseMove }
 }
 
 it('the figure changes clothes at once, one place at a time', async () => {
@@ -69,13 +72,13 @@ it('shows the clothes in the other pose', async () => {
 })
 
 it('the figure shows a movement as soon as it is chosen', async () => {
-  const { page, choose, unmount } = await open(false)
+  const { page, chooseMove, unmount } = await open(false)
   const figure = () => page.find((element) => element.getAttribute('class')?.startsWith('figure ') ?? false)
   expect(figure().getAttribute('class')).toBe('figure idle-bob')
-  await choose(5, 'nod')
+  await chooseMove(0, 'nod')
   expect(figure().getAttribute('class')).toBe('figure idle-nod')
   expect(figure().played).toEqual([])
-  await choose(6, 'spin')
+  await chooseMove(1, 'spin')
   expect(figure().played).toEqual([CLICK_ANIMATIONS.spin.frames])
   await unmount()
 })
