@@ -8,8 +8,8 @@ import ContactDialog from './ContactDialog'
 import CvButton from './CvButton'
 import { contactLines } from './contactLines'
 import { useTranslation } from 'react-i18next'
-import { useFeatures } from '../../site/features'
 import { useLists } from '../../site/lists'
+import { useRobots } from '../../site/sections'
 import { useSituation } from '../../site/situation'
 import { pick } from '../../site/translated'
 
@@ -17,8 +17,7 @@ const EMAIL = 'andreas@kson.nu'
 
 export default function ContactCard() {
   const { t, i18n } = useTranslation()
-  const { robots } = useFeatures()
-  const lines = contactLines(useLists().lines, robots)
+  const lines = contactLines(useLists().lines, useRobots())
   const situation = useSituation()
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)

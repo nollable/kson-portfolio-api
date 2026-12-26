@@ -152,7 +152,7 @@
     }
   },
   "projects": {
-    "eyebrow": "01 / Projects",
+    "eyebrow": "Projects",
     "heading": "Things I have built",
     "loading": "Loading projects...",
     "error": "Could not load projects: {{message}}",

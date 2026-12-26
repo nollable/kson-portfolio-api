@@ -12,9 +12,13 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -70,6 +74,31 @@ class SiteEndToEndTest {
         publicSite().andExpect(jsonPath("$.features.robots").value(true));
         publish(1);
         publicSite().andExpect(jsonPath("$.features.robots").value(false)).andExpect(jsonPath("$.features.game").value(true));
+    }
+
+    @Test
+    void theOrderAndTheHiddenSectionsArePublished() throws Exception {
+        mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"sections": [{"id": "om", "visible": true}, {"id": "homelab", "visible": false},
+                          {"id": "projekt"}, {"id": "karta"}, {"id": "hero"}]}
+                        """)).andExpect(status().isOk());
+        publish(1);
+        publicSite().andExpect(jsonPath("$.sections[*].id", contains("om", "homelab", "projekt", "karta", "hero")))
+                .andExpect(jsonPath("$.sections[*].visible", contains(true, false, true, true, true)));
+    }
+
+    /** Also in a version from before the text was dropped on save. */
+    @Test
+    void aCustomSituationThatIsNoLongerChosenIsNotPublic() throws Exception {
+        jdbc.sql("""
+                insert into site_version (content, published_at) values (cast(:content as jsonb), '2026-01-01T10:00:00Z')""")
+                .param("content", """
+                        {"situation": {"type": "EMPLOYED", "custom": {"sv": "Hemlig text", "en": ""}}}
+                        """).update();
+        publicSite().andExpect(jsonPath("$.situation.type").value("EMPLOYED"))
+                .andExpect(jsonPath("$.situation.custom").isEmpty())
+                .andExpect(content().string(not(containsString("Hemlig text"))));
     }
 
     @Test

@@ -320,6 +320,14 @@ export interface Situation {
   custom: Translated | null
 }
 
+export type SectionId = 'hero' | 'karta' | 'projekt' | 'homelab' | 'om'
+
+/** En sektion på startsidan. Platsen i listan är platsen på sidan. */
+export interface SectionSetting {
+  id: SectionId
+  visible: boolean
+}
+
 /**
  * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Det som inte står här används inte än
  * och skickas tillbaka orört när utkastet sparas.
@@ -330,6 +338,8 @@ export interface SiteSettings {
   /** Delar som är av eller på. En del som saknas är på. */
   features?: Partial<Features>
   lists?: SiteLists
+  /** En sektion som saknas syns, sist på sidan. */
+  sections?: SectionSetting[]
   situation?: Situation
 }
 

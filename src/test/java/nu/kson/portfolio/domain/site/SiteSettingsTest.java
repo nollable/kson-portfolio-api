@@ -2,6 +2,7 @@ package nu.kson.portfolio.domain.site;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +41,23 @@ class SiteSettingsTest {
     void aFeatureThatIsNotMentionedIsOn() {
         SiteSettings settings = new SiteSettings(null, null, null, Map.of("game", false), null, null, null, null);
         assertThat(settings.features()).containsEntry("game", false).containsEntry("terminal", true).containsEntry("robots", true);
+    }
+
+    @Test
+    void theCustomTextIsDroppedWhenItIsNotChosen() {
+        Translated text = new Translated("Pluggar", "Studying");
+        LocalDate until = LocalDate.parse("2026-07-31");
+        assertThat(new Situation(SituationType.EMPLOYED, null, null, text).custom()).isNull();
+        assertThat(new Situation(SituationType.EMPLOYED, until, SituationType.VACATION, text).custom()).isNull();
+        assertThat(new Situation(SituationType.EMPLOYED, null, SituationType.CUSTOM, text).custom()).isNull();
+    }
+
+    @Test
+    void theCustomTextIsKeptWhenItAppliesNowOrLater() {
+        Translated text = new Translated("Pluggar", "Studying");
+        LocalDate until = LocalDate.parse("2026-07-31");
+        assertThat(new Situation(SituationType.CUSTOM, null, null, text).custom()).isEqualTo(text);
+        assertThat(new Situation(SituationType.EMPLOYED, until, SituationType.CUSTOM, text).custom()).isEqualTo(text);
     }
 
     @Test

@@ -2,6 +2,7 @@ import type { HomelabSummary } from '../../api/types'
 import type { Simulation } from '../map/topology'
 import { cardStatus } from '../map/topology'
 import MachineCard from './MachineCard'
+import SectionEyebrow from '../home/SectionEyebrow'
 import DeployTimeline from '../deploys/DeployTimeline'
 import { useUptime, uptimeFor } from '../../hooks/useUptime'
 import { useTranslation } from 'react-i18next'
@@ -46,7 +47,7 @@ export default function HomelabSection({
     <section id="homelab" className="section">
       <div className="section-head">
         <div>
-          <span className="eyebrow">02 / Homelab</span>
+          <SectionEyebrow id="homelab">Homelab</SectionEyebrow>
           <h2>{t('homelab.heading')}</h2>
         </div>
         <span className="section-note">{note}</span>

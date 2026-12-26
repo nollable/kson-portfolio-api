@@ -26,7 +26,7 @@ describe('siteTexts', () => {
   })
 
   it('keeps the settings it does not know about', () => {
-    const settings = { ...untouched, sections: [{ id: 'om', visible: false }] }
+    const settings = { ...untouched, sections: [{ id: 'om' as const, visible: false }] }
     expect(withText(settings, KEY, { sv: 'Ny', en: '' })).toHaveProperty('sections', settings.sections)
   })
 })

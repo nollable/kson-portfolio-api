@@ -4,6 +4,7 @@ import en from '../i18n/locales/en.json'
 import sv from '../i18n/locales/sv.json'
 import { setFeatures } from './features'
 import { setLists } from './lists'
+import { setSections } from './sections'
 import { setSituation } from './situation'
 
 /** Så länge får sidan vänta på inställningarna. Kommer de senare än så visas standardsidan. */
@@ -24,7 +25,7 @@ async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, situationen och vilka delar som är på. Tidigare ändringar försvinner först. */
+/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, sektionerna, situationen och vilka delar som är på. Tidigare ändringar försvinner först. */
 export function applySite(settings: SiteSettings): void {
   // Utan deep läggs en kopia in. Annars skrivs ändringarna in i själva sv och en, och standardtexten är borta.
   i18n.addResourceBundle('sv', 'translation', sv)
@@ -35,6 +36,7 @@ export function applySite(settings: SiteSettings): void {
   }
   setFeatures(settings.features)
   setLists(settings.lists)
+  setSections(settings.sections)
   setSituation(settings.situation)
 }
 

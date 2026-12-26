@@ -141,6 +141,21 @@
         }
       }
     },
+    "sections": {
+      "title": "Sektionernas ordning",
+      "hint": "Länkar till en dold sektion försvinner. Kontaktkortet hör till Om mig. Robotarna, spelet, överklockningen och avbrottsknapparna hör till kartan.",
+      "visible": "Syns",
+      "show": "Visa {{section}}",
+      "move": "Flytta {{section}}",
+      "moved": "{{section}} flyttad till plats {{position}}",
+      "names": {
+        "hero": "Överst på sidan",
+        "karta": "Kartan",
+        "projekt": "Projekt",
+        "homelab": "Homelab",
+        "om": "Om mig"
+      }
+    },
     "lists": {
       "timeline": "Tidslinjen",
       "offline": "När jag inte kodar",

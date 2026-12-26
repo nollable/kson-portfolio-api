@@ -9,10 +9,11 @@ import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import { clock } from '../components/admin/statsView'
 import ListEditor from '../components/admin/site/ListEditor'
+import SectionList from '../components/admin/site/SectionList'
 import SituationFields from '../components/admin/site/SituationFields'
 import {
-  afterChange, chosenSituations, countGaps, type Done, emptyText, emptyTimelineItem, isDirty, isStandardList, type LoadedDraft,
-  newRow, ownGap, type SiteForm, TEXT_GROUPS, type TextKey, textGap, toForm, toSettings,
+  afterChange, chosenSituations, countGaps, type Done, emptyText, emptyTimelineItem, isDirty, isStandardList, listGap,
+  type LoadedDraft, newRow, type SiteForm, TEXT_GROUPS, type TextKey, textGap, TIMELINE_PARTS, timelineStandards, toForm, toSettings,
 } from '../components/admin/site/siteForm'
 import { standardText } from '../components/admin/site/siteTexts'
 import TextPair from '../components/admin/site/TextPair'
@@ -158,6 +159,7 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
           <SituationFields value={form.situation} onChange={(situation) => set({ situation })} />
           {TEXT_GROUPS.situation.filter((key) => chosenSituations(form.situation).some((name) => key.includes(`.${name}.`))).map(text)}
         </section>
+        <SectionList sections={form.sections} onChange={(sections) => set({ sections })} />
         <section className="admin-card af-fields">
           <h2>{t('site.groups.hero')}</h2>
           <span className="af-hint">{t('site.standardHint')}</span>
@@ -168,20 +170,20 @@ function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
           {TEXT_GROUPS.about.map(text)}
         </section>
         <ListEditor name="timeline" rows={form.timeline} empty={emptyTimelineItem} onChange={(timeline) => set({ timeline })} onReset={reset('timeline')}>
-          {(item, change, label) => (['when', 'title', 'text'] as const).map((part) => (
+          {(item, change, label) => TIMELINE_PARTS.map((part) => (
             <TextPair
               key={part}
               label={`${label}: ${t(`site.lists.${part}`)}`}
               value={item[part]}
               onChange={(value) => change({ ...item, [part]: value })}
-              gap={ownGap(item[part])}
+              gap={listGap(item[part], timelineStandards(part))}
               multiline={part === 'text'}
             />
           ))}
         </ListEditor>
         {(['offline', 'lines'] as const).map((name) => (
           <ListEditor key={name} name={name} rows={form[name]} empty={emptyText} onChange={(rows) => set({ [name]: rows })} onReset={reset(name)}>
-            {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={ownGap(value)} />}
+            {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={listGap(value, STANDARD_LISTS[name])} />}
           </ListEditor>
         ))}
         <section className="admin-card af-fields">

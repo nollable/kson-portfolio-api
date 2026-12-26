@@ -80,6 +80,14 @@
   grid-template-columns: 28px minmax(0, 1fr) auto;
   background: var(--surface-2);
 }
+.ap-row.site-section {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  padding-block: 4px;
+  background: var(--surface-2);
+}
+.site-section .af-check {
+  min-height: 44px;
+}
 @media (max-width: 720px) {
   .ap-row.site-row {
     grid-template-columns: 28px minmax(0, 1fr);

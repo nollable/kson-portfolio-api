@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lists } from '../../../site/lists'
+import DragHandle from '../DragHandle'
 import { moveItem } from '../projectOrder'
 import { useDragSort } from '../useDragSort'
 import { newRow, type Row } from './siteForm'
@@ -51,11 +52,7 @@ export default function ListEditor<T>({ name, rows, onChange, empty, onReset, ch
         {rows.map((row, i) => (
           <li key={row.id} className={i === draggedIndex ? 'ap-row site-row is-dragged' : 'ap-row site-row'} style={rowStyle(i)}>
             {rows.length > 1 ? (
-              <button type="button" id={handleId(row)} className="ap-handle" aria-label={t('site.lists.move', { position: i + 1 })} {...handleProps(i)}>
-                <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true">
-                  <path d="M1 1h3v3H1zM8 1h3v3H8zM1 7.5h3v3H1zM8 7.5h3v3H8zM1 14h3v3H1zM8 14h3v3H8z" />
-                </svg>
-              </button>
+              <DragHandle id={handleId(row)} label={t('site.lists.move', { position: i + 1 })} handle={handleProps(i)} />
             ) : <span />}
             <div className="site-row-fields">
               {children(
