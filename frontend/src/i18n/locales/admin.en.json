@@ -73,10 +73,103 @@
     "published": "Everything is published.",
     "draft": "There is a draft that is not published, saved {{when}}.",
     "unsaved": "You have unsaved changes. Save them to preview or publish.",
-    "heroTitle": "Heading",
     "sv": "Swedish",
     "en": "English",
-    "standardHint": "Clear the field to get the standard text back.",
+    "reset": "Reset",
+    "resetLabel": "Reset {{field}}, {{language}}",
+    "standardHint": "Empty a field or press Reset to get the standard text back.",
+    "englishUnchanged": "The English text is not changed. Visitors reading English see the standard text.",
+    "englishMissing": "The English text is missing. Visitors reading English see the Swedish text.",
+    "englishCount_one": "The English text is missing in {{count}} place. You can still publish.",
+    "englishCount_other": "The English text is missing in {{count}} places. You can still publish.",
+    "groups": {
+      "hero": "Top of the page",
+      "about": "About me",
+      "contact": "The contact card"
+    },
+    "texts": {
+      "hero": {
+        "selfHosted": "Second label",
+        "title": "Heading",
+        "lead": "Introduction",
+        "projects": "Projects button",
+        "github": "GitHub button"
+      },
+      "about": {
+        "eyebrow": "Small heading",
+        "heading": "Heading",
+        "p1": "Paragraph 1",
+        "p2": "Paragraph 2",
+        "p3": "Paragraph 3",
+        "offlineLabel": "Heading for \"When I am not coding\""
+      },
+      "contact": {
+        "title": "Window name",
+        "name": "Name",
+        "intro": "The line below the name, before the situation",
+        "facts": {
+          "location": "Fact 1, name",
+          "locationValue": "Fact 1, value",
+          "stack": "Fact 2, name",
+          "stackValue": "Fact 2, value",
+          "likes": "Fact 3, name",
+          "likesValue": "Fact 3, value",
+          "background": "Fact 4, name",
+          "backgroundValue": "Fact 4, value"
+        },
+        "send": "Message button",
+        "cv": "CV button",
+        "cvSv": "CV button, Swedish CV",
+        "cvEn": "CV button, English CV",
+        "copyEmail": "Email button",
+        "copied": "Email button, after a click",
+        "linkedin": "LinkedIn button",
+        "github": "GitHub button"
+      },
+      "situation": {
+        "JOB_SEEKING": {
+          "line": "The line below the name: Open to work"
+        },
+        "INTERNSHIP": {
+          "line": "The line below the name: On internship"
+        },
+        "EMPLOYED": {
+          "line": "The line below the name: Employed"
+        },
+        "VACATION": {
+          "line": "The line below the name: On vacation"
+        }
+      }
+    },
+    "lists": {
+      "timeline": "The timeline",
+      "offline": "When I am not coding",
+      "lines": "Lines in the speech bubble",
+      "timelineHint": "Oldest first. The last item blinks.",
+      "offlineHint": "An empty list hides the whole part.",
+      "linesHint": "The first one is shown at once, the rest when the figure is clicked. The line about the robot in the header is hidden when the robots are off, as long as its Swedish or English text is the standard one.",
+      "when": "When",
+      "title": "Heading",
+      "text": "Text",
+      "add": "Add",
+      "addLabel": "Add to {{list}}",
+      "remove": "Remove item {{position}}",
+      "move": "Move item {{position}}",
+      "moved": "Moved to position {{position}}",
+      "item": "Item {{position}}",
+      "resetLabel": "Reset {{list}}",
+      "orderHint": "Drag the handle to change the order, or focus it and use the arrow keys."
+    },
+    "situation": {
+      "title": "Situation",
+      "hint": "Changes the label at the top of the page, the status in the contact card and the line below the name.",
+      "type": "Right now",
+      "custom": "Your own text",
+      "hasEnd": "Has an end date",
+      "until": "Until and including",
+      "then": "After that",
+      "untilHint": "The page changes by itself the day after, Swedish time."
+    },
     "featuresTitle": "Features",
     "featuresHint": "What is off is not shown and fetches no data. Visits are still counted in the statistics when the visitor counter is off.",
     "features": {

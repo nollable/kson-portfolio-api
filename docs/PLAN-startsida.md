@@ -92,10 +92,10 @@ Den svåraste delen. Resten bygger på den.
 - [x] **S2.4** Repliken om roboten i headern visas inte när robotarna är av.
 
 ### S3. Texter och situation
-- [ ] **S3.1** Alla synliga texter i hero, Om mig och kontaktkortet går att ändra på svenska och engelska, sida vid sida.
-- [ ] **S3.2** Fälten visar standardtexten. "Återställ" per fält tar bort ändringen. Saknas engelskan visas en varning, men det går att publicera.
-- [ ] **S3.3** Tidslinjen, "När jag inte kodar" och pratbubblans repliker är listor: lägg till, ta bort, ändra ordning. Sista punkten i tidslinjen blinkar som i dag.
-- [ ] **S3.4** Situation med färdiga val. Valet ändrar etiketten i hero, statusen i kontaktkortet och raden under namnet:
+- [x] **S3.1** Alla synliga texter i hero, Om mig och kontaktkortet går att ändra på svenska och engelska, sida vid sida.
+- [x] **S3.2** Fälten visar standardtexten. "Återställ" per fält tar bort ändringen. Saknas engelskan visas en varning, men det går att publicera.
+- [x] **S3.3** Tidslinjen, "När jag inte kodar" och pratbubblans repliker är listor: lägg till, ta bort, ändra ordning. Sista punkten i tidslinjen blinkar som i dag.
+- [x] **S3.4** Situation med färdiga val. Valet ändrar etiketten i hero, statusen i kontaktkortet och raden under namnet:
 
 | Val | Svenska | Engelska |
 |---|---|---|
@@ -105,8 +105,8 @@ Den svåraste delen. Resten bygger på den.
 | `VACATION` | Semester | On vacation |
 | `CUSTOM` | egen text | egen text |
 
-- [ ] **S3.5** Alla situationer kan få ett slutdatum och vad som gäller efteråt. Dagen efter slutdatumet, svensk tid, byter sidan själv (test med fast klocka).
-- [ ] **S3.6** `<script>` och `<b>` i ett textfält visas som text på sidan.
+- [x] **S3.5** Alla situationer kan få ett slutdatum och vad som gäller efteråt. Dagen efter slutdatumet, svensk tid, byter sidan själv (test med fast klocka).
+- [x] **S3.6** `<script>` och `<b>` i ett textfält visas som text på sidan.
 
 ### S4. Sektionernas ordning
 - [ ] **S4.1** En lista i admin med hero, karta, projekt, homelab och om. Dra och släpp med `useDragSort`, som redan klarar mus, finger och piltangenter.

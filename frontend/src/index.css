@@ -675,6 +675,7 @@ body {
   align-items: center;
   gap: 6px;
   color: var(--accent);
+  text-transform: uppercase;
 }
 .contact-status i {
   width: 6px;

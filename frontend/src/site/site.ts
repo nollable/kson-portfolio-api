@@ -3,14 +3,19 @@ import i18n from '../i18n'
 import en from '../i18n/locales/en.json'
 import sv from '../i18n/locales/sv.json'
 import { setFeatures } from './features'
+import { setLists } from './lists'
+import { setSituation } from './situation'
 
 /** Så länge får sidan vänta på inställningarna. Kommer de senare än så visas standardsidan. */
 export const MAX_WAIT_MS = 800
 
-let preview = false
+let preview: 'draft' | 'published' | null = null
 
-/** Om sidan visar utkastet. Gäller tills sidan laddas om, även när man klickar sig vidare på sajten. */
-export const isPreview = (): boolean => preview
+/** Om sidan är en förhandsvisning. Gäller tills sidan laddas om, även när man klickar sig vidare på sajten. */
+export const isPreview = (): boolean => preview !== null
+
+/** Om förhandsvisningen har ett utkast att visa. Annars visar den det som är publicerat. */
+export const previewHasDraft = (): boolean => preview === 'draft'
 
 async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   // manual: utan inloggning svarar Cloudflare Access med en redirect, som inte ska följas. Den räknas som ett fel.
@@ -19,7 +24,7 @@ async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Lägger de ändrade texterna ovanpå sv.json och en.json, och slår av och på delarna. Tidigare ändringar försvinner först. */
+/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, situationen och vilka delar som är på. Tidigare ändringar försvinner först. */
 export function applySite(settings: SiteSettings): void {
   // Utan deep läggs en kopia in. Annars skrivs ändringarna in i själva sv och en, och standardtexten är borta.
   i18n.addResourceBundle('sv', 'translation', sv)
@@ -29,6 +34,8 @@ export function applySite(settings: SiteSettings): void {
     if (text.en) i18n.addResource('en', 'translation', key, text.en)
   }
   setFeatures(settings.features)
+  setLists(settings.lists)
+  setSituation(settings.situation)
 }
 
 /**
@@ -48,7 +55,7 @@ export async function loadSite(location: Pick<Location, 'pathname' | 'search'>):
     published.catch(() => {})
     const found = await draft
     applySite(found ? found.settings : await published)
-    preview = found !== null
+    preview = found && (found.hasDraft ? 'draft' : 'published')
   } catch {
     // Standardtexterna ligger redan i i18n, och alla delar är på.
   } finally {

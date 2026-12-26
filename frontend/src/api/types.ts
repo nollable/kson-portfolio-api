@@ -294,15 +294,43 @@ export interface Translated {
   en: string
 }
 
+/** Ett steg i tidslinjen under Om mig. */
+export interface TimelineItem {
+  when: Translated
+  title: Translated
+  text: Translated
+}
+
+/** null eller saknad betyder standardlistan. En tom lista är tom. */
+export interface SiteLists {
+  timeline?: TimelineItem[] | null
+  offline?: Translated[] | null
+  /** Pratbubblans repliker. */
+  lines?: Translated[] | null
+}
+
+export type SituationType = 'JOB_SEEKING' | 'INTERNSHIP' | 'EMPLOYED' | 'VACATION' | 'CUSTOM'
+
+export interface Situation {
+  type: SituationType
+  /** Sista dagen type gäller, "2026-12-31". Därefter gäller then. */
+  until: string | null
+  then: SituationType | null
+  /** Texten för CUSTOM. */
+  custom: Translated | null
+}
+
 /**
- * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Texterna och brytarna används än så länge.
- * Resten skickas tillbaka orörd när utkastet sparas.
+ * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Det som inte står här används inte än
+ * och skickas tillbaka orört när utkastet sparas.
  */
 export interface SiteSettings {
   /** Bara det som skiljer sig från sv.json och en.json, t.ex. "hero.title". */
   texts: Record<string, Translated>
   /** Delar som är av eller på. En del som saknas är på. */
   features?: Partial<Features>
+  lists?: SiteLists
+  situation?: Situation
 }
 
 /** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */

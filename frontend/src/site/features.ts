@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { createStore } from './store'
 
 /** Delarna som går att stänga av i admin. Samma namn som SiteSettings.FEATURES i backend. */
 export const FEATURES = ['terminal', 'robots', 'overclock', 'game', 'outages', 'deploys', 'uptime', 'visitors'] as const
@@ -11,21 +11,10 @@ export function readFeatures(saved: Partial<Features> | undefined): Features {
   return Object.fromEntries(FEATURES.map((name) => [name, saved?.[name] ?? true])) as Features
 }
 
-let current = readFeatures(undefined)
-const listeners = new Set<() => void>()
+const store = createStore(readFeatures(undefined))
 
 /** Anropas av applySite när inställningarna har hämtats eller publicerats. */
-export function setFeatures(saved: Partial<Features> | undefined): void {
-  current = readFeatures(saved)
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-const snapshot = () => current
+export const setFeatures = (saved: Partial<Features> | undefined): void => store.set(readFeatures(saved))
 
 /** Vad som är på just nu. Ritar om när det ändras. */
-export const useFeatures = (): Features => useSyncExternalStore(subscribe, snapshot, snapshot)
+export const useFeatures = store.useValue

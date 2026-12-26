@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
-import { isPreview } from '../../site/site'
+import { isPreview, previewHasDraft } from '../../site/site'
 import './PreviewBar.css'
 
-/** Remsan som visar att man ser utkastet och inte den riktiga sidan. */
+/** Remsan som visar att man är i förhandsvisningen, och om det är ett utkast man ser. */
 export default function PreviewBar() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -11,7 +11,7 @@ export default function PreviewBar() {
   return (
     <aside className="preview-bar" aria-label={t('preview.title')}>
       <strong>{t('preview.title')}</strong>
-      <span>{t('preview.text')}</span>
+      <span>{previewHasDraft() ? t('preview.text') : t('preview.noDraft')}</span>
       {/* Vanlig länk: sidan laddas om, och då är förhandsvisningen avslutad. */}
       <a href="/admin/site">{t('preview.back')}</a>
     </aside>

@@ -15,11 +15,14 @@ public final class SiteSettingsRules {
 
     /** The texts that can be changed, named as in the frontend's sv.json. The lists and the situation have their own fields. */
     public static final Set<String> TEXT_KEYS = Set.of(
-            "hero.selfHosted", "hero.title", "hero.lead",
-            "about.heading", "about.p1", "about.p2", "about.p3", "about.offlineLabel",
-            "contact.title", "contact.intro", "contact.facts.location", "contact.facts.likes",
-            "contact.facts.background", "contact.facts.backgroundValue", "contact.send", "contact.cv",
-            "contact.copyEmail");
+            "hero.selfHosted", "hero.title", "hero.lead", "hero.projects", "hero.github",
+            "about.eyebrow", "about.heading", "about.p1", "about.p2", "about.p3", "about.offlineLabel",
+            "contact.title", "contact.name", "contact.intro",
+            "contact.facts.location", "contact.facts.locationValue", "contact.facts.stack", "contact.facts.stackValue",
+            "contact.facts.likes", "contact.facts.likesValue", "contact.facts.background", "contact.facts.backgroundValue",
+            "contact.send", "contact.cv", "contact.cvSv", "contact.cvEn", "contact.copyEmail", "contact.copied",
+            "contact.linkedin", "contact.github",
+            "situation.JOB_SEEKING.line", "situation.INTERNSHIP.line", "situation.EMPLOYED.line", "situation.VACATION.line");
 
     // Only the standard choices exist so far. Clothes, animations and themes are added with the parts that draw them.
     private static final Set<String> CLOTHES = Set.of(Figure.AUTO, Figure.NONE);
@@ -38,7 +41,7 @@ public final class SiteSettingsRules {
         checkLists(settings.lists());
         checkSections(settings.sections());
         settings.features().keySet().forEach(name -> known("features." + name, name, SiteSettings.FEATURES));
-        length("situation.custom", settings.situation().custom());
+        checkSituation(settings.situation());
         checkTheme(settings.theme());
         checkFigure(settings.figure());
     }
@@ -77,6 +80,19 @@ public final class SiteSettingsRules {
             if (!seen.add(id)) {
                 throw new DomainValidationException(field, "Section " + id + " is listed twice");
             }
+        }
+    }
+
+    private static void checkSituation(Situation situation) {
+        length("situation.custom", situation.custom());
+        boolean ends = situation.until() != null;
+        if (ends && situation.then() == null) {
+            throw new DomainValidationException("situation.then", "An end date needs what applies after it");
+        }
+        boolean needsText = situation.type() == SituationType.CUSTOM || (ends && situation.then() == SituationType.CUSTOM);
+        Translated custom = situation.custom();
+        if (needsText && (custom == null || (custom.sv().isEmpty() && custom.en().isEmpty()))) {
+            throw new DomainValidationException("situation.custom", "Your own situation needs a text");
         }
     }
 

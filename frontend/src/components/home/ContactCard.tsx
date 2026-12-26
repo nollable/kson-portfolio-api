@@ -9,13 +9,17 @@ import CvButton from './CvButton'
 import { contactLines } from './contactLines'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
+import { useLists } from '../../site/lists'
+import { useSituation } from '../../site/situation'
+import { pick } from '../../site/translated'
 
 const EMAIL = 'andreas@kson.nu'
 
 export default function ContactCard() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { robots } = useFeatures()
-  const lines = contactLines(robots)
+  const lines = contactLines(useLists().lines, robots)
+  const situation = useSituation()
   const [hover, setHover] = useState(false)
   const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
@@ -40,11 +44,12 @@ export default function ContactCard() {
     return () => window.clearTimeout(t)
   }, [])
 
-  const text = t(`contact.lines.${lines[line % lines.length]}`)
+  // Alla repliker kan vara borttagna i admin. Då finns ingen pratbubbla.
+  const text = lines.length > 0 ? pick(lines[line % lines.length], i18n.language) : ''
   const facts = [
-    [t('contact.facts.location'), 'Stockholm'],
-    ['stack', 'Java · C#/.NET · React'],
-    [t('contact.facts.likes'), 'Infra · DevOps · Linux'],
+    [t('contact.facts.location'), t('contact.facts.locationValue')],
+    [t('contact.facts.stack'), t('contact.facts.stackValue')],
+    [t('contact.facts.likes'), t('contact.facts.likesValue')],
     [t('contact.facts.background'), t('contact.facts.backgroundValue')],
   ]
 
@@ -85,22 +90,24 @@ export default function ContactCard() {
       <div className="contact-bar">
         <span className="contact-title">{t('contact.title')}</span>
         <span className="contact-status">
-          <i aria-hidden="true" /> {t('contact.status')}
+          <i aria-hidden="true" /> {situation.label}
         </span>
       </div>
 
       <div className="contact-stage">
-        <p className="contact-bubble" aria-live="polite">
-          {typed}
-          <span className="contact-caret" aria-hidden="true" />
-        </p>
+        {lines.length > 0 && (
+          <p className="contact-bubble" aria-live="polite">
+            {typed}
+            <span className="contact-caret" aria-hidden="true" />
+          </p>
+        )}
         <button
           type="button"
           className="contact-avatar"
           onClick={() => {
             trackClick('fun:avatar')
             setCount(0)
-            setLine(l => (l + 1) % lines.length)
+            setLine(l => l + 1)
           }}
           aria-label={t('contact.talk')}
         >
@@ -115,15 +122,15 @@ export default function ContactCard() {
       </div>
 
       <div className="contact-id">
-        <h3>Andreas Karlsson</h3>
+        <h3>{t('contact.name')}</h3>
         <p className="muted">
-          {t('contact.intro')}
+          {t('contact.intro')} {situation.line}
         </p>
       </div>
 
       <dl className="contact-facts">
-        {facts.map(([k, v]) => (
-          <div key={k}>
+        {facts.map(([k, v], i) => (
+          <div key={i}>
             <dt>{k}</dt>
             <dd>{v}</dd>
           </div>
@@ -150,14 +157,14 @@ export default function ContactCard() {
           href="https://www.linkedin.com/in/andreas-karlsson-se/"
           onClick={() => trackClick('contact:linkedin')}
         >
-          LinkedIn
+          {t('contact.linkedin')}
         </a>
         <a
           className="px-btn"
           href="https://github.com/nollable"
           onClick={() => trackClick('contact:github')}
         >
-          GitHub
+          {t('contact.github')}
         </a>
       </div>
       <ContactDialog

@@ -1,6 +1,6 @@
-import type { SiteSettings, Translated } from '../../api/types'
-import en from '../../i18n/locales/en.json'
-import sv from '../../i18n/locales/sv.json'
+import type { SiteSettings, Translated } from '../../../api/types'
+import en from '../../../i18n/locales/en.json'
+import sv from '../../../i18n/locales/sv.json'
 
 /** Texten i en språkfil efter nyckel, t.ex. "hero.title". */
 function lookup(file: object, key: string): string {

@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { UptimeResponse } from '../api/types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Translated, UptimeResponse } from '../api/types'
+import en from '../i18n/locales/en.json'
 import type { Feature, Features } from './features'
 import { FEATURES, readFeatures } from './features'
 
@@ -48,6 +49,8 @@ const MARKS: Record<Feature, string[]> = {
   visitors: ['class="digits"'],
 }
 
+afterEach(() => vi.unstubAllGlobals())
+
 beforeEach(() => {
   vi.resetModules()
   vi.stubGlobal('document', { documentElement: {}, querySelector: () => null })
@@ -85,7 +88,70 @@ describe('the front page', () => {
 describe('the line about the robot', () => {
   it('is only there when the robots are on', async () => {
     const { contactLines } = await import('../components/home/contactLines')
-    expect(contactLines(true)).toContain('psst')
-    expect(contactLines(false)).toEqual(['hello', 'nerd', 'build', 'before', 'reach'])
+    const { STANDARD_LISTS } = await import('./lists')
+    const { lines } = STANDARD_LISTS
+    expect(contactLines(lines, true)).toEqual(lines)
+    expect(contactLines(lines, false).map((line) => line.sv)).toEqual(lines.map((line) => line.sv).filter((sv) => !sv.startsWith('Psst')))
+    expect(contactLines(lines, false)).toHaveLength(lines.length - 1)
+  })
+
+  it('is found among other lines, also when one language is changed', async () => {
+    const { contactLines } = await import('../components/home/contactLines')
+    const own = { sv: 'Egen', en: 'Own' }
+    const robot = { sv: 'Klicka på roboten', en: en.contact.lines.psst }
+    expect(contactLines([own, robot], false)).toEqual([own])
+  })
+})
+
+/** Det som inte syns i HTML:en: vad delarna får veta om vilka brytare som är på. */
+describe('a part that is turned off', () => {
+  afterEach(() => {
+    vi.doUnmock('../hooks/useUptime')
+    vi.doUnmock('../fx/konami')
+    vi.doUnmock('../components/home/contactLines')
+  })
+
+  it.each([true, false])('uptime %s: decides if the history is fetched', async (on) => {
+    const useUptime = vi.fn(() => ({ data: undefined }))
+    vi.doMock('../hooks/useUptime', async (original) => ({ ...(await original<object>()), useUptime }))
+    await page(...(on ? [] : ['uptime' as const]))
+    expect(useUptime).toHaveBeenCalledWith(on)
+  })
+
+  it.each([true, false])('robots %s: decides if the konami code is listened for', async (on) => {
+    const useKonami = vi.fn()
+    vi.doMock('../fx/konami', async (original) => ({ ...(await original<object>()), useKonami }))
+    await page(...(on ? [] : ['robots' as const]))
+    expect(useKonami).toHaveBeenCalledWith(expect.any(Function), on)
+  })
+
+  it.each([true, false])('robots %s: decides if the contact card has the line about the robot', async (on) => {
+    const contactLines = vi.fn((lines: Translated[], robots: boolean) => lines.slice(robots ? 0 : 1))
+    vi.doMock('../components/home/contactLines', () => ({ contactLines }))
+    await page(...(on ? [] : ['robots' as const]))
+    expect(contactLines).toHaveBeenCalledWith(expect.any(Array), on)
+  })
+
+  it.each([true, false])('visitors %s: decides if the total is read', async (on) => {
+    const methods: unknown[] = []
+    vi.stubGlobal('fetch', (_: string, init?: RequestInit) => {
+      methods.push(init?.method)
+      return Promise.resolve(new Response('{"count":7}'))
+    })
+    vi.stubGlobal('sessionStorage', { getItem: () => null, setItem: noop })
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: noop })
+    vi.stubGlobal('document', { documentElement: {}, querySelector: () => null, referrer: '' })
+    const { applySite } = await import('./site')
+    applySite({ texts: {}, features: { visitors: on } })
+    const { useVisit } = await import('../hooks/useVisitors')
+    const client = new QueryClient()
+    const Visit = () => String(useVisit())
+    renderToStaticMarkup(<QueryClientProvider client={client}><Visit /></QueryClientProvider>)
+    const [query] = client.getQueryCache().getAll()
+    // Andra gången är besöket redan räknat i fliken. Då återstår bara att läsa totalen, om den ska visas.
+    await query.fetch()
+    vi.stubGlobal('sessionStorage', { getItem: () => new Date().toLocaleDateString('sv-SE'), setItem: noop })
+    await query.fetch()
+    expect(methods).toEqual(on ? ['POST', 'GET'] : ['POST'])
   })
 })

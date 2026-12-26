@@ -15,6 +15,7 @@ import java.time.ZoneOffset;
 
 import static nu.kson.portfolio.support.TestSiteSettings.titled;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -147,6 +148,19 @@ class AdminSiteControllerTest {
     @Test
     void rejectsATooLongText() throws Exception {
         assertRejected("{\"texts\":{\"hero.title\":{\"en\":\"" + "x".repeat(1001) + "\"}}}", "texts.hero.title.en");
+    }
+
+    @Test
+    void savesListsAndASituationWithAnEndDate() throws Exception {
+        save("""
+                {"lists":{"timeline":[{"when":{"sv":"nu","en":"now"},"title":{"sv":"Ny","en":"New"}}],"offline":[]},
+                 "situation":{"type":"VACATION","until":"2026-07-31","then":"EMPLOYED"}}""", 0)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.settings.lists.timeline[0].title.sv").value("Ny"))
+                .andExpect(jsonPath("$.settings.lists.offline").isEmpty())
+                .andExpect(jsonPath("$.settings.lists.lines").value(nullValue()))
+                .andExpect(jsonPath("$.settings.situation.until").value("2026-07-31"))
+                .andExpect(jsonPath("$.settings.situation.then").value("EMPLOYED"));
     }
 
     @Test

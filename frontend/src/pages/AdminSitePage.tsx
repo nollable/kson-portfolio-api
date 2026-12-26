@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import '../i18n/admin'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -7,19 +7,27 @@ import { discardSiteDraft, getSiteDraft, listSiteVersions, publishSite, restoreS
 import type { SiteDraft } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
-import { shownText, withText } from '../components/admin/siteTexts'
 import { clock } from '../components/admin/statsView'
-import { TextArea, TextInput } from '../components/form/TextInput'
-import { FEATURES, readFeatures } from '../site/features'
+import ListEditor from '../components/admin/site/ListEditor'
+import SituationFields from '../components/admin/site/SituationFields'
+import {
+  afterChange, chosenSituations, countGaps, type Done, emptyText, emptyTimelineItem, isDirty, isStandardList, type LoadedDraft,
+  newRow, ownGap, type SiteForm, TEXT_GROUPS, type TextKey, textGap, toForm, toSettings,
+} from '../components/admin/site/siteForm'
+import { standardText } from '../components/admin/site/siteTexts'
+import TextPair from '../components/admin/site/TextPair'
+import { TextInput } from '../components/form/TextInput'
+import { FEATURES } from '../site/features'
+import { type Lists, STANDARD_LISTS } from '../site/lists'
 import { applySite } from '../site/site'
 import './AdminProjectsPage.css'
 import './AdminSitePage.css'
 
 const DRAFT_KEY = ['admin-site']
 const VERSIONS_KEY = ['admin-site-versions']
-const MAX_TEXT = 1000
 
-type Done = 'saved' | 'publishedNow' | 'discarded' | 'restored'
+/** Längre texter får ett fält med flera rader. */
+const MULTILINE: readonly TextKey[] = ['hero.title', 'hero.lead', 'about.p1', 'about.p2', 'about.p3']
 
 interface Change {
   run: () => Promise<SiteDraft>
@@ -34,7 +42,7 @@ export default function AdminSitePage() {
   // och då kan en annan fliks ändringar skrivas över utan 409.
   const draft = useQuery({
     queryKey: DRAFT_KEY,
-    queryFn: getSiteDraft,
+    queryFn: async (): Promise<LoadedDraft> => ({ draft: await getSiteDraft(), form: 0 }),
     retry: false,
     staleTime: Infinity,
     gcTime: 0,
@@ -45,7 +53,7 @@ export default function AdminSitePage() {
   const change = useMutation({
     mutationFn: ({ run }: Change) => run(),
     onSuccess: (next, { done }) => {
-      queryClient.setQueryData(DRAFT_KEY, next)
+      queryClient.setQueryData<LoadedDraft>(DRAFT_KEY, (before) => afterChange(before, next, done))
       if (done !== 'publishedNow') return
       // Startsidan ska visa det nya även om man går dit utan att ladda om.
       applySite(next.settings)
@@ -73,52 +81,52 @@ export default function AdminSitePage() {
 
       {draft.error && <AdminError error={draft.error} what={t('errors.what.site')} />}
       {draft.isPending && <p className="muted">{t('site.loading')}</p>}
-      {change.error && (
-        <div className="af-inline" role="alert">
-          <span className="error">{conflict ? t('site.conflict') : t('site.failed', { message: change.error.message })}</span>
-          {conflict && <button type="button" className="inbox-btn" onClick={reload}>{t('edit.reload')}</button>}
-        </div>
-      )}
-      {change.isSuccess && <p className="muted" role="status">{t(`site.${change.variables.done}`)}</p>}
-
       {draft.data && (
-        // Ny version ger ett nytt formulär med de senaste värdena.
-        <SiteForm key={draft.data.version} draft={draft.data} busy={change.isPending} onChange={change.mutate} />
+        <DraftForm key={draft.data.form} draft={draft.data.draft} busy={change.isPending} onChange={change.mutate}>
+          {change.error && (
+            <div className="af-inline" role="alert">
+              <span className="error">{conflict ? t('site.conflict') : t('site.failed', { message: change.error.message })}</span>
+              {conflict && <button type="button" className="inbox-btn" onClick={reload}>{t('edit.reload')}</button>}
+            </div>
+          )}
+          {change.isSuccess && <p className="muted" role="status">{t(`site.${change.variables.done}`)}</p>}
+        </DraftForm>
       )}
     </div>
   )
 }
 
-interface SiteFormProps {
+interface DraftFormProps {
   draft: SiteDraft
   busy: boolean
   onChange: (change: Change) => void
+  /** Hur det gick, bredvid knapparna. */
+  children: ReactNode
 }
 
-function SiteForm({ draft, busy, onChange }: SiteFormProps) {
+function DraftForm({ draft, busy, onChange, children }: DraftFormProps) {
   const { t } = useTranslation('admin')
-  const saved = shownText(draft.settings, 'hero.title')
-  const [title, setTitle] = useState(saved)
-  const savedFeatures = readFeatures(draft.settings.features)
-  const [features, setFeatures] = useState(savedFeatures)
-  const [comment, setComment] = useState('')
+  const [form, setForm] = useState(() => toForm(draft.settings))
+  const [note, setNote] = useState({ version: draft.version, text: '' })
   const { version, hasDraft } = draft
-  const dirty = title.sv !== saved.sv || title.en !== saved.en || FEATURES.some((name) => features[name] !== savedFeatures[name])
+  // Kommentaren hör till ett utkast. När det har publicerats är fältet tomt igen.
+  const comment = note.version === version ? note.text : ''
+  const dirty = isDirty(draft.settings, form)
+  const gaps = countGaps(form)
   const canPublish = hasDraft && !dirty && !busy
+
+  // Uppdaterar från det senaste värdet, så att två ändringar tätt inpå varandra inte tar ut varandra.
+  const set = (change: Partial<SiteForm>) => setForm((current) => ({ ...current, ...change }))
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const settings = { ...withText(draft.settings, 'hero.title', title), features }
-    onChange({ run: () => saveSiteDraft(settings, version), done: 'saved' })
+    onChange({ run: () => saveSiteDraft(toSettings(draft.settings, form), version), done: 'saved' })
   }
 
   function discard() {
     if (!window.confirm(t('site.confirmDiscard'))) return
     if (hasDraft) onChange({ run: () => discardSiteDraft(version), done: 'discarded' })
-    else {
-      setTitle(saved)
-      setFeatures(savedFeatures)
-    }
+    else setForm(toForm(draft.settings))
   }
 
   function restore(id: number) {
@@ -126,22 +134,59 @@ function SiteForm({ draft, busy, onChange }: SiteFormProps) {
     onChange({ run: () => restoreSiteVersion(id, version), done: 'restored' })
   }
 
+  const reset = (name: keyof Lists) =>
+    isStandardList(name, form) ? null : () => set({ [name]: STANDARD_LISTS[name].map((value) => newRow(value)) })
+
+  const text = (key: TextKey) => (
+    <TextPair
+      key={key}
+      label={t(`site.texts.${key}`)}
+      value={form.texts[key]}
+      onChange={(value) => setForm((current) => ({ ...current, texts: { ...current.texts, [key]: value } }))}
+      gap={textGap(key, form.texts[key])}
+      standard={standardText(key)}
+      multiline={MULTILINE.includes(key)}
+    />
+  )
+
   return (
     <>
       <form className="af" onSubmit={submit}>
         <section className="admin-card af-fields">
-          <h2>{t('site.heroTitle')}</h2>
-          <div className="site-languages">
-            <label className="af-field">
-              <span className="af-label">{t('site.sv')}</span>
-              <TextArea lang="sv" rows={4} maxLength={MAX_TEXT} value={title.sv} onChange={(e) => setTitle({ ...title, sv: e.target.value })} />
-            </label>
-            <label className="af-field">
-              <span className="af-label">{t('site.en')}</span>
-              <TextArea lang="en" rows={4} maxLength={MAX_TEXT} value={title.en} onChange={(e) => setTitle({ ...title, en: e.target.value })} />
-            </label>
-          </div>
+          <h2>{t('site.situation.title')}</h2>
+          <span className="af-hint">{t('site.situation.hint')}</span>
+          <SituationFields value={form.situation} onChange={(situation) => set({ situation })} />
+          {TEXT_GROUPS.situation.filter((key) => chosenSituations(form.situation).some((name) => key.includes(`.${name}.`))).map(text)}
+        </section>
+        <section className="admin-card af-fields">
+          <h2>{t('site.groups.hero')}</h2>
           <span className="af-hint">{t('site.standardHint')}</span>
+          {TEXT_GROUPS.hero.map(text)}
+        </section>
+        <section className="admin-card af-fields">
+          <h2>{t('site.groups.about')}</h2>
+          {TEXT_GROUPS.about.map(text)}
+        </section>
+        <ListEditor name="timeline" rows={form.timeline} empty={emptyTimelineItem} onChange={(timeline) => set({ timeline })} onReset={reset('timeline')}>
+          {(item, change, label) => (['when', 'title', 'text'] as const).map((part) => (
+            <TextPair
+              key={part}
+              label={`${label}: ${t(`site.lists.${part}`)}`}
+              value={item[part]}
+              onChange={(value) => change({ ...item, [part]: value })}
+              gap={ownGap(item[part])}
+              multiline={part === 'text'}
+            />
+          ))}
+        </ListEditor>
+        {(['offline', 'lines'] as const).map((name) => (
+          <ListEditor key={name} name={name} rows={form[name]} empty={emptyText} onChange={(rows) => set({ [name]: rows })} onReset={reset(name)}>
+            {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={ownGap(value)} />}
+          </ListEditor>
+        ))}
+        <section className="admin-card af-fields">
+          <h2>{t('site.groups.contact')}</h2>
+          {TEXT_GROUPS.contact.map(text)}
         </section>
 
         <section className="admin-card af-fields">
@@ -149,7 +194,7 @@ function SiteForm({ draft, busy, onChange }: SiteFormProps) {
           <div className="site-features" role="group" aria-labelledby="site-features" aria-describedby="site-features-hint">
             {FEATURES.map((name) => (
               <label key={name} className="af-check">
-                <input type="checkbox" role="switch" checked={features[name]} onChange={(e) => setFeatures({ ...features, [name]: e.target.checked })} />
+                <input type="checkbox" role="switch" checked={form.features[name]} onChange={(e) => set({ features: { ...form.features, [name]: e.target.checked } })} />
                 {t(`site.features.${name}`)}
               </label>
             ))}
@@ -161,9 +206,11 @@ function SiteForm({ draft, busy, onChange }: SiteFormProps) {
           <p className="muted">
             {dirty ? t('site.unsaved') : hasDraft ? t('site.draft', { when: draft.updatedAt ? clock(draft.updatedAt) : '' }) : t('site.published')}
           </p>
+          {children}
+          {gaps > 0 && <p className="site-gap">{t('site.englishCount', { count: gaps })}</p>}
           <label className="af-field">
             <span className="af-label">{t('site.comment')}</span>
-            <TextInput maxLength={200} value={comment} disabled={!canPublish} onChange={(e) => setComment(e.target.value)} />
+            <TextInput maxLength={200} value={comment} disabled={!canPublish} onChange={(e) => setNote({ version, text: e.target.value })} />
           </label>
           <div className="af-submit">
             <button type="submit" className="btn primary" disabled={!dirty || busy}>{t('site.save')}</button>
