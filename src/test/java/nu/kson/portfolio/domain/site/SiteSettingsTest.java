@@ -44,6 +44,13 @@ class SiteSettingsTest {
     }
 
     @Test
+    void theNameOfAThemeIsKeptOnlyWhenTheThemeIsFixed() {
+        assertThat(new Theme(ThemeMode.FIXED, "lucia").name()).isEqualTo("lucia");
+        assertThat(new Theme(ThemeMode.AUTO, "lucia").name()).isNull();
+        assertThat(new Theme(ThemeMode.NEUTRAL, "lucia").name()).isNull();
+    }
+
+    @Test
     void theCustomTextIsDroppedWhenItIsNotChosen() {
         Translated text = new Translated("Pluggar", "Studying");
         LocalDate until = LocalDate.parse("2026-07-31");

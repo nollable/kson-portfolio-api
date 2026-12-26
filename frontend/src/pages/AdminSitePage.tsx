@@ -13,6 +13,7 @@ import FigureFields from '../components/admin/site/FigureFields'
 import ListEditor from '../components/admin/site/ListEditor'
 import SectionList from '../components/admin/site/SectionList'
 import SituationFields from '../components/admin/site/SituationFields'
+import ThemeFields from '../components/admin/site/ThemeFields'
 import {
   afterChange, type Card, cardGaps, cardOf, changedCards, countGaps, type Done, emptyText, emptyTimelineItem, isDirty, isStandardList,
   listGap, type LoadedDraft, newRow, type SiteForm, situationLines, TEXT_GROUPS, type TextKey, textGap, TIMELINE_PARTS,
@@ -168,10 +169,14 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
           <SituationFields value={form.situation} onChange={(situation) => set({ situation })} />
           {situationLines(form.situation).map(text)}
         </FoldCard>
+        <FoldCard title={t('site.theme.title')} status={status('theme')}>
+          <ThemeFields value={form.theme} onChange={(theme) => set({ theme })} />
+        </FoldCard>
         <FoldCard title={t('site.figure.title')} startsOpen status={status('figure')}>
           <FigureFields
             clothes={form.clothes}
             weather={form.weather}
+            theme={form.theme}
             onClothes={(clothes) => set({ clothes })}
             onWeather={(weather) => set({ weather })}
           />

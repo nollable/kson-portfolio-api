@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { WeatherType } from '../api/types'
 import { chooseOutfit, clothesForWeather, type FigureClothes, type Outfit, STANDARD_CLOTHES } from './clothes'
+import type { ThemeName } from './theme'
 
 const winter: Outfit = { body: 'winter-jacket', head: 'beanie' }
 const coldWinter: Outfit = { ...winter, neck: 'scarf' }
@@ -38,7 +39,7 @@ describe('clothes for the weather', () => {
 })
 
 describe('which clothes win', () => {
-  const choose = (chosen: Partial<FigureClothes>, theme: string | null, weather: Outfit) =>
+  const choose = (chosen: Partial<FigureClothes>, theme: ThemeName | null, weather: Outfit) =>
     chooseOutfit({ ...STANDARD_CLOTHES, ...chosen }, theme, weather)
 
   it('a choice goes before the theme', () => {

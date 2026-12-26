@@ -7,6 +7,7 @@ import Terminal from './components/terminal/Terminal'
 import { useAdminShortcut } from './hooks/useAdminShortcut'
 import { useCanonical } from './hooks/useCanonical'
 import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
+import { useThemeAttribute } from './hooks/useThemeAttribute'
 import { useLeaveGuard } from './hooks/useUnsavedChanges'
 import { useFeatures } from './site/features'
 
@@ -18,6 +19,7 @@ export default function App() {
   useCanonical()
   useLeaveGuard()
   useAdminShortcut()
+  useThemeAttribute()
   return (
     <>
       <Header onTerminal={() => setTerminal(true)} />

@@ -77,6 +77,25 @@ class SiteEndToEndTest {
     }
 
     @Test
+    void theFixedThemeIsPublished() throws Exception {
+        mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"theme": {"mode": "FIXED", "name": "lucia"}}
+                        """)).andExpect(status().isOk());
+        publish(1);
+        publicSite().andExpect(jsonPath("$.theme.mode").value("FIXED")).andExpect(jsonPath("$.theme.name").value("lucia"));
+    }
+
+    @Test
+    void anUnknownThemeIsAValidationError() throws Exception {
+        mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"theme": {"mode": "FIXED", "name": "disco"}}
+                        """))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("theme.name"));
+    }
+
+    @Test
     void theOrderAndTheHiddenSectionsArePublished() throws Exception {
         mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
                 .content("""

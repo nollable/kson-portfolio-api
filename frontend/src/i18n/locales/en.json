@@ -14,7 +14,22 @@
     "title": "Preview",
     "text": "You are looking at the draft. Visitors see the published page.",
     "noDraft": "There is no draft. You are looking at the published page.",
+    "theme": "Theme",
+    "themeSetting": "As in the settings",
     "back": "Go to admin"
+  },
+  "themes": {
+    "neutral": "Neutral",
+    "spring": "Spring",
+    "summer": "Summer",
+    "autumn": "Autumn",
+    "winter": "Winter",
+    "halloween": "Halloween",
+    "lucia": "Lucia",
+    "christmas": "Christmas",
+    "new-year": "New Year",
+    "easter": "Easter",
+    "midsummer": "Midsummer"
   },
   "header": {
     "projects": "Projects",

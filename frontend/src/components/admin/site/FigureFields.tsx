@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Theme } from '../../../api/types'
 import { CLOTHES, type FigureClothes, SLOTS } from '../../../site/clothes'
 import type { Pose } from '../../../site/clothesImages'
 import { useOutfit } from '../../../site/figure'
@@ -11,15 +12,17 @@ const PLACES = SLOTS.toReversed()
 interface FigureFieldsProps {
   clothes: FigureClothes
   weather: boolean
+  /** Temat i formuläret, som kan ge figuren högtidskläder. */
+  theme: Theme
   onClothes: (clothes: FigureClothes) => void
   onWeather: (on: boolean) => void
 }
 
 /** Vad figuren har på sig, plats för plats, med figuren bredvid som byter om direkt. */
-export default function FigureFields({ clothes, weather, onClothes, onWeather }: FigureFieldsProps) {
+export default function FigureFields({ clothes, weather, theme, onClothes, onWeather }: FigureFieldsProps) {
   const { t } = useTranslation('admin')
   const [pose, setPose] = useState<Pose>('arms')
-  const outfit = useOutfit(clothes, weather)
+  const outfit = useOutfit(clothes, weather, theme)
   return (
     <>
       <div className="site-figure">

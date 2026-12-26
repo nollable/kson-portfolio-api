@@ -111,6 +111,7 @@ export function installFakeDom() {
   })
   vi.stubGlobal('document', document)
   vi.stubGlobal('window', window)
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }))
   vi.stubGlobal('Element', FakeElement)
   vi.stubGlobal('HTMLElement', FakeElement)
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)

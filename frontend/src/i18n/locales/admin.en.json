@@ -236,6 +236,30 @@
       "then": "After that",
       "untilHint": "The page changes by itself the day after, Swedish time."
     },
+    "theme": {
+      "title": "Theme",
+      "mode": "Colours",
+      "modes": {
+        "AUTO": "By date",
+        "FIXED": "A fixed theme",
+        "NEUTRAL": "Neutral"
+      },
+      "name": "Theme",
+      "today": "Today it is: {{theme}}. Holidays go before the season, and it changes at midnight Swedish time.",
+      "hint": "The theme changes the colours of the pages that visitors see. At Halloween, Christmas and Midsummer the figure gets its own clothes in the places set to Auto. Admin always looks the same. In the preview you can try every theme without saving.",
+      "periods": {
+        "spring": "March to May",
+        "summer": "June to August",
+        "autumn": "September to November",
+        "winter": "December to February",
+        "halloween": "25 to 31 October",
+        "lucia": "13 December",
+        "christmas": "14 to 30 December",
+        "new-year": "31 December and 1 January",
+        "easter": "Maundy Thursday to Easter Monday",
+        "midsummer": "Midsummer's Eve to Sunday"
+      }
+    },
     "featuresTitle": "Features",
     "featuresHint": "What is off is not shown and fetches no data. Visits are still counted in the statistics when the visitor counter is off.",
     "features": {

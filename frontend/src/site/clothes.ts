@@ -1,4 +1,5 @@
 import type { Weather } from '../api/types'
+import type { ThemeName } from './theme'
 
 /** Platserna på figuren, i den ordning de ritas: kroppen underst och tillbehöret överst. */
 export const SLOTS = ['body', 'neck', 'eyes', 'head', 'extra'] as const
@@ -25,7 +26,7 @@ export type FigureClothes = { [S in Slot]: 'AUTO' | 'NONE' | Garment<S> }
 export const STANDARD_CLOTHES: FigureClothes = { body: 'AUTO', neck: 'AUTO', eyes: 'AUTO', head: 'AUTO', extra: 'NONE' }
 
 /** Högtiderna som har egna kläder. Övriga teman lämnar kläderna åt vädret. */
-export const THEME_CLOTHES: Record<string, Outfit> = {
+export const THEME_CLOTHES: Partial<Record<ThemeName, Outfit>> = {
   halloween: { head: 'witch-hat' },
   christmas: { head: 'santa', body: 'christmas-sweater' },
   midsummer: { head: 'midsummer-wreath' },
@@ -46,7 +47,7 @@ export function clothesForWeather({ temperature, type }: Pick<Weather, 'temperat
 }
 
 /** Ett eget val går före temat, temat före vädret och vädret före standard. Varje plats väljs för sig. */
-export function chooseOutfit(chosen: FigureClothes, theme: string | null, weather: Outfit): Outfit {
+export function chooseOutfit(chosen: FigureClothes, theme: ThemeName | null, weather: Outfit): Outfit {
   const automatic: Outfit = { ...weather, ...(theme === null ? {} : THEME_CLOTHES[theme]) }
   return Object.fromEntries(
     SLOTS.map((slot) => [slot, chosen[slot] === 'AUTO' ? automatic[slot] : chosen[slot]])
