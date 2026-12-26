@@ -20,6 +20,7 @@ Varje ändring ligger som utkast tills den publiceras, och går att ångra.
 |---|---|---|---|
 | 1. Redigerbar | S0, S1, S2, S3, S4, S5 | S0 och S1 en i taget. Sedan högst två åt gången | Efter granskning av S0-S5 |
 | 2. Rolig | S6, S7, S8, S9 | S6 och S7 samtidigt. S8 efter S7, S9 sist | Efter granskning av S6-S9 |
+| 3. Mjukare och mer pynt | S10, S11, S12, S13 | S10 och S11 samtidigt. S12 efter S11, S13 sist | När Andreas säger till, efter granskning av S10-S13 |
 
 S2-S5 lägger alla till saker i samma adminsida. Den som mergas sist löser konflikterna.
 
@@ -202,6 +203,62 @@ SMHI är troligen spärrat i trådarnas miljö. Testa med WireMock och hela svar
 
 ### Granskning av etapp 2
 Som etapp 1. Dessutom skärmbilder av figuren i varje tema och varje väderrad.
+
+---
+
+## Etapp 3
+
+Andreas önskemål den 26 december 2026, efter att etapp 1 och 2 hade gått live. Texten på kartan som hamnade bakom maskinerna är redan rättad i PR 52.
+
+### S10. Enklare och mjukare admin
+- [x] **S10.1** Punkten i rubriken och ordet `admin` tonar ner startsidan och tonar fram admin. Varken den statiska sidan i `index.html` eller en laddtext blinkar till emellan (film).
+- [x] **S10.2** Genvägen laddar fortfarande om sidan på riktigt, så att Cloudflare Access kan visa inloggningen (test). Går man bakåt syns startsidan igen (test).
+- [x] **S10.3** Raderna på `/admin/site` glider upp och ner. Det som är skrivet finns kvar, och det går inte att tabba in i en ihopfälld rad.
+- [x] **S10.4** Med `prefers-reduced-motion` sker allt i S10.1 och S10.3 direkt, utan rörelse.
+- [x] **S10.5** Raderna ligger i tre grupper (test):
+  - Utseende och figur: Tema, Figuren och vädret, Pratbubblans repliker
+  - Texter: Situation, Överst på sidan, Om mig, Tidslinjen, När jag inte kodar, Kontaktkortet
+  - Upplägg: Sektionernas ordning, Funktioner
+- [x] **S10.6** Varje rad har en egen ikon och visar vad som är valt, till exempel "Jul, efter datum", även innan det är sparat (test). Alla rader börjar ihopfällda.
+- [x] **S10.7** Figuren syns i första gruppen med formulärets tema, kläder, väder och repliker, och ändras direkt (test).
+- [x] **S10.8** "Inte sparat", saknad engelska, serverfel, varningen för osparat och förhandsvisningen fungerar som förut.
+- [x] **S10.9** Fungerar på svenska och engelska, och på 1280 och 390 pixlars bredd utan att sidan går att rulla i sidled (skärmbilder).
+
+### S11. Julpynt
+- [x] **S11.1** I jultemat faller lagom med snö, bakom texten, och en tydlig ljusslinga blinkar under menyn.
+- [x] **S11.2** En ren i pixelstil drar en släde med en säck paket förbi ibland.
+- [x] **S11.3** Klick på släden släpper ett paket som blir liggande. Missar man släden ligger paketet framme när den har åkt förbi. Öppnar man inte paketet ligger det kvar och släden åker förbi då och då. Har man öppnat det försvinner det en kort stund efter att CV:t har stängts, och sedan kommer släden med ett nytt.
+- [x] **S11.4** Paketet öppnar ett litet låtsas-CV i pixelstil med namn, titel och några rader, och en knapp till det riktiga CV:t på det språk som är aktivt. Går att använda med tangentbord. Den vanliga CV-knappen är kvar.
+- [x] **S11.5** Pyntet har en egen brytare under Funktioner. Avstängt ser sidan ut som i dag.
+- [x] **S11.6** Med `prefers-reduced-motion` rör sig inget och blinkar inget, och paketet går ändå att öppna. Pausar i dolda flikar.
+- [x] **S11.7** Pyntet täcker inga knappar eller länkar, all text är lika läsbar, och sidan går inte att rulla i sidled på 390 pixlars bredd.
+
+### S12. Pynt i de andra temana
+- [x] **S12.1** Varje tema har eget pynt i samma stil, med samma brytare som S11.5:
+
+| Tema | Pynt |
+|---|---|
+| Lucia | levande ljus |
+| Nyår | fyrverkerier |
+| Vinter | lätt snö |
+| Vår | kronblad |
+| Påsk | ägg och en hare |
+| Midsommar | blommor och en midsommarstång |
+| Sommar | fjärilar |
+| Höst | fallande löv |
+| Halloween | fladdermöss och en pumpa |
+
+- [x] **S12.2** Låtsas-CV:t från S11.4 gömmer sig i minst påskägget och pumpan.
+- [x] **S12.3** S11.6 och S11.7 gäller i alla teman. Fyrverkerierna blixtrar högst tre gånger i sekunden.
+- [x] **S12.4** Det neutrala temat har inget pynt.
+
+### S13. Sparade småsaker
+- [x] **S13.1** Slås vädret på i ett utkast när det är av på den publicerade sidan, säger admin att det syns först efter publicering.
+- [x] **S13.2** Tester för att startsidan använder de sparade valen för väder och figur (`applySite` i `site/site.ts`). De blir röda om raderna tas bort.
+- [x] **S13.3** "Ny ansökan" och intervju frågar innan de stängs med text i (test).
+
+### Granskning av etapp 3
+Som etapp 1. Dessutom skärmbilder av pyntet i varje tema, på dator och mobil.
 
 ---
 

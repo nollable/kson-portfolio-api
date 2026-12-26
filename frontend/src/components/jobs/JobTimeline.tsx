@@ -6,7 +6,7 @@ import {
   type Interview, JOB_STATUSES, type JobFile, type JobStatus, addInterview, deleteInterview, deleteJobEvent, updateInterview,
 } from '../../api/jobs'
 import { clock, shortDay } from '../admin/statsView'
-import { isChanged, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
+import { isChanged, useCloseGuard, useReportChanges, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { todayIso } from './jobsView'
 import { useSetStatus, useStoreJob } from './useJobs'
 import { TextArea, TextInput } from '../form/TextInput'
@@ -74,15 +74,22 @@ const toLocal = (iso: string) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 
+const idOf = (open: Interview | 'new' | null) => (open === null || open === 'new' ? open : open.id)
+
 export function JobInterviews({ file }: { file: JobFile }) {
   const { t } = useTranslation('admin')
   // null = stängt, 'new' = en ny, annars intervjun som ändras.
   const [open, setOpen] = useState<Interview | 'new' | null>(null)
+  const { onChanged, mayClose } = useCloseGuard()
+  /** Byter till en annan intervju eller stänger. Samma intervju igen rör inte det som är skrivet. */
+  const show = (next: Interview | 'new' | null) => {
+    if (idOf(next) === idOf(open) || mayClose()) setOpen(next)
+  }
   return (
     <section className="admin-card">
       <div className="job-part-head">
         <h2>{t('jobs.interviews')}</h2>
-        <button type="button" className="inbox-btn" onClick={() => setOpen(open === null ? 'new' : null)}>
+        <button type="button" className="inbox-btn" onClick={() => show(open === null ? 'new' : null)}>
           {open === null ? t('jobs.bookInterview') : t('common.close')}
         </button>
       </div>
@@ -90,7 +97,7 @@ export function JobInterviews({ file }: { file: JobFile }) {
       <ul className="job-interviews">
         {file.interviews.map((i) => (
           <li key={i.id}>
-            <button type="button" onClick={() => setOpen(i)}>
+            <button type="button" onClick={() => show(i)}>
               <strong>{clock(i.startsAt)}</strong>
               <span>{[i.kind, i.place].filter(Boolean).join(' · ')}</span>
               {i.notes && <span className="muted">{i.notes}</span>}
@@ -99,13 +106,27 @@ export function JobInterviews({ file }: { file: JobFile }) {
         ))}
       </ul>
       {open !== null && (
-        <InterviewForm key={open === 'new' ? 'new' : open.id} jobId={file.job.id} interview={open === 'new' ? null : open} onDone={() => setOpen(null)} />
+        <InterviewForm
+          key={idOf(open)}
+          jobId={file.job.id}
+          interview={open === 'new' ? null : open}
+          onChanged={onChanged}
+          onDone={() => setOpen(null)}
+        />
       )}
     </section>
   )
 }
 
-function InterviewForm({ jobId, interview, onDone }: { jobId: number; interview: Interview | null; onDone: () => void }) {
+interface InterviewFormProps {
+  jobId: number
+  interview: Interview | null
+  /** Om något är ändrat som inte är sparat. */
+  onChanged: (changed: boolean) => void
+  onDone: () => void
+}
+
+function InterviewForm({ jobId, interview, onChanged, onDone }: InterviewFormProps) {
   const { t } = useTranslation('admin')
   const store = useStoreJob()
   const [startsAt, setStartsAt] = useState(interview ? toLocal(interview.startsAt) : '')
@@ -113,7 +134,9 @@ function InterviewForm({ jobId, interview, onDone }: { jobId: number; interview:
   const [place, setPlace] = useState(interview?.place ?? '')
   const [notes, setNotes] = useState(interview?.notes ?? '')
   const [initial] = useState({ startsAt, kind, place, notes })
-  useUnsavedChanges(isChanged(initial, { startsAt, kind, place, notes }))
+  const changed = isChanged(initial, { startsAt, kind, place, notes })
+  useUnsavedChanges(changed)
+  useReportChanges(changed, onChanged)
   const onSuccess = (file: JobFile) => {
     store(file)
     onDone()

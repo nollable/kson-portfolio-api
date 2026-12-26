@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Theme } from '../api/types'
+import type { SiteSettings, Theme, WeatherResponse } from '../api/types'
 import { installFakeDom, render } from '../test/fakeDom'
 
 let unmount = async () => {}
@@ -53,4 +53,31 @@ it('the figure is dressed for the theme that is tried in the preview', async () 
   expect(outfit()).toEqual(christmas)
   await act(async () => tryTheme(null))
   expect(outfit()).toEqual({})
+})
+
+/** Det startsidan läser ur de sparade valen, med snö i Stockholm. */
+async function chosen(saved: Omit<SiteSettings, 'texts'>) {
+  vi.setSystemTime('2026-01-01T10:00:00Z')
+  const fetched = vi.fn(async () =>
+    Response.json({ available: true, temperature: -3, type: 'SNOW', time: '2026-01-01T10:00:00Z' } satisfies WeatherResponse))
+  vi.stubGlobal('fetch', fetched)
+  const { applySite } = await import('./site')
+  const { useClothes, useMoves } = await import('./figure')
+  const { useWeather } = await import('./weather')
+  applySite({ texts: {}, ...saved })
+  const Chosen = () => JSON.stringify({ clothes: useClothes(), moves: useMoves(), weather: useWeather()?.type ?? null })
+  const rendered = await render(<QueryClientProvider client={new QueryClient()}><Chosen /></QueryClientProvider>)
+  unmount = rendered.unmount
+  await act(() => vi.advanceTimersByTimeAsync(10))
+  return { ...(JSON.parse(rendered.page.textContent) as object), fetches: fetched.mock.calls.length }
+}
+
+it('the page uses the saved clothes and movements', async () => {
+  const clothes = { body: 'hoodie', neck: 'NONE', eyes: 'sunglasses', head: 'cap', extra: 'parrot' } as const
+  const moves = { idle: 'nod', click: 'spin' } as const
+  expect(await chosen({ figure: { ...clothes, ...moves } })).toMatchObject({ clothes, moves })
+})
+
+it.each([[true, 'SNOW', 1], [false, null, 0]])('the page uses the saved choice for the weather: %s', async (enabled, weather, fetches) => {
+  expect(await chosen({ weather: { enabled } })).toMatchObject({ weather, fetches })
 })

@@ -2,6 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createWordListener } from './useAdminShortcut'
 
+// i18n sätter språket på sidan när den laddas.
+vi.hoisted(() => vi.stubGlobal('document', { documentElement: {}, querySelector: () => null }))
+
 /** Vilka tangenter som gav träff. */
 function hits(...keys: string[]): number[] {
   const listener = createWordListener('admin')

@@ -7,20 +7,29 @@ import { saveTrackedLink } from '../../api/admin'
 import { createJob, type Job } from '../../api/jobs'
 import type { TrackedLink } from '../../api/types'
 import { linkUrl, shortDay } from '../admin/statsView'
-import { isChanged, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
+import { isChanged, useReportChanges, useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { EMPTY_JOB, SOURCES, freeLinkCode, guessSource, sameCompany, todayIso } from './jobsView'
 import { JOBS_KEY } from './useJobs'
 import { TextInput } from '../form/TextInput'
 
 const emptyDraft = () => ({ company: '', role: '', url: '', source: '', appliedOn: todayIso(), link: false })
 
+interface QuickAddProps {
+  jobs: Job[]
+  links: TrackedLink[]
+  /** Om något är ifyllt som inte är sparat. */
+  onChanged: (changed: boolean) => void
+}
+
 /** Det korta formuläret. Allt annat fylls i på ansökans egen sida. */
-export default function QuickAdd({ jobs, links }: { jobs: Job[]; links: TrackedLink[] }) {
+export default function QuickAdd({ jobs, links, onChanged }: QuickAddProps) {
   const { t } = useTranslation('admin')
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState(emptyDraft)
   const [blank, setBlank] = useState(draft)
-  useUnsavedChanges(isChanged(blank, draft))
+  const changed = isChanged(blank, draft)
+  useUnsavedChanges(changed)
+  useReportChanges(changed, onChanged)
   const [copied, setCopied] = useState(false)
   const set = (values: Partial<ReturnType<typeof emptyDraft>>) => setDraft((d) => ({ ...d, ...values }))
 

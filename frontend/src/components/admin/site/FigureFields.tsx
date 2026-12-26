@@ -1,11 +1,6 @@
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Theme } from '../../../api/types'
 import { CLOTHES, type FigureClothes, SLOTS } from '../../../site/clothes'
-import type { Pose } from '../../../site/clothesImages'
-import { useOutfit } from '../../../site/figure'
-import { CLICK_MOVES, type ClickMove, type FigureMoves, IDLE_MOVES, type IdleMove, playMove } from '../../../site/moves'
-import Figure from '../../home/Figure'
+import { CLICK_MOVES, type ClickMove, type FigureMoves, IDLE_MOVES, type IdleMove } from '../../../site/moves'
 
 /** Uppifrån och ner på figuren, i stället för i den ordning de ritas. */
 const PLACES = SLOTS.toReversed()
@@ -14,27 +9,22 @@ interface FigureFieldsProps {
   clothes: FigureClothes
   moves: FigureMoves
   weather: boolean
-  /** Temat i formuläret, som kan ge figuren högtidskläder. */
-  theme: Theme
+  /** Vädret är på här men av på den publicerade sidan. Då hämtas det inte förrän det är publicerat. */
+  weatherWaits: boolean
   onClothes: (clothes: FigureClothes) => void
   onMoves: (moves: FigureMoves) => void
   onWeather: (on: boolean) => void
+  /** Spelar rörelsen på figuren när den väljs. */
+  onTryMove: (move: ClickMove) => void
 }
 
-/** Vad figuren har på sig, plats för plats, och hur den rör sig. Figuren bredvid byter om och rör sig direkt. */
-export default function FigureFields({ clothes, moves, weather, theme, onClothes, onMoves, onWeather }: FigureFieldsProps) {
+/** Vad figuren har på sig, plats för plats, och hur den rör sig. Figuren i FigurePreview byter om och rör sig direkt. */
+export default function FigureFields({ clothes, moves, weather, weatherWaits, onClothes, onMoves, onWeather, onTryMove }: FigureFieldsProps) {
   const { t } = useTranslation('admin')
-  const [pose, setPose] = useState<Pose>('arms')
-  const figure = useRef<HTMLSpanElement>(null)
-  const outfit = useOutfit(clothes, weather, theme)
   return (
     <>
       <div className="site-figure">
-        <div className="site-figure-preview">
-          <Figure ref={figure} pose={pose} outfit={outfit} idle={moves.idle} size={192} alt={t('site.figure.preview')} />
-          <button type="button" className="inbox-btn" onClick={() => setPose(pose === 'arms' ? 'thumbs' : 'arms')}>
-            {t('site.figure.pose')}
-          </button>
+        <div className="site-figure-moves">
           <label className="af-field">
             <span className="af-label">{t('site.figure.idle')}</span>
             <select value={moves.idle} onChange={(e) => onMoves({ ...moves, idle: e.target.value as IdleMove })}>
@@ -48,7 +38,7 @@ export default function FigureFields({ clothes, moves, weather, theme, onClothes
               onChange={(e) => {
                 const move = e.target.value as ClickMove
                 onMoves({ ...moves, click: move })
-                playMove(figure.current, move)
+                onTryMove(move)
               }}
             >
               {CLICK_MOVES.map((move) => <option key={move} value={move}>{t(`site.figure.moves.${move}`)}</option>)}
@@ -76,6 +66,7 @@ export default function FigureFields({ clothes, moves, weather, theme, onClothes
         {t('site.figure.weather')}
       </label>
       <span className="af-hint">{t('site.figure.weatherHint')}</span>
+      {weatherWaits && <p className="site-gap">{t('site.figure.weatherWaits')}</p>}
     </>
   )
 }

@@ -40,6 +40,10 @@
   --container: 1120px;
   /* Samma tempo på allt mjukt: sidbyten, rutor och formulär. Pixelgrejerna hackar med flit och har egna. */
   --smooth: 200ms ease-out;
+  /* Från startsidan till admin. Samma tid som LEAVE_MS i useAdminShortcut.ts. */
+  --leave: 250ms ease-in;
+  /* Korten i admin är höga och behöver lite längre tid på sig. */
+  --fold: 300ms cubic-bezier(0.3, 0.7, 0.2, 1);
 
   font-family: var(--font-body);
   font-size: 16px;
@@ -73,6 +77,25 @@ p {
 ::view-transition-old(*),
 ::view-transition-new(*) {
   animation-duration: 200ms;
+}
+/* Genvägen till admin laddar om sidan på riktigt (useAdminShortcut.ts). Sidan tonar först ner till admins bakgrund,
+   och admin tonar fram ur samma färg. Färgen är --bg i :root, som temat kan ha bytt ut här. */
+:root[data-leaving] {
+  background: #0b0f17;
+  transition: background-color var(--leave);
+}
+[data-leaving] body {
+  opacity: 0;
+  transition: opacity var(--leave);
+}
+[data-arriving] .static-page {
+  display: none;
+}
+[data-arriving] :is(.site-header, main, .site-footer) {
+  animation: arrive 350ms ease-out;
+}
+@keyframes arrive {
+  from { opacity: 0; }
 }
 /* Projektbilden växer från kortet till projektsidan. Fylls som på kortet, så att den inte trycks ihop på vägen. */
 ::view-transition-group(project-shot) {
@@ -114,7 +137,10 @@ p {
 }
 @media (prefers-reduced-motion: reduce) {
   /* Inte none: Reveal väntar på att animationen tar slut. */
-  :root { --smooth: 1ms; }
+  :root { --smooth: 1ms; --fold: 1ms; }
+  [data-arriving] :is(.site-header, main, .site-footer) {
+    animation: none;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -1445,6 +1471,8 @@ body {
 /* Pixelroboten i headern: påskäggets ingång */
 .kbot {
   position: absolute;
+  /* Bubblan hänger ner under menyn, och ska ligga framför temats pynt där. */
+  z-index: 1;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);

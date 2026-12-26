@@ -13,6 +13,7 @@ const MAX_ITEMS = 30
 interface ListEditorProps<T> {
   name: keyof Lists
   rows: Row<T>[]
+  summary: string
   status: CardStatus
   onChange: (rows: Row<T>[]) => void
   empty: () => T
@@ -23,7 +24,7 @@ interface ListEditorProps<T> {
 }
 
 /** En lista där man kan lägga till, ta bort och byta ordning med mus, finger eller piltangenter. */
-export default function ListEditor<T>({ name, rows, status, onChange, empty, onReset, children }: ListEditorProps<T>) {
+export default function ListEditor<T>({ name, rows, summary, status, onChange, empty, onReset, children }: ListEditorProps<T>) {
   const { t } = useTranslation('admin')
   const id = useId()
   const [moved, setMoved] = useState('')
@@ -39,7 +40,7 @@ export default function ListEditor<T>({ name, rows, status, onChange, empty, onR
   const { listRef, handleProps, rowStyle, draggedIndex } = useDragSort(move, false)
 
   return (
-    <FoldCard title={title} status={status}>
+    <FoldCard title={title} icon={name} summary={summary} status={status}>
       <div className="site-field-head">
         <span className="af-hint">{t(`site.lists.${name}Hint`)} {rows.length > 1 && t('site.lists.orderHint')}</span>
         {onReset && (

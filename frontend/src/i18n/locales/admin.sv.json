@@ -89,6 +89,38 @@
       "gaps_other": "Engelskan saknas på {{count}} ställen",
       "error": "Servern sa nej: {{message}}"
     },
+    "cardGroups": {
+      "look": "Utseende och figur",
+      "lookHint": "Färgerna, figuren och vad den säger.",
+      "texts": "Texter",
+      "textsHint": "Det som står på sidan, uppifrån och ner.",
+      "layout": "Upplägg",
+      "layoutHint": "Vad som syns och i vilken ordning."
+    },
+    "preview": {
+      "title": "Så här blir det",
+      "next": "Nästa replik",
+      "hint": "Klicka på figuren för nästa replik."
+    },
+    "summary": {
+      "themeByDate": "{{theme}}, efter datum",
+      "themeFixed": "{{theme}}, fast tema",
+      "tshirt": "T-shirt",
+      "weatherOn": "vädret på",
+      "weatherOff": "vädret av",
+      "lines_one": "{{count}} replik",
+      "lines_other": "{{count}} repliker",
+      "noLines": "Ingen pratbubbla",
+      "until": "{{now}} till och med {{day}}, sedan {{then}}",
+      "items_one": "{{count}} punkt",
+      "items_other": "{{count}} punkter",
+      "empty": "Tom",
+      "last": "senast {{title}}",
+      "hidden": "Dolt: {{names}}",
+      "allOn": "Allt är på",
+      "someOn": "{{on}} av {{all}} är på",
+      "latest": "Senast version {{id}}, {{when}}"
+    },
     "figure": {
       "title": "Figuren och vädret",
       "preview": "Figuren med de valda kläderna",
@@ -99,6 +131,7 @@
       "hint": "Auto följer temat och vädret. Figuren visar hur det blir just nu.",
       "weather": "Vädret i Stockholm",
       "weatherHint": "Styr kläderna på Auto, första repliken i pratbubblan och vädret i scenen bakom figuren. Avstängt hämtas inget från SMHI.",
+      "weatherWaits": "Vädret är av på den publicerade sidan. Därför syns det inte i förhandsvisningen eller på figuren här, utan först när du har publicerat. Ladda om sidan någon minut efter det.",
       "places": {
         "extra": "Tillbehör",
         "head": "Huvud",
@@ -283,10 +316,11 @@
       "deploys": "Deploy-tidslinjen",
       "uptime": "Upptidsstaplarna",
       "visitors": "Besökarräknaren",
-      "scene": "Scenen bakom figuren (dag, natt och väder)"
+      "scene": "Scenen bakom figuren (dag, natt och väder)",
+      "decor": "Temats pynt (till exempel släden i jultemat och fyrverkerierna på nyår)"
     },
     "save": "Spara utkast",
-    "preview": "Förhandsvisa",
+    "previewButton": "Förhandsvisa",
     "publish": "Publicera",
     "discard": "Kasta utkast",
     "comment": "Kommentar till versionen (valfri)",
@@ -535,6 +569,10 @@
     "mapPi4": "Kartan: HA Pi4",
     "avatar": "Klickade på figuren",
     "robotHeader": "Roboten i headern",
+    "sleigh": "Släden",
+    "gift": "Paketet med CV:t",
+    "egg": "Påskägget med CV:t",
+    "pumpkin": "Pumpan med CV:t",
     "robotFooter": "Roboten i footern",
     "konami": "Skrev konami-koden"
   },

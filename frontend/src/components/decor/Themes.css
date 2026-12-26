@@ -1,0 +1,192 @@
+/* Pyntet i de andra temana. Snön, remsan och paketets plats är desamma som i jul (Decor.css). */
+
+/* ---------- Remsan ---------- */
+/* Ingen ljusslinga, så remsan är lägre än i jul. --cells är höjden i pixlar i bilderna. */
+.decor-lane.is-low {
+  height: calc(var(--cells, 24) * var(--px));
+}
+.is-low.is-spring,
+.is-low.is-summer,
+.is-low.is-easter { --cells: 26; }
+.is-low.is-lucia { --cells: 27; }
+.is-low.is-midsummer { --cells: 32; }
+.is-low.is-halloween,
+.is-low.is-new-year { --cells: 30; }
+.tile {
+  position: absolute;
+  inset: auto 0 0;
+  background-repeat: repeat-x;
+}
+.tile.is-hanging {
+  inset: 0 0 auto;
+}
+/* Vintern har lättare snö än julen. */
+.snow.is-light .snow-side .snow-near { opacity: 0.35; }
+.is-winter .decor-snow { opacity: 0.45; }
+/* I remsan finns ingen text, så där får bladen synas ordentligt. */
+:is(.is-spring, .is-autumn) .decor-snow { opacity: 1; }
+:is(.is-spring, .is-autumn) .snow-near { opacity: 0.9; }
+
+/* ---------- Två bilder som turas om ---------- */
+.frame-a,
+.frame-b {
+  animation: frames var(--beat, 1s) steps(1) infinite;
+}
+.frame-b {
+  animation-delay: calc(var(--beat, 1s) / -2);
+}
+@keyframes frames {
+  50% { opacity: 0; }
+}
+
+/* ---------- Lucia ---------- */
+.is-lucia { --beat: 1.3s; }
+.candle-glow {
+  animation: candle-glow 3.7s ease-in-out infinite alternate;
+}
+@keyframes candle-glow {
+  40% { opacity: 0.75; }
+  60% { opacity: 0.95; }
+  to { opacity: 0.7; }
+}
+
+/* ---------- Nyår ---------- */
+.firework {
+  position: absolute;
+  bottom: calc(var(--up) * var(--px));
+  width: calc(17 * var(--px));
+  height: calc(17 * var(--px));
+  margin-left: calc(-8.5 * var(--px));
+  overflow: visible;
+}
+/* start är när raketen skjuts upp. Negativ fördröjning, så att alla är igång direkt. */
+.firework * {
+  animation: var(--cycle) steps(1) calc(var(--start) - var(--cycle)) infinite;
+}
+.firework .firework-rocket {
+  animation-name: firework-rocket;
+  animation-timing-function: linear;
+}
+.firework .firework-small { animation-name: firework-small; }
+.firework .firework-middle { animation-name: firework-middle; }
+.firework .firework-large { animation-name: firework-large; }
+@keyframes firework-rocket {
+  from { transform: translateY(14px); opacity: 1; }
+  7% { transform: none; opacity: 1; }
+  7.01%, to { opacity: 0; }
+}
+@keyframes firework-small {
+  0%, 9%, 100% { opacity: 0; }
+  7% { opacity: 1; }
+}
+@keyframes firework-middle {
+  0%, 12%, 100% { opacity: 0; }
+  9% { opacity: 1; }
+}
+/* Tonar bort, i stället för att slockna tvärt. */
+@keyframes firework-large {
+  0%, 28%, 100% { opacity: 0; }
+  12% { opacity: 1; }
+  19% { opacity: 0.6; }
+  24% { opacity: 0.25; }
+}
+/* I marginalerna: större, bakom sidan, och bara när de får plats. */
+.snow .firework {
+  --px: 5px;
+  display: none;
+}
+@media (min-width: 1400px) {
+  .snow .firework { display: block; }
+}
+
+/* ---------- Påsk ---------- */
+.is-easter,
+.is-halloween { --beat: 0.7s; }
+.hare {
+  position: absolute;
+  bottom: calc(2 * var(--px));
+  left: 0;
+  width: calc(22 * var(--px));
+  height: calc(16 * var(--px));
+  animation: team-ride 11s linear both;
+}
+@media (min-width: 700px) {
+  .hare { animation-duration: 15s; }
+}
+/* Ett skutt per varv: uppe i luften medan den är utsträckt. */
+.hare svg {
+  display: block;
+  animation: hare-hop var(--beat) steps(4) infinite;
+}
+.hare.is-parked {
+  left: 30%;
+}
+@keyframes hare-hop {
+  0%, 50%, 100% { transform: none; }
+  75% { transform: translateY(calc(-6 * var(--px))); }
+}
+
+/* ---------- Halloween ---------- */
+.bat {
+  position: absolute;
+  bottom: calc(var(--up) * var(--px));
+  left: 0;
+  width: calc(15 * var(--px));
+  height: calc(8 * var(--px));
+  animation: team-ride var(--fly) linear calc(-1 * var(--start)) infinite;
+}
+.bat svg {
+  display: block;
+  animation: bat-bob 2.3s steps(5) infinite alternate;
+}
+@keyframes bat-bob {
+  to { transform: translateY(calc(5 * var(--px))); }
+}
+.pumpkin-face {
+  animation: candle-glow 1.9s steps(4) infinite alternate;
+}
+
+/* ---------- Midsommar ---------- */
+.is-midsummer { --beat: 2.4s; }
+.maypole {
+  position: absolute;
+  bottom: calc(2 * var(--px));
+  /* Längst till höger i innehållet, som paketet i jul. */
+  right: max(24px, 50% - var(--container) / 2);
+  width: calc(23 * var(--px));
+  height: calc(28 * var(--px));
+}
+
+/* ---------- Sommar ---------- */
+.is-summer { --beat: 0.5s; }
+.butterfly {
+  position: absolute;
+  bottom: calc(var(--up) * var(--px));
+  width: calc(9 * var(--px));
+  height: calc(7 * var(--px));
+  animation: flutter 14s linear calc(-1 * var(--start)) infinite;
+}
+.butterfly svg {
+  display: block;
+}
+@keyframes flutter {
+  12% { transform: translate(calc(7 * var(--px)), calc(-4 * var(--px))); }
+  25% { transform: translate(calc(16 * var(--px)), calc(2 * var(--px))); }
+  37% { transform: translate(calc(22 * var(--px)), calc(-3 * var(--px))); }
+  50% { transform: translate(calc(14 * var(--px)), calc(3 * var(--px))); }
+  62% { transform: translate(calc(4 * var(--px)), calc(-2 * var(--px))); }
+  75% { transform: translate(calc(-6 * var(--px)), calc(3 * var(--px))); }
+  87% { transform: translate(calc(-4 * var(--px)), calc(-4 * var(--px))); }
+}
+
+/* ---------- Stilla ---------- */
+/* Decor.css stänger av allt som rör sig. Här är det som visas i stället. */
+@media (prefers-reduced-motion: reduce) {
+  .frame-b,
+  .firework-rocket,
+  .firework-small,
+  .firework-middle {
+    display: none;
+  }
+  .bat { left: var(--rest); }
+}

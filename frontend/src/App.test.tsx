@@ -18,11 +18,13 @@ let unmount = async () => {}
 
 beforeEach(() => {
   vi.resetModules()
+  vi.useFakeTimers()
   dom = installFakeDom()
 })
 
 afterEach(async () => {
   await unmount()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -47,31 +49,72 @@ const type = async (target: FakeElement) => {
   for (const key of 'admin') await send('keydown', target, { key })
 }
 
+/** Sidan tonar ner innan admin laddas. */
+const faded = () => vi.advanceTimersByTime(250)
+const isFading = () => dom.document.documentElement.hasAttribute('data-leaving')
+
 describe('the shortcuts to admin', () => {
   it('opens admin when the word is typed on the page', async () => {
     await open('/')
     await type(dom.document.documentElement)
+    expect(isFading()).toBe(true)
+    expect(dom.location.assign).not.toHaveBeenCalled()
+    faded()
     expect(dom.location.assign.mock.calls).toEqual([['/admin']])
   })
 
   it.each(['input', 'textarea', 'select'])('does nothing when the word is typed in a field (%s)', async (name) => {
     await open('/')
     await type(new FakeElement(name))
+    faded()
     expect(dom.location.assign).not.toHaveBeenCalled()
   })
 
   it('does nothing when the word is typed in an editable text', async () => {
     await open('/')
     await type(Object.assign(new FakeElement('div'), { isContentEditable: true }))
+    faded()
     expect(dom.location.assign).not.toHaveBeenCalled()
   })
 
   it('opens admin when the dot in the title is clicked, but not the rest of it', async () => {
     const { page } = await open('/')
     await click(page.find((element) => element.tagName === 'H1'))
+    faded()
     expect(dom.location.assign).not.toHaveBeenCalled()
     await click(page.find((element) => element.hasAttribute('data-admin-dot')))
+    faded()
     expect(dom.location.assign.mock.calls).toEqual([['/admin']])
+  })
+
+  it('loads admin once, also when the shortcut is used again while the page fades', async () => {
+    await open('/')
+    await type(dom.document.documentElement)
+    await type(dom.document.documentElement)
+    faded()
+    expect(dom.location.assign).toHaveBeenCalledOnce()
+  })
+
+  it('shows the page again when one comes back to it', async () => {
+    await open('/')
+    await type(dom.document.documentElement)
+    dom.window.dispatchEvent(new Event('pageshow'))
+    expect(isFading()).toBe(false)
+  })
+
+  it('goes at once, without the fade, for the one who has asked for less motion', async () => {
+    await open('/')
+    dom.window.matchMedia = () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} })
+    await type(dom.document.documentElement)
+    expect(isFading()).toBe(false)
+    expect(dom.location.assign.mock.calls).toEqual([['/admin']])
+  })
+
+  it('does not fade when the browser will ask about unsaved text, so that the page is there if the answer is no', async () => {
+    await open('/form', true)
+    await type(dom.document.documentElement)
+    expect(isFading()).toBe(false)
+    expect(dom.location.assign).toHaveBeenCalledOnce()
   })
 })
 
