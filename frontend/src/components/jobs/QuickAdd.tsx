@@ -11,6 +11,7 @@ import { isChanged, useReportChanges, useUnsavedChanges } from '../../hooks/useU
 import { EMPTY_JOB, SOURCES, freeLinkCode, guessSource, sameCompany, todayIso } from './jobsView'
 import { JOBS_KEY } from './useJobs'
 import { TextInput } from '../form/TextInput'
+import { ask } from '../../hooks/ask'
 
 const emptyDraft = () => ({ company: '', role: '', url: '', source: '', appliedOn: todayIso(), link: false })
 
@@ -77,7 +78,7 @@ export default function QuickAdd({ jobs, links, onChanged }: QuickAddProps) {
       await navigator.clipboard.writeText(linkUrl(savedCode))
       setCopied(true)
     } catch {
-      window.prompt(t('links.copyPrompt'), linkUrl(savedCode))
+      void ask({ message: t('links.copyPrompt'), value: linkUrl(savedCode), yes: t('common.close') })
     }
   }
 

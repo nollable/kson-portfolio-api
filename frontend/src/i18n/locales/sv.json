@@ -9,7 +9,11 @@
     "loading": "Laddar...",
     "notSignedIn": "Inte inloggad",
     "unsaved": "Det du har skrivit är inte sparat eller skickat. Vill du lämna sidan ändå?",
-    "unsavedClose": "Det du har skrivit är inte sparat. Vill du stänga ändå?"
+    "unsavedClose": "Det du har skrivit är inte sparat. Vill du stänga ändå?",
+    "leave": "Lämna sidan",
+    "stay": "Stanna kvar",
+    "closeAnyway": "Stäng ändå",
+    "keepWriting": "Fortsätt skriva"
   },
   "preview": {
     "title": "Förhandsvisning",

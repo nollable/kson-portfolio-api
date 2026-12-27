@@ -9,7 +9,11 @@
     "loading": "Loading...",
     "notSignedIn": "Not signed in",
     "unsaved": "What you have written is not saved or sent. Leave the page anyway?",
-    "unsavedClose": "What you have written is not saved. Close anyway?"
+    "unsavedClose": "What you have written is not saved. Close anyway?",
+    "leave": "Leave the page",
+    "stay": "Stay",
+    "closeAnyway": "Close anyway",
+    "keepWriting": "Keep writing"
   },
   "preview": {
     "title": "Preview",

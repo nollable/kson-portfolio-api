@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteSiteVersion, listSiteVersions, updateSiteVersion } from '../../../api/adminSite'
 import type { SiteVersion } from '../../../api/types'
+import { ask } from '../../../hooks/ask'
 import { TextInput } from '../../form/TextInput'
 import AdminError from '../AdminError'
 import { clock } from '../statsView'
@@ -40,8 +41,9 @@ export default function Versions({ busy, onRestore }: VersionsProps) {
     setEditing(id)
   }
 
-  function confirmRemove(v: SiteVersion) {
-    if (!window.confirm(t('site.confirmDelete', { name: v.name ?? t('site.version', { id: v.id }) }))) return
+  async function confirmRemove(v: SiteVersion) {
+    const message = t('site.confirmDelete', { name: v.name ?? t('site.version', { id: v.id }) })
+    if (!await ask({ message, yes: t('common.remove'), no: t('common.cancel'), danger: true })) return
     edit(null)
     remove.mutate(v.id)
   }
@@ -84,7 +86,7 @@ export default function Versions({ busy, onRestore }: VersionsProps) {
                       {t('site.edit')}
                     </button>
                     {i > 0 && (
-                      <button type="button" className="inbox-btn" disabled={pending} aria-label={t('site.deleteLabel', { id: v.id })} onClick={() => confirmRemove(v)}>
+                      <button type="button" className="inbox-btn" disabled={pending} aria-label={t('site.deleteLabel', { id: v.id })} onClick={() => void confirmRemove(v)}>
                         {t('site.delete')}
                       </button>
                     )}

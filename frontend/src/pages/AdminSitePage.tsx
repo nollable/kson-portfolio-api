@@ -29,6 +29,7 @@ import Versions from '../components/admin/site/Versions'
 import { VERSIONS_KEY } from '../components/admin/site/versionsKey'
 import { TextInput } from '../components/form/TextInput'
 import { useNow } from '../hooks/useNow'
+import { ask } from '../hooks/ask'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { FEATURES } from '../site/features'
 import { useOutfit } from '../site/figure'
@@ -152,14 +153,15 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
     onChange({ run: () => saveSiteDraft(toSettings(draft.settings, form), version), done: 'saved' })
   }
 
-  function discard() {
-    if (!window.confirm(t('site.confirmDiscard'))) return
+  async function discard() {
+    if (!await ask({ message: t('site.confirmDiscard'), yes: t('site.discardYes'), no: t('common.cancel'), danger: true })) return
     if (hasDraft) onChange({ run: () => discardSiteDraft(version), done: 'discarded' })
     else setForm(toForm(draft.settings))
   }
 
-  function restore(id: number) {
-    if ((hasDraft || dirty) && !window.confirm(t('site.confirmRestore'))) return
+  async function restore(id: number) {
+    const question = { message: t('site.confirmRestore'), yes: t('site.restore'), no: t('common.cancel'), danger: true }
+    if ((hasDraft || dirty) && !await ask(question)) return
     onChange({ run: () => restoreSiteVersion(id, version), done: 'restored' })
   }
 

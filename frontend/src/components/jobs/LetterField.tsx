@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import '../../i18n/admin'
 import type { JobInput, LetterLanguage } from '../../api/jobs'
+import { ask } from '../../hooks/ask'
 import { TextArea } from '../form/TextInput'
 import { fillLetter, missingIn } from './letters'
 import { useLetters } from './useJobs'
@@ -16,8 +17,9 @@ export default function LetterField({ job, onChange }: { job: JobInput; onChange
   const missing = missingIn(letter)
   const available = (['sv', 'en'] as LetterLanguage[]).filter((l) => templates?.[l])
 
-  function use(language: LetterLanguage) {
-    if (letter.trim() && !window.confirm(t('jobs.letters.replace'))) return
+  async function use(language: LetterLanguage) {
+    const question = { message: t('jobs.letters.replace'), yes: t('jobs.letters.replaceYes'), no: t('common.cancel'), danger: true }
+    if (letter.trim() && !await ask(question)) return
     onChange(fillLetter(templates?.[language] ?? '', job))
     setCopied(false)
   }
@@ -36,7 +38,7 @@ export default function LetterField({ job, onChange }: { job: JobInput; onChange
       <legend>{t('jobs.letters.title')}</legend>
       <div className="af-inline is-wide">
         {available.map((l) => (
-          <button key={l} type="button" className="inbox-btn" onClick={() => use(l)}>{t(l === 'sv' ? 'jobs.letters.useSv' : 'jobs.letters.useEn')}</button>
+          <button key={l} type="button" className="inbox-btn" onClick={() => void use(l)}>{t(l === 'sv' ? 'jobs.letters.useSv' : 'jobs.letters.useEn')}</button>
         ))}
         {templates && available.length === 0 && (
           <span className="muted">{t('jobs.letters.none')} <Link viewTransition to="/admin/jobs?tab=letters">{t('jobs.letters.write')}</Link></span>

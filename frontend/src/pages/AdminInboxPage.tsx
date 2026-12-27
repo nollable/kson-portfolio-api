@@ -6,6 +6,7 @@ import { deleteContactMessage, listContactMessages, setContactMessageRead } from
 import type { ContactMessageItem } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
+import { ask } from '../hooks/ask'
 
 const KEY = ['contact-messages']
 
@@ -30,8 +31,9 @@ export default function AdminInboxPage() {
   const busy = toggleRead.isPending || remove.isPending
   const mutationError = toggleRead.error ?? remove.error
 
-  const confirmDelete = (m: ContactMessageItem) => {
-    if (window.confirm(t('inbox.confirm', { name: m.name }))) remove.mutate(m.id)
+  const confirmDelete = async (m: ContactMessageItem) => {
+    const question = { message: t('inbox.confirm', { name: m.name }), yes: t('common.remove'), no: t('common.cancel'), danger: true }
+    if (await ask(question)) remove.mutate(m.id)
   }
 
   const unread = data?.filter((m) => !m.read).length ?? 0
@@ -74,7 +76,7 @@ export default function AdminInboxPage() {
                 <button type="button" className="inbox-btn" disabled={busy} onClick={() => toggleRead.mutate(m)}>
                   {m.read ? t('inbox.markUnread') : t('inbox.markRead')}
                 </button>
-                <button type="button" className="inbox-btn danger" disabled={busy} onClick={() => confirmDelete(m)}>
+                <button type="button" className="inbox-btn danger" disabled={busy} onClick={() => void confirmDelete(m)}>
                   {t('common.remove')}
                 </button>
               </div>
