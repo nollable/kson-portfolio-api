@@ -43,6 +43,8 @@ export interface Job extends JobInput {
   statusOn: string
   /** Alla statusar ansökan har haft. */
   reached: JobStatus[]
+  /** Dagen för det första svaret, null utan svar. */
+  repliedOn: string | null
   /** ISO-tid, null när ingen intervju är inbokad. */
   nextInterview: string | null
 }

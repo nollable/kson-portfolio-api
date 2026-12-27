@@ -33,8 +33,8 @@ export default function AdminJobsPage() {
   const setStatus = useSetStatus()
   const [adding, setAdding] = useState(false)
   const { onChanged, mayClose } = useCloseGuard()
-  const toggleAdding = () => {
-    if (!adding || mayClose()) setAdding(!adding)
+  const toggleAdding = async () => {
+    if (!adding || await mayClose()) setAdding(!adding)
   }
   const [params, setParams] = useSearchParams()
   const wanted = params.get('tab')
@@ -56,7 +56,7 @@ export default function AdminJobsPage() {
           <span className="eyebrow">Admin</span>
           <h1>{t('jobs.title')}</h1>
         </div>
-        <button type="button" className="btn primary job-new" aria-expanded={adding} onClick={toggleAdding}>
+        <button type="button" className="btn primary job-new" aria-expanded={adding} onClick={() => void toggleAdding()}>
           {adding ? t('common.close') : t('jobs.new')}
         </button>
       </div>
@@ -90,7 +90,7 @@ export default function AdminJobsPage() {
         <JobList jobs={data} links={links.data ?? []} now={now} busyId={busyId} status={status} onFilter={showStatus} onStatus={changeStatus} />
       )}
       {data && data.length > 0 && tab === 'board' && <JobBoard jobs={data} busyId={busyId} onStatus={changeStatus} onShow={showStatus} />}
-      {data && data.length > 0 && tab === 'stats' && <JobStats jobs={data} />}
+      {data && data.length > 0 && tab === 'stats' && <JobStats jobs={data} onShow={showStatus} />}
     </div>
   )
 }

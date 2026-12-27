@@ -1,0 +1,53 @@
+/* Frågorutan. Bakgrunden och toningen är .cf-dialog i index.css. */
+.cf-dialog.ask {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.ask-body {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+.ask-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ask-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.ask-buttons .btn {
+  justify-content: center;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.ask-buttons .btn.ghost {
+  background: none;
+  border-color: var(--border-strong);
+}
+.ask-buttons .btn.ghost:hover {
+  border-color: var(--accent);
+}
+.ask-buttons .btn.danger {
+  color: #1f0505;
+  background: var(--danger);
+}
+.ask-buttons .btn.danger:hover {
+  background: color-mix(in srgb, var(--danger) 85%, white);
+}
+.ask-buttons .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .ask-buttons .btn {
+    flex: 1 1 auto;
+  }
+}

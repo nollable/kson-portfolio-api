@@ -17,6 +17,7 @@ import {
 } from './statsView'
 import Reveal from '../Reveal'
 import { TextInput } from '../form/TextInput'
+import { ask } from '../../hooks/ask'
 
 const KEY = ['admin-links']
 
@@ -122,7 +123,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
       setCopied(c)
       window.setTimeout(() => setCopied((cur) => (cur === c ? null : cur)), 1800)
     } catch {
-      window.prompt(t('links.copyPrompt'), linkUrl(c))
+      void ask({ message: t('links.copyPrompt'), value: linkUrl(c), yes: t('common.close') })
     }
   }
 

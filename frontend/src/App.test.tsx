@@ -1,5 +1,7 @@
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { click, FakeElement, installFakeDom, render, send } from './test/fakeDom'
+import sv from './i18n/locales/sv.json'
+import { answerIn, askedIn, click, FakeElement, installFakeDom, render, send } from './test/fakeDom'
 
 // Bara ramen med genvägarna och spärren provas här.
 vi.mock('./components/layout/Header', () => ({ default: () => null }))
@@ -42,7 +44,7 @@ async function open(path: string, dirty = false) {
   const router = createMemoryRouter([{ element: <App />, children }], { initialEntries: [path] })
   const rendered = await render(<RouterProvider router={router} />)
   unmount = rendered.unmount
-  return { page: rendered.page, path: () => router.state.location.pathname }
+  return { page: rendered.page, router, path: () => router.state.location.pathname }
 }
 
 const type = async (target: FakeElement) => {
@@ -123,23 +125,50 @@ describe('a link away from a form', () => {
 
   it('asks when the form is changed, and stays when the answer is no', async () => {
     const { page, path } = await open('/form', true)
-    dom.window.confirm.mockReturnValue(false)
     await click(link(page))
-    expect(dom.window.confirm).toHaveBeenCalledOnce()
+    expect(askedIn(page)).toBe(sv.common.unsaved)
     expect(path()).toBe('/form')
+    await answerIn(page, sv.common.stay)
+    expect(askedIn(page)).toBeNull()
+    expect(path()).toBe('/form')
+    await click(link(page))
+    expect(askedIn(page)).toBe(sv.common.unsaved)
   })
 
   it('goes on when the answer is yes', async () => {
     const { page, path } = await open('/form', true)
     await click(link(page))
-    expect(dom.window.confirm).toHaveBeenCalledOnce()
+    await answerIn(page, sv.common.leave)
+    expect(askedIn(page)).toBeNull()
     expect(path()).toBe('/')
+  })
+
+  it('stays when the question is closed with Escape', async () => {
+    const { page, path } = await open('/form', true)
+    await click(link(page))
+    const dialog = page.find((element) => element.getAttribute('role') === 'alertdialog')
+    // Webbläsaren stänger rutan själv och säger till efteråt.
+    dialog.close()
+    await act(async () => { dialog.dispatchEvent(new Event('close')) })
+    expect(path()).toBe('/form')
+    await click(link(page))
+    expect(askedIn(page)).toBe(sv.common.unsaved)
+  })
+
+  it('uses the answer once when one tries to leave again while the question is open', async () => {
+    const { page, router, path } = await open('/form', true)
+    await click(link(page))
+    await act(async () => { void router.navigate('/') })
+    expect(path()).toBe('/form')
+    await answerIn(page, sv.common.leave)
+    expect(path()).toBe('/')
+    expect(askedIn(page)).toBeNull()
   })
 
   it('asks nothing when the form is not changed', async () => {
     const { page, path } = await open('/form')
     await click(link(page))
-    expect(dom.window.confirm).not.toHaveBeenCalled()
+    expect(askedIn(page)).toBeNull()
     expect(path()).toBe('/')
   })
 })

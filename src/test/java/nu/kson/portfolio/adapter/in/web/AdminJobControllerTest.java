@@ -54,6 +54,7 @@ class AdminJobControllerTest {
                         .content("{\"status\":\"INTERVIEW\",\"on\":\"2026-12-05\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.job.status").value("INTERVIEW"))
+                .andExpect(jsonPath("$.job.repliedOn").value("2026-12-05"))
                 .andExpect(jsonPath("$.events.length()").value(2))
                 .andExpect(jsonPath("$.events[1].on").value("2026-12-05"));
     }

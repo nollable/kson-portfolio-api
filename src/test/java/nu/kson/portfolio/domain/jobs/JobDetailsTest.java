@@ -46,6 +46,6 @@ class JobDetailsTest {
 
     private static JobApplication application(JobStatus status) {
         return new JobApplication(1, JobDetails.of("Acme", null, null, null, DAY), status, DAY, Set.of(status),
-                Instant.EPOCH, Instant.EPOCH);
+                null, Instant.EPOCH, Instant.EPOCH);
     }
 }
