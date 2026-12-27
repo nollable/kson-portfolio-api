@@ -43,7 +43,10 @@ public class InMemoryJobApplicationStore implements JobApplicationStore {
                 .max(Comparator.comparing(JobEvent::on).thenComparing(JobEvent::id)).orElseThrow();
         Set<JobStatus> reached = new HashSet<>();
         events.get(id).forEach(e -> reached.add(e.status()));
-        return Optional.of(new JobApplication(id, details.get(id), latest.status(), latest.on(), reached, Instant.EPOCH, Instant.EPOCH));
+        LocalDate repliedOn = events.get(id).stream().filter(e -> e.status().isReply()).map(JobEvent::on)
+                .min(Comparator.naturalOrder()).orElse(null);
+        return Optional.of(new JobApplication(id, details.get(id), latest.status(), latest.on(), reached, repliedOn,
+                Instant.EPOCH, Instant.EPOCH));
     }
 
     @Override

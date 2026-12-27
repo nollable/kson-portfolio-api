@@ -33,8 +33,12 @@ public class JobApplicationJdbcAdapter implements JobApplicationStore {
 
     private static final String SELECT = """
             select a.*, (select string_agg(distinct e.status, ',') from job_application_event e
-                         where e.application_id = a.id) as reached
+                         where e.application_id = a.id) as reached,
+                   (select min(e.happened_on) from job_application_event e
+                         where e.application_id = a.id and e.status in (:replies)) as replied_on
             from job_application a\s""";
+    private static final List<String> REPLIES = Arrays.stream(JobStatus.values()).filter(JobStatus::isReply)
+            .map(JobStatus::name).toList();
     private static final Duration DAY = Duration.ofDays(1);
     private static final Duration HOUR = Duration.ofHours(1);
 
@@ -46,12 +50,14 @@ public class JobApplicationJdbcAdapter implements JobApplicationStore {
 
     @Override
     public List<JobApplication> list() {
-        return jdbc.sql(SELECT + "order by a.applied_on desc, a.id desc").query((rs, n) -> application(rs)).list();
+        return jdbc.sql(SELECT + "order by a.applied_on desc, a.id desc").param("replies", REPLIES)
+                .query((rs, n) -> application(rs)).list();
     }
 
     @Override
     public Optional<JobApplication> find(long id) {
-        return jdbc.sql(SELECT + "where a.id = :id").param("id", id).query((rs, n) -> application(rs)).optional();
+        return jdbc.sql(SELECT + "where a.id = :id").param("replies", REPLIES).param("id", id)
+                .query((rs, n) -> application(rs)).optional();
     }
 
     @Override
@@ -260,6 +266,7 @@ public class JobApplicationJdbcAdapter implements JobApplicationStore {
         return new JobApplication(rs.getLong("id"), details, JobStatus.valueOf(rs.getString("status")),
                 rs.getObject("status_on", LocalDate.class),
                 Arrays.stream(rs.getString("reached").split(",")).map(JobStatus::valueOf).collect(Collectors.toSet()),
+                rs.getObject("replied_on", LocalDate.class),
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant());
     }
 }

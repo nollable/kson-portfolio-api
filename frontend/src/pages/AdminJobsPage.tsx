@@ -90,7 +90,7 @@ export default function AdminJobsPage() {
         <JobList jobs={data} links={links.data ?? []} now={now} busyId={busyId} status={status} onFilter={showStatus} onStatus={changeStatus} />
       )}
       {data && data.length > 0 && tab === 'board' && <JobBoard jobs={data} busyId={busyId} onStatus={changeStatus} onShow={showStatus} />}
-      {data && data.length > 0 && tab === 'stats' && <JobStats jobs={data} />}
+      {data && data.length > 0 && tab === 'stats' && <JobStats jobs={data} onShow={showStatus} />}
     </div>
   )
 }

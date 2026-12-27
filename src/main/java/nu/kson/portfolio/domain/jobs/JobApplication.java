@@ -5,12 +5,13 @@ import java.time.LocalDate;
 import java.util.Set;
 
 /**
- * @param status   the latest status the owner has set
- * @param statusOn the day of that status
- * @param reached  every status the application has had, for the statistics
+ * @param status    the latest status the owner has set
+ * @param statusOn  the day of that status
+ * @param reached   every status the application has had, for the statistics
+ * @param repliedOn the day of the first answer, null without one
  */
 public record JobApplication(long id, JobDetails details, JobStatus status, LocalDate statusOn, Set<JobStatus> reached,
-                             Instant createdAt, Instant updatedAt) {
+                             LocalDate repliedOn, Instant createdAt, Instant updatedAt) {
 
     public JobApplication {
         reached = Set.copyOf(reached);
