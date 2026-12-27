@@ -72,6 +72,19 @@ class JobApplicationJdbcAdapterTest {
     }
 
     @Test
+    void theFirstAnswerDecidesTheDayOfTheReply() {
+        long id = simple();
+        assertThat(store.find(id).orElseThrow().repliedOn()).isNull();
+        store.addEvent(id, JobStatus.GHOSTED, DAY.plusDays(2), null, AT);
+        assertThat(store.find(id).orElseThrow().repliedOn()).isNull();
+        store.addEvent(id, JobStatus.REJECTED, DAY.plusDays(9), null, AT);
+        store.addEvent(id, JobStatus.REPLIED, DAY.plusDays(5), null, AT);
+        assertThat(store.find(id).orElseThrow().repliedOn()).isEqualTo(DAY.plusDays(5));
+        assertThat(store.list()).filteredOn(a -> a.id() == id).extracting(JobApplication::repliedOn)
+                .containsExactly(DAY.plusDays(5));
+    }
+
+    @Test
     void changingTheDayMovesTheFirstStatus() {
         long id = simple();
         assertThat(store.update(id, JobDetails.of("Acme", null, null, null, DAY.minusDays(20)), AT)).isTrue();
