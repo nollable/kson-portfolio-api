@@ -82,14 +82,14 @@ export function JobInterviews({ file }: { file: JobFile }) {
   const [open, setOpen] = useState<Interview | 'new' | null>(null)
   const { onChanged, mayClose } = useCloseGuard()
   /** Byter till en annan intervju eller stänger. Samma intervju igen rör inte det som är skrivet. */
-  const show = (next: Interview | 'new' | null) => {
-    if (idOf(next) === idOf(open) || mayClose()) setOpen(next)
+  const show = async (next: Interview | 'new' | null) => {
+    if (idOf(next) === idOf(open) || await mayClose()) setOpen(next)
   }
   return (
     <section className="admin-card">
       <div className="job-part-head">
         <h2>{t('jobs.interviews')}</h2>
-        <button type="button" className="inbox-btn" onClick={() => show(open === null ? 'new' : null)}>
+        <button type="button" className="inbox-btn" onClick={() => void show(open === null ? 'new' : null)}>
           {open === null ? t('jobs.bookInterview') : t('common.close')}
         </button>
       </div>
@@ -97,7 +97,7 @@ export function JobInterviews({ file }: { file: JobFile }) {
       <ul className="job-interviews">
         {file.interviews.map((i) => (
           <li key={i.id}>
-            <button type="button" onClick={() => show(i)}>
+            <button type="button" onClick={() => void show(i)}>
               <strong>{clock(i.startsAt)}</strong>
               <span>{[i.kind, i.place].filter(Boolean).join(' · ')}</span>
               {i.notes && <span className="muted">{i.notes}</span>}

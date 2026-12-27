@@ -331,6 +331,7 @@
     "failed": "Det gick inte: {{message}}",
     "conflict": "Utkastet har ändrats någon annanstans sedan du öppnade det.",
     "confirmDiscard": "Kasta utkastet? Det går inte att ångra.",
+    "discardYes": "Kasta",
     "confirmRestore": "Utkastet ersätts av den gamla versionen. Fortsätta?",
     "versions": "Publicerade versioner",
     "noVersions": "Inget är publicerat än. Startsidan visar standardtexterna.",
@@ -775,6 +776,7 @@
       "none": "Du har inget generellt brev än.",
       "write": "Skriv ett",
       "replace": "Byta ut brevet du har skrivit här?",
+      "replaceYes": "Byt ut",
       "missing": "Kvar att fylla i: {{fields}}"
     }
   }

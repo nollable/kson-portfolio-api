@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useBlocker } from 'react-router'
 import i18n from '../i18n'
+import { ask } from './ask'
 
 interface Place {
   pathname: string
@@ -58,15 +59,30 @@ export const hasUnsavedChanges = (): boolean => changed.size > 0
 
 export const losesChanges: Leaves = (from, to) => [...changed.values()].some((leaves) => leaves(from, to))
 
-/** Frågar innan man lämnar formuläret, både vid länkar inom sidan och när fliken stängs. */
+/**
+ * Frågar innan man lämnar formuläret. Länkar inom sidan får vår egen ruta. När fliken stängs eller laddas om
+ * är det webbläsarens, för den går inte att byta ut.
+ */
 export function useUnsavedChanges(dirty: boolean, leaves: Leaves = leavesPage): void {
   useEffect(() => (dirty ? addUnsavedChanges(leaves) : undefined), [dirty, leaves])
 }
 
 /** Spärren för länkar inom sidan och bakåtknappen. Används en gång, i App. */
 export function useLeaveGuard(): void {
-  useBlocker(({ currentLocation, nextLocation }) =>
-    losesChanges(currentLocation, nextLocation) && !window.confirm(i18n.t('common.unsaved')))
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => losesChanges(currentLocation, nextLocation))
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    let current = true
+    void ask({ message: i18n.t('common.unsaved'), yes: i18n.t('common.leave'), no: i18n.t('common.stay'), danger: true }).then((yes) => {
+      // Backar man medan rutan är öppen kommer en ny fråga, och då gäller inte svaret på den gamla.
+      if (!current) return
+      if (yes) blocker.proceed()
+      else blocker.reset()
+    })
+    return () => {
+      current = false
+    }
+  }, [blocker])
 }
 
 /**
@@ -75,7 +91,10 @@ export function useLeaveGuard(): void {
  */
 export function useCloseGuard() {
   const [changed, setChanged] = useState(false)
-  return { onChanged: setChanged, mayClose: () => !changed || window.confirm(i18n.t('common.unsavedClose')) }
+  const mayClose = async () => !changed || ask({
+    message: i18n.t('common.unsavedClose'), yes: i18n.t('common.closeAnyway'), no: i18n.t('common.keepWriting'), danger: true,
+  })
+  return { onChanged: setChanged, mayClose }
 }
 
 /** Berättar för useCloseGuard om formuläret är ändrat. Ett formulär som har försvunnit är det inte. */

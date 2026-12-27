@@ -4,14 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Job, JobFile } from '../../api/jobs'
 import admin from '../../i18n/locales/admin.sv.json'
 import sv from '../../i18n/locales/sv.json'
-import { click, type FakeElement, installFakeDom, render, send } from '../../test/fakeDom'
+import { answerIn, askedIn, click, type FakeElement, installFakeDom, render, send } from '../../test/fakeDom'
 
-let dom: ReturnType<typeof installFakeDom>
 let unmount = async () => {}
 
 beforeEach(() => {
   vi.resetModules()
-  dom = installFakeDom()
+  installFakeDom()
   vi.stubGlobal('navigator', { userAgent: '' })
 })
 
@@ -22,11 +21,14 @@ afterEach(async () => {
 
 async function show(node: ReactNode) {
   const { MemoryRouter } = await import('react-router')
-  const rendered = await render(<QueryClientProvider client={new QueryClient()}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>)
+  const AskDialog = (await import('../layout/AskDialog')).default
+  const rendered = await render(<QueryClientProvider client={new QueryClient()}><MemoryRouter>{node}<AskDialog /></MemoryRouter></QueryClientProvider>)
   unmount = rendered.unmount
   const { page } = rendered
   return {
     page,
+    asked: () => askedIn(page),
+    answer: (yes: boolean) => answerIn(page, yes ? sv.common.closeAnyway : sv.common.keepWriting),
     press: (text: string) => click(page.find((element) => element.tagName === 'BUTTON' && element.textContent === text)),
     /** Fältet med den etiketten, så länge formuläret är öppet. */
     field: (label: string) => page.all().find((element) => element.tagName === 'LABEL' && element.childNodes[0]?.textContent === label)
@@ -39,8 +41,6 @@ async function write(field: FakeElement | undefined, value: string) {
   await send('input', field!)
 }
 
-const answer = (yes: boolean) => dom.window.confirm.mockReturnValue(yes)
-const asked = () => dom.window.confirm.mock.calls.map(([text]) => text)
 const QUESTION = sv.common.unsavedClose
 const { jobs, common } = admin
 
@@ -58,33 +58,34 @@ describe('"Ny ansökan"', () => {
   }
 
   it('asks before it closes with text in it, and keeps the text on no', async () => {
-    const { press, field, isOpen } = await open()
+    const { press, field, isOpen, asked, answer } = await open()
     await write(field(company), 'Acme')
-    answer(false)
     await press(common.close)
-    expect(asked()).toEqual([QUESTION])
+    expect(asked()).toBe(QUESTION)
+    await answer(false)
+    expect(asked()).toBeNull()
     expect(isOpen()).toBe(true)
     expect(field(company)?.value).toBe('Acme')
-    answer(true)
     await press(common.close)
+    await answer(true)
     expect(isOpen()).toBe(false)
   })
 
   it('closes at once when nothing is written', async () => {
-    const { press, isOpen } = await open()
+    const { press, isOpen, asked } = await open()
     await press(common.close)
     expect(isOpen()).toBe(false)
-    expect(asked()).toEqual([])
+    expect(asked()).toBeNull()
   })
 
   it('closes at once when the application is saved', async () => {
-    const { page, press, field, isOpen } = await open()
+    const { page, press, field, isOpen, asked } = await open()
     await write(field(company), 'Acme')
     await send('submit', page.find((element) => element.tagName === 'FORM'))
     await vi.waitFor(() => expect(page.textContent).toContain(jobs.saved))
     await press(common.close)
     expect(isOpen()).toBe(false)
-    expect(asked()).toEqual([])
+    expect(asked()).toBeNull()
   })
 })
 
@@ -102,46 +103,48 @@ describe('an interview', () => {
   }
 
   it('asks before it closes with text in it, and keeps the text on no', async () => {
-    const { press, field } = await open()
+    const { press, field, asked, answer } = await open()
     await press(jobs.bookInterview)
     await write(field(place), 'Storgatan')
-    answer(false)
     await press(common.close)
-    expect(asked()).toEqual([QUESTION])
+    expect(asked()).toBe(QUESTION)
+    await answer(false)
+    expect(asked()).toBeNull()
     expect(field(place)?.value).toBe('Storgatan')
-    answer(true)
     await press(common.close)
+    await answer(true)
     expect(field(place)).toBeUndefined()
   })
 
   it('does not ask when a new one is opened after the text was thrown away', async () => {
-    const { press, field } = await open()
+    const { press, field, asked, answer } = await open()
     await press(jobs.bookInterview)
     await write(field(place), 'Storgatan')
     await press(common.close)
-    expect(asked()).toEqual([QUESTION])
+    expect(asked()).toBe(QUESTION)
+    await answer(true)
     await press(jobs.bookInterview)
     expect(field(place)?.value).toBe('')
-    expect(asked()).toEqual([QUESTION])
+    expect(asked()).toBeNull()
   })
 
   it('asks before another interview takes its place, but not when the same one is chosen again', async () => {
-    const { choose, field } = await open()
+    const { choose, field, asked, answer } = await open()
     await choose('Kontoret')
     await write(field(place), 'Storgatan')
     await choose('Kontoret')
-    expect(asked()).toEqual([])
-    answer(false)
+    expect(asked()).toBeNull()
     await choose('Teams')
-    expect(asked()).toEqual([QUESTION])
+    expect(asked()).toBe(QUESTION)
+    await answer(false)
     expect(field(place)?.value).toBe('Storgatan')
-    answer(true)
     await choose('Teams')
+    await answer(true)
     expect(field(place)?.value).toBe('Teams')
   })
 
   it('closes at once when nothing is changed, and when it is saved', async () => {
-    const { page, choose, press, field } = await open()
+    const { page, choose, press, field, asked } = await open()
     await choose('Kontoret')
     await press(common.close)
     expect(field(place)).toBeUndefined()
@@ -149,6 +152,6 @@ describe('an interview', () => {
     await write(field(place), 'Storgatan')
     await send('submit', page.find((element) => element.tagName === 'FORM'))
     await vi.waitFor(() => expect(field(place)).toBeUndefined())
-    expect(asked()).toEqual([])
+    expect(asked()).toBeNull()
   })
 })

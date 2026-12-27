@@ -331,6 +331,7 @@
     "failed": "That did not work: {{message}}",
     "conflict": "The draft was changed somewhere else after you opened it.",
     "confirmDiscard": "Discard the draft? This cannot be undone.",
+    "discardYes": "Discard",
     "confirmRestore": "The draft is replaced by the old version. Continue?",
     "versions": "Published versions",
     "noVersions": "Nothing is published yet. The front page shows the standard texts.",
@@ -775,6 +776,7 @@
       "none": "You have no general letter yet.",
       "write": "Write one",
       "replace": "Replace the letter you have written here?",
+      "replaceYes": "Replace",
       "missing": "Left to fill in: {{fields}}"
     }
   }

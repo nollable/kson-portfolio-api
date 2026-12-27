@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
+import AskDialog from './components/layout/AskDialog'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import PreviewBar from './components/layout/PreviewBar'
@@ -29,6 +30,7 @@ export default function App() {
       <Footer />
       <PreviewBar />
       {features.terminal && terminal && <Terminal onExit={() => setTerminal(false)} />}
+      <AskDialog />
       {/* Ny sida börjar överst, bakåt går till där man var, och /#projekt scrollar till sektionen. */}
       <ScrollRestoration />
     </>

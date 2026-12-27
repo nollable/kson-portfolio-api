@@ -46,6 +46,12 @@ export class FakeElement extends EventTarget {
 
   /** React anropar den för autoFocus. */
   focus() {}
+  select() {}
+
+  /** För <dialog>. */
+  open = false
+  showModal() { this.open = true }
+  close() { this.open = false }
 
   animate(frames: Keyframe[]) { this.played.push(frames) }
   getAnimations() { return [] }
@@ -113,7 +119,6 @@ export function installFakeDom() {
   location.assign.mockClear()
   const window = Object.assign(new EventTarget(), {
     document, location, setTimeout, clearTimeout, setInterval, clearInterval,
-    confirm: vi.fn<(text: string) => boolean>(() => true),
     matchMedia: () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }),
     HTMLIFrameElement: class {},
   })
@@ -145,6 +150,19 @@ export async function send(type: string, target: FakeElement, props: object = {}
 }
 
 export const click = (target: FakeElement) => send('click', target)
+
+/** Frågan i sidans ruta (AskDialog), eller null när den är stängd. */
+export function askedIn(page: FakeElement): string | null {
+  const dialog = page.find((element) => element.getAttribute('role') === 'alertdialog')
+  return dialog.open ? dialog.find((element) => element.tagName === 'P').textContent : null
+}
+
+/** Trycker på en knapp i rutan. Den måste vara öppen. */
+export async function answerIn(page: FakeElement, button: string): Promise<void> {
+  if (askedIn(page) === null) throw new Error('No question is open')
+  const dialog = page.find((element) => element.getAttribute('role') === 'alertdialog')
+  await click(dialog.find((element) => element.tagName === 'BUTTON' && element.textContent === button))
+}
 
 /** Ritar med riktiga React, med effekter. */
 export async function render(node: ReactNode): Promise<{ page: FakeElement; unmount: () => Promise<void> }> {
