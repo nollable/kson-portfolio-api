@@ -8,11 +8,13 @@ export type Slot = (typeof SLOTS)[number]
 
 /** Plaggen på varje plats. Samma namn som i SiteSettingsRules i backend och som bilderna i assets/clothes. */
 export const CLOTHES = {
-  body: ['hoodie', 'raincoat', 'winter-jacket', 'leather-jacket', 'flannel-shirt', 'hawaiian-shirt', 'christmas-sweater', 'blazer'],
-  neck: ['scarf', 'bandana', 'tie'],
+  body: ['hoodie', 'raincoat', 'winter-jacket', 'leather-jacket', 'flannel-shirt', 'hawaiian-shirt', 'christmas-sweater', 'blazer',
+    'tuxedo', 'motorcycle-jacket'],
+  neck: ['scarf', 'bandana', 'tie', 'bow-tie'],
   eyes: ['sunglasses', 'round-glasses', 'ski-goggles'],
-  head: ['beanie', 'santa', 'cap', 'straw-hat', 'southwester', 'witch-hat', 'midsummer-wreath', 'headphones'],
-  extra: ['parrot', 'raspberry-pi'],
+  head: ['beanie', 'santa', 'cap', 'straw-hat', 'southwester', 'witch-hat', 'midsummer-wreath', 'headphones',
+    'party-hat', 'motorcycle-helmet'],
+  extra: ['parrot', 'raspberry-pi', 'champagne', 'laptop'],
 } as const satisfies Record<Slot, readonly string[]>
 
 export type Garment<S extends Slot = Slot> = (typeof CLOTHES)[S][number]
@@ -29,6 +31,8 @@ export const STANDARD_CLOTHES: FigureClothes = { body: 'AUTO', neck: 'AUTO', eye
 export const THEME_CLOTHES: Partial<Record<ThemeName, Outfit>> = {
   halloween: { head: 'witch-hat' },
   christmas: { head: 'santa', body: 'christmas-sweater' },
+  // Glaset syns bara när tillbehöret står på Auto. Standard är inget tillbehör.
+  'new-year': { head: 'party-hat', body: 'tuxedo', neck: 'bow-tie', extra: 'champagne' },
   midsummer: { head: 'midsummer-wreath' },
 }
 

@@ -30,12 +30,12 @@ public final class SiteSettingsRules {
 
     // The clothes have the same names as in the frontend's clothes.ts.
     private static final Set<String> HEAD = clothes("beanie", "santa", "cap", "straw-hat", "southwester", "witch-hat",
-            "midsummer-wreath", "headphones");
+            "midsummer-wreath", "headphones", "party-hat", "motorcycle-helmet");
     private static final Set<String> EYES = clothes("sunglasses", "round-glasses", "ski-goggles");
-    private static final Set<String> NECK = clothes("scarf", "bandana", "tie");
+    private static final Set<String> NECK = clothes("scarf", "bandana", "tie", "bow-tie");
     private static final Set<String> BODY = clothes("hoodie", "raincoat", "winter-jacket", "leather-jacket",
-            "flannel-shirt", "hawaiian-shirt", "christmas-sweater", "blazer");
-    private static final Set<String> EXTRA = clothes("parrot", "raspberry-pi");
+            "flannel-shirt", "hawaiian-shirt", "christmas-sweater", "blazer", "tuxedo", "motorcycle-jacket");
+    private static final Set<String> EXTRA = clothes("parrot", "raspberry-pi", "champagne", "laptop");
 
     // The movements have the same names as in the frontend's moves.ts.
     private static final Set<String> IDLE_MOVES = Set.of("bob", "breathe", "nod", "still");

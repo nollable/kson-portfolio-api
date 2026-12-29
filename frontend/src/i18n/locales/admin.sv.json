@@ -163,7 +163,14 @@
         "christmas-sweater": "Jultröja",
         "blazer": "Kavaj",
         "parrot": "Papegoja",
-        "raspberry-pi": "Raspberry Pi"
+        "raspberry-pi": "Raspberry Pi",
+        "party-hat": "Partyhatt",
+        "motorcycle-helmet": "Mc-hjälm",
+        "bow-tie": "Fluga",
+        "tuxedo": "Smoking",
+        "motorcycle-jacket": "Mc-jacka",
+        "champagne": "Champagneglas",
+        "laptop": "Laptop"
       },
       "idle": "Rörelse i vila",
       "click": "Rörelse vid klick",
@@ -291,7 +298,7 @@
       },
       "name": "Tema",
       "today": "Idag är det: {{theme}}. Högtider går före årstiden, och bytet sker vid midnatt svensk tid.",
-      "hint": "Temat byter färgerna på sidorna som besökarna ser. På halloween, jul och midsommar får figuren egna kläder på de platser som står på Auto. Admin ser alltid likadan ut. I förhandsvisningen går det att prova alla teman utan att spara.",
+      "hint": "Temat byter färgerna på sidorna som besökarna ser. På halloween, jul, nyår och midsommar får figuren egna kläder på de platser som står på Auto. Admin ser alltid likadan ut. I förhandsvisningen går det att prova alla teman utan att spara.",
       "periods": {
         "spring": "mars till maj",
         "summer": "juni till augusti",

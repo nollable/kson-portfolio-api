@@ -163,7 +163,14 @@
         "christmas-sweater": "Christmas sweater",
         "blazer": "Blazer",
         "parrot": "Parrot",
-        "raspberry-pi": "Raspberry Pi"
+        "raspberry-pi": "Raspberry Pi",
+        "party-hat": "Party hat",
+        "motorcycle-helmet": "Motorcycle helmet",
+        "bow-tie": "Bow tie",
+        "tuxedo": "Tuxedo",
+        "motorcycle-jacket": "Motorcycle jacket",
+        "champagne": "Champagne glass",
+        "laptop": "Laptop"
       },
       "idle": "Movement at rest",
       "click": "Movement on click",
@@ -291,7 +298,7 @@
       },
       "name": "Theme",
       "today": "Today it is: {{theme}}. Holidays go before the season, and it changes at midnight Swedish time.",
-      "hint": "The theme changes the colours of the pages that visitors see. At Halloween, Christmas and Midsummer the figure gets its own clothes in the places set to Auto. Admin always looks the same. In the preview you can try every theme without saving.",
+      "hint": "The theme changes the colours of the pages that visitors see. At Halloween, Christmas, New Year and Midsummer the figure gets its own clothes in the places set to Auto. Admin always looks the same. In the preview you can try every theme without saving.",
       "periods": {
         "spring": "March to May",
         "summer": "June to August",
