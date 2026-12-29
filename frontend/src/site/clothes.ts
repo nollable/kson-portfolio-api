@@ -9,12 +9,13 @@ export type Slot = (typeof SLOTS)[number]
 /** Plaggen på varje plats. Samma namn som i SiteSettingsRules i backend och som bilderna i assets/clothes. */
 export const CLOTHES = {
   body: ['hoodie', 'raincoat', 'winter-jacket', 'leather-jacket', 'flannel-shirt', 'hawaiian-shirt', 'christmas-sweater', 'blazer',
-    'tuxedo', 'motorcycle-jacket'],
+    'tuxedo', 'motorcycle-jacket', 'lucia-gown', 'easter-sweater', 'viking-tunic', 'skeleton-suit', 'vampire-cape',
+    'pirate-shirt'],
   neck: ['scarf', 'bandana', 'tie', 'bow-tie'],
-  eyes: ['sunglasses', 'round-glasses', 'ski-goggles'],
+  eyes: ['sunglasses', 'round-glasses', 'ski-goggles', 'eye-patch'],
   head: ['beanie', 'santa', 'cap', 'straw-hat', 'southwester', 'witch-hat', 'midsummer-wreath', 'headphones',
-    'party-hat', 'motorcycle-helmet'],
-  extra: ['parrot', 'raspberry-pi', 'champagne', 'laptop'],
+    'party-hat', 'motorcycle-helmet', 'lucia-crown', 'bunny-ears', 'viking-helmet', 'pumpkin', 'pirate-hat'],
+  extra: ['parrot', 'raspberry-pi', 'champagne', 'laptop', 'chick', 'axe'],
 } as const satisfies Record<Slot, readonly string[]>
 
 export type Garment<S extends Slot = Slot> = (typeof CLOTHES)[S][number]
@@ -29,10 +30,12 @@ export const STANDARD_CLOTHES: FigureClothes = { body: 'AUTO', neck: 'AUTO', eye
 
 /** Högtiderna som har egna kläder. Övriga teman lämnar kläderna åt vädret. */
 export const THEME_CLOTHES: Partial<Record<ThemeName, Outfit>> = {
-  halloween: { head: 'witch-hat' },
+  halloween: { head: 'witch-hat', body: 'skeleton-suit' },
+  lucia: { head: 'lucia-crown', body: 'lucia-gown' },
   christmas: { head: 'santa', body: 'christmas-sweater' },
-  // Glaset syns bara när tillbehöret står på Auto. Standard är inget tillbehör.
+  // Tillbehören syns bara när platsen står på Auto. Standard är inget tillbehör.
   'new-year': { head: 'party-hat', body: 'tuxedo', neck: 'bow-tie', extra: 'champagne' },
+  easter: { head: 'bunny-ears', body: 'easter-sweater', extra: 'chick' },
   midsummer: { head: 'midsummer-wreath' },
 }
 

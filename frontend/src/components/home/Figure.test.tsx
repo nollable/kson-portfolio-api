@@ -20,7 +20,7 @@ describe('the figure', () => {
   it('has no image that cannot be chosen', () => {
     const all = Object.values(import.meta.glob<string>('../../assets/clothes/*.png', { eager: true, import: 'default', query: '?no-inline' }))
     const used = new Set(garments.flatMap(([slot, garment]) => POSES.map((pose) => clothesImage(slot, garment, pose))))
-    expect(all).toHaveLength(52)
+    expect(all).toHaveLength(75)
     expect(all.filter((image) => !used.has(image))).toEqual([])
   })
 
@@ -34,6 +34,18 @@ describe('the figure', () => {
   it('only loads the clothes that are worn', () => {
     expect(images({ head: 'cap' })).toEqual(['me-arms', 'head-cap', 'head-cap'])
     expect(images({}, 'thumbs')).toEqual(['me-thumbs'])
+  })
+})
+
+describe('a hat that is taller than the figure', () => {
+  const html = (outfit: Outfit) => renderToStaticMarkup(<Figure pose="arms" outfit={outfit} size={192} alt="" />)
+
+  it('sticks up above the figure, which makes room for it', () => {
+    expect(html({ head: 'party-hat' })).toMatch(/margin-top:30px.*head-party-hat[^>]*height="222"[^>]*top:-30px/)
+  })
+
+  it('is the only thing that takes extra room', () => {
+    expect(html({ head: 'cap' })).not.toMatch(/margin-top|top:/)
   })
 })
 

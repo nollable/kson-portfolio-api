@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { trackClick } from '../../api/stats'
 import ContactDialog from './ContactDialog'
 import CvButton from './CvButton'
 import Figure from './Figure'
 import Scene from './Scene'
 import { contactLines } from './contactLines'
+import { useFigure } from './useFigure'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
 import { useClothes, useMoves, useOutfit } from '../../site/figure'
@@ -25,35 +26,17 @@ export default function ContactCard() {
   const outfit = useOutfit(useClothes())
   const moves = useMoves()
   const { scene } = useFeatures()
-  const figure = useRef<HTMLSpanElement>(null)
+  const { ref: figure, face, flap, play } = useFigure(outfit)
   const [hover, setHover] = useState(false)
-  const [blink, setBlink] = useState(false)
   const [line, setLine] = useState(0)
   const [count, setCount] = useState(0)
   const [copied, setCopied] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
 
-  // Blinka med slumpat intervall, som en riktig människa.
-  useEffect(() => {
-    let t: number
-    const loop = () => {
-      t = window.setTimeout(
-        () => {
-          setBlink(true)
-          window.setTimeout(() => setBlink(false), 140)
-          loop()
-        },
-        2200 + Math.random() * 3000
-      )
-    }
-    loop()
-    return () => window.clearTimeout(t)
-  }, [])
-
   // Poppen har alltid hälsat också när man pekar på kortet. De andra rörelserna spelas bara vid klick.
   useEffect(() => {
     if (hover && moves.click === 'pop') playMove(figure.current, 'pop')
-  }, [hover, moves.click])
+  }, [hover, moves.click, figure])
 
   // Alla repliker kan vara borttagna i admin. Då finns ingen pratbubbla.
   // Vet vi vädret byts den första repliken ut mot det.
@@ -119,13 +102,13 @@ export default function ContactCard() {
           className="contact-avatar"
           onClick={() => {
             trackClick('fun:avatar')
-            playMove(figure.current, moves.click)
+            play(moves.click)
             setCount(0)
             setLine(l => l + 1)
           }}
           aria-label={t('contact.talk')}
         >
-          <Figure ref={figure} pose={hover ? 'thumbs' : 'arms'} blink={blink} outfit={outfit} idle={moves.idle} size={192} alt={t('contact.portrait')} />
+          <Figure ref={figure} pose={hover ? 'thumbs' : 'arms'} face={face} flap={flap} outfit={outfit} idle={moves.idle} size={192} alt={t('contact.portrait')} />
           <span className="contact-shadow" aria-hidden="true" />
         </button>
       </div>

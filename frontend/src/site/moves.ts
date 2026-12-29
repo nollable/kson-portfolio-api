@@ -1,6 +1,6 @@
 /** Figurens rörelser. Samma namn som i SiteSettingsRules i backend. Vilolägena är klasser i Figure.css, idle-namnet. */
 export const IDLE_MOVES = ['bob', 'breathe', 'nod', 'still'] as const
-export const CLICK_MOVES = ['pop', 'jump', 'shake', 'spin'] as const
+export const CLICK_MOVES = ['pop', 'jump', 'shake', 'spin', 'wink'] as const
 
 export type IdleMove = (typeof IDLE_MOVES)[number]
 export type ClickMove = (typeof CLICK_MOVES)[number]
@@ -34,6 +34,8 @@ export const CLICK_ANIMATIONS: Record<ClickMove, Move> = {
   },
   // Tio steg à 36 grader, så att figuren aldrig står exakt på kant och försvinner.
   spin: { duration: 600, frames: inSteps(10, transforms('rotateY(0deg)', 'rotateY(360deg)')) },
+  // Själva blinkningen är ett ansikte, se useFigure. Här lutar han sig bara lite.
+  wink: { duration: 700, frames: inSteps(2, transforms('none', 'rotate(2deg)', 'rotate(2deg)', 'none')) },
 }
 
 const ID = 'figure-move'

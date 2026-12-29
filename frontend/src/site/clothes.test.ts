@@ -74,6 +74,14 @@ describe('which clothes win', () => {
     expect(choose({ extra: 'AUTO' }, 'new-year', {}).extra).toBe('champagne')
   })
 
+  it.each<[ThemeName, Outfit]>([
+    ['halloween', { head: 'witch-hat', body: 'skeleton-suit' }],
+    ['lucia', { head: 'lucia-crown', body: 'lucia-gown' }],
+    ['easter', { head: 'bunny-ears', body: 'easter-sweater' }],
+  ])('dresses up for %s', (theme, outfit) => {
+    expect(choose({}, theme, {})).toEqual(outfit)
+  })
+
   it('has an extra only when it is chosen', () => {
     expect(choose({ extra: 'parrot' }, null, {})).toEqual({ extra: 'parrot' })
   })

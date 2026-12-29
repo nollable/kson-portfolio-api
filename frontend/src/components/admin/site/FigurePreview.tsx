@@ -1,26 +1,26 @@
-import { type RefObject, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import type { Outfit } from '../../../site/clothes'
 import type { Pose } from '../../../site/clothesImages'
-import { playMove } from '../../../site/moves'
 import { useTheme } from '../../../site/theme'
 import { pick } from '../../../site/translated'
 import { useWeather, weatherLine } from '../../../site/weather'
 import { contactLines } from '../../home/contactLines'
 import Figure from '../../home/Figure'
 import Scene from '../../home/Scene'
+import type { FigureControl } from '../../home/useFigure'
 import type { SiteForm } from './siteForm'
 
 interface FigurePreviewProps {
   form: Pick<SiteForm, 'theme' | 'moves' | 'weather' | 'lines' | 'features' | 'sections'>
   outfit: Outfit
   /** Så att valet av rörelse kan spelas på figuren. */
-  figure: RefObject<HTMLSpanElement | null>
+  figure: FigureControl
 }
 
 /** Figuren som i kontaktkortet, med temat, kläderna, vädret och replikerna i formuläret. Inget behöver sparas först. */
-export default function FigurePreview({ form, outfit, figure }: FigurePreviewProps) {
+export default function FigurePreview({ form, outfit, figure: { ref, face, flap, play } }: FigurePreviewProps) {
   const { t } = useTranslation('admin')
   const { t: site, i18n } = useTranslation()
   const [pose, setPose] = useState<Pose>('arms')
@@ -46,11 +46,11 @@ export default function FigurePreview({ form, outfit, figure }: FigurePreviewPro
           className="contact-avatar"
           aria-label={t('site.preview.next')}
           onClick={() => {
-            playMove(figure.current, form.moves.click)
+            play(form.moves.click)
             setLine(line + 1)
           }}
         >
-          <Figure ref={figure} pose={pose} outfit={outfit} idle={form.moves.idle} size={narrow ? 128 : 192} alt={t('site.figure.preview')} />
+          <Figure ref={ref} pose={pose} face={face} flap={flap} outfit={outfit} idle={form.moves.idle} size={narrow ? 128 : 192} alt={t('site.figure.preview')} />
         </button>
       </div>
       <div className="site-preview-foot">

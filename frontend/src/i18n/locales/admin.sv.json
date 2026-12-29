@@ -170,7 +170,21 @@
         "tuxedo": "Smoking",
         "motorcycle-jacket": "Mc-jacka",
         "champagne": "Champagneglas",
-        "laptop": "Laptop"
+        "laptop": "Laptop",
+        "lucia-crown": "Luciakrona",
+        "bunny-ears": "Kaninöron",
+        "viking-helmet": "Vikingahjälm",
+        "pumpkin": "Pumpahuvud",
+        "pirate-hat": "Pirathatt",
+        "eye-patch": "Ögonlapp",
+        "lucia-gown": "Luciasärk",
+        "easter-sweater": "Påsktröja",
+        "viking-tunic": "Vikingadräkt",
+        "skeleton-suit": "Skelettdräkt",
+        "vampire-cape": "Vampyrmantel",
+        "pirate-shirt": "Randig pirattröja",
+        "chick": "Påskkyckling",
+        "axe": "Yxa"
       },
       "idle": "Rörelse i vila",
       "click": "Rörelse vid klick",
@@ -182,7 +196,8 @@
         "pop": "Poppa",
         "jump": "Hoppa",
         "shake": "Skaka på huvudet",
-        "spin": "Snurra"
+        "spin": "Snurra",
+        "wink": "Flörtblinka"
       }
     },
     "groups": {
@@ -298,7 +313,7 @@
       },
       "name": "Tema",
       "today": "Idag är det: {{theme}}. Högtider går före årstiden, och bytet sker vid midnatt svensk tid.",
-      "hint": "Temat byter färgerna på sidorna som besökarna ser. På halloween, jul, nyår och midsommar får figuren egna kläder på de platser som står på Auto. Admin ser alltid likadan ut. I förhandsvisningen går det att prova alla teman utan att spara.",
+      "hint": "Temat byter färgerna på sidorna som besökarna ser. På påsk, midsommar, halloween, lucia, jul och nyår får figuren egna kläder på de platser som står på Auto. Admin ser alltid likadan ut. I förhandsvisningen går det att prova alla teman utan att spara.",
       "periods": {
         "spring": "mars till maj",
         "summer": "juni till augusti",
