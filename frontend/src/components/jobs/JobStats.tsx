@@ -21,6 +21,10 @@ const STATUS_COLORS: Record<JobStatus, string> = {
   SENT: 'var(--lan)', REPLIED: '#c4a1ff', INTERVIEW: 'var(--warn)', OFFER: 'var(--ok)', REJECTED: 'var(--danger)',
   GHOSTED: 'var(--muted)', WITHDRAWN: '#5b6779',
 }
+/** Cirkeln visar var ansökningarna står nu och säger det tydligare än rullistorna. Övriga statusar heter som vanligt. */
+const NOW_LABELS: Partial<Record<JobStatus, 'jobs.stats.nowSent' | 'jobs.stats.nowReplied' | 'jobs.stats.nowWithdrawn'>> = {
+  SENT: 'jobs.stats.nowSent', REPLIED: 'jobs.stats.nowReplied', WITHDRAWN: 'jobs.stats.nowWithdrawn',
+}
 /** Valda för att gå att skilja åt på mörk bakgrund, även för färgblinda. Ordningen spelar roll. */
 const GROUP_COLORS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'] as const
 const REST_COLOR = '#5b6779'
@@ -66,7 +70,7 @@ export default function JobStats({ jobs, onShow }: JobStatsProps) {
         <section className="admin-card job-now">
           <h2>{t('jobs.stats.now')}</h2>
           <Donut
-            slices={statuses.map((s) => ({ key: s.status, label: t(`jobs.status.${s.status}`), count: s.count, color: STATUS_COLORS[s.status] }))}
+            slices={statuses.map((s) => ({ key: s.status, label: t(NOW_LABELS[s.status] ?? `jobs.status.${s.status}`), count: s.count, color: STATUS_COLORS[s.status] }))}
             unit={t('jobs.stats.applications')}
             onPick={(key) => {
               const picked = statuses.find((s) => s.status === key)
