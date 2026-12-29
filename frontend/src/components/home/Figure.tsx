@@ -12,7 +12,7 @@ import thumbsWink from '../../assets/me-thumbs-wink.png'
 import flapArms from '../../assets/parrot/flap-arms.png'
 import flapThumbs from '../../assets/parrot/flap-thumbs.png'
 import { type Outfit, SLOTS } from '../../site/clothes'
-import { clothesImage, type Pose } from '../../site/clothesImages'
+import { clothesImage, type Pose, riseOf } from '../../site/clothesImages'
 import type { IdleMove } from '../../site/moves'
 import './Figure.css'
 
@@ -45,15 +45,17 @@ interface FigureProps {
  * Kläderna till båda poserna laddas direkt, så att de inte saknas en stund när posen byts.
  */
 export default function Figure({ pose, face = 'open', flap = false, outfit, idle = 'still', ref, size, alt }: FigureProps) {
+  const rise = Math.round(riseOf(outfit.head) * size)
   return (
-    <span ref={ref} className={`figure idle-${idle}`} style={{ width: size, height: size }}>
+    <span ref={ref} className={`figure idle-${idle}`} style={{ width: size, height: size, marginTop: rise || undefined }}>
       <img src={POSES[pose][face]} alt={alt} width={size} height={size} />
       {(Object.keys(POSES) as Pose[]).map((name) => (
         <span key={name} className="figure-clothes" hidden={name !== pose}>
           {SLOTS.map((slot) => {
             const garment = outfit[slot]
             const src = garment && (flap && garment === 'parrot' ? FLAP[name] : clothesImage(slot, garment, name))
-            return src && <img key={slot} src={src} alt="" width={size} height={size} />
+            const above = Math.round(riseOf(garment) * size)
+            return src && <img key={slot} src={src} alt="" width={size} height={size + above} style={above ? { top: -above } : undefined} />
           })}
         </span>
       ))}

@@ -37,6 +37,18 @@ describe('the figure', () => {
   })
 })
 
+describe('a hat that is taller than the figure', () => {
+  const html = (outfit: Outfit) => renderToStaticMarkup(<Figure pose="arms" outfit={outfit} size={192} alt="" />)
+
+  it('sticks up above the figure, which makes room for it', () => {
+    expect(html({ head: 'party-hat' })).toMatch(/margin-top:30px.*head-party-hat[^>]*height="222"[^>]*top:-30px/)
+  })
+
+  it('is the only thing that takes extra room', () => {
+    expect(html({ head: 'cap' })).not.toMatch(/margin-top|top:/)
+  })
+})
+
 describe('the movements at rest', () => {
   it.each(IDLE_MOVES)('%s has a rule in the CSS', (move) => {
     const animation = new RegExp(`\\.idle-${move} \\{\\s*--idle: ([\\w-]+)`).exec(css)?.[1]
