@@ -14,7 +14,7 @@ import JobSheet from '../components/jobs/JobSheet'
 import JobStats from '../components/jobs/JobStats'
 import LetterTemplates from '../components/jobs/LetterTemplates'
 import QuickAdd from '../components/jobs/QuickAdd'
-import { useJobs, useSetStatus, useTrackedLinks } from '../components/jobs/useJobs'
+import { useJobs, usePrefetchLetters, useSetStatus, useTrackedLinks } from '../components/jobs/useJobs'
 import './AdminProjectsPage.css'
 import './AdminJobs.css'
 
@@ -31,6 +31,7 @@ export default function AdminJobsPage() {
   const jobs = useJobs()
   const links = useTrackedLinks()
   const setStatus = useSetStatus()
+  const prefetchLetters = usePrefetchLetters()
   const [adding, setAdding] = useState(false)
   const { onChanged, mayClose } = useCloseGuard()
   const toggleAdding = async () => {
@@ -42,7 +43,7 @@ export default function AdminJobsPage() {
 
   const wantedStatus = params.get('status')
   const status = isStatus(wantedStatus) ? wantedStatus : null
-  const showStatus = (next: JobStatus | null) => setParams(next ? { status: next } : {}, { preventScrollReset: true })
+  const showStatus = (next: JobStatus | null) => setParams(next ? { status: next } : {}, { viewTransition: tab !== 'list', preventScrollReset: true })
 
   const busyId = setStatus.isPending ? setStatus.variables.id : null
   const changeStatus = (id: number, next: JobStatus) => setStatus.mutate({ id, status: next })
@@ -70,7 +71,14 @@ export default function AdminJobsPage() {
         <div className="job-bar">
           <div className="job-tabs" role="group" aria-label={t('jobs.views')}>
             {TABS.map((id) => (
-              <button key={id} type="button" aria-pressed={tab === id} onClick={() => setParams(id === 'list' ? {} : { tab: id }, { viewTransition: true, preventScrollReset: true })}>
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                onPointerEnter={id === 'letters' ? prefetchLetters : undefined}
+                onFocus={id === 'letters' ? prefetchLetters : undefined}
+                onClick={() => setParams(id === 'list' ? {} : { tab: id }, { viewTransition: true, preventScrollReset: true })}
+              >
                 {t(`jobs.tab.${id}`)}
               </button>
             ))}
@@ -79,18 +87,21 @@ export default function AdminJobsPage() {
         </div>
       </div>
 
-      {tab === 'letters' && <LetterTemplates />}
+      {/* Allt under flikarna. Övergången mellan flikarna ligger i AdminJobs.css. */}
+      <div className="job-view">
+        {tab === 'letters' && <LetterTemplates />}
 
-      {jobs.error && <AdminError error={jobs.error} what={t('errors.what.jobs')} />}
-      {setStatus.error && <AdminError error={setStatus.error} what={t('errors.what.saveChange')} />}
-      {tab !== 'letters' && jobs.isPending && !jobs.error && <p className="muted">{t('jobs.loading')}</p>}
-      {tab !== 'letters' && data && data.length === 0 && <p className="muted">{t('jobs.empty')}</p>}
+        {jobs.error && <AdminError error={jobs.error} what={t('errors.what.jobs')} />}
+        {setStatus.error && <AdminError error={setStatus.error} what={t('errors.what.saveChange')} />}
+        {tab !== 'letters' && jobs.isPending && !jobs.error && <p className="muted">{t('jobs.loading')}</p>}
+        {tab !== 'letters' && data && data.length === 0 && <p className="muted">{t('jobs.empty')}</p>}
 
-      {data && data.length > 0 && tab === 'list' && (
-        <JobList jobs={data} links={links.data ?? []} now={now} busyId={busyId} status={status} onFilter={showStatus} onStatus={changeStatus} />
-      )}
-      {data && data.length > 0 && tab === 'board' && <JobBoard jobs={data} busyId={busyId} onStatus={changeStatus} onShow={showStatus} />}
-      {data && data.length > 0 && tab === 'stats' && <JobStats jobs={data} onShow={showStatus} />}
+        {data && data.length > 0 && tab === 'list' && (
+          <JobList jobs={data} links={links.data ?? []} now={now} busyId={busyId} status={status} onFilter={showStatus} onStatus={changeStatus} />
+        )}
+        {data && data.length > 0 && tab === 'board' && <JobBoard jobs={data} busyId={busyId} onStatus={changeStatus} onShow={showStatus} />}
+        {data && data.length > 0 && tab === 'stats' && <JobStats jobs={data} onShow={showStatus} />}
+      </div>
     </div>
   )
 }
