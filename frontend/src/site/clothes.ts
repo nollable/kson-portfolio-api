@@ -10,12 +10,12 @@ export type Slot = (typeof SLOTS)[number]
 export const CLOTHES = {
   body: ['hoodie', 'raincoat', 'winter-jacket', 'leather-jacket', 'flannel-shirt', 'hawaiian-shirt', 'christmas-sweater', 'blazer',
     'tuxedo', 'motorcycle-jacket', 'lucia-gown', 'easter-sweater', 'viking-tunic', 'skeleton-suit', 'vampire-cape',
-    'pirate-shirt'],
-  neck: ['scarf', 'bandana', 'tie', 'bow-tie'],
-  eyes: ['sunglasses', 'round-glasses', 'ski-goggles', 'eye-patch'],
+    'pirate-shirt', 'glitter-tuxedo', 'disco-suit'],
+  neck: ['scarf', 'bandana', 'tie', 'bow-tie', 'gold-bow-tie'],
+  eyes: ['sunglasses', 'round-glasses', 'ski-goggles', 'eye-patch', 'new-year-glasses'],
   head: ['beanie', 'santa', 'cap', 'straw-hat', 'southwester', 'witch-hat', 'midsummer-wreath', 'headphones',
     'party-hat', 'motorcycle-helmet', 'lucia-crown', 'bunny-ears', 'viking-helmet', 'pumpkin', 'pirate-hat'],
-  extra: ['parrot', 'raspberry-pi', 'champagne', 'laptop', 'chick', 'axe'],
+  extra: ['parrot', 'raspberry-pi', 'champagne', 'laptop', 'chick', 'axe', 'disco-ball'],
 } as const satisfies Record<Slot, readonly string[]>
 
 export type Garment<S extends Slot = Slot> = (typeof CLOTHES)[S][number]
@@ -34,7 +34,8 @@ export const THEME_CLOTHES: Partial<Record<ThemeName, Outfit>> = {
   lucia: { head: 'lucia-crown', body: 'lucia-gown' },
   christmas: { head: 'santa', body: 'christmas-sweater' },
   // Tillbehören syns bara när platsen står på Auto. Standard är inget tillbehör.
-  'new-year': { head: 'party-hat', body: 'tuxedo', neck: 'bow-tie', extra: 'champagne' },
+  // Glasögonen har årtalet 2027 ritat i bilden, så de behöver ritas om till varje nyår.
+  'new-year': { head: 'party-hat', eyes: 'new-year-glasses', neck: 'gold-bow-tie', body: 'glitter-tuxedo', extra: 'champagne' },
   easter: { head: 'bunny-ears', body: 'easter-sweater', extra: 'chick' },
   midsummer: { head: 'midsummer-wreath' },
 }
