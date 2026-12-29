@@ -67,7 +67,7 @@ describe('which clothes win', () => {
   })
 
   it('dresses up for the new year, whatever the weather', () => {
-    expect(choose({}, 'new-year', coldWinter)).toEqual({ head: 'party-hat', body: 'tuxedo', neck: 'bow-tie' })
+    expect(choose({}, 'new-year', coldWinter)).toEqual({ head: 'party-hat', eyes: 'new-year-glasses', neck: 'gold-bow-tie', body: 'glitter-tuxedo' })
   })
 
   it('raises a glass at new year when the extra is automatic', () => {
