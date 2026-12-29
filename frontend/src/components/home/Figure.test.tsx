@@ -20,7 +20,7 @@ describe('the figure', () => {
   it('has no image that cannot be chosen', () => {
     const all = Object.values(import.meta.glob<string>('../../assets/clothes/*.png', { eager: true, import: 'default', query: '?no-inline' }))
     const used = new Set(garments.flatMap(([slot, garment]) => POSES.map((pose) => clothesImage(slot, garment, pose))))
-    expect(all).toHaveLength(52)
+    expect(all).toHaveLength(75)
     expect(all.filter((image) => !used.has(image))).toEqual([])
   })
 

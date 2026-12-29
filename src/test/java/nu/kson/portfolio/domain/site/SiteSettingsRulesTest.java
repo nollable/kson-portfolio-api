@@ -143,7 +143,7 @@ class SiteSettingsRulesTest {
             names = images.map(image -> image.getFileName().toString().replaceAll("(-arms|-thumbs)?\\.png$", ""))
                     .distinct().toList();
         }
-        assertThat(names).hasSize(31);
+        assertThat(names).hasSize(45);
         for (String name : names) {
             String garment = name.substring(name.indexOf('-') + 1);
             Figure figure = switch (name.substring(0, name.indexOf('-'))) {
@@ -164,7 +164,7 @@ class SiteSettingsRulesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"bob,pop", "breathe,jump", "nod,shake", "still,spin"})
+    @CsvSource({"bob,pop", "breathe,jump", "nod,shake", "still,spin", "bob,wink"})
     void everyMovementCanBeChosen(String idle, String click) {
         Figure figure = new Figure(null, null, null, null, null, idle, click);
         assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null)))

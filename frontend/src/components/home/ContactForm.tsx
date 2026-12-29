@@ -139,7 +139,7 @@ export default function ContactForm({ directEmail, onClose }: ContactFormProps) 
           <div className="cf-cheer-figure">
             <Figure pose="thumbs" outfit={outfit} idle={idle} size={128} alt="" />
             <span className="cf-cheer-blink">
-              <Figure pose="thumbs" blink outfit={outfit} idle={idle} size={128} alt="" />
+              <Figure pose="thumbs" face="blink" outfit={outfit} idle={idle} size={128} alt="" />
             </span>
           </div>
           <p className="cf-cheer-bubble">{t('contactForm.cheer')}</p>

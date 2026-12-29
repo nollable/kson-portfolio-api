@@ -31,17 +31,19 @@ async function wearing(theme: Theme, now = '2027-12-13T22:59:00Z') {
   return { outfit: () => JSON.parse(rendered.page.textContent) as unknown, tryTheme }
 }
 
+const lucia = { head: 'lucia-crown', body: 'lucia-gown' }
 const christmas = { head: 'santa', body: 'christmas-sweater' }
 
 it.each([
-  ['halloween', { head: 'witch-hat' }], ['christmas', christmas], ['midsummer', { head: 'midsummer-wreath' }], ['lucia', {}],
+  ['halloween', { head: 'witch-hat', body: 'skeleton-suit' }], ['christmas', christmas], ['midsummer', { head: 'midsummer-wreath' }], ['lucia', lucia],
+  ['spring', {}],
 ])('the figure is dressed for %s', async (name, clothes) => {
   expect((await wearing({ mode: 'FIXED', name })).outfit()).toEqual(clothes)
 })
 
 it('the figure changes clothes when the date changes the theme', async () => {
   const { outfit } = await wearing({ mode: 'AUTO', name: null })
-  expect(outfit()).toEqual({})
+  expect(outfit()).toEqual(lucia)
   await act(() => vi.advanceTimersByTimeAsync(60_000))
   expect(outfit()).toEqual(christmas)
 })

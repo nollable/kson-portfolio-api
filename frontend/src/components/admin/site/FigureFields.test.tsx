@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Theme, WeatherResponse } from '../../../api/types'
 import { type FigureClothes, STANDARD_CLOTHES } from '../../../site/clothes'
 import { STANDARD_LISTS } from '../../../site/lists'
-import { CLICK_ANIMATIONS, type FigureMoves, playMove, STANDARD_MOVES } from '../../../site/moves'
+import { CLICK_ANIMATIONS, type FigureMoves, STANDARD_MOVES } from '../../../site/moves'
 import admin from '../../../i18n/locales/admin.sv.json'
 import { click, installFakeDom, render, send } from '../../../test/fakeDom'
 
@@ -31,14 +31,15 @@ async function open(weatherOn: boolean, theme = neutral) {
   const FigureFields = (await import('./FigureFields')).default
   const FigurePreview = (await import('./FigurePreview')).default
   const { useOutfit } = await import('../../../site/figure')
+  const { useFigure } = await import('../../home/useFigure')
   const { toForm } = await import('./siteForm')
   const saved = toForm({ texts: {} })
   function Fields() {
     const [clothes, setClothes] = useState<FigureClothes>(STANDARD_CLOTHES)
     const [moves, setMoves] = useState<FigureMoves>(STANDARD_MOVES)
     const [weather, setWeather] = useState(weatherOn)
-    const figure = useRef<HTMLSpanElement>(null)
     const outfit = useOutfit(clothes, weather, theme)
+    const figure = useFigure(outfit)
     return (
       <>
         <FigurePreview form={{ ...saved, theme, moves, weather }} outfit={outfit} figure={figure} />
@@ -50,7 +51,7 @@ async function open(weatherOn: boolean, theme = neutral) {
           onClothes={setClothes}
           onMoves={setMoves}
           onWeather={setWeather}
-          onTryMove={(move) => playMove(figure.current, move)}
+          onTryMove={figure.play}
         />
       </>
     )
@@ -115,6 +116,13 @@ it('the figure shows a movement as soon as it is chosen', async () => {
   expect(figure().played).toEqual([])
   await chooseMove(1, 'spin')
   expect(figure().played).toEqual([CLICK_ANIMATIONS.spin.frames])
+  await unmount()
+})
+
+it('the figure winks as soon as the wink is chosen', async () => {
+  const { wears, chooseMove, unmount } = await open(false)
+  await chooseMove(1, 'wink')
+  expect(wears('me-arms-wink')).toBe(true)
   await unmount()
 })
 

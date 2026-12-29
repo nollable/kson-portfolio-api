@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useRef, useState } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import '../i18n/admin'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -33,8 +33,8 @@ import { ask } from '../hooks/ask'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { FEATURES } from '../site/features'
 import { useOutfit } from '../site/figure'
+import { useFigure } from '../components/home/useFigure'
 import { type Lists, STANDARD_LISTS } from '../site/lists'
-import { playMove } from '../site/moves'
 import { applySite } from '../site/site'
 import './AdminProjectsPage.css'
 import './AdminSitePage.css'
@@ -125,7 +125,6 @@ interface DraftFormProps {
 function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   const { t } = useTranslation('admin')
   const { t: site, i18n } = useTranslation()
-  const figure = useRef<HTMLSpanElement>(null)
   const now = useNow(60_000)
   const [form, setForm] = useState(() => toForm(draft.settings))
   const [note, setNote] = useState({ version: draft.version, text: '' })
@@ -140,6 +139,7 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
   const status = (card: Card): CardStatus =>
     ({ changed: changed.includes(card), gaps: cardGaps(card, form), error: error && failed === card ? error.message : null })
   const outfit = useOutfit(form.clothes, form.weather, form.theme)
+  const figure = useFigure(outfit)
   const summary = (card: Card) => cardSummary(card, form, { t, site, language: i18n.language, now, outfit })
   const card = (name: Card) => ({ icon: name, summary: summary(name), status: status(name) })
   const { data: published } = useQuery({ queryKey: PUBLISHED_KEY, queryFn: getPublishedSite, retry: false })
@@ -212,7 +212,7 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
                 onClothes={(clothes) => set({ clothes })}
                 onMoves={(moves) => set({ moves })}
                 onWeather={(weather) => set({ weather })}
-                onTryMove={(move) => playMove(figure.current, move)}
+                onTryMove={figure.play}
               />
             </FoldCard>
             {textList('lines')}

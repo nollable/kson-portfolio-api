@@ -186,11 +186,78 @@ describe('the movements', () => {
   })
 
   it('are not played for those who prefer reduced motion', async () => {
-    Object.assign(window, { matchMedia: (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }) })
+    Object.assign(window, { matchMedia: (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)', addEventListener: () => {}, removeEventListener: () => {} }) })
     const { figure, point, clickFigure, unmount } = await card(line('Hej!'))
     await point()
     await clickFigure()
     expect(figure().played).toEqual([])
+    await unmount()
+  })
+})
+
+describe('the face', () => {
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const has = (images: string[], name: string) => images.some((src) => src.includes(name))
+  const setFigure = async (saved: Parameters<typeof import('../../site/figure').setFigure>[0]) =>
+    (await import('../../site/figure')).setFigure(saved)
+  const preferLessMotion = () => Object.assign(window, {
+    matchMedia: (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)', addEventListener: () => {}, removeEventListener: () => {} }),
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('smiles for a while after a click', async () => {
+    const { images, clickFigure, unmount } = await card(line('Hej!'))
+    await clickFigure()
+    expect(has(images(), 'me-arms-smile')).toBe(true)
+    await wait(1700)
+    expect(has(images(), 'me-arms-smile')).toBe(false)
+    await unmount()
+  })
+
+  it('winks after a click when the wink is chosen', async () => {
+    await setFigure({ click: 'wink' })
+    const { images, clickFigure, unmount } = await card(line('Hej!'))
+    await clickFigure()
+    expect(has(images(), 'me-arms-wink')).toBe(true)
+    await wait(800)
+    expect(has(images(), 'me-arms-wink')).toBe(false)
+    await unmount()
+  })
+
+  it.each([['raises an eyebrow', 0, 'me-arms-brow'], ['blinks', 0.5, 'me-arms-blink']])('%s now and then', async (_, random, name) => {
+    vi.spyOn(Math, 'random').mockReturnValue(random)
+    const { images, unmount } = await card(line('Hej!'))
+    expect(has(images(), name)).toBe(false)
+    await wait(2200 + random * 3000 + 10)
+    expect(has(images(), name)).toBe(true)
+    await wait(1200)
+    expect(has(images(), name)).toBe(false)
+    await unmount()
+  })
+
+  it('only blinks for those who prefer reduced motion', async () => {
+    preferLessMotion()
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    await setFigure({ extra: 'parrot' })
+    const { images, clickFigure, unmount } = await card(line('Hej!'))
+    await clickFigure()
+    expect(has(images(), 'me-arms-smile')).toBe(false)
+    await wait(2210)
+    expect(has(images(), 'me-arms-blink')).toBe(true)
+    await wait(1800)
+    expect(has(images(), 'flap-arms')).toBe(false)
+    await unmount()
+  })
+
+  it('the parrot flaps now and then', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    await setFigure({ extra: 'parrot' })
+    const { images, unmount } = await card(line('Hej!'))
+    expect(has(images(), 'extra-parrot-arms')).toBe(true)
+    await wait(4010)
+    expect(has(images(), 'flap-arms')).toBe(true)
+    await wait(600)
+    expect(has(images(), 'flap-arms')).toBe(false)
     await unmount()
   })
 })

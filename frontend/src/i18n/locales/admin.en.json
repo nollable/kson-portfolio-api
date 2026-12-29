@@ -170,7 +170,21 @@
         "tuxedo": "Tuxedo",
         "motorcycle-jacket": "Motorcycle jacket",
         "champagne": "Champagne glass",
-        "laptop": "Laptop"
+        "laptop": "Laptop",
+        "lucia-crown": "Lucia crown",
+        "bunny-ears": "Bunny ears",
+        "viking-helmet": "Viking helmet",
+        "pumpkin": "Pumpkin head",
+        "pirate-hat": "Pirate hat",
+        "eye-patch": "Eye patch",
+        "lucia-gown": "Lucia gown",
+        "easter-sweater": "Easter sweater",
+        "viking-tunic": "Viking tunic",
+        "skeleton-suit": "Skeleton suit",
+        "vampire-cape": "Vampire cape",
+        "pirate-shirt": "Striped pirate shirt",
+        "chick": "Easter chick",
+        "axe": "Axe"
       },
       "idle": "Movement at rest",
       "click": "Movement on click",
@@ -182,7 +196,8 @@
         "pop": "Pop",
         "jump": "Jump",
         "shake": "Shake its head",
-        "spin": "Spin"
+        "spin": "Spin",
+        "wink": "Wink"
       }
     },
     "groups": {
@@ -298,7 +313,7 @@
       },
       "name": "Theme",
       "today": "Today it is: {{theme}}. Holidays go before the season, and it changes at midnight Swedish time.",
-      "hint": "The theme changes the colours of the pages that visitors see. At Halloween, Christmas, New Year and Midsummer the figure gets its own clothes in the places set to Auto. Admin always looks the same. In the preview you can try every theme without saving.",
+      "hint": "The theme changes the colours of the pages that visitors see. At Easter, Midsummer, Halloween, Lucia, Christmas and New Year the figure gets its own clothes in the places set to Auto. Admin always looks the same. In the preview you can try every theme without saving.",
       "periods": {
         "spring": "March to May",
         "summer": "June to August",
