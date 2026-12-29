@@ -11,8 +11,16 @@ export function useJobs() {
 
 export const LETTERS_KEY = ['admin-letters']
 
+const LETTERS_QUERY = { queryKey: LETTERS_KEY, queryFn: getLetters, retry: false, staleTime: Infinity }
+
 export function useLetters() {
-  return useQuery({ queryKey: LETTERS_KEY, queryFn: getLetters, retry: false, staleTime: Infinity })
+  return useQuery(LETTERS_QUERY)
+}
+
+/** Hämtar breven redan när man pekar på fliken, så att ingen laddtext blinkar till. */
+export function usePrefetchLetters() {
+  const queryClient = useQueryClient()
+  return () => void queryClient.prefetchQuery(LETTERS_QUERY)
 }
 
 /** Samma nyckel som i statistiken, så att länkarna bara hämtas en gång. */
