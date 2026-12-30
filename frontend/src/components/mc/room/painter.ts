@@ -1,0 +1,81 @@
+import type { Animation } from './animation'
+import { drawBike, type RoomBike } from './bikes'
+import { FURNITURE } from './furniture'
+import type { Look, Thing } from './furniture/group'
+import { createLighting } from './light'
+import { ROOM } from './measures'
+import { createRoomLayer, Pen } from './pen'
+import { drawPicture, drawWallPlaces } from './pictures'
+import type { BikeSprite } from './thick'
+import { shownAt, type Wall } from './wall'
+
+/** Allt som finns i rummet. Byts något ritas de stilla lagren om. */
+export interface RoomContent {
+  look: Look
+  bikes: RoomBike[]
+  wall: Wall<BikeSprite | null>
+  bicycle: BikeSprite | null
+}
+
+/** Det som får ändras varje bildruta. */
+export interface Frame {
+  animation: Animation
+  highlighted: string | null
+  /** Hur många gånger den sista tavlan har bläddrat. */
+  turn: number
+  /** Utan damm i luften, för prefers-reduced-motion. */
+  still: boolean
+}
+
+export interface Painter {
+  /** Blandar ljuset. Svarar om något hade ändrats. */
+  light: (animation: Animation) => boolean
+  /** Ritar rummet med ljuset som senast blandades. */
+  paint: (frame: Frame) => void
+}
+
+function dust(pen: Pen, time: number) {
+  pen.faded(0.35, () => {
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 97 + time * 5) % ROOM.width
+      const y = (i * 61 + Math.sin(time * 0.5 + i) * 12 + time * 2 + 12) % (ROOM.height - 40)
+      pen.rect(x, y, 1, 1, '#fff')
+    }
+  })
+}
+
+/** Ritar det som står stilla en gång, och ger det som ritar en bildruta. null när webbläsaren inte kan rita. */
+export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bicycle }: RoomContent): Painter | null {
+  const ctx = canvas.getContext?.('2d', { alpha: false })
+  const background = ctx && createRoomLayer()
+  const lighting = ctx && createLighting(look.style, look.colors, bikes, FURNITURE.flatMap(({ pools }) => pools?.(look) ?? []))
+  if (!ctx || !background || !lighting) return null
+
+  const backgroundPen = new Pen(background)
+  for (const group of FURNITURE) group.background?.(backgroundPen, look)
+  drawWallPlaces(backgroundPen, wall, look.colors, bicycle)
+
+  const pen = new Pen(ctx)
+  const things = FURNITURE.flatMap((group) => group.things?.(look) ?? [])
+
+  const paint = ({ animation, highlighted, turn, still }: Frame) => {
+    const { time, power, headlights } = animation
+    const standing: Thing[] = bikes.map((bike) => ({
+      // Hojen står framför det som har samma y, till exempel lyften.
+      y: bike.place.y + 0.5,
+      draw: () => drawBike(pen, bike, headlights.get(bike.slug) ?? 0, look.style === 'NEON'),
+    }))
+    ctx.drawImage(background.canvas, 0, 0)
+    wall.places.forEach((place, i) => {
+      const sprite = shownAt(place, turn)
+      if (sprite) drawPicture(pen, i, sprite)
+    })
+    const pointedAt = bikes.find(({ slug }) => slug === highlighted)
+    if (pointedAt) pen.rect(pointedAt.place.x - 6, pointedAt.place.y + 4, 122, 3, look.colors.accent)
+    for (const thing of [...things, ...standing].sort((a, b) => a.y - b.y)) thing.draw(pen, { time, power })
+    lighting.cast(ctx)
+    for (const group of FURNITURE) group.glow?.(pen, look, { time, power })
+    if (!still && power > 0.3) dust(pen, time)
+  }
+  return { light: ({ power, headlights }) => lighting.mix(power, headlights), paint }
+}

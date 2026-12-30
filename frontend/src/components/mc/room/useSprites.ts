@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react'
+import type { Wheels } from '../../../api/types'
+import { type BikeSprite, createBikeSprite } from './thick'
+
+export interface SpriteSource {
+  url: string
+  wheels: Wheels | null
+}
+
+/** Bilderna på urlen. En som inte gick att hämta saknas. */
+export type Sprites = ReadonlyMap<string, BikeSprite>
+
+async function load({ url, wheels }: SpriteSource): Promise<[string, BikeSprite] | null> {
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    const sprite = createBikeSprite(image, wheels)
+    return sprite && [url, sprite]
+  } catch {
+    // Hojen finns ändå kvar som länk i rummet och i listan.
+    return null
+  }
+}
+
+/** Hämtar pixelbilderna och ger dem djup. Tom tills alla är klara, så att hojarna dyker upp samtidigt. */
+export function useSprites(sources: SpriteSource[]): Sprites {
+  const [sprites, setSprites] = useState<Sprites>(new Map())
+  useEffect(() => {
+    let stale = false
+    void Promise.all(sources.map(load)).then((loaded) => {
+      if (!stale) setSprites(new Map(loaded.filter((entry) => entry !== null)))
+    })
+    return () => { stale = true }
+  }, [sources])
+  return sprites
+}

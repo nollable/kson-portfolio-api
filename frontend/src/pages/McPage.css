@@ -26,3 +26,23 @@
     gap: 48px;
   }
 }
+/* Rummet snett uppifrån använder hela bredden, så rubriken står i rummets egen rad. */
+.mc-room-page {
+  padding-bottom: 80px;
+}
+/* Ungefär lika högt som rummet, så att sidan inte hoppar när det har laddats. */
+.mc-room-loading {
+  min-height: 100svh;
+  padding: 16px 20px;
+}
+.mc-room-loading h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.1;
+}
+.mc-room-lead {
+  max-width: 58ch;
+  margin: 40px auto 64px;
+  color: var(--text-2);
+  font-size: 18px;
+  text-align: center;
+}
