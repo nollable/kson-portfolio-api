@@ -12,6 +12,9 @@ const STATUS_CLASS = {
   SOLD: 'muted',
 } as const satisfies Record<MotorcycleStatus, string>
 
+/** Så högt får fotot bli, i px. Ett stående foto blir smalare i stället för att beskäras. */
+const MAX_PHOTO_HEIGHT = 640
+
 interface BikeIntroProps {
   bike: MotorcycleDetail
   /** Visningsbilden. Utan den visas pixelbilden. */
@@ -44,10 +47,15 @@ export default function BikeIntro({ bike, cover, onOpen }: BikeIntroProps) {
           </dl>
         )}
       </div>
-      <div className="bike-cover">
+      <div className={cover ? 'bike-cover photo' : 'bike-cover'}>
         {cover
           ? (
-            <button type="button" aria-haspopup="dialog" onClick={(e) => onOpen(e.currentTarget)}>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              style={{ maxWidth: Math.round((MAX_PHOTO_HEIGHT * cover.width) / cover.height) }}
+              onClick={(e) => onOpen(e.currentTarget)}
+            >
               <img src={cover.imageUrl} alt={cover.alt} width={cover.width} height={cover.height} />
             </button>
           )
