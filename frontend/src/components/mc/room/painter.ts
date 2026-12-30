@@ -1,11 +1,13 @@
 import type { Animation } from './animation'
-import { drawBike, type RoomBike } from './bikes'
+import { drawBike, placeNow, type RoomBike } from './bikes'
 import { FURNITURE } from './furniture'
 import type { Look, Thing } from './furniture/group'
 import { createLighting } from './light'
 import { ROOM } from './measures'
 import { createRoomLayer, Pen } from './pen'
 import { drawPicture, drawWallPlaces } from './pictures'
+import { drawTurntableLights } from './ride/draw'
+import { AT_HOME } from './ride/ride'
 import type { BikeSprite } from './thick'
 import { shownAt, type Wall } from './wall'
 
@@ -28,7 +30,7 @@ export interface Frame {
 }
 
 export interface Painter {
-  /** Blandar ljuset. Svarar om något hade ändrats. */
+  /** Blandar ljuset. Svarar om det var så dyrt att rummet bör ritas i nästa bildruta. */
   light: (animation: Animation) => boolean
   /** Ritar rummet med ljuset som senast blandades. */
   paint: (frame: Frame) => void
@@ -59,17 +61,21 @@ export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bi
   const things = FURNITURE.flatMap((group) => group.things?.(look) ?? [])
 
   const paint = ({ animation, highlighted, turn, still }: Frame) => {
-    const { time, power, headlights } = animation
-    const standing: Thing[] = bikes.map((bike) => ({
-      // Hojen står framför det som har samma y, till exempel lyften.
-      y: bike.place.y + 0.5,
-      draw: () => drawBike(pen, bike, headlights.get(bike.slug) ?? 0, look.style === 'NEON'),
-    }))
+    const { time, power, headlights, rides } = animation
+    const standing: Thing[] = bikes.map((bike) => {
+      const ride = rides.get(bike.slug) ?? AT_HOME
+      return {
+        // Hojen står framför det som har samma y, till exempel lyften.
+        y: placeNow(bike, ride).y + 0.5,
+        draw: () => drawBike(pen, bike, headlights.get(bike.slug) ?? 0, look.style === 'NEON', ride),
+      }
+    })
     ctx.drawImage(background.canvas, 0, 0)
     wall.places.forEach((place, i) => {
       const sprite = shownAt(place, turn)
       if (sprite) drawPicture(pen, i, sprite)
     })
+    if ([...rides.values()].some(({ progress }) => progress > 0)) drawTurntableLights(pen, time, look.colors.accent)
     const pointedAt = bikes.find(({ slug }) => slug === highlighted)
     if (pointedAt) pen.rect(pointedAt.place.x - 6, pointedAt.place.y + 4, 122, 3, look.colors.accent)
     for (const thing of [...things, ...standing].sort((a, b) => a.y - b.y)) thing.draw(pen, { time, power })
@@ -77,5 +83,5 @@ export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bi
     for (const group of FURNITURE) group.glow?.(pen, look, { time, power })
     if (!still && power > 0.3) dust(pen, time)
   }
-  return { light: ({ power, headlights }) => lighting.mix(power, headlights), paint }
+  return { light: (animation) => lighting.mix(animation), paint }
 }

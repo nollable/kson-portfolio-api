@@ -60,6 +60,15 @@
     "sold": "Sold",
     "soldName": "{{name}}, sold"
   },
+  "panel": {
+    "label": "What you have chosen",
+    "close": "Close",
+    "more": "See the whole bike",
+    "bench": "The workbench",
+    "benchText": "The latest from all the bikes.",
+    "benchEmpty": "Nothing written yet.",
+    "benchError": "Could not load the build log: {{message}}"
+  },
   "bike": {
     "loading": "Loading the motorcycle...",
     "error": "Could not load the motorcycle: {{message}}",

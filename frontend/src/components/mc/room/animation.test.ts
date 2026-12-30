@@ -6,11 +6,11 @@ import { SPOTS } from './measures'
 const lamp = { x: 85, y: 17, w: 3, h: 5 }
 // Bilden används inte här.
 const sprite = { from: 0, to: 0 } as RoomBike['sprite']
-const withLamp: RoomBike = { slug: 'with', sprite, lamp, place: SPOTS.LEFT_1 }
-const withoutLamp: RoomBike = { slug: 'without', sprite, lamp: null, place: SPOTS.RIGHT_1 }
+const withLamp: RoomBike = { slug: 'with', sprite, lamp, wheels: null, place: SPOTS.LEFT_1 }
+const withoutLamp: RoomBike = { slug: 'without', sprite, lamp: null, wheels: null, place: SPOTS.RIGHT_1 }
 const bikes = [withLamp, withoutLamp]
-const LIT: Wanted = { lampOn: true, highlighted: null }
-const DARK: Wanted = { lampOn: false, highlighted: null }
+const LIT: Wanted = { lampOn: true, highlighted: null, chosen: null }
+const DARK: Wanted = { lampOn: false, highlighted: null, chosen: null }
 
 /** Så som det är efter en sekund, i vanliga bildrutor. */
 function afterASecond(wanted: Wanted, still = false) {
@@ -29,14 +29,30 @@ describe('the headlights', () => {
   })
 
   it('are lit on the bike you point at', () => {
-    expect(wantsHeadlight(withLamp, { lampOn: true, highlighted: 'with' })).toBe(true)
-    expect(wantsHeadlight(withLamp, { lampOn: true, highlighted: 'without' })).toBe(false)
-    expect(wantsHeadlight(withoutLamp, { lampOn: true, highlighted: 'without' })).toBe(false)
+    expect(wantsHeadlight(withLamp, { lampOn: true, highlighted: 'with', chosen: null })).toBe(true)
+    expect(wantsHeadlight(withLamp, { lampOn: true, highlighted: 'without', chosen: null })).toBe(false)
+    expect(wantsHeadlight(withoutLamp, { lampOn: true, highlighted: 'without', chosen: null })).toBe(false)
   })
 
   it('sit on the other side of a mirrored bike', () => {
     expect(lampInRoom(lamp, SPOTS.LEFT_1)).toEqual({ x: 115, y: 169, w: 3, h: 5 })
     expect(lampInRoom(lamp, SPOTS.RIGHT_1)).toEqual({ x: 598, y: 169, w: 3, h: 5 })
+  })
+})
+
+describe('the bikes', () => {
+  it('swap places at the same time when you choose another one', () => {
+    const first = afterASecond({ ...LIT, chosen: 'with' })
+    expect(first.rides.get('with')?.phase).toBe('out')
+    const swapping = step(first, { ...LIT, chosen: 'without' }, bikes, 0.1, false)
+    expect(swapping.rides.get('with')?.phase).toBe('returning')
+    expect(swapping.rides.get('without')?.phase).toBe('leaving')
+    expect(isMoving(swapping)).toBe(true)
+  })
+
+  it('have the light on while they are out, if they have one', () => {
+    expect(wantsHeadlight(withLamp, { ...LIT, chosen: 'with' })).toBe(true)
+    expect(wantsHeadlight(withoutLamp, { ...LIT, chosen: 'without' })).toBe(false)
   })
 })
 

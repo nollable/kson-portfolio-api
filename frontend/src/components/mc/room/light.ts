@@ -1,6 +1,7 @@
-import { type RoomBike, lampInRoom } from './bikes'
+import { lampInRoom, placeNow, type RoomBike } from './bikes'
 import { ROOM } from './measures'
 import { createLayer, createRoomLayer, Pen } from './pen'
+import { AT_HOME, type Ride } from './ride/ride'
 import type { Palette, StyleName } from './styles'
 
 /** Ett runt sken. x och y är mitten. */
@@ -26,6 +27,9 @@ const ceilingPools = (color: string): Pool[] => [
   { x: 565, y: 150, radiusX: 240, radiusY: 210, color, strength: 0.72 },
   { x: 930, y: 170, radiusX: 260, radiusY: 230, color, strength: 0.72 },
 ]
+
+/** Ljuset över vridplattan när en hoj är ute. */
+const STAGE_LIGHT: Pool = { x: 362, y: 340, radiusX: 130, radiusY: 90, color: '#fff6da', strength: 0.6 }
 
 /** Det blå skenet på golvet i neonstilen. */
 const NEON_FLOOR: Pool[] = [90, 640].map(
@@ -66,9 +70,18 @@ function createLightLayer(ambient: string, pools: Pool[]): HTMLCanvasElement | n
   return layer.canvas
 }
 
+export interface LightLevels {
+  /** Taklampan, 0 till 1. */
+  power: number
+  /** Hur starkt varje hoj lyser, 0 till 1. */
+  headlights: ReadonlyMap<string, number>
+  /** Strålen följer med hojen. */
+  rides: ReadonlyMap<string, Ride>
+}
+
 export interface Lighting {
-  /** Blandar ljuset, om något har ändrats. headlights är hur starkt varje hoj lyser, 0 till 1. Svarar om det behövdes. */
-  mix: (power: number, headlights: ReadonlyMap<string, number>) => boolean
+  /** Blandar ljuset, om något har ändrats. Svarar om det var dyrt, alltså när taklampan är på väg att tändas eller släckas. */
+  mix: (levels: LightLevels) => boolean
   /** Lägger ljuset över det som redan är ritat. */
   cast: (target: CanvasRenderingContext2D) => void
 }
@@ -82,9 +95,13 @@ export function createLighting(style: StyleName, colors: Palette, bikes: RoomBik
   const dark = createLightLayer(DARK, always)
   const lit = createLightLayer(colors.ambient, [...ceilingPools(colors.lamp), ...always])
   const mixed = createRoomLayer()
-  if (!dark || !lit || !mixed) return null
+  const stage = createLayer(STAGE_LIGHT.radiusX * 2, STAGE_LIGHT.radiusY * 2 + 2)
+  if (!dark || !lit || !mixed || !stage) return null
+  stage.globalCompositeOperation = 'lighter'
+  drawPool(new Pen(stage), { ...STAGE_LIGHT, x: STAGE_LIGHT.radiusX, y: STAGE_LIGHT.radiusY })
 
-  const beams = bikes.flatMap(({ slug, lamp, place }) => {
+  const beams = bikes.flatMap((bike) => {
+    const { slug, lamp, place } = bike
     if (!lamp) return []
     const { x, y, w, h } = lampInRoom(lamp, place)
     const front = place.facing === 1 ? x + w : x - 2
@@ -94,11 +111,11 @@ export function createLighting(style: StyleName, colors: Palette, bikes: RoomBik
     layer.translate(-area.x, -area.y)
     layer.globalCompositeOperation = 'lighter'
     drawBeam(new Pen(layer), front, y + h / 2, place.facing)
-    return [{ slug, canvas: layer.canvas, x: area.x, y: area.y }]
+    return [{ slug, bike, canvas: layer.canvas, x: area.x, y: area.y }]
   })
 
   let mixedFor = ''
-  const blend = (power: number, headlights: ReadonlyMap<string, number>) => {
+  const blend = ({ power, headlights, rides }: LightLevels) => {
     mixed.globalCompositeOperation = 'source-over'
     mixed.globalAlpha = 1
     if (power < 1) mixed.drawImage(dark, 0, 0)
@@ -109,17 +126,29 @@ export function createLighting(style: StyleName, colors: Palette, bikes: RoomBik
       const level = headlights.get(beam.slug) ?? 0
       if (level === 0) continue
       mixed.globalAlpha = level
-      mixed.drawImage(beam.canvas, beam.x, beam.y)
+      const home = beam.bike.place
+      const now = placeNow(beam.bike, rides.get(beam.slug) ?? AT_HOME)
+      mixed.drawImage(
+        beam.canvas,
+        Math.round(beam.x + now.x - home.x),
+        Math.round(beam.y + now.y - now.lift - home.y + home.lift),
+      )
+    }
+    const out = Math.max(0, ...[...rides.values()].map(({ progress }) => progress))
+    if (out > 0) {
+      mixed.globalAlpha = out
+      mixed.drawImage(stage.canvas, STAGE_LIGHT.x - STAGE_LIGHT.radiusX, STAGE_LIGHT.y - STAGE_LIGHT.radiusY)
     }
   }
 
   return {
-    mix(power, headlights) {
-      const key = [power, ...headlights.values()].join()
+    mix(levels) {
+      const { power, headlights, rides } = levels
+      const key = [power, ...headlights.values(), ...[...rides.values()].map(({ progress }) => progress)].join()
       if (key === mixedFor) return false
-      blend(power, headlights)
+      blend(levels)
       mixedFor = key
-      return true
+      return power > 0 && power < 1
     },
     cast(target) {
       target.globalCompositeOperation = 'multiply'

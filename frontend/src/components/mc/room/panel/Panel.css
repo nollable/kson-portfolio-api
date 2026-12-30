@@ -1,0 +1,121 @@
+/* Panelen täcker rummets högra del på dator. visibility gör att den inte kan få fokus när den är stängd. */
+.room-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+  padding: 22px 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-2);
+  border-left: 4px solid var(--room-accent);
+  visibility: hidden;
+  transform: translateX(105%);
+  transition: transform 350ms steps(9), visibility 0s 350ms;
+}
+.room-panel.is-open {
+  visibility: visible;
+  transform: none;
+  transition: transform 350ms steps(9);
+}
+.room-panel h2 {
+  margin: 4px 0 8px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.1;
+}
+.room-panel p {
+  margin: 0 0 14px;
+  color: var(--text-3);
+}
+.room-panel .error {
+  color: var(--danger);
+}
+.room-panel .panel-status {
+  margin: 20px 0 0;
+  font: 400 14px/1.3 var(--font-pixel);
+}
+.room-panel .ok { color: var(--ok); }
+.room-panel .warn { color: var(--warn); }
+.room-panel .muted { color: var(--muted); }
+.room-panel dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 18px;
+  margin: 0 0 18px;
+}
+.room-panel dl div {
+  display: contents;
+}
+.room-panel dt {
+  color: var(--muted);
+}
+.room-panel dd {
+  margin: 0;
+}
+.panel-more {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 400 14px/1.2 var(--font-pixel);
+  color: #0b0f17;
+  text-decoration: none;
+  background: var(--room-accent);
+}
+.panel-more:hover {
+  background: color-mix(in srgb, var(--room-accent) 80%, white);
+}
+.panel-photos,
+.panel-log {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 18px 0 0;
+  list-style: none;
+}
+.panel-photos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.panel-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.panel-log a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface-3);
+  border: 2px solid var(--border-strong);
+}
+.panel-log a:hover {
+  border-color: var(--room-accent);
+}
+.panel-log :is(time, span) {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* På mobil ligger panelen under rummet. */
+@media (max-width: 720px) {
+  .room-panel {
+    position: static;
+    display: none;
+    width: auto;
+    border-top: 4px solid var(--room-accent);
+    border-left: 0;
+    transform: none;
+  }
+  .room-panel.is-open {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-panel,
+  .room-panel.is-open {
+    transition: none;
+  }
+}
