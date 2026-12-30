@@ -242,15 +242,15 @@ Inget foto läggs i repot. Det är publikt. Registreringsnummer och ägare finns
 Bygger det som alla andra delar står på, och hela vägen från databas till webbläsare en gång.
 **Äger:** migreringarna, `domain/motorcycle/`, `application/motorcycle/`, `api/types.ts`, `router.tsx`, textfilerna, `ApplicationConfig`.
 
-- [ ] **M0.1** `docs/PLAN-mc.md`, `docs/mc/` och `frontend/public/sprites/mc/` ligger i `feature/mc`.
-- [ ] **M0.2** En migrering skapar tabellerna ovan med regler och index. En egen migrering lägger in de åtta hojarna.
-- [ ] **M0.3** Domänen validerar alla regler ovan och ger rätt `field` i felet (ett test per regel). `sold_year` utan `SOLD` nekas.
-- [ ] **M0.4** De tre publika adresserna svarar enligt kontraktet. Dolda hojar och deras logg kan aldrig komma ut (test för varje adress).
-- [ ] **M0.5** Lagringen testas mot riktig Postgres med Testcontainers, även `specs` som jsonb och de unika delindexen.
-- [ ] **M0.6** `FileSystemImageStore` tar mappnamn som parameter och kan ta bort en fil. Projektbilderna fungerar som förut (befintliga tester orörda och gröna).
-- [ ] **M0.7** Typerna och funktionerna i `api/motorcycles.ts` följer kontraktet. Rutterna `/mc`, `/mc/:slug`, `/admin/mc`, `/admin/mc/new` och `/admin/mc/:slug` finns, alla `lazy`, med enkla sidor som fylls av M1, M2 och M5.
-- [ ] **M0.8** `/mc` visar namnen från API:t som en enkel lista. Den ersätts av M1.
-- [ ] **M0.9** Startsidan ser ut som förut.
+- [x] **M0.1** `docs/PLAN-mc.md`, `docs/mc/` och `frontend/public/sprites/mc/` ligger i `feature/mc`.
+- [x] **M0.2** En migrering skapar tabellerna ovan med regler och index. En egen migrering lägger in de åtta hojarna.
+- [x] **M0.3** Domänen validerar alla regler ovan och ger rätt `field` i felet (ett test per regel). `sold_year` utan `SOLD` nekas.
+- [x] **M0.4** De tre publika adresserna svarar enligt kontraktet. Dolda hojar och deras logg kan aldrig komma ut (test för varje adress).
+- [x] **M0.5** Lagringen testas mot riktig Postgres med Testcontainers, även `specs` som jsonb och de unika delindexen.
+- [x] **M0.6** `FileSystemImageStore` tar mappnamn som parameter och kan ta bort en fil. Projektbilderna fungerar som förut (befintliga tester orörda och gröna).
+- [x] **M0.7** Typerna och funktionerna i `api/motorcycles.ts` följer kontraktet. Rutterna `/mc`, `/mc/:slug`, `/admin/mc`, `/admin/mc/new` och `/admin/mc/:slug` finns, alla `lazy`, med enkla sidor som fylls av M1, M2 och M5.
+- [x] **M0.8** `/mc` visar namnen från API:t som en enkel lista. Den ersätts av M1.
+- [x] **M0.9** Startsidan ser ut som förut.
 
 ---
 
@@ -259,27 +259,27 @@ Bygger det som alla andra delar står på, och hela vägen från databas till we
 ### M1. Garaget
 **Äger:** `pages/McPage.tsx`, `components/mc/garage/`.
 
-- [ ] **M1.1** Sidan ser ut som skisserna `1-garaget.png`, `2-garaget-slackt.png` och `3-garaget-mobil.png`.
-- [ ] **M1.2** Rubriken räknar hojarna på golvet, på båda språken. Rätt för 0, 1 och flera (test).
-- [ ] **M1.3** Varje hoj på golvet är en länk till sin sida, med status, namn, årsmodell och sammanfattning. `onLift` ritar lyften och spännbandet.
-- [ ] **M1.4** Sålda hojar hänger på väggen. Skylten visar namn och "Såld 2019", eller bara "Såld" utan år (test).
-- [ ] **M1.5** Knappen släcker och tänder lampan. Släckt tänds strålkastaren på varje hoj utifrån `lamp`, och en hoj utan `lamp` förblir mörk (test).
-- [ ] **M1.6** Utan pixelbild visas reservhojen (test).
-- [ ] **M1.7** En ledig plats med kon ligger sist. Tomt garage visar bara den.
-- [ ] **M1.8** På mobil går väggen att svepa i sidled, så att hojarna på golvet syns utan lång rullning. Sidan själv rullar aldrig i sidled på 390 px.
-- [ ] **M1.9** "Ur byggloggen" visar de tre senaste inläggen och döljs helt när det inte finns några.
-- [ ] **M1.10** Laddning, fel och tomt läge är hanterade som på övriga sidor.
-- [ ] **M1.11** Allt går att nå med tangentbord. Med `prefers-reduced-motion` tänds och släcks allt utan övergång.
-- [ ] **M1.12** Skärmbilder i neutralt, jul-, sommar- och midsommartema. Hojarna syns tydligt i alla.
+- [x] **M1.1** Sidan ser ut som skisserna `1-garaget.png`, `2-garaget-slackt.png` och `3-garaget-mobil.png`.
+- [x] **M1.2** Rubriken räknar hojarna på golvet, på båda språken. Rätt för 0, 1 och flera (test).
+- [x] **M1.3** Varje hoj på golvet är en länk till sin sida, med status, namn, årsmodell och sammanfattning. `onLift` ritar lyften och spännbandet.
+- [x] **M1.4** Sålda hojar hänger på väggen. Skylten visar namn och "Såld 2019", eller bara "Såld" utan år (test).
+- [x] **M1.5** Knappen släcker och tänder lampan. Släckt tänds strålkastaren på varje hoj utifrån `lamp`, och en hoj utan `lamp` förblir mörk (test).
+- [x] **M1.6** Utan pixelbild visas reservhojen (test).
+- [x] **M1.7** En ledig plats med kon ligger sist. Tomt garage visar bara den.
+- [x] **M1.8** På mobil går väggen att svepa i sidled, så att hojarna på golvet syns utan lång rullning. Sidan själv rullar aldrig i sidled på 390 px.
+- [x] **M1.9** "Ur byggloggen" visar de tre senaste inläggen och döljs helt när det inte finns några.
+- [x] **M1.10** Laddning, fel och tomt läge är hanterade som på övriga sidor.
+- [x] **M1.11** Allt går att nå med tangentbord. Med `prefers-reduced-motion` tänds och släcks allt utan övergång.
+- [x] **M1.12** Skärmbilder i neutralt, jul-, sommar- och midsommartema. Hojarna syns tydligt i alla.
 
 ### M2. Hojsidan
 **Äger:** `pages/McBikePage.tsx`, `components/mc/bike/`.
 
-- [ ] **M2.1** Sidan ser ut som `4-hojsida.png`, `5-hojsida-sakring-ute.png` och `6-hojsida-mobil.png`.
-- [ ] **M2.2** Överst: status, namn, beskrivning, specar och visningsbilden. Är ingen vald används den första i galleriet. Utan bilder visas pixelbilden stort (test för alla tre).
-- [ ] **M2.3** Galleriet visar övriga bilder. Klick öppnar bilden stort, med piltangenter, Escape och fokus tillbaka där man var. Göms när det inte finns fler bilder.
-- [ ] **M2.4** Byggloggen är en tidslinje, nyast först, med datum på valt språk och kategori. `BEFORE` och `AFTER` visas bredvid varandra med etikett. Göms när den är tom.
-- [ ] **M2.5** Säkringsleken visas bara när `fuseBox` är sant. Logiken är en ren funktion skild från ritandet, med test för varje rad:
+- [x] **M2.1** Sidan ser ut som `4-hojsida.png`, `5-hojsida-sakring-ute.png` och `6-hojsida-mobil.png`.
+- [x] **M2.2** Överst: status, namn, beskrivning, specar och visningsbilden. Är ingen vald används den första i galleriet. Utan bilder visas pixelbilden stort (test för alla tre).
+- [x] **M2.3** Galleriet visar övriga bilder. Klick öppnar bilden stort, med piltangenter, Escape och fokus tillbaka där man var. Göms när det inte finns fler bilder.
+- [x] **M2.4** Byggloggen är en tidslinje, nyast först, med datum på valt språk och kategori. `BEFORE` och `AFTER` visas bredvid varandra med etikett. Göms när den är tom.
+- [x] **M2.5** Säkringsleken visas bara när `fuseBox` är sant. Logiken är en ren funktion skild från ritandet, med test för varje rad:
 
 | Läge | Resultat |
 |---|---|
@@ -292,11 +292,11 @@ Bygger det som alla andra delar står på, och hela vägen från databas till we
 
 Kretsarna är ESP32, belysning, tändning och startmotor. De ligger som data på ett ställe, så att de är lätta att byta när det riktiga elsystemet är klart. Elsystemet är inte färdigbyggt: texten vid leken säger att den visar hur det är tänkt att fungera, på båda språken.
 
-- [ ] **M2.6** Meddelandet läses upp av skärmläsare när det ändras. Leken går att köra med bara tangentbord.
-- [ ] **M2.7** En såld hoj visar åren den ägdes, så långt de är kända.
-- [ ] **M2.8** Okänd eller dold slug visar samma "finns inte" som projektsidorna.
-- [ ] **M2.9** Saknas engelsk text visas den svenska, överallt på sidan (test).
-- [ ] **M2.10** Bilder har `width`, `height` och alt-text, så att sidan inte hoppar.
+- [x] **M2.6** Meddelandet läses upp av skärmläsare när det ändras. Leken går att köra med bara tangentbord.
+- [x] **M2.7** En såld hoj visar åren den ägdes, så långt de är kända.
+- [x] **M2.8** Okänd eller dold slug visar samma "finns inte" som projektsidorna.
+- [x] **M2.9** Saknas engelsk text visas den svenska, överallt på sidan (test).
+- [x] **M2.10** Bilder har `width`, `height` och alt-text, så att sidan inte hoppar.
 
 ---
 
@@ -305,22 +305,22 @@ Kretsarna är ESP32, belysning, tändning och startmotor. De ligger som data på
 ### M3. Admin-API: hojarna
 **Äger:** `AdminMotorcycleController` och tjänsten bakom.
 
-- [ ] **M3.1** Lista, hämta, skapa, ändra och ta bort enligt kontraktet, dolda hojar inräknade.
-- [ ] **M3.2** `PUT` med gammal `version` ger 409 och ändrar inget (test).
-- [ ] **M3.3** Ta bort en hoj raderar allt i databasen, och filerna när transaktionen är klar. Bara filer under `/api/images/motorcycles/` raderas, aldrig de medföljande i `/sprites/mc/` (test).
-- [ ] **M3.4** Ändrad ordning sparas i en transaktion. Saknad, okänd eller dubbel slug ger 400 och ingen ändring (test).
-- [ ] **M3.5** Slugen går inte att ändra i efterhand.
+- [x] **M3.1** Lista, hämta, skapa, ändra och ta bort enligt kontraktet, dolda hojar inräknade.
+- [x] **M3.2** `PUT` med gammal `version` ger 409 och ändrar inget (test).
+- [x] **M3.3** Ta bort en hoj raderar allt i databasen, och filerna när transaktionen är klar. Bara filer under `/api/images/motorcycles/` raderas, aldrig de medföljande i `/sprites/mc/` (test).
+- [x] **M3.4** Ändrad ordning sparas i en transaktion. Saknad, okänd eller dubbel slug ger 400 och ingen ändring (test).
+- [x] **M3.5** Slugen går inte att ändra i efterhand.
 
 ### M4. Admin-API: bilder, pixelbild och logg
 **Äger:** `AdminMotorcycleImageController`, `AdminMotorcycleSpriteController`, `AdminMotorcycleLogController` och tjänsterna bakom.
 
-- [ ] **M4.1** Foton: bara WebP, högst 5 MB, sparas under slumpat namn i `motorcycles/`. Bredd och höjd läses ur filen. Annat format ger 400.
-- [ ] **M4.2** En WebP med `EXIF`- eller `XMP`-block nekas med 400 (test med en riktig fil som innehåller GPS).
-- [ ] **M4.3** Pixelbild: bara PNG på exakt 120x64, sparad byte för byte som den kom (test). Lampan måste ligga inom bilden.
-- [ ] **M4.4** Ny pixelbild blir den aktuella. Den gamla raden och filen finns kvar, för framtida ombyggnadshistorik.
-- [ ] **M4.5** Högst en visningsbild per hoj. Tas den bort väljs ingen ny automatiskt.
-- [ ] **M4.6** Loggen: skapa, ändra och ta bort, med 409 vid gammal `version`. En bild från en annan hoj ger 400 (test).
-- [ ] **M4.7** Misslyckas databasen efter att filen sparats tas filen bort (test).
+- [x] **M4.1** Foton: bara WebP, högst 5 MB, sparas under slumpat namn i `motorcycles/`. Bredd och höjd läses ur filen. Annat format ger 400.
+- [x] **M4.2** En WebP med `EXIF`- eller `XMP`-block nekas med 400 (test med en riktig fil som innehåller GPS).
+- [x] **M4.3** Pixelbild: bara PNG på exakt 120x64, sparad byte för byte som den kom (test). Lampan måste ligga inom bilden.
+- [x] **M4.4** Ny pixelbild blir den aktuella. Den gamla raden och filen finns kvar, för framtida ombyggnadshistorik.
+- [x] **M4.5** Högst en visningsbild per hoj. Tas den bort väljs ingen ny automatiskt.
+- [x] **M4.6** Loggen: skapa, ändra och ta bort, med 409 vid gammal `version`. En bild från en annan hoj ger 400 (test).
+- [x] **M4.7** Misslyckas databasen efter att filen sparats tas filen bort (test).
 
 ---
 
@@ -329,25 +329,25 @@ Kretsarna är ESP32, belysning, tändning och startmotor. De ligger som data på
 ### M5. Admin: listan och formuläret
 **Äger:** `pages/AdminMcPage.tsx`, `pages/AdminMcEditPage.tsx`, `components/admin/mc/`, raden i `AdminNav.tsx`.
 
-- [ ] **M5.1** Ny flik "MC" i admin. Listan visar pixelbild, namn, status och om hojen är dold, uppdelad i garaget och sålda.
-- [ ] **M5.2** Ordningen ändras med `useDragSort`, som i de andra listorna.
-- [ ] **M5.3** Formuläret följer `AdminProjectEditPage`: fältfel från backend, slug från namnet, varning för osparat, och "Ladda om" vid 409.
-- [ ] **M5.4** Väljer man `SOLD` visas försäljningsåret, som får vara tomt. Byter man tillbaka töms det.
-- [ ] **M5.5** Specar är rader med svenska och engelska: lägg till, ta bort, ändra ordning.
-- [ ] **M5.6** En snabbknapp i listan, "Markera som såld". Går att ångra genom att byta status.
-- [ ] **M5.7** "Ta bort" frågar först, och föreslår "Markera som såld" i stället.
-- [ ] **M5.8** Formuläret har tydliga platser för galleri, pixelbild och logg som M6 fyller. De visas först när hojen är sparad.
+- [x] **M5.1** Ny flik "MC" i admin. Listan visar pixelbild, namn, status och om hojen är dold, uppdelad i garaget och sålda.
+- [x] **M5.2** Ordningen ändras med `useDragSort`, som i de andra listorna.
+- [x] **M5.3** Formuläret följer `AdminProjectEditPage`: fältfel från backend, slug från namnet, varning för osparat, och "Ladda om" vid 409.
+- [x] **M5.4** Väljer man `SOLD` visas försäljningsåret, som får vara tomt. Byter man tillbaka töms det.
+- [x] **M5.5** Specar är rader med svenska och engelska: lägg till, ta bort, ändra ordning.
+- [x] **M5.6** En snabbknapp i listan, "Markera som såld". Går att ångra genom att byta status.
+- [x] **M5.7** "Ta bort" frågar först, och föreslår "Markera som såld" i stället.
+- [x] **M5.8** Formuläret har tydliga platser för galleri, pixelbild och logg som M6 fyller. De visas först när hojen är sparad.
 
 ### M6. Admin: galleri, pixelbild och logg
 **Äger:** `components/admin/mc/gallery/`, `components/admin/mc/sprite/`, `components/admin/mc/log/`.
 
-- [ ] **M6.1** Flera foton går att välja på en gång. Varje foto görs om enligt "Bilder och integritet" före uppladdning. Kan webbläsaren inte skapa WebP visas ett tydligt fel, och originalet skickas aldrig (test).
-- [ ] **M6.2** Galleriet: dra för att sortera, skriv alt-text, stjärnmarkera visningsbilden, ta bort med fråga. Används bilden i loggen säger frågan det.
-- [ ] **M6.3** Pixelbilden laddas upp och visas förstorad. Fel storlek ger ett besked som nämner 120x64.
-- [ ] **M6.4** Lampan placeras genom att dra en ruta på förstoringen, eller med sifferfält. En knapp visar hur hojen ser ut med släckt lampa.
-- [ ] **M6.5** Loggen: skapa, ändra och ta bort inlägg på samma sida. Bilder väljs ur hojens galleri, med roll per bild.
-- [ ] **M6.6** Varningen för osparat gäller även ett påbörjat logginlägg.
-- [ ] **M6.7** Fungerar på mobil, 390 px. Loggen ska gå att skriva i garaget.
+- [x] **M6.1** Flera foton går att välja på en gång. Varje foto görs om enligt "Bilder och integritet" före uppladdning. Kan webbläsaren inte skapa WebP visas ett tydligt fel, och originalet skickas aldrig (test).
+- [x] **M6.2** Galleriet: dra för att sortera, skriv alt-text, stjärnmarkera visningsbilden, ta bort med fråga. Används bilden i loggen säger frågan det.
+- [x] **M6.3** Pixelbilden laddas upp och visas förstorad. Fel storlek ger ett besked som nämner 120x64.
+- [x] **M6.4** Lampan placeras genom att dra en ruta på förstoringen, eller med sifferfält. En knapp visar hur hojen ser ut med släckt lampa.
+- [x] **M6.5** Loggen: skapa, ändra och ta bort inlägg på samma sida. Bilder väljs ur hojens galleri, med roll per bild.
+- [x] **M6.6** Varningen för osparat gäller även ett påbörjat logginlägg.
+- [x] **M6.7** Fungerar på mobil, 390 px. Loggen ska gå att skriva i garaget.
 
 ---
 
@@ -356,25 +356,45 @@ Kretsarna är ESP32, belysning, tändning och startmotor. De ligger som data på
 ### M7. Koppla in
 **Äger:** `nginx.conf`, `Header.tsx`, `useCanonical.ts`, `SitemapController`, statistikens inställningar, `features.ts` och `SiteSettings.FEATURES`, `README.md`.
 
-- [ ] **M7.1** `nginx.conf` släpper igenom `/mc` och `/mc/<slug>` med rätt canonical och `og:url`, på samma sätt som projektsidorna. `/sprites/` ger riktiga filer. En okänd adress ger fortfarande 404. Kontrollerat i den byggda webbimagen.
-- [ ] **M7.2** `useCanonical` och flikens titel stämmer på `/mc` och hojsidorna, även när man byter språk (test).
-- [ ] **M7.3** Sitemapen innehåller `/mc` och alla synliga hojar, även sålda. Aldrig dolda (test).
-- [ ] **M7.4** Funktionen `mc` går att stänga av i admin. Då försvinner länken i headern, och `/mc` visar "finns inte". Sidor sparade före `mc` fanns har den på (test).
-- [ ] **M7.5** "MC" ligger i headern på båda språken. Headern får plats på 390 px.
-- [ ] **M7.6** Statistiken räknar `page:mc`, `page:mc:*`, `fun:garage-lamp` och `fun:fuse-box`. Adminsidorna räknas inte.
-- [ ] **M7.7** Backupen innehåller mc-bilderna. De ligger i samma volym, så visa det, ändra inget i onödan.
-- [ ] **M7.8** `README.md` beskriver mc-delen kort, i samma stil som resten.
+- [x] **M7.1** `nginx.conf` släpper igenom `/mc` och `/mc/<slug>` med rätt canonical och `og:url`, på samma sätt som projektsidorna. `/sprites/` ger riktiga filer. En okänd adress ger fortfarande 404. Kontrollerat i den byggda webbimagen.
+- [x] **M7.2** `useCanonical` och flikens titel stämmer på `/mc` och hojsidorna, även när man byter språk (test).
+- [x] **M7.3** Sitemapen innehåller `/mc` och alla synliga hojar, även sålda. Aldrig dolda (test).
+- [x] **M7.4** Funktionen `mc` går att stänga av i admin. Då försvinner länken i headern, och `/mc` visar "finns inte". Sidor sparade före `mc` fanns har den på (test).
+- [x] **M7.5** "MC" ligger i headern på båda språken. Headern får plats på 390 px.
+- [x] **M7.6** Statistiken räknar `page:mc`, `page:mc:*`, `fun:garage-lamp` och `fun:fuse-box`. Adminsidorna räknas inte.
+- [x] **M7.7** Backupen innehåller mc-bilderna. De ligger i samma volym, så visa det, ändra inget i onödan.
+- [x] **M7.8** `README.md` beskriver mc-delen kort, i samma stil som resten.
 
 ### M8. Granskning
 En ny tråd som inte har byggt något går igenom varje mål, kör kontrollerna själv och bockar av. Avvikelser skrivs som en lista. Granskaren rättar inte själv.
 
-- [ ] **M8.1** Sätt tillfälligt en hoj till dold och ta bort filtret i den publika tjänsten. Testerna ska bli röda. Återställ.
-- [ ] **M8.2** Ta tillfälligt bort EXIF-kontrollen, och sedan versionskontrollen. Testerna ska bli röda båda gångerna. Återställ.
-- [ ] **M8.3** Gå igenom hela livscykeln i admin: skapa en hoj utan bilder, ladda upp pixelbild och foton, skriv ett logginlägg med före och efter, markera som såld, ta bort. Kontrollera den publika sidan efter varje steg.
-- [ ] **M8.4** Skärmbilder av `/mc` och en hojsida på 390 och 1280 px, på svenska och engelska, i alla teman.
-- [ ] **M8.5** Migreringarna går att köra på en kopia av databasen med befintliga projekt, utan att något annat ändras.
+- [x] **M8.1** Sätt tillfälligt en hoj till dold och ta bort filtret i den publika tjänsten. Testerna ska bli röda. Återställ.
+- [x] **M8.2** Ta tillfälligt bort EXIF-kontrollen, och sedan versionskontrollen. Testerna ska bli röda båda gångerna. Återställ.
+- [x] **M8.3** Gå igenom hela livscykeln i admin: skapa en hoj utan bilder, ladda upp pixelbild och foton, skriv ett logginlägg med före och efter, markera som såld, ta bort. Kontrollera den publika sidan efter varje steg.
+- [x] **M8.4** Skärmbilder av `/mc` och en hojsida på 390 och 1280 px, på svenska och engelska, i alla teman.
+- [x] **M8.5** Migreringarna går att köra på en kopia av databasen med befintliga projekt, utan att något annat ändras.
 
 Därefter provar Andreas själv innan PR till `main`.
+
+---
+
+## Granskning
+
+Gjord 2026-12-30 av en tråd som inte byggt något. Alla mål är kontrollerade och avbockade. Inget är rättat här.
+
+**Avvikelser, viktigast först**
+
+1. **En hoj med slugen `new` går inte att öppna i admin.** `/admin/mc/new` är sidan för en ny hoj. Den går att skapa och syns publikt, men måste tas bort via API:t. Händer om namnet är "New". Projekten är byggda på samma sätt.
+2. **"Ur byggloggen" skiljer inte på hojar med samma namn.** Årsmodellen är inte med, så båda GS 550 heter "Suzuki GS 550". Den saknas i `LatestLogEntry`, så det kräver en ändring i kontraktet.
+3. **Sitemapen listar mc-sidorna även när funktionen `mc` är av.** De visar då "Sidan finns inte" med status 200. Målen säger inget om det.
+4. **Väggen blir ojämn med fyra sålda hojar eller fler på 1280 px.** Ramarna på första raden sprids ut, och resten hamnar till vänster på nästa rad.
+5. **"MC" ligger sist i headern.** I skissen ligger den mellan Homelab och Om mig.
+6. **Fältfel från backend visas på engelska i admin**, som för projekten.
+
+**Inte provat**
+
+- M8.5 är körd på en databas som skapats av koden i `main`, med de tre projekten i `tools/seed`. Inte på en kopia av den riktiga databasen.
+- En riktig telefon, en riktig skärmläsare och backupens kopia till Samba.
 
 ---
 
