@@ -75,6 +75,35 @@ describe('the cover image', () => {
   })
 })
 
+describe('the cover image as a button', () => {
+  it('opens the image, moves on to the gallery and gives the focus back', async () => {
+    const page = await show({ images: [image('a'), image('b', { cover: true })] })
+    const viewer = page.find((e) => e.tagName === 'DIALOG')
+    const cover = byClass(page, 'bike-cover')[0].find((e) => e.tagName === 'BUTTON')
+    const focus = vi.spyOn(cover, 'focus')
+    await click(cover)
+    expect(viewer.open).toBe(true)
+    expect(images(viewer)).toEqual(['/img/b.webp'])
+    expect(viewer.textContent).toContain('Bild 1 av 2')
+    await send('keydown', viewer, { key: 'ArrowRight' })
+    expect(images(viewer)).toEqual(['/img/a.webp'])
+    viewer.close()
+    await send('close', viewer)
+    expect(focus).toHaveBeenCalledOnce()
+  })
+
+  it('opens when it is the only image', async () => {
+    const page = await show({ images: [image('a')] })
+    await click(byClass(page, 'bike-cover')[0].find((e) => e.tagName === 'BUTTON'))
+    expect(images(page.find((e) => e.tagName === 'DIALOG'))).toEqual(['/img/a.webp'])
+  })
+
+  it('is not there for the pixel drawing', async () => {
+    const page = await show({})
+    expect(byClass(page, 'bike-cover')[0].all().filter((e) => e.tagName === 'BUTTON')).toEqual([])
+  })
+})
+
 describe('the gallery', () => {
   it('shows every image but the cover', async () => {
     const page = await show({ images: [image('a'), image('b', { cover: true }), image('c')] })
@@ -88,17 +117,20 @@ describe('the gallery', () => {
   })
 
   it('opens an image, moves with the arrow keys and gives the focus back', async () => {
-    const page = await show({ images: [image('cover', { cover: true }), image('a'), image('b')] })
+    const page = await show({ images: [image('a'), image('cover', { cover: true }), image('b')] })
     const viewer = page.find((e) => e.tagName === 'DIALOG')
     const second = byClass(page, 'bike-photos')[0].all().filter((e) => e.tagName === 'BUTTON')[1]
     const focus = vi.spyOn(second, 'focus')
     await click(second)
     expect(viewer.open).toBe(true)
     expect(images(viewer)).toEqual(['/img/b.webp'])
-    await send('keydown', viewer, { key: 'ArrowRight' })
-    expect(images(viewer)).toEqual(['/img/a.webp'])
     await send('keydown', viewer, { key: 'ArrowLeft' })
+    expect(images(viewer)).toEqual(['/img/a.webp'])
+    await send('keydown', viewer, { key: 'ArrowRight' })
     expect(images(viewer)).toEqual(['/img/b.webp'])
+    // Efter den sista kommer den första, som är visningsbilden.
+    await send('keydown', viewer, { key: 'ArrowRight' })
+    expect(images(viewer)).toEqual(['/img/cover.webp'])
     // Webbläsaren stänger rutan vid Escape och skickar close.
     viewer.close()
     await send('close', viewer)
