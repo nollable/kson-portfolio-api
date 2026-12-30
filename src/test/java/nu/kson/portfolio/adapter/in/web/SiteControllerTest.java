@@ -44,7 +44,11 @@ class SiteControllerTest {
                 .andExpect(jsonPath("$.situation.type").value("JOB_SEEKING"))
                 .andExpect(jsonPath("$.theme.mode").value("AUTO"))
                 .andExpect(jsonPath("$.figure.idle").value("bob"))
-                .andExpect(jsonPath("$.weather.enabled").value(true));
+                .andExpect(jsonPath("$.weather.enabled").value(true))
+                .andExpect(jsonPath("$.garage.view").value("CLASSIC"))
+                .andExpect(jsonPath("$.garage.style").value("AUTO"))
+                .andExpect(jsonPath("$.garage.decor").value(true))
+                .andExpect(jsonPath("$.garage.items.sofa").value(true));
     }
 
     @Test

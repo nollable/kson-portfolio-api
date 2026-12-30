@@ -4,6 +4,7 @@
     "DONE": "Finished",
     "IN_PROGRESS": "In progress",
     "RENOVATING": "Being restored",
+    "PLANNED": "To be restored",
     "SOLD": "Sold"
   },
   "garage": {

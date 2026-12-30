@@ -46,7 +46,7 @@ public class MotorcycleSpriteService implements MotorcycleSpriteAdminUseCase {
         requireSpritePng(content);
         AtomicReference<Sprite> current = new AtomicReference<>();
         files.save(content, ImageFormat.PNG.extension(), imageUrl -> {
-            current.set(new Sprite(imageUrl, lamp));
+            current.set(new Sprite(imageUrl, lamp, null));
             sprites.addCurrent(idGenerator.get(), motorcycleId, current.get(), clock.instant());
         });
         return current.get();

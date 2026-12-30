@@ -26,6 +26,9 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    /** The unique index from Flyway V21. */
+    private static final String ONE_PER_SPOT = "motorcycle_one_per_garage_spot";
+
     private final JdbcClient jdbc;
 
     public MotorcycleWriterJdbcAdapter(DataSource dataSource) {
@@ -39,16 +42,17 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
         try {
             withDetails("""
                     insert into motorcycle (id, slug, name, model_year, summary, summary_en, description, description_en,
-                        status, hidden, acquired_year, sold_year, on_lift, fuse_box, specs, fallback_shape, sort_order,
-                        created_at, updated_at)
+                        status, hidden, acquired_year, sold_year, garage_spot, engine_sound, fuse_box, specs,
+                        fallback_shape, sort_order, created_at, updated_at)
                     values (:id, :slug, :name, :modelYear, :summary, :summaryEn, :description, :descriptionEn,
-                        :status, :hidden, :acquiredYear, :soldYear, :onLift, :fuseBox, cast(:specs as jsonb),
+                        :status, :hidden, :acquiredYear, :soldYear, :garageSpot, :engineSound, :fuseBox, cast(:specs as jsonb),
                         :fallbackShape, :sortOrder, :createdAt, :updatedAt)""", motorcycle)
                     .param("slug", motorcycle.slug().value())
                     .param("sortOrder", motorcycle.details().sortOrder())
                     .param("createdAt", Timestamp.from(motorcycle.createdAt()))
                     .update();
         } catch (DuplicateKeyException e) {
+            requireFreeSpot(e, motorcycle);
             throw new SlugAlreadyExistsException(motorcycle.slug());
         }
     }
@@ -56,15 +60,22 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
     @Override
     @Transactional
     public void update(Motorcycle motorcycle) {
-        int updated = withDetails("""
-                update motorcycle set name = :name, model_year = :modelYear, summary = :summary, summary_en = :summaryEn,
-                    description = :description, description_en = :descriptionEn, status = :status, hidden = :hidden,
-                    acquired_year = :acquiredYear, sold_year = :soldYear, on_lift = :onLift, fuse_box = :fuseBox,
-                    specs = cast(:specs as jsonb), fallback_shape = :fallbackShape, updated_at = :updatedAt,
-                    version = version + 1
-                where id = :id and version = :version""", motorcycle)
-                .param("version", motorcycle.version())
-                .update();
+        int updated;
+        try {
+            updated = withDetails("""
+                    update motorcycle set name = :name, model_year = :modelYear, summary = :summary, summary_en = :summaryEn,
+                        description = :description, description_en = :descriptionEn, status = :status, hidden = :hidden,
+                        acquired_year = :acquiredYear, sold_year = :soldYear, garage_spot = :garageSpot,
+                        engine_sound = :engineSound, fuse_box = :fuseBox,
+                        specs = cast(:specs as jsonb), fallback_shape = :fallbackShape, updated_at = :updatedAt,
+                        version = version + 1
+                    where id = :id and version = :version""", motorcycle)
+                    .param("version", motorcycle.version())
+                    .update();
+        } catch (DuplicateKeyException e) {
+            requireFreeSpot(e, motorcycle);
+            throw e;
+        }
         if (updated == 0) {
             throw new MotorcycleVersionConflictException(motorcycle.slug(), motorcycle.version(), null);
         }
@@ -102,6 +113,14 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
         }
     }
 
+    /** Names the field when it was the place on the floor that was taken, and not something else that must be unique. */
+    private static void requireFreeSpot(DuplicateKeyException e, Motorcycle motorcycle) {
+        if (e.getMostSpecificCause().getMessage().contains(ONE_PER_SPOT)) {
+            throw new DomainValidationException("garageSpot",
+                    "Another motorcycle already stands on " + motorcycle.details().garageSpot());
+        }
+    }
+
     private JdbcClient.StatementSpec withDetails(String sql, Motorcycle motorcycle) {
         MotorcycleDetails d = motorcycle.details();
         return jdbc.sql(sql)
@@ -116,7 +135,8 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
                 .param("hidden", d.hidden())
                 .param("acquiredYear", d.acquiredYear(), Types.INTEGER)
                 .param("soldYear", d.soldYear(), Types.INTEGER)
-                .param("onLift", d.onLift())
+                .param("garageSpot", d.garageSpot() == null ? null : d.garageSpot().name(), Types.VARCHAR)
+                .param("engineSound", d.engineSound().name())
                 .param("fuseBox", d.fuseBox())
                 .param("specs", JSON.writeValueAsString(d.specs()))
                 .param("fallbackShape", d.fallbackShape().name())

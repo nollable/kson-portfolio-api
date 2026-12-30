@@ -9,6 +9,7 @@ const STATUS_CLASS = {
   DONE: 'ok',
   IN_PROGRESS: 'warn',
   RENOVATING: 'warn',
+  PLANNED: 'warn',
   SOLD: 'muted',
 } as const satisfies Record<MotorcycleStatus, string>
 

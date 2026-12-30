@@ -67,6 +67,7 @@ public final class SiteSettingsRules {
         checkSituation(settings.situation());
         checkTheme(settings.theme());
         checkFigure(settings.figure());
+        settings.garage().items().keySet().forEach(name -> known("garage.items." + name, name, GarageSettings.ITEMS));
     }
 
     private static void checkLists(SiteLists lists) {

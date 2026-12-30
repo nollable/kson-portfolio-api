@@ -17,6 +17,7 @@ const STATUS_COLORS: Record<MotorcycleStatus, string> = {
   DONE: 'is-ok',
   IN_PROGRESS: 'is-warn',
   RENOVATING: 'is-warn',
+  PLANNED: 'is-warn',
   SOLD: 'is-muted',
 }
 
@@ -25,15 +26,16 @@ const viewBox = `0 0 ${STAGE.width} ${STAGE.height}`
 /** En hoj på golvet. Hela rutan är en länk till hojens sida. */
 export default function FloorBike({ bike, lightsOn }: FloorBikeProps) {
   const { t } = useTranslation('mc')
-  const light = lightsOn && bike.sprite?.lamp ? headlight(bike.sprite.lamp, bike.onLift) : null
+  const onLift = bike.garageSpot === 'LIFT'
+  const light = lightsOn && bike.sprite?.lamp ? headlight(bike.sprite.lamp, onLift) : null
   return (
     <Link viewTransition to={`/mc/${bike.slug}`} className="garage-spot">
       <div className="garage-ground">
         <div className="garage-stage">
           {/* Namnet står i länken, så bilden behöver ingen egen text. */}
-          <img className={bike.onLift ? 'garage-sprite on-lift' : 'garage-sprite'} src={spriteUrl(bike)} alt=""
+          <img className={onLift ? 'garage-sprite on-lift' : 'garage-sprite'} src={spriteUrl(bike)} alt=""
             width={SPRITE.width} height={SPRITE.height} />
-          {bike.onLift && (
+          {onLift && (
             <svg className="garage-lift" viewBox={viewBox} shapeRendering="crispEdges" aria-hidden="true">
               <PixelImage art={LIFT} x={(STAGE.width - LIFT.width) / 2} y={STAGE.height - LIFT_HEIGHT} />
               {/* Spännbandet från styret ner till skivan. */}

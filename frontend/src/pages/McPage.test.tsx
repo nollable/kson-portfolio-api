@@ -9,8 +9,8 @@ import { click, type FakeElement, installFakeDom, render } from '../test/fakeDom
 
 const bike = (slug: string, own: Partial<MotorcycleCard> = {}): MotorcycleCard => ({
   slug, name: slug, modelYear: null, summary: 'Svensk text', summaryEn: '', status: 'RIDING',
-  acquiredYear: null, soldYear: null, onLift: false, fallbackShape: 'NAKED',
-  sprite: { imageUrl: `/sprites/mc/${slug}.png`, lamp: { x: 77, y: 17, w: 3, h: 4 } }, ...own,
+  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', fallbackShape: 'NAKED',
+  sprite: { imageUrl: `/sprites/mc/${slug}.png`, lamp: { x: 77, y: 17, w: 3, h: 4 }, wheels: null }, ...own,
 })
 const bikes = (count: number) => Array.from({ length: count }, (_, i) => bike(`bike-${i}`))
 const entry = (id: string): LatestLogEntry => ({
@@ -109,6 +109,14 @@ describe('the floor', () => {
     for (const part of ['Renoveras', 'Suzuki GS 1000, 1982', 'Svensk text']) expect(text).toContain(part)
   })
 
+  it.each([['sv', 'Ska renoveras'], ['en', 'To be restored']] as const)('says that a planned one waits for its turn (%s)',
+    async (language, text) => {
+      const { withClass, link } = await open([bike('crescent', { status: 'PLANNED' })], language)
+      const [status] = withClass('garage-status', link('crescent'))
+      expect(status.textContent).toBe(text)
+      expect(status.getAttribute('class')).toContain('is-warn')
+    })
+
   it('leaves out an unknown model year', async () => {
     const { link } = await open([bike('chopper', { name: 'Harley-Davidson, chopper' })])
     expect(link('chopper').find((element) => element.tagName === 'H3').textContent).toBe('Harley-Davidson, chopper')
@@ -121,7 +129,7 @@ describe('the floor', () => {
   })
 
   it('draws the lift only under the motorcycle that is on it', async () => {
-    const { withClass, link } = await open([bike('up', { onLift: true }), bike('down')])
+    const { withClass, link } = await open([bike('up', { garageSpot: 'LIFT' }), bike('down', { garageSpot: 'LEFT_1' })])
     expect(withClass('garage-lift', link('up'))).toHaveLength(1)
     expect(withClass('garage-lift', link('down'))).toHaveLength(0)
   })
@@ -176,7 +184,7 @@ describe('the lamp', () => {
 
   it('leaves a motorcycle without a headlight in the dark', async () => {
     const { lamp, light } = await open([
-      bike('no-lamp', { sprite: { imageUrl: '/x.png', lamp: null } }), bike('no-sprite', { sprite: null }), bike('lamp'),
+      bike('no-lamp', { sprite: { imageUrl: '/x.png', lamp: null, wheels: null } }), bike('no-sprite', { sprite: null }), bike('lamp'),
     ])
     await click(lamp())
     expect([light('no-lamp'), light('no-sprite'), light('lamp')].map(({ length }) => length)).toEqual([0, 0, 1])

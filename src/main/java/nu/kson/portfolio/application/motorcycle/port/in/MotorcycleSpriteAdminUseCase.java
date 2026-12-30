@@ -8,6 +8,7 @@ import nu.kson.portfolio.domain.project.Slug;
 public interface MotorcycleSpriteAdminUseCase {
     /**
      * Makes a new file the current sprite. It must be a PNG of exactly 120x64 pixels, and is saved unchanged.
+     * It starts without wheels, since they may be somewhere else than in the one before.
      *
      * @param lamp null when the motorcycle has no headlight to light
      */

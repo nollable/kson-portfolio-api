@@ -14,6 +14,7 @@ const BADGES: Record<MotorcycleStatus, string> = {
   DONE: 'badge live',
   IN_PROGRESS: 'badge progress',
   RENOVATING: 'badge progress',
+  PLANNED: 'badge progress',
   SOLD: 'badge archived',
 }
 

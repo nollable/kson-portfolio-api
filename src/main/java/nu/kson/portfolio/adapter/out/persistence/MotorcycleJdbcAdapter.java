@@ -1,8 +1,10 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleReader;
+import nu.kson.portfolio.domain.motorcycle.EngineSound;
 import nu.kson.portfolio.domain.motorcycle.FallbackShape;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Lamp;
 import nu.kson.portfolio.domain.motorcycle.LatestLogEntry;
 import nu.kson.portfolio.domain.motorcycle.LogCategory;
@@ -16,6 +18,7 @@ import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleStatus;
 import nu.kson.portfolio.domain.motorcycle.SpecRow;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 import nu.kson.portfolio.domain.project.Slug;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -35,8 +38,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The motorcycle tables from Flyway V19. {@code specs} is stored as JSON with the names in {@link SpecRow}, so renaming
- * a component there needs a migration of the documents.
+ * The motorcycle tables from Flyway V19 and V21. {@code specs} is stored as JSON with the names in {@link SpecRow}, so
+ * renaming a component there needs a migration of the documents.
  */
 @Component
 public class MotorcycleJdbcAdapter implements MotorcycleReader {
@@ -44,7 +47,8 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final String SELECT = """
-            select m.*, s.image_url as sprite_url, s.lamp_x, s.lamp_y, s.lamp_w, s.lamp_h
+            select m.*, s.image_url as sprite_url, s.lamp_x, s.lamp_y, s.lamp_w, s.lamp_h,
+                s.rear_x, s.rear_y, s.front_x, s.front_y, s.wheel_r
             from motorcycle m left join motorcycle_sprite s on s.motorcycle_id = m.id and s.is_current\s""";
 
     private final JdbcClient jdbc;
@@ -129,17 +133,21 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
     }
 
     private static GarageMotorcycle garageMotorcycle(ResultSet rs) throws SQLException {
+        String spot = rs.getString("garage_spot");
         MotorcycleDetails details = new MotorcycleDetails(rs.getString("name"), integer(rs, "model_year"),
                 rs.getString("summary"), rs.getString("summary_en"), rs.getString("description"),
                 rs.getString("description_en"), MotorcycleStatus.valueOf(rs.getString("status")), rs.getBoolean("hidden"),
-                integer(rs, "acquired_year"), integer(rs, "sold_year"), rs.getBoolean("on_lift"),
-                rs.getBoolean("fuse_box"), List.of(JSON.readValue(rs.getString("specs"), SpecRow[].class)),
+                integer(rs, "acquired_year"), integer(rs, "sold_year"), spot == null ? null : GarageSpot.valueOf(spot),
+                EngineSound.valueOf(rs.getString("engine_sound")), rs.getBoolean("fuse_box"),
+                List.of(JSON.readValue(rs.getString("specs"), SpecRow[].class)),
                 FallbackShape.valueOf(rs.getString("fallback_shape")), rs.getInt("sort_order"));
         Motorcycle motorcycle = new Motorcycle(rs.getObject("id", UUID.class), Slug.of(rs.getString("slug")), details,
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), rs.getLong("version"));
         String spriteUrl = rs.getString("sprite_url");
         return new GarageMotorcycle(motorcycle, spriteUrl == null ? null : new Sprite(spriteUrl,
-                Lamp.ofNullable(integer(rs, "lamp_x"), integer(rs, "lamp_y"), integer(rs, "lamp_w"), integer(rs, "lamp_h"))));
+                Lamp.ofNullable(integer(rs, "lamp_x"), integer(rs, "lamp_y"), integer(rs, "lamp_w"), integer(rs, "lamp_h")),
+                Wheels.ofNullable(integer(rs, "rear_x"), integer(rs, "rear_y"), integer(rs, "front_x"), integer(rs, "front_y"),
+                        integer(rs, "wheel_r"))));
     }
 
     private static Integer integer(ResultSet rs, String column) throws SQLException {

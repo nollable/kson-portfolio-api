@@ -21,7 +21,7 @@ class PublicSettingsTest {
     private static SiteSettings visible(Situation situation, String... hiddenSections) {
         Map<String, Translated> texts = SiteSettingsRules.TEXT_KEYS.stream().collect(Collectors.toMap(Function.identity(), key -> TEXT));
         List<SectionSetting> sections = List.of(hiddenSections).stream().map(id -> new SectionSetting(id, false)).toList();
-        return PublicSettings.of(new SiteSettings(texts, LISTS, sections, null, situation, null, null, null), TODAY);
+        return PublicSettings.of(new SiteSettings(texts, LISTS, sections, null, situation, null, null, null, null), TODAY);
     }
 
     private static Set<String> keys(SiteSettings settings, String prefix) {
@@ -98,7 +98,7 @@ class PublicSettingsTest {
     @Test
     void theTextsOfTheMotorcyclePagesAreNotPublicWhenThePagesAreOff() {
         Map<String, Translated> texts = Map.of("mc.garage.lead", TEXT, "hero.title", TEXT);
-        SiteSettings settings = new SiteSettings(texts, null, null, Map.of("mc", false), null, null, null, null);
+        SiteSettings settings = new SiteSettings(texts, null, null, Map.of("mc", false), null, null, null, null, null);
         assertThat(PublicSettings.of(settings, TODAY).texts()).containsOnlyKeys("hero.title");
     }
 
@@ -112,12 +112,19 @@ class PublicSettingsTest {
 
     @Test
     void aTextThatNoLongerExistsIsNotPublic() {
-        SiteSettings old = new SiteSettings(Map.of("hero.removed", TEXT), null, null, null, null, null, null, null);
+        SiteSettings old = new SiteSettings(Map.of("hero.removed", TEXT), null, null, null, null, null, null, null, null);
         assertThat(PublicSettings.of(old, TODAY).texts()).isEmpty();
     }
 
     @Test
     void theOtherSettingsAreUnchanged() {
         assertThat(PublicSettings.of(SiteSettings.defaults(), TODAY)).isEqualTo(SiteSettings.defaults());
+    }
+
+    @Test
+    void visitorsGetTheGarageSettings() {
+        GarageSettings garage = new GarageSettings(GarageView.ROOM, GarageStyle.BRICK, false, Map.of("sofa", false));
+        SiteSettings settings = new SiteSettings(null, null, null, null, null, null, null, null, garage);
+        assertThat(PublicSettings.of(settings, TODAY).garage()).isEqualTo(garage);
     }
 }

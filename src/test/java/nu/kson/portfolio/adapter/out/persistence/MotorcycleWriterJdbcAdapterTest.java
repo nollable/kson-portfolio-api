@@ -8,12 +8,15 @@ import nu.kson.portfolio.application.motorcycle.port.in.MotorcycleAdminUseCase;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleWriter;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.motorcycle.EngineSound;
 import nu.kson.portfolio.domain.motorcycle.FallbackShape;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleStatus;
 import nu.kson.portfolio.domain.motorcycle.SpecRow;
 import nu.kson.portfolio.domain.project.Slug;
+import nu.kson.portfolio.support.TestMotorcycles;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,7 +48,7 @@ class MotorcycleWriterJdbcAdapterTest {
 
     private static final Slug SLUG = Slug.of("writer-test-bike");
     private static final MotorcycleDetails EVERYTHING = new MotorcycleDetails("KTM", 2010, "S", "S en", "D", "D en",
-            MotorcycleStatus.SOLD, true, 2015, 2019, true, true,
+            MotorcycleStatus.SOLD, true, 2015, 2019, null, EngineSound.SINGLE, true,
             List.of(new SpecRow("Växlar", "Gears", "6", ""), new SpecRow("Motor", "", "654 cc", "")),
             FallbackShape.SPORT, 99);
 
@@ -117,6 +120,34 @@ class MotorcycleWriterJdbcAdapterTest {
         assertThat(after.details().sortOrder()).isEqualTo(50);
         assertThat(after.version()).isEqualTo(1);
         assertThat(after.updatedAt()).isEqualTo(NOW.plusSeconds(60));
+    }
+
+    @Test
+    void theSpotIsStoredAndIsFreeAgainWhenTheMotorcycleIsSold() {
+        TestMotorcycles details = motorcycle().spot(GarageSpot.RIGHT_3);
+        Motorcycle inGarage = insert(details.details());
+        assertThat(inGarage.details().garageSpot()).isEqualTo(GarageSpot.RIGHT_3);
+
+        writer.update(inGarage.update(details.sold(null).details(), NOW));
+
+        assertThat(jdbc.sql("select count(*) from motorcycle where garage_spot = 'RIGHT_3'").query(Long.class).single())
+                .isZero();
+    }
+
+    /** suzuki-gs-1000-1982 is on the lift from the migrations. */
+    @Test
+    void aNewMotorcycleCannotTakeASpotThatIsTaken() {
+        assertThatThrownBy(() -> insert(motorcycle().spot(GarageSpot.LIFT).details()))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("garageSpot");
+        assertThat(reader.findBySlug(SLUG)).isEmpty();
+    }
+
+    @Test
+    void aMotorcycleCannotMoveToASpotThatIsTaken() {
+        Motorcycle before = insert(motorcycle().details());
+        assertThatThrownBy(() -> writer.update(before.update(motorcycle().spot(GarageSpot.LIFT).details(), NOW)))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("garageSpot");
+        assertThat(stored()).isEqualTo(before);
     }
 
     @Test

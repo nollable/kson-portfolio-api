@@ -1,0 +1,180 @@
+package nu.kson.portfolio.adapter.out.persistence;
+
+import nu.kson.portfolio.TestcontainersConfiguration;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+import javax.sql.DataSource;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** V21 and V22 on a database that already has V20 and has been changed in admin. It is a schema of its own in Postgres. */
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class GarageMigrationTest {
+
+    private static final String SCHEMA = "garage_migration";
+
+    private final DataSource dataSource;
+    private final JdbcClient jdbc;
+
+    @Autowired
+    GarageMigrationTest(DataSource dataSource, JdbcClient jdbc) {
+        this.dataSource = dataSource;
+        this.jdbc = jdbc;
+    }
+
+    @BeforeEach
+    void migrateToV20() {
+        dropSchema();
+        migrateTo("20");
+    }
+
+    @AfterEach
+    void dropSchema() {
+        jdbc.sql("drop schema if exists " + SCHEMA + " cascade").update();
+    }
+
+    private void migrateTo(String version) {
+        Flyway.configure().dataSource(dataSource).schemas(SCHEMA).target(version).load().migrate();
+    }
+
+    private void change(String slug, String assignment) {
+        jdbc.sql("update " + SCHEMA + ".motorcycle set " + assignment + " where slug = :slug").param("slug", slug).update();
+    }
+
+    private void add(String slug, String status, boolean onLift, boolean hidden, int sortOrder) {
+        jdbc.sql("insert into " + SCHEMA + """
+                        .motorcycle (id, slug, name, summary, status, on_lift, hidden, fallback_shape, sort_order, created_at, updated_at)
+                        values (gen_random_uuid(), :slug, 'Egen', 'Egen text', :status, :onLift, :hidden, 'SPORT', :sortOrder, now(), now())""")
+                .param("slug", slug).param("status", status).param("onLift", onLift).param("hidden", hidden)
+                .param("sortOrder", sortOrder).update();
+    }
+
+    private String spot(String slug) {
+        return (String) row(slug).get("garage_spot");
+    }
+
+    private Map<String, Object> row(String slug) {
+        return jdbc.sql("select * from " + SCHEMA + ".motorcycle where slug = :slug").param("slug", slug).query().singleRow();
+    }
+
+    /** The wheels of every sprite the motorcycle has. */
+    private List<String> wheels(String slug) {
+        return jdbc.sql("select concat_ws(',', rear_x, rear_y, front_x, front_y, wheel_r) from " + SCHEMA + ".motorcycle_sprite s join "
+                        + SCHEMA + ".motorcycle m on m.id = s.motorcycle_id where m.slug = :slug")
+                .param("slug", slug).query(String.class).list();
+    }
+
+    @Test
+    void theMotorcyclesFromV20GetTheirSpotsSoundsAndWheels() {
+        migrateTo("22");
+
+        assertThat(jdbc.sql("select concat_ws(' ', slug, garage_spot, engine_sound) from " + SCHEMA
+                + ".motorcycle where status <> 'SOLD'").query(String.class).list()).containsExactlyInAnyOrder(
+                "harley-chopper LEFT_1 V_TWIN", "suzuki-gs-1000-1982 LIFT FOUR", "suzuki-gs-550-1978 LEFT_2 FOUR",
+                "suzuki-gs-550-1980 RIGHT_1 FOUR", "suzuki-bandit-1200s-2002 RIGHT_2 FOUR", "crescent-1260 LEFT_3 SINGLE");
+        assertThat(wheels("harley-chopper")).containsExactly("19,47,97,47,11");
+        assertThat(wheels("suzuki-gs-1000-1982")).containsExactly("22,50,90,50,9");
+        assertThat(wheels("crescent-1260")).containsExactly("36,53,83,53,6");
+        assertThat(wheels("ktm-690-smc")).containsExactly("");
+    }
+
+    @Test
+    void whatTheOwnerHasChangedIsNotOverwritten() {
+        change("suzuki-gs-550-1978", "name = 'Eget namn', summary = 'Egen text', status = 'DONE', hidden = true, version = 4");
+        Map<String, Object> before = row("suzuki-gs-550-1978");
+
+        migrateTo("22");
+
+        Map<String, Object> after = row("suzuki-gs-550-1978");
+        before.remove("on_lift");
+        assertThat(after).containsAllEntriesOf(before);
+        assertThat(after).containsEntry("garage_spot", "LEFT_2");
+    }
+
+    @Test
+    void anOwnMotorcycleKeepsEverythingAndGetsTheStandardValues() {
+        add("egen-hoj", "RIDING", false, false, 3);
+        Map<String, Object> before = row("egen-hoj");
+
+        migrateTo("22");
+
+        before.remove("on_lift");
+        assertThat(row("egen-hoj")).containsAllEntriesOf(before)
+                .containsEntry("garage_spot", null).containsEntry("engine_sound", "NONE");
+    }
+
+    @Test
+    void theOneOnTheLiftStaysThere() {
+        change("suzuki-gs-1000-1982", "on_lift = false");
+        change("harley-chopper", "on_lift = true");
+
+        migrateTo("22");
+
+        assertThat(spot("harley-chopper")).isEqualTo("LIFT");
+        assertThat(spot("suzuki-gs-1000-1982")).isNull();
+    }
+
+    @Test
+    void onlyTheFirstVisibleOneKeepsTheLift() {
+        add("dold-hoj", "RIDING", true, true, 0);
+        add("sist-hoj", "RIDING", true, false, 9);
+
+        migrateTo("22");
+
+        assertThat(spot("suzuki-gs-1000-1982")).isEqualTo("LIFT");
+        assertThat(spot("dold-hoj")).isNull();
+        assertThat(spot("sist-hoj")).isNull();
+    }
+
+    @Test
+    void aSoldMotorcycleGetsNoSpot() {
+        change("harley-chopper", "status = 'SOLD'");
+        change("suzuki-gs-1000-1982", "status = 'SOLD'");
+
+        migrateTo("22");
+
+        assertThat(spot("harley-chopper")).isNull();
+        assertThat(spot("suzuki-gs-1000-1982")).isNull();
+    }
+
+    @Test
+    void aDeletedMotorcycleIsNotPutBack() {
+        jdbc.sql("delete from " + SCHEMA + ".motorcycle where slug = 'harley-chopper'").update();
+
+        migrateTo("22");
+
+        assertThat(jdbc.sql("select slug from " + SCHEMA + ".motorcycle").query(String.class).list())
+                .hasSize(8).doesNotContain("harley-chopper");
+    }
+
+    @Test
+    void anUploadedPictureGetsNoWheels() {
+        jdbc.sql("update " + SCHEMA + ".motorcycle_sprite set image_url = '/api/images/motorcycles/a.png' where motorcycle_id = "
+                + "(select id from " + SCHEMA + ".motorcycle where slug = 'harley-chopper')").update();
+
+        migrateTo("22");
+
+        assertThat(wheels("harley-chopper")).containsExactly("");
+    }
+
+    @Test
+    void anOwnCrescentIsLeftAlone() {
+        add("crescent-1260", "RIDING", false, false, 2);
+
+        migrateTo("22");
+
+        assertThat(row("crescent-1260")).containsEntry("name", "Egen").containsEntry("status", "RIDING")
+                .containsEntry("garage_spot", null).containsEntry("engine_sound", "NONE");
+        assertThat(wheels("crescent-1260")).isEmpty();
+    }
+}

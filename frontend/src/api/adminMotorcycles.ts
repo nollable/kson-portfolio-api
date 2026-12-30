@@ -4,7 +4,7 @@ import type { AdminMotorcycle } from './types'
 /** Det formuläret sparar. Ordningen, bilderna, pixelbilden och loggen har egna adresser. */
 export type MotorcycleInput = Pick<AdminMotorcycle,
   | 'slug' | 'name' | 'modelYear' | 'summary' | 'summaryEn' | 'description' | 'descriptionEn' | 'status' | 'hidden'
-  | 'acquiredYear' | 'soldYear' | 'onLift' | 'fuseBox' | 'specs' | 'fallbackShape'
+  | 'acquiredYear' | 'soldYear' | 'garageSpot' | 'engineSound' | 'fuseBox' | 'specs' | 'fallbackShape'
 > & {
   /** Krävs när en hoj ändras: versionen du läste. */
   version?: number

@@ -55,8 +55,8 @@ const settle = (ms = 30) => act(() => new Promise((done) => setTimeout(done, ms)
 const settleMove = () => settle(80)
 const is = (tag: string, text: string) => (element: FakeElement) => element.tagName === tag && element.textContent === text
 
-async function open(path: string) {
-  await (await import('../i18n')).default.changeLanguage('sv')
+async function open(path: string, language = 'sv') {
+  await (await import('../i18n')).default.changeLanguage(language)
   const List = (await import('./AdminMcPage')).default
   const Edit = (await import('./AdminMcEditPage')).default
   const { hasUnsavedChanges } = await import('../hooks/useUnsavedChanges')
@@ -108,7 +108,7 @@ async function open(path: string) {
 describe('the list', () => {
   beforeEach(() => {
     bikes = [
-      adminBike('gs-550', { name: 'Suzuki GS 550', modelYear: 1978, status: 'IN_PROGRESS', sprite: { imageUrl: '/sprites/mc/gs.png', lamp: null } }),
+      adminBike('gs-550', { name: 'Suzuki GS 550', modelYear: 1978, status: 'IN_PROGRESS', sprite: { imageUrl: '/sprites/mc/gs.png', lamp: null, wheels: null } }),
       adminBike('chopper', { hidden: true }),
       adminBike('ktm', { status: 'SOLD', soldYear: 2019 }),
     ]
@@ -124,6 +124,13 @@ describe('the list', () => {
     expect(group('I garaget')?.textContent).toContain('/mc/chopper')
     expect(group('I garaget')?.textContent).not.toContain('/mc/ktm')
     expect(group('Sålda')?.textContent).toContain('Såld 2019')
+  })
+
+  it.each([['sv', 'Ska renoveras'], ['en', 'To be restored']])('shows a planned one in the garage (%s)', async (language, text) => {
+    bikes = [adminBike('crescent-1260', { status: 'PLANNED' })]
+    const { row } = await open('/admin/mc', language)
+    const badge = row('crescent-1260').find(is('SPAN', text))
+    expect(badge.getAttribute('class')).toBe('badge progress')
   })
 
   it('has a tab in admin', async () => {
@@ -210,6 +217,31 @@ describe('the form', () => {
     await submit()
     expect(label('Såld år')?.textContent).toContain('Year of sale must not be before')
     expect(label('Köpt år')?.textContent).toBe('Köpt år×')
+  })
+
+  it('saves the status planned and the place on the lift, and leaves the engine sound alone', async () => {
+    bikes = [adminBike('gs-550', { garageSpot: 'LEFT_2', engineSound: 'FOUR' })]
+    const { fill, submit, control } = await open('/admin/mc/gs-550')
+    await fill('Status', 'PLANNED')
+    const lift = control('Står på lyften')
+    Object.assign(lift, { checked: true })
+    await click(lift)
+    await submit()
+    expect(sent).toMatchObject([{ body: { status: 'PLANNED', garageSpot: 'LIFT', engineSound: 'FOUR' } }])
+  })
+
+  it('has no lift for a sold one', async () => {
+    const { fill, label } = await open('/admin/mc/gs-550')
+    expect(label('Står på lyften')).toBeDefined()
+    await fill('Status', 'SOLD')
+    expect(label('Står på lyften')).toBeUndefined()
+  })
+
+  it('says that someone else is on the lift', async () => {
+    refusal = problem(400, 'Another motorcycle already stands on LIFT', 'garageSpot')
+    const { submit, has } = await open('/admin/mc/gs-550')
+    await submit()
+    expect(has('Another motorcycle already stands on LIFT')).toBe(true)
   })
 
   it('says that the slug is taken', async () => {

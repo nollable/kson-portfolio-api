@@ -236,7 +236,7 @@ describe('the sprite', () => {
   }
 
   beforeEach(() => {
-    bike = adminBike('gs', { sprite: { imageUrl: '/sprites/mc/gs.png', lamp } })
+    bike = adminBike('gs', { sprite: { imageUrl: '/sprites/mc/gs.png', lamp, wheels: null } })
   })
 
   it('uploads the PNG unchanged, with the lamp where it was', async () => {

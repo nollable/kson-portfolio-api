@@ -7,10 +7,11 @@ import java.util.List;
 /**
  * Everything about a motorcycle that is edited in the admin form. Empty English texts mean that the Swedish ones are shown.
  *
- * @param name     without the model year
- * @param soldYear only for a sold motorcycle, and may be unknown
- * @param onLift   stands on the lift in the garage
- * @param fuseBox  the fuse game is shown on its page
+ * @param name        without the model year
+ * @param soldYear    only for a sold motorcycle, and may be unknown
+ * @param garageSpot  its place on the garage floor, or null without one. Dropped when it is sold, so that the place is free
+ * @param engineSound NONE when it cannot be started
+ * @param fuseBox     the fuse game is shown on its page
  */
 public record MotorcycleDetails(
         String name,
@@ -23,7 +24,8 @@ public record MotorcycleDetails(
         boolean hidden,
         Integer acquiredYear,
         Integer soldYear,
-        boolean onLift,
+        GarageSpot garageSpot,
+        EngineSound engineSound,
         boolean fuseBox,
         List<SpecRow> specs,
         FallbackShape fallbackShape,
@@ -49,6 +51,8 @@ public record MotorcycleDetails(
         if (soldYear != null && acquiredYear != null && soldYear < acquiredYear) {
             throw new DomainValidationException("soldYear", "Year of sale must not be before the year it was acquired");
         }
+        garageSpot = status == MotorcycleStatus.SOLD ? null : garageSpot;
+        MotorcycleText.notNull("engineSound", engineSound);
         specs = specs == null ? List.of() : List.copyOf(specs);
         if (specs.size() > MAX_SPECS) {
             throw new DomainValidationException("specs", "There must not be more than " + MAX_SPECS + " specifications");

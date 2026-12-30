@@ -1,8 +1,8 @@
 import type { MotorcycleInput } from '../../../api/adminMotorcycles'
-import type { AdminMotorcycle, FallbackShape, MotorcycleStatus, Translated } from '../../../api/types'
+import type { AdminMotorcycle, EngineSound, FallbackShape, GarageSpot, MotorcycleStatus, Translated } from '../../../api/types'
 import { newRow, type Row } from '../site/siteForm'
 
-export const STATUSES = ['RIDING', 'DONE', 'IN_PROGRESS', 'RENOVATING', 'SOLD'] as const satisfies MotorcycleStatus[]
+export const STATUSES = ['RIDING', 'DONE', 'IN_PROGRESS', 'RENOVATING', 'PLANNED', 'SOLD'] as const satisfies MotorcycleStatus[]
 export const SHAPES = ['CHOPPER', 'NAKED', 'SPORT'] as const satisfies FallbackShape[]
 
 /** Samma gräns som MotorcycleDetails.MAX_SPECS i backend. */
@@ -26,7 +26,8 @@ export interface MotorcycleForm {
   hidden: boolean
   acquiredYear: string
   soldYear: string
-  onLift: boolean
+  garageSpot: GarageSpot | null
+  engineSound: EngineSound
   fuseBox: boolean
   specs: Row<SpecFields>[]
   fallbackShape: FallbackShape
@@ -44,7 +45,8 @@ export const EMPTY_FORM: MotorcycleForm = {
   hidden: false,
   acquiredYear: '',
   soldYear: '',
-  onLift: false,
+  garageSpot: null,
+  engineSound: 'NONE',
   fuseBox: false,
   specs: [],
   fallbackShape: 'NAKED',
@@ -56,9 +58,10 @@ const yearText = (year: number | null) => (year === null ? '' : String(year))
 const toYear = (text: string) => (text.trim() === '' ? null : Number(text))
 
 export function toForm(bike: AdminMotorcycle): MotorcycleForm {
-  const { name, slug, summary, summaryEn, description, descriptionEn, status, hidden, onLift, fuseBox, fallbackShape } = bike
+  const { name, slug, summary, summaryEn, description, descriptionEn, status, hidden, garageSpot, engineSound, fuseBox,
+    fallbackShape } = bike
   return {
-    name, slug, summary, summaryEn, description, descriptionEn, status, hidden, onLift, fuseBox, fallbackShape,
+    name, slug, summary, summaryEn, description, descriptionEn, status, hidden, garageSpot, engineSound, fuseBox, fallbackShape,
     modelYear: yearText(bike.modelYear),
     acquiredYear: yearText(bike.acquiredYear),
     soldYear: yearText(bike.soldYear),
@@ -71,6 +74,10 @@ export function toForm(bike: AdminMotorcycle): MotorcycleForm {
 /** Försäljningsåret hör bara till en såld hoj, så det töms när statusen blir en annan. */
 export const withStatus = (form: MotorcycleForm, status: MotorcycleStatus): MotorcycleForm =>
   ({ ...form, status, soldYear: status === 'SOLD' ? form.soldYear : '' })
+
+/** Kryssrutan för lyften. Hojen får tillbaka platsen den hade när formuläret öppnades om krysset tas bort igen. */
+export const withLift = (form: MotorcycleForm, onLift: boolean, before: GarageSpot | null): MotorcycleForm =>
+  ({ ...form, garageSpot: onLift ? 'LIFT' : before === 'LIFT' ? null : before })
 
 /** version är den man läste, och saknas för en ny hoj. */
 export function toInput(form: MotorcycleForm, version?: number): MotorcycleInput {
@@ -86,7 +93,8 @@ export function toInput(form: MotorcycleForm, version?: number): MotorcycleInput
     hidden: form.hidden,
     acquiredYear: toYear(form.acquiredYear),
     soldYear: toYear(form.soldYear),
-    onLift: form.onLift,
+    garageSpot: form.garageSpot,
+    engineSound: form.engineSound,
     fuseBox: form.fuseBox,
     specs: form.specs.map(({ value: { label, value } }) => ({
       label: label.sv.trim(), labelEn: label.en.trim(), value: value.sv.trim(), valueEn: value.en.trim(),

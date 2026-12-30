@@ -19,7 +19,7 @@ import java.util.Objects;
  */
 public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<SectionSetting> sections,
                            Map<String, Boolean> features, Situation situation, Theme theme, Figure figure,
-                           Weather weather) {
+                           Weather weather, GarageSettings garage) {
 
     /** The ids on the page, in the standard order. */
     public static final List<String> SECTIONS = List.of("hero", "karta", "projekt", "homelab", "om");
@@ -37,15 +37,16 @@ public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<
         theme = theme == null ? new Theme(null, null) : theme;
         figure = figure == null ? new Figure(null, null, null, null, null, null, null) : figure;
         weather = weather == null ? new Weather(null) : weather;
+        garage = garage == null ? new GarageSettings(null, null, null, null) : garage;
     }
 
     public static SiteSettings defaults() {
-        return new SiteSettings(null, null, null, null, null, null, null, null);
+        return new SiteSettings(null, null, null, null, null, null, null, null, null);
     }
 
     /** The settings as they apply on a day, see {@link Situation#on}. */
     public SiteSettings on(LocalDate day) {
-        return new SiteSettings(texts, lists, sections, features, situation.on(day), theme, figure, weather);
+        return new SiteSettings(texts, lists, sections, features, situation.on(day), theme, figure, weather, garage);
     }
 
     private static Map<String, Translated> withoutNulls(Map<String, Translated> texts) {

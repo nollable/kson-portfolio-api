@@ -1,6 +1,8 @@
 package nu.kson.portfolio.support;
 
+import nu.kson.portfolio.domain.motorcycle.EngineSound;
 import nu.kson.portfolio.domain.motorcycle.FallbackShape;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
@@ -28,6 +30,8 @@ public final class TestMotorcycles {
     public boolean hidden;
     public Integer acquiredYear;
     public Integer soldYear;
+    public GarageSpot garageSpot;
+    public EngineSound engineSound = EngineSound.NONE;
     public List<SpecRow> specs = List.of();
     public FallbackShape fallbackShape = FallbackShape.NAKED;
     public int sortOrder;
@@ -47,6 +51,11 @@ public final class TestMotorcycles {
         return this;
     }
 
+    public TestMotorcycles spot(GarageSpot spot) {
+        garageSpot = spot;
+        return this;
+    }
+
     public TestMotorcycles sortOrder(int order) {
         sortOrder = order;
         return this;
@@ -54,7 +63,7 @@ public final class TestMotorcycles {
 
     public MotorcycleDetails details() {
         return new MotorcycleDetails(name, modelYear, summary, summaryEn, description, descriptionEn, status, hidden,
-                acquiredYear, soldYear, false, false, specs, fallbackShape, sortOrder);
+                acquiredYear, soldYear, garageSpot, engineSound, false, specs, fallbackShape, sortOrder);
     }
 
     public Motorcycle withSlug(String slug) {
