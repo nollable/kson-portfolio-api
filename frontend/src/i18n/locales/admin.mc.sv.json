@@ -1,0 +1,10 @@
+{
+  "list": {
+    "title": "Motorcyklar"
+  },
+  "edit": {
+    "newTitle": "Ny motorcykel",
+    "editTitle": "Ändra motorcykel",
+    "all": "Alla motorcyklar"
+  }
+}

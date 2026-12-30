@@ -1,0 +1,10 @@
+{
+  "list": {
+    "title": "Motorcycles"
+  },
+  "edit": {
+    "newTitle": "New motorcycle",
+    "editTitle": "Edit motorcycle",
+    "all": "All motorcycles"
+  }
+}

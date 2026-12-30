@@ -1,0 +1,21 @@
+{
+  "status": {
+    "RIDING": "On the road",
+    "DONE": "Finished",
+    "IN_PROGRESS": "In progress",
+    "RENOVATING": "Being restored",
+    "SOLD": "Sold"
+  },
+  "garage": {
+    "title": "The garage",
+    "loading": "Loading the garage...",
+    "error": "Could not load the motorcycles: {{message}}",
+    "empty": "The garage is empty."
+  },
+  "bike": {
+    "loading": "Loading the motorcycle...",
+    "error": "Could not load the motorcycle: {{message}}",
+    "notFound": "Motorcycle not found",
+    "back": "To the garage"
+  }
+}

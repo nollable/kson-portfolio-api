@@ -14,7 +14,7 @@ export class ApiError extends Error {
 }
 
 // Relativa URL:er: Vite-proxyn (dev) och nginx (prod) skickar /api vidare till backend.
-async function get<T>(path: string): Promise<T> {
+export async function get<T>(path: string): Promise<T> {
   const res = await fetch(path, { headers: { Accept: 'application/json' } })
   if (!res.ok) {
     throw new ApiError(res.status, `${res.status} ${res.statusText} (${path})`)

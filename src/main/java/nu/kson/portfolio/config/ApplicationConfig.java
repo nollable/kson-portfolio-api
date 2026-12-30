@@ -28,6 +28,8 @@ import nu.kson.portfolio.application.jobs.port.out.InterviewNotifier;
 import nu.kson.portfolio.application.jobs.port.out.JobApplicationStore;
 import nu.kson.portfolio.application.jobs.port.out.JobSheetFormat;
 import nu.kson.portfolio.application.jobs.port.out.LetterTemplateStore;
+import nu.kson.portfolio.application.motorcycle.MotorcycleService;
+import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleReader;
 import nu.kson.portfolio.application.project.ProjectImageService;
 import nu.kson.portfolio.application.project.ProjectService;
 import nu.kson.portfolio.application.project.RepoSuggestionService;
@@ -77,6 +79,11 @@ public class ApplicationConfig {
     public ProjectImageService projectImageService(ImageProperties images) {
         return new ProjectImageService(new FileSystemImageStore(Path.of(images.dir())), UUID::randomUUID,
                 images.maxUploadSize().toBytes(), "/api/images/projects/");
+    }
+
+    @Bean
+    public MotorcycleService motorcycleService(MotorcycleReader reader) {
+        return new MotorcycleService(reader);
     }
 
     @Bean
