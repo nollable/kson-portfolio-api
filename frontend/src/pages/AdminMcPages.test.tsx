@@ -1,0 +1,288 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AdminMotorcycle } from '../api/types'
+import { adminBike } from '../components/admin/mc/testBikes'
+import { click, type FakeElement, installFakeDom, render, send } from '../test/fakeDom'
+
+interface Sent {
+  method: string
+  url: string
+  body: Record<string, unknown> | undefined
+}
+
+/** Hojarna på den låtsade servern. */
+let bikes: AdminMotorcycle[]
+let sent: Sent[]
+/** Svaret på nästa ändring, när den ska misslyckas. */
+let refusal: Response | null
+
+const problem = (status: number, detail: string, field?: string) => Response.json({ detail, field }, { status })
+
+function answer(method: string, url: string, body: Sent['body']): Response {
+  if (url === '/api/admin/contact-messages') return Response.json([])
+  const slug = url.split('/')[4]
+  if (method === 'GET') {
+    if (!slug) return Response.json(bikes)
+    const bike = bikes.find((other) => other.slug === slug)
+    return bike ? Response.json(bike) : problem(404, 'Motorcycle not found')
+  }
+  sent.push({ method, url, body })
+  if (refusal) return refusal
+  if (method === 'DELETE') bikes = bikes.filter((bike) => bike.slug !== slug)
+  if (method === 'DELETE' || url.endsWith('order')) return new Response(null, { status: 204 })
+  const saved = { ...adminBike(String(body?.slug)), ...body, version: 4 } as AdminMotorcycle
+  bikes = slug ? bikes.map((bike) => (bike.slug === slug ? saved : bike)) : [...bikes, saved]
+  return Response.json(saved, { status: slug ? 200 : 201 })
+}
+
+beforeEach(() => {
+  vi.resetModules()
+  installFakeDom()
+  sent = []
+  refusal = null
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) =>
+    answer(init.method ?? 'GET', url, typeof init.body === 'string' ? JSON.parse(init.body) : undefined))
+  // Fokus efter en flytt provas i en riktig webbläsare.
+  Object.assign(globalThis.document, { getElementById: () => null })
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+const settle = (ms = 30) => act(() => new Promise((done) => setTimeout(done, ms)))
+/** Raden får tillbaka fokus efter 50 ms. */
+const settleMove = () => settle(80)
+const is = (tag: string, text: string) => (element: FakeElement) => element.tagName === tag && element.textContent === text
+
+async function open(path: string) {
+  await (await import('../i18n')).default.changeLanguage('sv')
+  const List = (await import('./AdminMcPage')).default
+  const Edit = (await import('./AdminMcEditPage')).default
+  const { hasUnsavedChanges } = await import('../hooks/useUnsavedChanges')
+  const router = createMemoryRouter([
+    { path: '/admin/mc', element: <List /> },
+    { path: '/admin/mc/new', element: <Edit /> },
+    { path: '/admin/mc/:slug', element: <Edit /> },
+  ], { initialEntries: [path] })
+  const client = new QueryClient()
+  const { page } = await render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>)
+  await settle()
+
+  const press = async (name: string, within: FakeElement = page) => {
+    await click(within.find(is('BUTTON', name)))
+    await settle()
+  }
+  const label = (text: string) => page.all().find((element) => element.tagName === 'LABEL' && element.textContent.startsWith(text))
+  const control = (text: string) => {
+    const found = label(text)
+    if (!found) throw new Error('No field: ' + text)
+    return found.find((element) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName)) as FakeElement & { value: string }
+  }
+  return {
+    page,
+    press,
+    label,
+    control,
+    hasUnsavedChanges,
+    path: () => router.state.location.pathname,
+    refetch: async () => {
+      await act(() => client.invalidateQueries())
+      await settle()
+    },
+    has: (text: string) => page.textContent.includes(text),
+    row: (slug: string) => page.find((element) => element.tagName === 'LI' && element.textContent.includes(`/mc/${slug}`)),
+    group: (title: string) => page.all().find((element) => element.tagName === 'SECTION' && element.childNodes[0].textContent === title),
+    fill: async (text: string, value: string) => {
+      const field = control(text)
+      Object.assign(field, { value })
+      await send(field.tagName === 'SELECT' ? 'change' : 'input', field)
+    },
+    submit: async () => {
+      await send('submit', page.find((element) => element.tagName === 'FORM'))
+      await settle()
+    },
+  }
+}
+
+describe('the list', () => {
+  beforeEach(() => {
+    bikes = [
+      adminBike('gs-550', { name: 'Suzuki GS 550', modelYear: 1978, status: 'IN_PROGRESS', sprite: { imageUrl: '/sprites/mc/gs.png', lamp: null } }),
+      adminBike('chopper', { hidden: true }),
+      adminBike('ktm', { status: 'SOLD', soldYear: 2019 }),
+    ]
+  })
+
+  it('shows sprite, name, status and hidden, split into the garage and the sold ones', async () => {
+    const { row, group } = await open('/admin/mc')
+    const image = (slug: string) => row(slug).find((element) => element.tagName === 'IMG').getAttribute('src')
+    expect(row('gs-550').textContent).toContain('Suzuki GS 550, 1978Pågår')
+    expect(row('gs-550').textContent).not.toContain('Dold')
+    expect(row('chopper').textContent).toContain('Dold')
+    expect([image('gs-550'), image('chopper')]).toEqual(['/sprites/mc/gs.png', '/sprites/mc/reserv-naked.png'])
+    expect(group('I garaget')?.textContent).toContain('/mc/chopper')
+    expect(group('I garaget')?.textContent).not.toContain('/mc/ktm')
+    expect(group('Sålda')?.textContent).toContain('Såld 2019')
+  })
+
+  it('has a tab in admin', async () => {
+    const { page } = await open('/admin/mc')
+    expect(page.find(is('A', 'MC')).getAttribute('href')).toBe('/admin/mc')
+  })
+
+  it('saves the order of every motorcycle when one is moved with the arrow keys', async () => {
+    const { row } = await open('/admin/mc')
+    const handle = row('gs-550').find((element) => element.getAttribute('aria-label') === 'Flytta Suzuki GS 550, 1978')
+    // Listan i den låtsade sidan har inga children.
+    Object.assign(handle.closest('ul')!, { children: [1, 2] })
+    await send('keydown', handle, { key: 'ArrowDown' })
+    await settleMove()
+    expect(sent).toEqual([{ method: 'PUT', url: '/api/admin/motorcycle-order', body: { slugs: ['chopper', 'gs-550', 'ktm'] } }])
+  })
+
+  it('marks as sold with one button and moves it to the sold ones', async () => {
+    const { press, row, group } = await open('/admin/mc')
+    await press('Markera som såld', row('gs-550'))
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/motorcycles/gs-550', body: { status: 'SOLD', soldYear: null, version: 3 } }])
+    expect(group('Sålda')?.textContent).toContain('/mc/gs-550')
+  })
+
+  it('asks before deleting and suggests marking as sold instead', async () => {
+    const { page, press, row } = await open('/admin/mc')
+    await click(row('gs-550').find((element) => element.getAttribute('aria-expanded') === 'false'))
+    await press('Ta bort', row('gs-550'))
+    expect(row('gs-550').textContent).toContain('Markera den som såld i stället')
+    expect(sent).toEqual([])
+    await press('Markera som såld', row('gs-550'))
+    expect(sent).toMatchObject([{ method: 'PUT', body: { status: 'SOLD' } }])
+    expect(page.textContent).toContain('/mc/gs-550')
+  })
+
+  it('deletes after a yes', async () => {
+    const { press, row, has } = await open('/admin/mc')
+    await click(row('ktm').find((element) => element.getAttribute('aria-expanded') === 'false'))
+    await press('Ta bort', row('ktm'))
+    await press('Ja, ta bort', row('ktm'))
+    expect(sent).toEqual([{ method: 'DELETE', url: '/api/admin/motorcycles/ktm', body: undefined }])
+    expect(has('/mc/ktm')).toBe(false)
+  })
+
+  it('says when something fails', async () => {
+    refusal = problem(409, 'Changed in the meantime')
+    const { press, row, has } = await open('/admin/mc')
+    await press('Markera som såld', row('gs-550'))
+    expect(has('Kunde inte markera som såld: Changed in the meantime')).toBe(true)
+  })
+})
+
+describe('the form', () => {
+  beforeEach(() => {
+    bikes = [adminBike('gs-550', { name: 'Suzuki GS 550', acquiredYear: 2015 })]
+  })
+
+  it('makes the slug of the name until it is changed by hand', async () => {
+    const { fill, control } = await open('/admin/mc/new')
+    await fill('Namn', 'KTM 690 SMC')
+    expect(control('Slug').value).toBe('ktm-690-smc')
+    await fill('Slug', 'ktm')
+    await fill('Namn', 'KTM 690')
+    expect(control('Slug').value).toBe('ktm')
+  })
+
+  it('shows the places for gallery, sprite and log first when the motorcycle is saved', async () => {
+    const { fill, submit, path, page } = await open('/admin/mc/new')
+    const places = () => page.all().map((element) => element.getAttribute('id')).filter((id) => ['gallery', 'sprite', 'log'].includes(id ?? ''))
+    expect(places()).toEqual([])
+    await fill('Namn', 'KTM 690 SMC')
+    await fill('Sammanfattning (', 'Orange')
+    await submit()
+    expect(sent).toMatchObject([{ method: 'POST', url: '/api/admin/motorcycles', body: { slug: 'ktm-690-smc', summary: 'Orange' } }])
+    expect(path()).toBe('/admin/mc/ktm-690-smc')
+    expect(places()).toEqual(['gallery', 'sprite', 'log'])
+  })
+
+  it('shows an error from the server at its field', async () => {
+    refusal = problem(400, 'Year of sale must not be before the year it was acquired', 'soldYear')
+    const { fill, submit, label } = await open('/admin/mc/gs-550')
+    await fill('Status', 'SOLD')
+    await fill('Såld år', '2010')
+    await submit()
+    expect(label('Såld år')?.textContent).toContain('Year of sale must not be before')
+    expect(label('Köpt år')?.textContent).toBe('Köpt år×')
+  })
+
+  it('says that the slug is taken', async () => {
+    refusal = problem(409, 'Slug already exists')
+    const { fill, submit, label } = await open('/admin/mc/new')
+    await fill('Namn', 'Suzuki GS 550')
+    await submit()
+    expect(label('Slug')?.textContent).toContain('Det finns redan en motorcykel med den slugen.')
+  })
+
+  it('has the year of sale only for a sold one, and empties it when the status is changed back', async () => {
+    const { fill, submit, label, control } = await open('/admin/mc/gs-550')
+    expect(label('Såld år')).toBeUndefined()
+    await fill('Status', 'SOLD')
+    await fill('Såld år', '2020')
+    await fill('Status', 'RIDING')
+    expect(label('Såld år')).toBeUndefined()
+    await fill('Status', 'SOLD')
+    expect(control('Såld år').value).toBe('')
+    await submit()
+    expect(sent).toMatchObject([{ method: 'PUT', body: { status: 'SOLD', soldYear: null, version: 3 } }])
+  })
+
+  it('warns about unsaved changes until they are saved', async () => {
+    const { fill, submit, hasUnsavedChanges, path } = await open('/admin/mc/gs-550')
+    expect(hasUnsavedChanges()).toBe(false)
+    await fill('Namn', 'GS')
+    expect(hasUnsavedChanges()).toBe(true)
+    await submit()
+    expect(hasUnsavedChanges()).toBe(false)
+    expect(path()).toBe('/admin/mc')
+  })
+
+  it('keeps what is written when the motorcycle is changed somewhere else, until it is reloaded', async () => {
+    const { fill, submit, press, refetch, control, has } = await open('/admin/mc/gs-550')
+    await fill('Namn', 'Mitt namn')
+    bikes = [{ ...bikes[0], name: 'Annat namn', version: 9 }]
+    await refetch()
+    expect(control('Namn').value).toBe('Mitt namn')
+
+    refusal = problem(409, 'Version conflict')
+    await submit()
+    expect(sent).toMatchObject([{ body: { version: 3 } }])
+    expect(has('Motorcykeln har ändrats någon annanstans')).toBe(true)
+    await press('Ladda om (dina ändringar försvinner)')
+    expect(control('Namn').value).toBe('Annat namn')
+    refusal = null
+    await submit()
+    expect(sent[1]).toMatchObject({ body: { name: 'Annat namn', version: 9 } })
+  })
+
+  it('adds, moves and removes specifications in both languages', async () => {
+    bikes = [adminBike('gs-550', { specs: [
+      { label: 'Motor', labelEn: 'Engine', value: '550 cc', valueEn: '' },
+      { label: 'Vikt', labelEn: 'Weight', value: '200 kg', valueEn: '' },
+    ] })]
+    const { page, press, submit } = await open('/admin/mc/gs-550')
+    const button = (name: string) => page.find((element) => element.getAttribute('aria-label') === name)
+    await press('Lägg till rad')
+    const inputs = button('Ta bort rad 3').closest('li')!.all().filter((element) => element.tagName === 'INPUT')
+    for (const [i, value] of ['Lack', 'Paint', 'Brun', 'Brown'].entries()) {
+      Object.assign(inputs[i], { value })
+      await send('input', inputs[i])
+    }
+    const handle = button('Flytta rad 3')
+    Object.assign(handle.closest('ul')!, { children: [1, 2, 3] })
+    await send('keydown', handle, { key: 'ArrowUp' })
+    await settleMove()
+    await click(button('Ta bort rad 1'))
+    await submit()
+    expect(sent[0].body?.specs).toEqual([
+      { label: 'Lack', labelEn: 'Paint', value: 'Brun', valueEn: 'Brown' },
+      { label: 'Vikt', labelEn: 'Weight', value: '200 kg', valueEn: '' },
+    ])
+  })
+})

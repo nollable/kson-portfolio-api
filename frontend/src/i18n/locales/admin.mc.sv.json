@@ -1,10 +1,82 @@
 {
   "list": {
-    "title": "Motorcyklar"
+    "title": "Motorcyklar",
+    "new": "+ Ny motorcykel",
+    "loading": "Hämtar motorcyklarna...",
+    "empty": "Inga motorcyklar än. Lägg till den första!",
+    "fetchAll": "hämta motorcyklarna",
+    "group": {
+      "garage": "I garaget",
+      "sold": "Sålda"
+    },
+    "soldOrder": "Senast såld visas först. Hojar med samma eller okänt år går att flytta sinsemellan.",
+    "hidden": "Dold",
+    "move": "Flytta {{name}}",
+    "moved": "{{name}} flyttad till plats {{position}}",
+    "orderFailed": "Kunde inte spara ordningen: {{message}}",
+    "markSold": "Markera som såld",
+    "nowSold": "{{name}} är markerad som såld",
+    "soldFailed": "Kunde inte markera som såld: {{message}}",
+    "confirmLabel": "Ta bort {{name}}",
+    "confirm": "Tar bort sidan, bilderna och loggen för gott. Är hojen såld? Markera den som såld i stället, så finns allt kvar.",
+    "confirmSold": "Tar bort sidan, bilderna och loggen för gott. En såld hoj kan hänga kvar på väggen.",
+    "nowDeleted": "{{name}} är borttagen",
+    "deleteFailed": "Kunde inte ta bort: {{message}}"
   },
   "edit": {
     "newTitle": "Ny motorcykel",
     "editTitle": "Ändra motorcykel",
-    "all": "Alla motorcyklar"
+    "all": "← Alla motorcyklar",
+    "loading": "Hämtar motorcykeln...",
+    "fetchOne": "hämta motorcykeln",
+    "created": "Motorcykeln är sparad. Längst ner finns platserna för galleri, pixelbild och bygglogg.",
+    "mediaLater": "Galleri, pixelbild och bygglogg visas här när motorcykeln är sparad.",
+    "name": "Namn",
+    "nameHint": "Utan årsmodell.",
+    "slugFixed": "Adressen /mc/... kan inte ändras.",
+    "slugNew": "Blir adressen /mc/... och går inte att ändra sedan.",
+    "summaryHint": "Står under hojen i garaget.",
+    "descriptionHint": "Visas på hojens sida. Tom rad ger nytt stycke.",
+    "statusTitle": "Status och år",
+    "status": "Status",
+    "modelYear": "Årsmodell",
+    "acquiredYear": "Köpt år",
+    "soldYear": "Såld år",
+    "yearsHint": "Okända år lämnas tomma.",
+    "hidden": "Dold (syns inte publikt)",
+    "onLift": "Står på lyften i garaget",
+    "fuseBox": "Säkringsleken visas på sidan",
+    "fallbackShape": "Reservhoj",
+    "fallbackHint": "Visas i garaget tills hojen har en egen pixelbild.",
+    "shape": {
+      "CHOPPER": "Chopper",
+      "NAKED": "Naken",
+      "SPORT": "Sport"
+    },
+    "changedElsewhere": "Motorcykeln har ändrats någon annanstans sedan du öppnade den.",
+    "slugTaken": "Det finns redan en motorcykel med den slugen.",
+    "create": "Spara motorcykel"
+  },
+  "specs": {
+    "title": "Specar",
+    "hint": "Högst {{max}} rader. Lämnas engelskan tom visas svenskan.",
+    "label": "Rad {{position}}: namn",
+    "value": "Rad {{position}}: värde",
+    "add": "Lägg till rad",
+    "remove": "Ta bort rad {{position}}",
+    "move": "Flytta rad {{position}}",
+    "moved": "Raden flyttad till plats {{position}}"
+  },
+  "gallery": {
+    "title": "Galleri",
+    "placeholder": "Här kommer fotona på hojen."
+  },
+  "sprite": {
+    "title": "Pixelbild",
+    "placeholder": "Här kommer pixelbilden i garaget och strålkastarens plats."
+  },
+  "log": {
+    "title": "Bygglogg",
+    "placeholder": "Här kommer inläggen i byggloggen."
   }
 }

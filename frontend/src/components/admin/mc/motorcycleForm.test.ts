@@ -1,0 +1,43 @@
+import { expect, it, vi } from 'vitest'
+import { asSold, EMPTY_FORM, slugify, toForm, toInput, withStatus } from './motorcycleForm'
+import { adminBike } from './testBikes'
+
+// i18n sätter språket på sidan när den laddas.
+vi.hoisted(() => vi.stubGlobal('document', { documentElement: {}, querySelector: () => null }))
+
+const full = adminBike('gs-1000', {
+  name: 'Suzuki GS 1000', modelYear: 1982, summary: 'Renoveras', summaryEn: 'Restoring', description: 'Ett\n\nTvå',
+  descriptionEn: 'One', status: 'SOLD', acquiredYear: 2015, soldYear: 2019, onLift: true, fuseBox: true, hidden: true,
+  fallbackShape: 'SPORT', specs: [{ label: 'Motor', labelEn: 'Engine', value: '998 cc', valueEn: '' }],
+})
+
+it('sends back every field as it was read, with the version', () => {
+  const { slug, name, modelYear, summary, summaryEn, description, descriptionEn, status, hidden, acquiredYear, soldYear,
+    onLift, fuseBox, specs, fallbackShape } = full
+  expect(toInput(toForm(full), full.version)).toEqual({
+    slug, name, modelYear, summary, summaryEn, description, descriptionEn, status, hidden, acquiredYear, soldYear,
+    onLift, fuseBox, specs, fallbackShape, version: 3,
+  })
+})
+
+it('sends empty years as null', () => {
+  expect(toInput(EMPTY_FORM)).toMatchObject({ modelYear: null, acquiredYear: null, soldYear: null, version: undefined })
+})
+
+it('empties the year of sale when the status is changed back', () => {
+  expect(withStatus(toForm(full), 'RIDING').soldYear).toBe('')
+  expect(withStatus(toForm(full), 'SOLD').soldYear).toBe('2019')
+})
+
+it('marks as sold without guessing the year, and leaves the rest alone', () => {
+  const bike = adminBike('bandit', { onLift: true, acquiredYear: 2010, hidden: true })
+  expect(asSold(bike)).toEqual({ ...toInput(toForm(bike), 3), status: 'SOLD', soldYear: null })
+})
+
+it.each([
+  ['Suzuki GS 550', 'suzuki-gs-550'],
+  ['  Blå Räser, Ö! ', 'bla-raser-o'],
+  [`${'a'.repeat(59)} b`, 'a'.repeat(59)],
+])('makes a slug of %j', (name, slug) => {
+  expect(slugify(name)).toBe(slug)
+})
