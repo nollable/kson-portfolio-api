@@ -5,10 +5,11 @@ import { local, logDate, logPictures, photoAlt } from './bikeText'
 
 interface BikeLogProps {
   bike: MotorcycleDetail
+  onOpen: (photos: MotorcycleImage[], index: number, button: HTMLButtonElement) => void
 }
 
 /** Byggloggen som en tidslinje. Inläggen kommer nyast först från API:t. */
-export default function BikeLog({ bike }: BikeLogProps) {
+export default function BikeLog({ bike, onOpen }: BikeLogProps) {
   const { t } = useTranslation('mc')
   if (bike.log.length === 0) return null
 
@@ -28,7 +29,7 @@ export default function BikeLog({ bike }: BikeLogProps) {
               <h3>{local(entry.title, entry.titleEn)}</h3>
               {paragraphs(local(entry.body, entry.bodyEn)).map((p, i) => <p key={i}>{p}</p>)}
             </div>
-            <LogPhotos entry={entry} bike={bike} />
+            <LogPhotos entry={entry} bike={bike} onOpen={onOpen} />
           </li>
         ))}
       </ol>
@@ -36,26 +37,38 @@ export default function BikeLog({ bike }: BikeLogProps) {
   )
 }
 
-interface LogPhotosProps {
+interface LogPhotosProps extends BikeLogProps {
   entry: LogEntry
-  bike: MotorcycleDetail
 }
 
-function LogPhotos({ entry, bike }: LogPhotosProps) {
+/** Inläggets bilder som små knappar under texten. Rutan bläddrar bara bland dem. */
+function LogPhotos({ entry, bike, onOpen }: LogPhotosProps) {
   const { t } = useTranslation('mc')
   if (entry.images.length === 0) return null
   const { normal, pairs } = logPictures(entry)
-  const photo = (image: MotorcycleImage) => (
-    <img src={image.imageUrl} alt={photoAlt(image, bike)} width={image.width} height={image.height} loading="lazy" />
-  )
+  // Samma ordning i rutan som på sidan.
+  const shown = [...normal, ...pairs.flatMap(({ before, after }) => [before, after])]
+    .filter((image) => image !== undefined)
+  const photos = shown.map((image) => ({ ...image, alt: photoAlt(image, bike) }))
+  const photo = (image: MotorcycleImage, label?: string) => {
+    const index = shown.indexOf(image)
+    return (
+      <figure key={image.id}>
+        <button type="button" aria-haspopup="dialog" onClick={(e) => onOpen(photos, index, e.currentTarget)}>
+          <img src={image.imageUrl} alt={photos[index].alt} width={image.width} height={image.height} loading="lazy" />
+        </button>
+        {label && <figcaption>{label}</figcaption>}
+      </figure>
+    )
+  }
 
   return (
     <div className="bike-log-photos">
-      {normal.map((image) => <div key={image.id}>{photo(image)}</div>)}
+      {normal.map((image) => photo(image))}
       {pairs.map(({ before, after }, i) => (
         <div key={i} className="bike-log-pair">
-          {before && <figure>{photo(before)}<figcaption>{t('bike.log.before')}</figcaption></figure>}
-          {after && <figure>{photo(after)}<figcaption>{t('bike.log.after')}</figcaption></figure>}
+          {before && photo(before, t('bike.log.before'))}
+          {after && photo(after, t('bike.log.after'))}
         </div>
       ))}
     </div>

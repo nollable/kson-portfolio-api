@@ -335,7 +335,7 @@
 /* ---------- Byggloggen ---------- */
 .bike-log {
   display: grid;
-  gap: 40px;
+  gap: 24px;
   margin: 0 0 0 6px;
   padding: 0 0 0 28px;
   border-left: 2px dashed var(--border-strong);
@@ -343,16 +343,19 @@
 }
 .bike-log > li {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 20px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 .bike-log > li::before {
   content: '';
   position: absolute;
-  left: -36px;
-  top: 5px;
+  left: -37px;
+  top: 22px;
   width: 14px;
   height: 14px;
   background: var(--border-strong);
@@ -361,8 +364,7 @@
   background: var(--accent);
 }
 .bike-log-text {
-  flex: 1 1 340px;
-  min-width: 0;
+  max-width: 75ch;
   display: grid;
   gap: 8px;
   color: var(--text-2);
@@ -378,33 +380,41 @@
   font-size: 13px;
   color: var(--muted);
 }
-.bike-log-photos {
-  flex: 1 1 320px;
-  min-width: 0;
-  display: grid;
+.bike-log-photos,
+.bike-log-pair {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+}
+/* Före och efter står närmare varandra än de andra bilderna. */
+.bike-log-pair {
+  gap: 4px;
+}
+.bike-log-photos figure {
+  width: 148px;
+  margin: 0;
+}
+.bike-log-photos button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-3);
+  cursor: zoom-in;
+}
+.bike-log-photos button:hover {
+  border-color: var(--accent);
 }
 .bike-log-photos img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 10px;
-  background: var(--surface-3);
 }
-.bike-log-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.bike-log-pair img {
-  aspect-ratio: 1;
-}
-.bike-log-pair figure {
-  margin: 0;
-}
-.bike-log-pair figcaption {
+.bike-log-photos figcaption {
   margin-top: 6px;
   font-family: var(--font-pixel);
   font-size: 13px;
@@ -421,6 +431,9 @@
   .bike-photos {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+  }
+  .bike-log-photos figure {
+    width: 120px;
   }
   /* Som i skissen: kabeln får inte plats. */
   .fuse-wire {

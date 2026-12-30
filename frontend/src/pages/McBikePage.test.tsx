@@ -163,6 +163,30 @@ describe('the build log', () => {
     expect(images(pair)).toEqual(['/img/before.webp', '/img/after.webp'])
     expect(pair.textContent).toBe('FöreEfter')
   })
+
+  it('opens an image and moves only within the entry', async () => {
+    const page = await show({
+      images: [image('cover', { cover: true })],
+      log: [
+        entry('a', { images: [
+          { image: image('after'), role: 'AFTER' }, { image: image('before'), role: 'BEFORE' }, { image: image('plain'), role: 'NORMAL' },
+        ] }),
+        entry('b', { images: [{ image: image('other'), role: 'NORMAL' }] }),
+      ],
+    })
+    const viewer = page.find((e) => e.tagName === 'DIALOG')
+    const thumb = byClass(page, 'bike-log-pair')[0].find((e) => e.tagName === 'BUTTON')
+    const focus = vi.spyOn(thumb, 'focus')
+    await click(thumb)
+    expect(images(viewer)).toEqual(['/img/before.webp'])
+    await send('keydown', viewer, { key: 'ArrowRight' })
+    expect(images(viewer)).toEqual(['/img/after.webp'])
+    await send('keydown', viewer, { key: 'ArrowRight' })
+    expect(images(viewer)).toEqual(['/img/plain.webp'])
+    viewer.close()
+    await send('close', viewer)
+    expect(focus).toHaveBeenCalledOnce()
+  })
 })
 
 describe('the fuse box', () => {
