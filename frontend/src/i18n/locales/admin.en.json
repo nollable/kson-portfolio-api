@@ -4,6 +4,7 @@
     "site": "Front page",
     "stats": "Statistics",
     "projects": "Projects",
+    "mc": "MC",
     "jobs": "Jobs",
     "inbox": "Inbox",
     "unread": "{{count}} unread"

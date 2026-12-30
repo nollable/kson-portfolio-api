@@ -4,6 +4,7 @@
     "site": "Startsida",
     "stats": "Statistik",
     "projects": "Projekt",
+    "mc": "MC",
     "jobs": "Jobbsök",
     "inbox": "Inkorg",
     "unread": "{{count}} olästa"
