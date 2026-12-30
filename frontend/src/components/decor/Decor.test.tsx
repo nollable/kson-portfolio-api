@@ -3,6 +3,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { THEMES } from '../../site/theme'
 import { click, FakeElement, installFakeDom, render, send } from '../../test/fakeDom'
+import indexCss from '../../index.css?raw'
 import themesCss from '../../themes.css?raw'
 import css from './Decor.css?raw'
 import { LEAF_COLORS, PETAL_COLORS } from './fallingArt'
@@ -547,7 +548,7 @@ describe('what falls', () => {
     ['spring', PETAL_COLORS.flatMap((colors) => Object.values(colors))],
     ['autumn', LEAF_COLORS.flatMap((colors) => Object.values(colors))],
   ])('is so faint in %s that text on top of it keeps the contrast 4.5:1', (name, colors) => {
-    const theme = new RegExp(`\\[data-theme='${name}'\\] \\{([^}]*)\\}`).exec(themesCss)![1]
+    const theme = new RegExp(`\\[data-theme='${name}'\\] \\{([^}]*)\\}`).exec(themesCss)![1] + indexCss
     const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
     const colour = (variable: string) => rgb(new RegExp(`--${variable}: (#[0-9a-f]{6});`).exec(theme)![1])
     const opacity = Number(/\.snow-far,\s*\.snow-near \{[^}]*opacity: ([\d.]+);/.exec(css)![1])
@@ -557,7 +558,7 @@ describe('what falls', () => {
     }
     for (const color of colors) {
       const flake = luminance(colour('bg').map((part, i) => part + (rgb(color)[i] - part) * opacity))
-      for (const text of ['text-2', 'text-3', 'muted', 'accent']) {
+      for (const text of ['text-2', 'text-3', 'muted', 'accent', 'ok', 'warn']) {
         expect((luminance(colour(text)) + 0.05) / (flake + 0.05), text).toBeGreaterThanOrEqual(4.5)
       }
     }

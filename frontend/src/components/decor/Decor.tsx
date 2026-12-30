@@ -26,7 +26,7 @@ const DECOR: Record<ThemeName, ComponentType> = {
   midsummer: Midsummer,
 }
 
-/** Pyntet i temat som gäller nu. Ligger överst på startsidan, direkt under menyn. */
+/** Pyntet i temat som gäller nu. Ligger överst på alla sidor utom admin (App.tsx), direkt under menyn. */
 export default function Decor() {
   const { decor } = useFeatures()
   const theme = useTheme()

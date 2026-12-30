@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import Decor from './components/decor/Decor'
 import AskDialog from './components/layout/AskDialog'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
@@ -16,6 +17,7 @@ import { useFeatures } from './site/features'
 export default function App() {
   const [terminal, setTerminal] = useState(false)
   const features = useFeatures()
+  const { pathname } = useLocation()
   useRefCodeCleanup()
   useCanonical()
   useLeaveGuard()
@@ -25,6 +27,8 @@ export default function App() {
     <>
       <Header onTerminal={() => setTerminal(true)} />
       <main>
+        {/* Pyntet hör till ramen, så att en ny sida får det av sig själv. Admin är alltid neutralt, som i useThemeAttribute. */}
+        {!pathname.startsWith('/admin') && <Decor />}
         <Outlet />
       </main>
       <Footer />

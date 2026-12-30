@@ -1,4 +1,4 @@
-/* Pyntet på startsidan. Snön ligger bakom allt. Slingan, släden och paketet har en egen remsa under menyn,
+/* Pyntet på sidorna. Snön ligger bakom allt. Slingan, släden och paketet har en egen remsa under menyn,
    så att de aldrig hamnar över text eller knappar. */
 
 /* ---------- Snö ---------- */
@@ -47,9 +47,12 @@
   --px: 2px;
   position: relative;
   height: calc(42px + 21 * var(--px));
-  /* Sektionerna har minst 40 px luft överst. Remsan lånar den, så att innehållet inte åker ner i onödan. */
-  margin-bottom: -40px;
   overflow: hidden;
+}
+/* Startsidans sektioner har minst 40 px luft överst. Remsan lånar den, så att innehållet inte åker ner i onödan.
+   Andra sidor kan ha mindre luft, så där lånas inget. */
+.decor-lane ~ .home {
+  margin-top: -40px;
 }
 @media (min-width: 700px) {
   .decor-lane {
