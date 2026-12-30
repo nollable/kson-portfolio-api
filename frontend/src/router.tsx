@@ -3,6 +3,7 @@ import App from './App'
 import { AppError, NotFound, PageLoading } from './pages/RouteStates'
 import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
+import FeatureRoute from './site/FeatureRoute'
 
 /**
  * Alla sidor på kson.nu. Håll i synk med nginx.conf, som bara släpper igenom kända adresser.
@@ -18,8 +19,13 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/projects/:slug', element: <div className="container"><ProjectPage /></div> },
-      { path: '/mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McPage')).default } },
-      { path: '/mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McBikePage')).default } },
+      {
+        element: <FeatureRoute feature="mc" />,
+        children: [
+          { path: '/mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McPage')).default } },
+          { path: '/mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McBikePage')).default } },
+        ],
+      },
       {
         path: '/admin',
         HydrateFallback: PageLoading,

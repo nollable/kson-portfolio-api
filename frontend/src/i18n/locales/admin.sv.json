@@ -345,7 +345,8 @@
       "uptime": "Upptidsstaplarna",
       "visitors": "Besökarräknaren",
       "scene": "Scenen bakom figuren (dag, natt och väder)",
-      "decor": "Temats pynt (till exempel släden i jultemat och fyrverkerierna på nyår)"
+      "decor": "Temats pynt (till exempel släden i jultemat och fyrverkerierna på nyår)",
+      "mc": "Mc-delen (länken i headern, garaget och hojsidorna)"
     },
     "save": "Spara utkast",
     "previewButton": "Förhandsvisa",
@@ -612,10 +613,14 @@
     "egg": "Påskägget med CV:t",
     "pumpkin": "Pumpan med CV:t",
     "robotFooter": "Roboten i footern",
-    "konami": "Skrev konami-koden"
+    "konami": "Skrev konami-koden",
+    "garageLamp": "Tände eller släckte garagelampan",
+    "fuseBox": "Provade säkringsleken"
   },
   "names": {
     "home": "Startsidan",
+    "garage": "Garaget",
+    "motorcycle": "MC: {{slug}}",
     "unknownPlace": "Okänd plats",
     "link": "länk {{code}}",
     "direct": "direkt",

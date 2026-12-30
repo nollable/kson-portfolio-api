@@ -1,8 +1,9 @@
 import { useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
+import { trackClick } from '../../../api/stats'
 import type { MotorcycleDetail } from '../../../api/types'
 import { bikeTitle } from './bikeText'
-import { CIRCUITS, fuseMessage, fuseReducer, hasPower, lightIsOn, START_STATE } from './fuses'
+import { CIRCUITS, type FuseAction, fuseMessage, fuseReducer, hasPower, lightIsOn, START_STATE } from './fuses'
 import PixelBike from './PixelBike'
 
 interface FuseBoxProps {
@@ -12,7 +13,11 @@ interface FuseBoxProps {
 /** Säkringsleken: dra ur en säkring och försök starta. Reglerna finns i fuses.ts. */
 export default function FuseBox({ bike }: FuseBoxProps) {
   const { t } = useTranslation('mc')
-  const [state, act] = useReducer(fuseReducer, START_STATE)
+  const [state, dispatch] = useReducer(fuseReducer, START_STATE)
+  const act = (action: FuseAction) => {
+    trackClick('fun:fuse-box')
+    dispatch(action)
+  }
   const lamp = bike.sprite?.lamp
   const lit = lightIsOn(state)
   const message = fuseMessage(state)

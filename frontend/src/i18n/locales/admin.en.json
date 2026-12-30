@@ -345,7 +345,8 @@
       "uptime": "The uptime bars",
       "visitors": "The visitor counter",
       "scene": "The scene behind the figure (day, night and weather)",
-      "decor": "The theme's decorations (such as the sleigh at Christmas and the fireworks at New Year)"
+      "decor": "The theme's decorations (such as the sleigh at Christmas and the fireworks at New Year)",
+      "mc": "The motorcycles (the link in the header, the garage and the motorcycle pages)"
     },
     "save": "Save draft",
     "previewButton": "Preview",
@@ -612,10 +613,14 @@
     "egg": "The Easter egg with the CV",
     "pumpkin": "The pumpkin with the CV",
     "robotFooter": "Robot in the footer",
-    "konami": "Typed the Konami code"
+    "konami": "Typed the Konami code",
+    "garageLamp": "Switched the garage lamp",
+    "fuseBox": "Tried the fuse box"
   },
   "names": {
     "home": "Start page",
+    "garage": "The garage",
+    "motorcycle": "MC: {{slug}}",
     "unknownPlace": "Unknown place",
     "link": "link {{code}}",
     "direct": "direct",
