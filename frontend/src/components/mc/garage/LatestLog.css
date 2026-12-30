@@ -1,0 +1,54 @@
+/* "Ur byggloggen" under garaget. */
+.latest-log {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.latest-log h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-top: 6px;
+}
+.latest-log ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.latest-log a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+.latest-log time {
+  flex: 0 0 130px;
+  padding-top: 4px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--muted);
+}
+.latest-log strong {
+  flex: 1 1 320px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 600;
+}
+.latest-log a:hover strong {
+  color: var(--accent);
+}
+.latest-log a > span {
+  color: var(--text-2);
+}
+/* En rad var på mobil. */
+@media (max-width: 600px) {
+  .latest-log a {
+    flex-direction: column;
+  }
+  .latest-log :is(time, strong) {
+    flex: none;
+  }
+}

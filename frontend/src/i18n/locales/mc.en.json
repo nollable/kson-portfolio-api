@@ -8,9 +8,40 @@
   },
   "garage": {
     "title": "The garage",
+    "eyebrow": "MC / The garage",
+    "heading_zero": "No bikes, one garage.",
+    "heading_one": "One bike, one garage.",
+    "heading_other": "{{number}} bikes, one garage.",
+    "numbers": {
+      "2": "Two",
+      "3": "Three",
+      "4": "Four",
+      "5": "Five",
+      "6": "Six",
+      "7": "Seven",
+      "8": "Eight",
+      "9": "Nine",
+      "10": "Ten",
+      "11": "Eleven",
+      "12": "Twelve"
+    },
+    "lead": "This is where I keep what I'm wrenching on: restorations, home-built electrics and code that ends up on two wheels. Pick a bike.",
     "loading": "Loading the garage...",
     "error": "Could not load the motorcycles: {{message}}",
-    "empty": "The garage is empty."
+    "lampOff": "Lights off",
+    "lampOn": "Lights on",
+    "wall": "Sold bikes",
+    "soldYear": "Sold {{year}}",
+    "open": "Open",
+    "free": {
+      "status": "Free spot",
+      "name": "The next bike",
+      "text": "There is always room for one more."
+    },
+    "log": {
+      "eyebrow": "Latest in the garage",
+      "heading": "From the build log"
+    }
   },
   "bike": {
     "loading": "Loading the motorcycle...",

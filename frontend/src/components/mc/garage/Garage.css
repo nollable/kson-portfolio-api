@@ -1,0 +1,257 @@
+/* Mc-garaget. Väggen och texterna följer temat. Rekvisitan (lysröret, ramarna, skyltarna) har fasta färger. */
+.garage {
+  --room: var(--surface-3);
+  --dim: 300ms ease-out;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.garage.is-dark {
+  --room: color-mix(in srgb, var(--bg) 60%, black);
+}
+.garage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.garage-bar h2 {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 400;
+}
+/* Samma sorts knapp som under kartan på startsidan. */
+.garage-switch {
+  min-height: 44px;
+  padding: 0 18px;
+  font: 400 14px var(--font-pixel);
+  color: var(--text);
+  background: var(--surface-3);
+  border: 2px solid var(--border-strong);
+  box-shadow: 4px 4px 0 var(--border);
+  cursor: pointer;
+}
+.garage-switch:hover {
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent-dark);
+}
+.garage-switch:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+.garage-room {
+  background: var(--room);
+  transition: background-color var(--dim);
+}
+.garage-tube {
+  width: 46%;
+  height: 9px;
+  margin: 0 auto;
+  background: #fff3c4;
+  transition: background-color var(--dim);
+}
+.is-dark .garage-tube {
+  background: var(--border-strong);
+}
+
+/* ---------- Pixelbilderna ---------- */
+.garage-sprite {
+  display: block;
+  image-rendering: pixelated;
+}
+.garage-sprite,
+.garage-lift,
+.garage-tools {
+  transition: filter var(--dim);
+}
+.is-dark :is(.garage-sprite, .garage-lift, .garage-tools) {
+  filter: brightness(0.5);
+}
+
+/* ---------- Väggen ---------- */
+.garage-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 28px 30px 24px;
+}
+/* Ramarna och verktygstavlan delar på samma rader. */
+.garage-wall ul {
+  display: contents;
+  list-style: none;
+}
+.garage-picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 258px;
+  text-decoration: none;
+}
+.garage-frame {
+  padding-top: 6px;
+  border: 9px solid #7a4a2c;
+  background: #cbd5e3;
+  transition: background-color var(--dim);
+}
+.is-dark .garage-frame {
+  background: #3a4454;
+}
+.garage-frame .garage-sprite {
+  width: 240px;
+  height: 128px;
+}
+.garage-plate {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 14px;
+  background: #d9b45a;
+  color: #241a04;
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.garage-plate strong {
+  font-weight: 600;
+}
+.garage-plate span {
+  font-size: 14px;
+}
+.garage-picture:hover .garage-plate {
+  background: #ecca76;
+}
+.garage-tools {
+  flex: none;
+  display: block;
+  width: 160px;
+  margin-left: auto;
+}
+
+/* ---------- Golvet ---------- */
+.garage-floor {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.garage-floor li {
+  display: flex;
+  min-width: 0;
+}
+.garage-spot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  text-decoration: none;
+}
+.garage-ground {
+  border-bottom: 6px solid var(--border-strong);
+}
+/* 360 px är tre skärmpixlar per bildpixel. */
+.garage-stage {
+  position: relative;
+  width: 360px;
+  max-width: 100%;
+  aspect-ratio: 120 / 74;
+  margin: 0 auto;
+}
+.garage-stage > * {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+/* 9 av platsens 74 pixlar, se LIFT_HEIGHT i stage.ts. */
+.garage-sprite.on-lift {
+  bottom: calc(100% * 9 / 74);
+}
+.garage-light {
+  animation: garage-light var(--dim);
+}
+@keyframes garage-light {
+  from { opacity: 0; }
+}
+.garage-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 24px 24px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.garage-info h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.garage-info p {
+  color: var(--text-2);
+}
+.garage-status {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+}
+.garage-status::before {
+  content: '\25A0' / '';
+  margin-right: 6px;
+}
+.garage-status.is-ok { color: var(--ok); }
+.garage-status.is-warn { color: var(--warn); }
+.garage-status.is-muted { color: var(--muted); }
+.garage-open {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.garage-open .arrow {
+  display: inline-block;
+  transition: transform 150ms steps(2);
+}
+a.garage-spot:hover h3 {
+  color: var(--accent);
+}
+a.garage-spot:hover .arrow {
+  transform: translateX(4px);
+}
+/* Rutan klipper det som sticker ut, så fokusramen ritas innanför. */
+a.garage-spot:focus-visible {
+  outline-offset: -4px;
+}
+
+/* På mobil sveper man längs väggen. Nästa ram sticker in i bild och visar att det finns fler. */
+@media (max-width: 600px) {
+  .garage-wall {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 24px 20px 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 20px;
+  }
+  .garage-wall :is(li, .garage-tools) {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garage,
+  .garage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
