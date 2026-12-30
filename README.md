@@ -6,7 +6,7 @@
 
 **REST-API:t bakom portfoliosajten kson.nu, byggt task för task med en lokal AI-modell**
 
-[![CI](https://github.com/nollable/kson-portfolio-api/actions/workflows/ci.yml/badge.svg)](https://github.com/nollable/kson-portfolio-api/actions/workflows/ci.yml)
+[![Deploy](https://github.com/nollable/kson-portfolio-api/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/nollable/kson-portfolio-api/actions/workflows/deploy.yml)
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
@@ -420,7 +420,7 @@ Det finns **149 tester** i 23 testklasser, plus 6 ArchUnit-regler. Alla körs me
 
 Testerna använder alltid fast tid (`Instant.parse(...)`, `Clock.fixed(...)`), aldrig `Instant.now()`.
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) kör `./mvnw -B verify` med Temurin 25 vid push till alla brancher och vid pull requests mot `main`.
+CI ([`ci.yml`](.github/workflows/ci.yml)) kör `./mvnw -B verify` med Temurin 25 vid push till alla brancher och vid pull requests mot `main`. Den bygger och testar också frontenden. På `main` körs samma tester först i [`deploy.yml`](.github/workflows/deploy.yml), och nya images byggs bara om de är gröna.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
