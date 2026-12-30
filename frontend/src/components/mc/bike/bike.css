@@ -421,6 +421,29 @@
   color: var(--muted);
 }
 
+/* På dator ligger bilderna till höger om texten, två i bredd. */
+@media (min-width: 900px) {
+  .bike-log > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .bike-log-text {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .bike-log-photos {
+    flex: 0 0 340px;
+    margin-left: auto;
+  }
+  .bike-log-photos figure {
+    width: 164px;
+  }
+  .bike-log-pair {
+    gap: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .fuse-head {
     padding-inline: 24px;
