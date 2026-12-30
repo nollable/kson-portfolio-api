@@ -21,7 +21,7 @@ const uptime: UptimeResponse = {
   nodes: [{ id: 'homelab-pi5', displayName: 'Pi 5', percent: 100, days: [{ day: '2026-01-01', percent: 100 }] }],
 }
 
-/** Startsidans delar som HTML, med de här delarna avstängda. */
+/** Startsidan med ramen runt (App.tsx) som HTML, med de här delarna avstängda. */
 async function page(...off: Feature[]): Promise<string> {
   const { applySite } = await import('./site')
   // Julen har pynt. Med temat efter datum hade testet bara gått igenom i december.
@@ -32,6 +32,7 @@ async function page(...off: Feature[]): Promise<string> {
   })
   const Header = (await import('../components/layout/Header')).default
   const Footer = (await import('../components/layout/Footer')).default
+  const Decor = (await import('../components/decor/Decor')).default
   const HomePage = (await import('../pages/HomePage')).default
   const client = new QueryClient()
   client.setQueryData(['homelab'], summary)
@@ -39,7 +40,7 @@ async function page(...off: Feature[]): Promise<string> {
   const shell = (children: ReactNode) => (
     <QueryClientProvider client={client}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>
   )
-  return renderToStaticMarkup(shell(<><Header onTerminal={noop} /><HomePage /><Footer /></>))
+  return renderToStaticMarkup(shell(<><Header onTerminal={noop} /><Decor /><HomePage /><Footer /></>))
 }
 
 /** Något i HTML:en som bara finns när delen är på. */

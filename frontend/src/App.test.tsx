@@ -40,7 +40,7 @@ async function open(path: string, dirty = false) {
     useUnsavedChanges(dirty)
     return <Link to="/">Hem</Link>
   }
-  const children = [{ path: '/', element: <Hero /> }, { path: '/form', element: <Form /> }]
+  const children = [{ path: '/', element: <Hero /> }, { path: '/form', element: <Form /> }, { path: '*', element: <p>Annan sida</p> }]
   const router = createMemoryRouter([{ element: <App />, children }], { initialEntries: [path] })
   const rendered = await render(<RouterProvider router={router} />)
   unmount = rendered.unmount
@@ -117,6 +117,30 @@ describe('the shortcuts to admin', () => {
     await type(dom.document.documentElement)
     expect(isFading()).toBe(false)
     expect(dom.location.assign).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the decorations', () => {
+  const hasDecor = (page: FakeElement) => page.all().some((element) => element.getAttribute('class')?.includes('decor-lane'))
+
+  async function openThemed(path: string) {
+    const { setTheme } = await import('./site/theme')
+    setTheme({ mode: 'FIXED', name: 'summer' })
+    return open(path)
+  }
+
+  it.each(['/', '/form', '/no-such-page'])('are on every page for visitors: %s', async (path) => {
+    expect(hasDecor((await openThemed(path)).page)).toBe(true)
+  })
+
+  it('are not in admin', async () => {
+    expect(hasDecor((await openThemed('/admin/form')).page)).toBe(false)
+  })
+
+  it('follow along to the next page', async () => {
+    const { page, router } = await openThemed('/admin/form')
+    await act(() => router.navigate('/form'))
+    expect(hasDecor(page)).toBe(true)
   })
 })
 
