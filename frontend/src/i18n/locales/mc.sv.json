@@ -8,9 +8,40 @@
   },
   "garage": {
     "title": "Garaget",
+    "eyebrow": "MC / Garaget",
+    "heading_zero": "Inga hojar, ett garage.",
+    "heading_one": "En hoj, ett garage.",
+    "heading_other": "{{number}} hojar, ett garage.",
+    "numbers": {
+      "2": "Två",
+      "3": "Tre",
+      "4": "Fyra",
+      "5": "Fem",
+      "6": "Sex",
+      "7": "Sju",
+      "8": "Åtta",
+      "9": "Nio",
+      "10": "Tio",
+      "11": "Elva",
+      "12": "Tolv"
+    },
+    "lead": "Här samlar jag det jag skruvar på: renoveringar, egna elsystem och kod som hamnar på två hjul. Välj en hoj.",
     "loading": "Laddar garaget...",
     "error": "Kunde inte hämta hojarna: {{message}}",
-    "empty": "Garaget är tomt."
+    "lampOff": "Släck lampan",
+    "lampOn": "Tänd lampan",
+    "wall": "Sålda hojar",
+    "soldYear": "Såld {{year}}",
+    "open": "Öppna",
+    "free": {
+      "status": "Ledig plats",
+      "name": "Nästa hoj",
+      "text": "Det finns alltid plats för en till."
+    },
+    "log": {
+      "eyebrow": "Senast i garaget",
+      "heading": "Ur byggloggen"
+    }
   },
   "bike": {
     "loading": "Laddar hojen...",
