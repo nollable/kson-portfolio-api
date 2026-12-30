@@ -18,6 +18,8 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/projects/:slug', element: <div className="container"><ProjectPage /></div> },
+      { path: '/mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McPage')).default } },
+      { path: '/mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McBikePage')).default } },
       {
         path: '/admin',
         HydrateFallback: PageLoading,
@@ -31,6 +33,9 @@ export const router = createBrowserRouter([
           { path: 'projects', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectsPage')).default } },
           { path: 'projects/new', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectEditPage')).default } },
           { path: 'projects/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectEditPage')).default } },
+          { path: 'mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcPage')).default } },
+          { path: 'mc/new', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcEditPage')).default } },
+          { path: 'mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcEditPage')).default } },
         ],
       },
       { path: '*', element: <NotFound /> },

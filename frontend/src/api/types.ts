@@ -385,3 +385,78 @@ export interface Weather {
 }
 
 export type WeatherResponse = ({ available: true } & Weather) | { available: false }
+
+// Mc-garaget. Kontraktet i docs/PLAN-mc.md: ändras bara om planen ändras. Speglas av records i adapter.in.web.
+export type MotorcycleStatus = 'RIDING' | 'DONE' | 'IN_PROGRESS' | 'RENOVATING' | 'SOLD'
+export type FallbackShape = 'CHOPPER' | 'NAKED' | 'SPORT'
+export type LogCategory = 'ENGINE' | 'ELECTRICAL' | 'CHASSIS' | 'PAINT' | 'OTHER'
+export type LogImageRole = 'NORMAL' | 'BEFORE' | 'AFTER'
+
+export interface Lamp { x: number; y: number; w: number; h: number }
+export interface Sprite { imageUrl: string; lamp: Lamp | null }
+export interface SpecRow { label: string; labelEn: string; value: string; valueEn: string }
+
+/** Ett kort i garaget eller en tavla på väggen. */
+export interface MotorcycleCard {
+  slug: string
+  name: string
+  modelYear: number | null
+  summary: string
+  summaryEn: string
+  status: MotorcycleStatus
+  acquiredYear: number | null
+  soldYear: number | null
+  onLift: boolean
+  fallbackShape: FallbackShape
+  /** null: visa reservhojen för fallbackShape. */
+  sprite: Sprite | null
+}
+
+export interface MotorcycleImage {
+  id: string
+  imageUrl: string
+  width: number
+  height: number
+  alt: string
+  altEn: string
+  cover: boolean
+}
+
+export interface LogEntry {
+  id: string
+  date: string // YYYY-MM-DD
+  category: LogCategory
+  title: string
+  titleEn: string
+  body: string
+  bodyEn: string
+  images: { image: MotorcycleImage; role: LogImageRole }[]
+  version: number
+}
+
+export interface MotorcycleDetail extends MotorcycleCard {
+  description: string
+  descriptionEn: string
+  fuseBox: boolean
+  specs: SpecRow[]
+  images: MotorcycleImage[] // i ordning
+  log: LogEntry[]           // nyast först
+}
+
+/** Senaste ur loggen på /mc. */
+export interface LatestLogEntry {
+  id: string
+  date: string
+  title: string
+  titleEn: string
+  motorcycleSlug: string
+  motorcycleName: string
+}
+
+export interface AdminMotorcycle extends MotorcycleDetail {
+  hidden: boolean
+  sortOrder: number
+  version: number
+  createdAt: string
+  updatedAt: string
+}

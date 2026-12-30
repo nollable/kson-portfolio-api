@@ -1,0 +1,21 @@
+{
+  "status": {
+    "RIDING": "Rullar",
+    "DONE": "Klar",
+    "IN_PROGRESS": "Pågår",
+    "RENOVATING": "Renoveras",
+    "SOLD": "Såld"
+  },
+  "garage": {
+    "title": "Garaget",
+    "loading": "Laddar garaget...",
+    "error": "Kunde inte hämta hojarna: {{message}}",
+    "empty": "Garaget är tomt."
+  },
+  "bike": {
+    "loading": "Laddar hojen...",
+    "error": "Kunde inte hämta hojen: {{message}}",
+    "notFound": "Hojen finns inte",
+    "back": "Till garaget"
+  }
+}
