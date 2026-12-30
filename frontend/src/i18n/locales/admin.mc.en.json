@@ -138,7 +138,7 @@
     "bodyEn": "Text in English",
     "bodyHint": "An empty line starts a new paragraph.",
     "images": "Photos",
-    "imagesHint": "Before and after are shown side by side.",
+    "imagesHint": "The images are shown under this very entry on the motorcycle page. Before and after are shown side by side.",
     "noImages": "Upload photos to the gallery first, and they can be picked here.",
     "image": "Photo {{position}}",
     "role": "Photo {{position}} is shown as",

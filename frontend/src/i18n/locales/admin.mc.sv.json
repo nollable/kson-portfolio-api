@@ -138,7 +138,7 @@
     "bodyEn": "Text på engelska",
     "bodyHint": "Tom rad ger nytt stycke.",
     "images": "Bilder",
-    "imagesHint": "Före och efter visas bredvid varandra.",
+    "imagesHint": "Bilderna visas under just det här inlägget på hojens sida. Före och efter visas bredvid varandra.",
     "noImages": "Ladda upp foton i galleriet först, så går de att välja här.",
     "image": "Bild {{position}}",
     "role": "Bild {{position}} visas som",
