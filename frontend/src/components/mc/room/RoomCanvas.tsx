@@ -9,6 +9,8 @@ interface RoomCanvasProps {
   lampOn: boolean
   /** Hojen man pekar på. */
   highlighted: string | null
+  /** Hojen som ska rulla ut på vridplattan. */
+  chosen: string | null
   turn: number
   still: boolean
   label: string
@@ -20,17 +22,17 @@ const CALM_FRAME_MS = 30
 const LONGEST_STEP_S = 0.05
 
 /** Rummet i sina egna pixlar. Webbläsaren förstorar det utan att sudda, se Room.css. */
-export default function RoomCanvas({ content, lampOn, highlighted, turn, still, label }: RoomCanvasProps) {
+export default function RoomCanvas({ content, lampOn, highlighted, chosen, turn, still, label }: RoomCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const visible = useInView(canvas)
   const animation = useRef(startAnimation())
-  const wanted = useRef({ lampOn, highlighted, turn })
+  const wanted = useRef({ lampOn, highlighted, chosen, turn })
   const redraw = useRef<(() => void) | null>(null)
 
   useEffect(() => {
-    wanted.current = { lampOn, highlighted, turn }
+    wanted.current = { lampOn, highlighted, chosen, turn }
     redraw.current?.()
-  }, [lampOn, highlighted, turn])
+  }, [lampOn, highlighted, chosen, turn])
 
   useEffect(() => {
     const painter = visible && canvas.current ? createPainter(canvas.current, content) : null
@@ -64,7 +66,7 @@ export default function RoomCanvas({ content, lampOn, highlighted, turn, still, 
         if (!isMoving(animation.current) && now - last < CALM_FRAME_MS) return
         lightIsNew = light(Math.min(LONGEST_STEP_S, Math.max(0, now - last) / 1000))
         last = now
-        // Att blanda ljuset kostar lika mycket som att rita rummet, så det får en egen bildruta.
+        // Att tända eller släcka taklampan kostar lika mycket som att rita rummet, så det får en egen bildruta.
         if (lightIsNew) return
       }
       paint()

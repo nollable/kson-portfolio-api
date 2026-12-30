@@ -1,15 +1,24 @@
-import type { Lamp } from '../../../api/types'
+import type { Lamp, Wheels } from '../../../api/types'
 import { SPRITE } from '../garage/stage'
 import type { SpotPlace } from './measures'
 import type { Pen } from './pen'
+import { drawSpokes } from './ride/draw'
+import { placeOnPath, wheelTurn } from './ride/path'
+import { AT_HOME, isRolling, type Ride } from './ride/ride'
 import { type BikeSprite, THICK } from './thick'
 
 export interface RoomBike {
   slug: string
   sprite: BikeSprite
   lamp: Lamp | null
+  /** null: hojen rullar utan att hjulen snurrar. */
+  wheels: Wheels | null
+  /** Hojens egen plats. */
   place: SpotPlace
 }
+
+export const placeNow = ({ place }: RoomBike, ride: Ride): SpotPlace =>
+  (ride.progress === 0 ? place : placeOnPath(place, ride.progress))
 
 /** Pixelbildens överkant när däcken står på y. */
 const topOf = ({ y, lift }: SpotPlace): number => y - lift - 62
@@ -37,16 +46,21 @@ function reflection({ ctx }: Pen, { flat }: BikeSprite, { x, y, facing }: SpotPl
   ctx.restore()
 }
 
-/** Hojen på sin plats. headlight är hur starkt strålkastaren lyser, 0 till 1. */
-export function drawBike(pen: Pen, { sprite, lamp, place }: RoomBike, headlight: number, shiny: boolean): void {
+/** Hojen på sin plats eller på väg. headlight är hur starkt strålkastaren lyser, 0 till 1. */
+export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boolean, ride: Ride = AT_HOME): void {
+  const { sprite, lamp, wheels } = bike
+  const place = placeNow(bike, ride)
   const { x, y, facing, lift } = place
   shadow(pen, sprite, place)
   if (shiny) reflection(pen, sprite, place)
-  pen.ctx.drawImage(facing === 1 ? sprite.right : sprite.left, x, topOf(place) - THICK.top)
+  pen.ctx.drawImage(facing === 1 ? sprite.right : sprite.left, Math.round(x), Math.round(topOf(place)) - THICK.top)
+  if (wheels && isRolling(ride)) {
+    drawSpokes(pen, wheels, wheelTurn(bike.place, place, wheels.radius), x, topOf(place), facing)
+  }
   if (lamp && headlight > 0) {
     const shining = lampInRoom(lamp, place)
     pen.faded(headlight, () => pen.rect(shining.x, shining.y, shining.w, shining.h, '#fffbe0'))
   }
-  // Spännbandet på lyften.
-  if (lift > 0) pen.rect(x + 74, y - 52, 1, 50, '#e23a22')
+  // Spännbandet på lyften tas av innan hojen rullar.
+  if (lift > 0 && ride.progress < 0.05) pen.rect(x + 74, y - 52, 1, 50, '#e23a22')
 }

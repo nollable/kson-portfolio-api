@@ -39,7 +39,7 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
     look: { style, colors: PALETTES[style], sky, has: (item) => garage.items[item], freeSpots: floor.free },
     bikes: floor.placed.flatMap(({ bike, spot }) => {
       const sprite = sprites.get(spriteUrl(bike))
-      return sprite ? [{ slug: bike.slug, sprite, lamp: bike.sprite?.lamp ?? null, place: SPOTS[spot] }] : []
+      return sprite ? [{ slug: bike.slug, sprite, lamp: bike.sprite?.lamp ?? null, wheels: bike.sprite?.wheels ?? null, place: SPOTS[spot] }] : []
     }),
     wall: { ...wall, places: wall.places.map((place) => place.map((bike) => sprites.get(spriteUrl(bike)) ?? null)) },
     bicycle: sprites.get(BICYCLE.url) ?? null,

@@ -34,17 +34,28 @@
   line-height: 1.1;
 }
 /* 720 av 1140 pixlar syns i bredd. Höjden får rum på skärmen tillsammans med rubriken och knapparna. */
-.room-view {
+.room-stage {
+  position: relative;
   width: min(100%, (100svh - 270px) * 1.7143);
   min-width: min(100%, 680px);
   margin: 0 auto;
+  overflow: clip;
+}
+.room-view {
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
+/* Medan en hoj är ute står kameran still över vridplattan. */
+.room-view.is-locked {
+  overflow: hidden;
+}
 .room-inner {
   position: relative;
   width: 158.3333%;
+  transform-origin: 0 0;
+  /* Samma tid som RIDE_SECONDS i ride/ride.ts. */
+  transition: transform 900ms ease-in-out;
 }
 /* Canvasen är alltid 1140x420. pixelated gör att pixlarna är skarpa hur stor och tät skärmen än är. */
 .room-canvas {
@@ -104,6 +115,11 @@
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-inner {
+    transition: none;
+  }
 }
 /* På mobil fyller rummet höjden, och resten når man genom att svepa. Samma gräns som i camera.ts. */
 @media (max-width: 720px) {

@@ -15,9 +15,11 @@ function lookAt(scroller: HTMLElement | null, zone: Zone, behavior: ScrollBehavi
   scroller?.scrollTo?.({ left: scrollLeftFor(ZONES[zone], scroller.scrollWidth, scroller.clientWidth), behavior })
 }
 
+export const usePhone = (): boolean => useMediaQuery(PHONE)
+
 /** Kameran är rummets egen rullning. Svep, tangentbord och knapparna gör därför samma sak. */
 export function useCamera(scroller: RefObject<HTMLElement | null>, still: boolean): (zone: Zone) => void {
-  const phone = useMediaQuery(PHONE)
+  const phone = usePhone()
   // På mobilen får inte allt plats, så man börjar mitt i garaget.
   useLayoutEffect(() => {
     if (phone) lookAt(scroller.current, 'workshop', 'instant')

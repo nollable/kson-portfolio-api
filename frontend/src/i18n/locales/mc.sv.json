@@ -60,6 +60,15 @@
     "sold": "Sålda",
     "soldName": "{{name}}, såld"
   },
+  "panel": {
+    "label": "Det du har valt",
+    "close": "Stäng",
+    "more": "Se hela hojen",
+    "bench": "Mekbänken",
+    "benchText": "Det senaste från alla hojar.",
+    "benchEmpty": "Inget är skrivet än.",
+    "benchError": "Kunde inte hämta byggloggen: {{message}}"
+  },
   "bike": {
     "loading": "Laddar hojen...",
     "error": "Kunde inte hämta hojen: {{message}}",
