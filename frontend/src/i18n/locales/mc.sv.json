@@ -58,7 +58,10 @@
     "list": "Alla hojar",
     "floor": "I garaget",
     "sold": "Sålda",
-    "soldName": "{{name}}, såld"
+    "soldName": "{{name}}, såld",
+    "music": "Musik",
+    "speaker": "Högtalare",
+    "pool": "Biljard"
   },
   "panel": {
     "label": "Det du har valt",
@@ -67,7 +70,50 @@
     "bench": "Mekbänken",
     "benchText": "Det senaste från alla hojar.",
     "benchEmpty": "Inget är skrivet än.",
-    "benchError": "Kunde inte hämta byggloggen: {{message}}"
+    "benchError": "Kunde inte hämta byggloggen: {{message}}",
+    "engineOn": "Starta motorn",
+    "engineOff": "Stäng av motorn"
+  },
+  "game": {
+    "cones": {
+      "title": "KONtrollförlust",
+      "tv": "KONtrollförlust på tv:n",
+      "text": "Konerna har rymt från vägarbetet. Hoppa med mellanslag eller tryck på skärmen.",
+      "screen": "Spel: hoppa över konerna",
+      "start": "Tryck på spelet för att börja",
+      "score_one": "{{count}} kon",
+      "score_other": "{{count}} koner",
+      "over": "KONtakt! {{cones}}. Tryck för att köra igen",
+      "record": "KONtakt! {{cones}}, nytt rekord. Tryck för att köra igen",
+      "choose": "Välj hoj",
+      "best": "Rekord: {{cones}}.",
+      "feel": {
+        "chopper": "Tung. Hoppa i god tid.",
+        "gs1000": "Stark, fast den står på lyften.",
+        "gs550Old": "Lätt och snäll. Bra att börja med.",
+        "gs550": "Precis lagom.",
+        "bandit": "Snabbast. Du är varnad.",
+        "crescent": "Trampa! Långsam men svår att träffa.",
+        "nightTrain": "Flammorna ger inte mer fart. Tyvärr.",
+        "banditSilver": "Lika snabb som den blå.",
+        "ktm": "Hoppar högst."
+      }
+    },
+    "snake": {
+      "title": "Luftslangen",
+      "text": "Plocka muttrar med piltangenterna eller knapparna. Kör inte in i dig själv.",
+      "screen": "Spel: styr slangen till muttrarna",
+      "start": "Välj en riktning för att börja",
+      "score_one": "{{count}} mutter",
+      "score_other": "{{count}} muttrar",
+      "over": "{{nuts}}. Bäst: {{best}}. Välj en riktning för att köra igen",
+      "direction": {
+        "left": "Vänster",
+        "up": "Upp",
+        "down": "Ner",
+        "right": "Höger"
+      }
+    }
   },
   "bike": {
     "loading": "Laddar hojen...",

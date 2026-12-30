@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GarageItem } from '../../../../api/types'
 import { type DrawnRect, recordingPen } from '../../../../test/recordingPen'
-import { testLook } from '../../../../test/testLook'
+import { testLook, testMoment } from '../../../../test/testLook'
 import type { FurnitureGroup, Look } from '../furniture/group'
 import { arcade } from './arcade'
 import { computerDesk } from './computerDesk'
@@ -17,7 +17,7 @@ function draw(group: FurnitureGroup, look: Look, y?: number): DrawnRect[] {
   const { pen, rects } = recordingPen()
   if (y === undefined) group.background?.(pen, look)
   for (const thing of group.things?.(look) ?? []) {
-    if (y === undefined || thing.y === y) thing.draw(pen, { time: 0, power: 1 })
+    if (y === undefined || thing.y === y) thing.draw(pen, testMoment())
   }
   return rects
 }

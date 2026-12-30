@@ -4,11 +4,13 @@ import { Link } from 'react-router'
 import type { MotorcycleCard, MotorcycleStatus } from '../../../../api/types'
 import { bikePhotos, local } from '../../bike/bikeText'
 import { nameWithYear, soldText } from '../../garage/garageText'
+import type { Sound } from '../sound/useSound'
 import { bikeQuery } from './bikeQuery'
 
 interface BikePanelProps {
   /** Hojen från garaget. Specarna och bilderna hämtas redan medan hojen rullar ut. */
   bike: MotorcycleCard
+  engine: Sound
 }
 
 const PHOTOS = 3
@@ -23,7 +25,7 @@ const STATUS_CLASS = {
 } as const satisfies Record<MotorcycleStatus, string>
 
 /** Det viktigaste om hojen. Resten står på hojens egen sida. */
-export default function BikePanel({ bike }: BikePanelProps) {
+export default function BikePanel({ bike, engine }: BikePanelProps) {
   const { t } = useTranslation('mc')
   const { data, error } = useQuery(bikeQuery(bike.slug))
   const photos = data ? bikePhotos(data).slice(0, PHOTOS) : []
@@ -45,9 +47,14 @@ export default function BikePanel({ bike }: BikePanelProps) {
           ))}
         </dl>
       )}
-      <Link viewTransition to={`/mc/${bike.slug}`} className="panel-more">
-        {t('panel.more')} <span aria-hidden="true">{'\u2192'}</span>
-      </Link>
+      <div className="panel-actions">
+        {bike.engineSound !== 'NONE' && (
+          <button type="button" onClick={engine.toggle}>{t(engine.playing ? 'panel.engineOff' : 'panel.engineOn')}</button>
+        )}
+        <Link viewTransition to={`/mc/${bike.slug}`} className="panel-more">
+          {t('panel.more')} <span aria-hidden="true">{'\u2192'}</span>
+        </Link>
+      </div>
       {photos.length > 0 && (
         <ul className="panel-photos">
           {photos.map((photo) => (

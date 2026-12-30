@@ -1,16 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useInView } from '../../../hooks/useInView'
-import { isMoving, startAnimation, step } from './animation'
+import { isMoving, startAnimation, step, type Wanted } from './animation'
 import { ROOM } from './measures'
 import { createPainter, type RoomContent } from './painter'
 
 interface RoomCanvasProps {
   content: RoomContent
-  lampOn: boolean
-  /** Hojen man pekar på. */
-  highlighted: string | null
-  /** Hojen som ska rulla ut på vridplattan. */
-  chosen: string | null
+  wanted: Wanted
+  /** Hur många gånger den sista tavlan har bläddrat. */
   turn: number
   still: boolean
   label: string
@@ -22,17 +19,17 @@ const CALM_FRAME_MS = 30
 const LONGEST_STEP_S = 0.05
 
 /** Rummet i sina egna pixlar. Webbläsaren förstorar det utan att sudda, se Room.css. */
-export default function RoomCanvas({ content, lampOn, highlighted, chosen, turn, still, label }: RoomCanvasProps) {
+export default function RoomCanvas({ content, wanted: wantedNow, turn, still, label }: RoomCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const visible = useInView(canvas)
   const animation = useRef(startAnimation())
-  const wanted = useRef({ lampOn, highlighted, chosen, turn })
+  const wanted = useRef({ ...wantedNow, turn })
   const redraw = useRef<(() => void) | null>(null)
 
   useEffect(() => {
-    wanted.current = { lampOn, highlighted, chosen, turn }
+    wanted.current = { ...wantedNow, turn }
     redraw.current?.()
-  }, [lampOn, highlighted, chosen, turn])
+  }, [wantedNow, turn])
 
   useEffect(() => {
     const painter = visible && canvas.current ? createPainter(canvas.current, content) : null

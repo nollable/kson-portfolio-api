@@ -25,8 +25,8 @@ export interface Room {
   content: RoomContent
 }
 
-/** Ställer hojarna i rummet efter inställningarna i admin. */
-export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[]): Room {
+/** Ställer hojarna i rummet efter inställningarna i admin. rider är hojen i spelet på tv:n. */
+export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[], rider: MotorcycleCard | null): Room {
   const garage = useGarage()
   const style = useStyleName(garage.style)
   const sky = skyAt(useNow(60_000))
@@ -47,7 +47,7 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
       sky,
       weather,
       decor: garage.decor ? decorFor(theme) : null,
-      rider: standing.length > 0 ? sprites.get(spriteUrl(standing[0])) ?? null : null,
+      rider: rider && (sprites.get(spriteUrl(rider)) ?? null),
       has: (item) => garage.items[item],
       freeSpots: floor.free,
     },
@@ -57,7 +57,7 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
     }),
     wall: { ...wall, places: wall.places.map((place) => place.map((bike) => sprites.get(spriteUrl(bike)) ?? null)) },
     bicycle: sprites.get(BICYCLE.url) ?? null,
-  }), [style, sky, weather, theme, standing, garage, floor, wall, sprites])
+  }), [style, sky, weather, theme, rider, garage, floor, wall, sprites])
 
   return { floor, wall, content }
 }

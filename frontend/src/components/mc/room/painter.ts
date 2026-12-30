@@ -3,11 +3,12 @@ import { drawBike, placeNow, type RoomBike } from './bikes'
 import { FURNITURE } from './furniture'
 import type { Look, Thing } from './furniture/group'
 import { createLighting } from './light'
-import { ROOM } from './measures'
+import { ROOM, TURNTABLE } from './measures'
 import { createRoomLayer, Pen } from './pen'
 import { drawPicture, drawWallPlaces } from './pictures'
 import { drawTurntableLights } from './ride/draw'
 import { AT_HOME } from './ride/ride'
+import { drawExhaust } from './sound/particles'
 import type { BikeSprite } from './thick'
 import { shownAt, type Wall } from './wall'
 
@@ -63,15 +64,19 @@ export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bi
   const things = FURNITURE.flatMap((group) => group.things?.(look) ?? [])
 
   const paint = ({ animation, highlighted, turn, still }: Frame) => {
-    const { time, power, headlights, rides } = animation
+    const { time, power, headlights, rides, engine, music, pool } = animation
+    const moment = { time, power, music, balls: pool.balls }
     const standing: Thing[] = bikes.map((bike) => {
       const ride = rides.get(bike.slug) ?? AT_HOME
+      const running = engine?.slug === bike.slug && engine.until === null
       return {
         // Hojen står framför det som har samma y, till exempel lyften.
         y: placeNow(bike, ride).y + 0.5,
-        draw: () => drawBike(pen, bike, headlights.get(bike.slug) ?? 0, look.style === 'NEON', ride),
+        draw: () => drawBike(pen, bike, headlights.get(bike.slug) ?? 0, look.style === 'NEON', ride, running ? Math.floor(time * 30) % 2 : 0),
       }
     })
+    const started = bikes.find(({ slug }) => slug === engine?.slug)
+    if (started) standing.push({ y: TURNTABLE.y + 10, draw: () => drawExhaust(pen, engine, started.place, time) })
     ctx.drawImage(background.canvas, 0, 0)
     wall.places.forEach((place, i) => {
       const sprite = shownAt(place, turn)
@@ -80,9 +85,9 @@ export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bi
     if ([...rides.values()].some(({ progress }) => progress > 0)) drawTurntableLights(pen, time, look.colors.accent)
     const pointedAt = bikes.find(({ slug }) => slug === highlighted)
     if (pointedAt) pen.rect(pointedAt.place.x - 6, pointedAt.place.y + 4, 122, 3, look.colors.accent)
-    for (const thing of [...things, ...standing].sort((a, b) => a.y - b.y)) thing.draw(pen, { time, power })
+    for (const thing of [...things, ...standing].sort((a, b) => a.y - b.y)) thing.draw(pen, moment)
     lighting.cast(ctx)
-    for (const glow of glows) glow(pen, { time, power })
+    for (const glow of glows) glow(pen, moment)
     if (!still && power > 0.3) dust(pen, time)
   }
   return { light: (animation) => lighting.mix(animation), paint }

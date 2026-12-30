@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GarageSettings, MotorcycleCard } from '../api/types'
 import roomCss from '../components/mc/room/Room.css?raw'
+import { fakeAudio } from '../test/fakeAudio'
 import { testBike } from '../test/testBike'
 import type { Language } from '../i18n'
 import { click, type FakeElement, installFakeDom, render, send } from '../test/fakeDom'
@@ -12,7 +13,11 @@ beforeEach(() => {
   vi.resetModules()
   installFakeDom()
 })
-afterEach(() => {
+/** Sidor som är öppna i testet. De stängs efteråt, annars fortsätter de att hämta och räkna i nästa test. */
+const opened: (() => Promise<void>)[] = []
+
+afterEach(async () => {
+  for (const close of opened.splice(0)) await close()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -50,6 +55,7 @@ async function open(cards: MotorcycleCard[], garage?: Partial<GarageSettings>, l
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const { page, unmount } = await render(
     <QueryClientProvider client={client}><MemoryRouter initialEntries={[address]}><McPage /><Address /></MemoryRouter></QueryClientProvider>)
+  opened.push(unmount)
   await wait(30)
   const withClass = (name: string) => page.all().filter((element) => element.getAttribute('class')?.split(' ').includes(name))
   const hotspots = () => withClass('room-hotspot').map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])
@@ -61,6 +67,13 @@ async function open(cards: MotorcycleCard[], garage?: Partial<GarageSettings>, l
   const where = () => withClass('address')[0]
   return { page, unmount, withClass, hotspots, list, button, hotspot, panel, isOpen, address: where }
 }
+
+/** Det som går att klicka på i mancaven när alla prylar är på. */
+const mancave = (tv: string, snake: string, cones: string, speaker: string, pool: string) => [
+  [speaker, null], [tv, '/mc#kontrollforlust'], [speaker, null], [snake, '/mc#luftslangen'], [cones, '/mc#kontrollforlust'], [pool, null],
+]
+const SWEDISH = mancave('KONtrollförlust på tv:n', 'Luftslangen', 'KONtrollförlust', 'Högtalare', 'Biljard')
+const ENGLISH = mancave('Out of CONEtrol on the TV', 'The air hose', 'Out of CONEtrol', 'Speaker', 'Pool table')
 
 const parked = testBike('gs', { name: 'Suzuki GS 550', modelYear: 1978, garageSpot: 'LEFT_2' })
 const sold = (count: number) => Array.from({ length: count }, (_, i) => testBike(`sold-${i + 1}`, { status: 'SOLD' }))
@@ -83,19 +96,19 @@ describe('the room', () => {
   it('has a link with a name on every bike and picture', async () => {
     const { hotspots } = await open([parked, ...sold(1)], room)
     expect(hotspots()).toEqual([
-      ['sold-1, såld', '/mc#sold-1'], ['Mekbänken', '/mc#mekbanken'], ['Suzuki GS 550, 1978', '/mc#gs'],
+      ['sold-1, såld', '/mc#sold-1'], ['Mekbänken', '/mc#mekbanken'], ...SWEDISH, ['Suzuki GS 550, 1978', '/mc#gs'],
     ])
   })
 
   it('is in English too', async () => {
     const { hotspots, button } = await open(sold(1), room, 'en')
-    expect(hotspots()).toEqual([['sold-1, sold', '/mc#sold-1'], ['The workbench', '/mc#mekbanken']])
+    expect(hotspots()).toEqual([['sold-1, sold', '/mc#sold-1'], ['The workbench', '/mc#mekbanken'], ...ENGLISH])
     expect(button('Man cave')).toBeTruthy()
   })
 
   it('lists every bike, also those that do not fit in the room', async () => {
     const { hotspots, list } = await open([parked, testBike('homeless'), ...sold(8)], room)
-    expect(hotspots()).toHaveLength(1 + 5 + 1)
+    expect(hotspots()).toHaveLength(1 + 5 + 1 + SWEDISH.length)
     expect(list()).toEqual(['gs', 'homeless', ...sold(8).map(({ slug }) => slug)].map((slug) => `/mc/${slug}`))
   })
 
@@ -166,7 +179,7 @@ describe('the panel', () => {
     const unknown = await open([parked], room, 'sv', '/mc#finns-inte')
     await wait(ROLLED)
     expect(unknown.isOpen()).toBe(false)
-    expect(unknown.withClass('room-hotspot')).toHaveLength(2)
+    expect(unknown.withClass('room-hotspot')).toHaveLength(2 + SWEDISH.length)
   })
 
   it('opens at once for a picture, since nothing rolls out', async () => {
@@ -192,5 +205,113 @@ describe('the panel', () => {
     expect(address().textContent).toBe('/mc')
     await click(link)
     expect(address().textContent).toBe('/mc#gs')
+  })
+})
+
+describe('the sound', () => {
+  const room = { view: 'ROOM' } as const
+  const loud = testBike('loud', { engineSound: 'FOUR', garageSpot: 'LEFT_1' })
+
+  it('starts the engine from the panel, and stops it when the panel closes', async () => {
+    const audio = fakeAudio()
+    const { page, hotspot, button, address } = await open([loud], room)
+    await click(hotspot('loud'))
+    await wait(700)
+    expect(audio.playing()).toBe(0)
+    await click(button('Starta motorn'))
+    expect(audio.playing()).toBe(1)
+    expect(button('Stäng av motorn')).toBeTruthy()
+    await send('keydown', page, { key: 'Escape' })
+    expect(audio.playing()).toBe(0)
+    // Den går inte igång av sig själv nästa gång.
+    expect(address().textContent).toBe('/mc')
+    await click(hotspot('loud'))
+    await wait(700)
+    expect(button('Starta motorn')).toBeTruthy()
+    expect(audio.playing()).toBe(0)
+  })
+
+  it('has no engine button for a bike without a sound', async () => {
+    const { panel, isOpen } = await open([parked], room, 'sv', '/mc#gs')
+    await wait(700)
+    expect(isOpen()).toBe(true)
+    expect(panel().textContent).not.toContain('Starta motorn')
+  })
+
+  it('plays music from the button and the speakers, and stops when you leave the page', async () => {
+    const audio = fakeAudio()
+    const { withClass, button, unmount } = await open([parked], room)
+    const speaker = withClass('room-hotspot').find((spot) => spot.getAttribute('aria-label') === 'Högtalare')!
+    await click(speaker)
+    expect(button('Musik').getAttribute('aria-pressed')).toBe('true')
+    await click(button('Musik'))
+    expect(speaker.getAttribute('aria-pressed')).toBe('false')
+    await click(button('Musik'))
+    await wait(400)
+    const played = audio.started()
+    expect(played).toBeGreaterThan(0)
+    await unmount()
+    await wait(400)
+    expect(audio.started()).toBe(played)
+  })
+})
+
+describe('the games', () => {
+  const room = { view: 'ROOM' } as const
+  const keydown = async (target: FakeElement, key: string) => {
+    let prevented = false
+    const watch = (event: Event) => { prevented = event.defaultPrevented }
+    window.addEventListener('keydown', watch)
+    await send('keydown', target, { key })
+    window.removeEventListener('keydown', watch)
+    return prevented
+  }
+
+  it('opens the cone game with every bike, also the sold ones', async () => {
+    const { panel, hotspot, withClass } = await open([parked, ...sold(2)], room)
+    await click(hotspot('kontrollforlust'))
+    await wait(20)
+    const bikes = () => withClass('game-riders')[0].childNodes.map((bike) => [bike.getAttribute('aria-label'), bike.getAttribute('aria-pressed')])
+    expect(bikes()).toEqual([['Suzuki GS 550, 1978', 'true'], ['sold-1', 'false'], ['sold-2', 'false']])
+    await click(withClass('game-riders')[0].childNodes[2])
+    expect(bikes().map(([, chosen]) => chosen)).toEqual(['false', 'false', 'true'])
+    expect(panel().textContent).toContain('sold-2.  Rekord: 0 koner.')
+  })
+
+  it('remembers the bike', async () => {
+    const saved = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => saved.set(key, value) })
+    const first = await open([parked, ...sold(1)], room, 'sv', '/mc#kontrollforlust')
+    await wait(20)
+    await click(first.withClass('game-riders')[0].childNodes[1])
+    await first.unmount()
+    const second = await open([parked, ...sold(1)], room, 'sv', '/mc#kontrollforlust')
+    await wait(20)
+    expect(second.withClass('game-riders')[0].childNodes[1].getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('keeps the page still only while you play', async () => {
+    const { page, withClass, panel } = await open([parked], room, 'sv', '/mc#kontrollforlust')
+    await wait(20)
+    expect(await keydown(page, ' ')).toBe(false)
+    expect(await keydown(page, 'ArrowDown')).toBe(false)
+    expect(await keydown(withClass('game-screen')[0], ' ')).toBe(true)
+    expect(panel().textContent).toContain('0 koner')
+    expect(await keydown(page, ' ')).toBe(true)
+    expect(await keydown(page, 'ArrowDown')).toBe(true)
+    // Mellanslag på en knapp trycker på knappen.
+    expect(await keydown(withClass('game-riders')[0].childNodes[0], ' ')).toBe(false)
+    await send('keydown', page, { key: 'Escape' })
+    expect(await keydown(page, ' ')).toBe(false)
+  })
+
+  it('starts the air hose with the arrow keys and the buttons', async () => {
+    const { withClass, panel, button } = await open([parked], room, 'sv', '/mc#luftslangen')
+    await wait(20)
+    expect(panel().textContent).toContain('Välj en riktning för att börja')
+    expect(await keydown(withClass('game-screen')[0], 'ArrowUp')).toBe(true)
+    expect(panel().textContent).toContain('0 muttrar')
+    await click(button('Vänster'))
+    expect(panel().textContent).toContain('0 muttrar')
   })
 })

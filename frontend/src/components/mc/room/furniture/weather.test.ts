@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WeatherType } from '../../../../api/types'
 import { recordingPen } from '../../../../test/recordingPen'
-import { testLook } from '../../../../test/testLook'
+import { testLook, testMoment } from '../../../../test/testLook'
 import type { Sky } from './window'
 import { windowGroup } from './window'
 
@@ -10,7 +10,7 @@ function view(weather: WeatherType | null, sky: Sky = 'day', time = 3): string {
   const { pen, rects } = recordingPen()
   const look = testLook({ weather, sky })
   windowGroup.background?.(pen, look)
-  for (const thing of windowGroup.things?.(look) ?? []) thing.draw(pen, { time, power: 1 })
+  for (const thing of windowGroup.things?.(look) ?? []) thing.draw(pen, testMoment(time))
   return JSON.stringify(rects)
 }
 

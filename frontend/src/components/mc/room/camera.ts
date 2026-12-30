@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect } from 'react'
+import { type RefObject, useCallback, useLayoutEffect } from 'react'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { ROOM, type Zone, ZONES } from './measures'
 
@@ -11,8 +11,9 @@ export function scrollLeftFor(x: number, roomWidth: number, viewWidth: number): 
   return Math.max(0, Math.min(roomWidth - viewWidth, wanted))
 }
 
-function lookAt(scroller: HTMLElement | null, zone: Zone, behavior: ScrollBehavior): void {
-  scroller?.scrollTo?.({ left: scrollLeftFor(ZONES[zone], scroller.scrollWidth, scroller.clientWidth), behavior })
+function lookAt(scroller: RefObject<HTMLElement | null>, zone: Zone, behavior: ScrollBehavior): void {
+  const element = scroller.current
+  element?.scrollTo?.({ left: scrollLeftFor(ZONES[zone], element.scrollWidth, element.clientWidth), behavior })
 }
 
 export const usePhone = (): boolean => useMediaQuery(PHONE)
@@ -22,7 +23,7 @@ export function useCamera(scroller: RefObject<HTMLElement | null>, still: boolea
   const phone = usePhone()
   // På mobilen får inte allt plats, så man börjar mitt i garaget.
   useLayoutEffect(() => {
-    if (phone) lookAt(scroller.current, 'workshop', 'instant')
+    if (phone) lookAt(scroller, 'workshop', 'instant')
   }, [phone, scroller])
-  return (zone) => lookAt(scroller.current, zone, still ? 'instant' : 'smooth')
+  return useCallback((zone: Zone) => lookAt(scroller, zone, still ? 'instant' : 'smooth'), [scroller, still])
 }
