@@ -45,6 +45,21 @@
       "heading": "From the build log"
     }
   },
+  "room": {
+    "canvas": "The garage seen from above at an angle, with the bikes in their places",
+    "lamp": "Lamp",
+    "camera": "Move the camera",
+    "zones": {
+      "left": "Left",
+      "workshop": "Workshop",
+      "right": "Right",
+      "mancave": "Man cave"
+    },
+    "list": "All bikes",
+    "floor": "In the garage",
+    "sold": "Sold",
+    "soldName": "{{name}}, sold"
+  },
   "bike": {
     "loading": "Loading the motorcycle...",
     "error": "Could not load the motorcycle: {{message}}",

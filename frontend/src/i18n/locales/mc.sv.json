@@ -45,6 +45,21 @@
       "heading": "Ur byggloggen"
     }
   },
+  "room": {
+    "canvas": "Garaget sett snett uppifrån, med hojarna på sina platser",
+    "lamp": "Lampa",
+    "camera": "Flytta kameran",
+    "zones": {
+      "left": "Vänster",
+      "workshop": "Mekhörnan",
+      "right": "Höger",
+      "mancave": "Mancave"
+    },
+    "list": "Alla hojar",
+    "floor": "I garaget",
+    "sold": "Sålda",
+    "soldName": "{{name}}, såld"
+  },
   "bike": {
     "loading": "Laddar hojen...",
     "error": "Kunde inte hämta hojen: {{message}}",
