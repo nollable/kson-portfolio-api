@@ -541,15 +541,18 @@ T15 fastnade ändå, eftersom testerna bara stubbade en av fyra Prometheus-fråg
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
-## Backup av databasen
+## Backup
 
-Containern `backup` i `deploy/docker-compose.yml` sparar en kopia per dygn i `deploy/backups` och behåller 14 dagar. Kopian ligger på samma disk som databasen, så hämta hem den ibland.
+Containern `backup` i `deploy/docker-compose.yml` sparar varje natt databasen (`portfolio-<datum>.dump`) och bilderna och CV:t (`portfolio-filer-<datum>.tar.gz`) i `deploy/backups`. Kopian skickas också till en Samba-mapp på en annan maskin, så att den överlever en trasig disk. Båda ställena behåller 14 dagar. Misslyckas det tre gånger i rad kommer en push via Home Assistant.
 
-Återställ så här, i mappen `deploy`. Det som finns i databasen nu ersätts av kopian:
+Samba-mappen ställs in med `BACKUP_SMB_USER` och `BACKUP_SMB_PASSWORD` i `deploy/.env`. Utan lösenord sparas kopian bara lokalt.
+
+Återställ så här, i mappen `deploy`. Det som finns nu ersätts av kopian:
 
 ```bash
 docker compose stop api
-docker compose exec -T db pg_restore -U portfolio -d portfolio --clean --if-exists < backups/portfolio-2026-12-25.dump
+docker compose exec -T db pg_restore -U portfolio -d portfolio --clean --if-exists < backups/portfolio-2026-12-30.dump
+docker compose run --rm --no-deps -T -v deploy_images:/ut/images -v deploy_cv:/ut/cv --entrypoint tar backup -xzf - -C /ut < backups/portfolio-filer-2026-12-30.tar.gz
 docker compose start api
 ```
 
