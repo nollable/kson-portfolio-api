@@ -65,6 +65,33 @@ export class Pen {
     }
   }
 
+  /** En låda rakt framifrån och uppifrån, som allt i mancaven. */
+  frontBox(x: number, y: number, width: number, height: number, depth: number, color: string): void {
+    this.rect(x + 2, y, width, 3, SHADOW)
+    this.rect(x, y - height - depth, width, depth, shade(color, 1.25))
+    this.rect(x, y - height, width, height, color)
+    this.rect(x, y - height, width, 1, shade(color, 1.5))
+    this.rect(x, y - 1, width, 1, shade(color, 0.6))
+  }
+
+  /** En ellips som är rund även när den bara är några pixlar stor. */
+  disc(x: number, y: number, radiusX: number, radiusY: number, color: string): void {
+    for (let row = -radiusY; row <= radiusY; row++) {
+      const half = Math.floor(Math.sqrt(1 - (row / (radiusY + 0.5)) ** 2) * radiusX)
+      this.rect(x - half, y + row, half * 2, 1, color)
+    }
+  }
+
+  /** Inget i draw ritas utanför rutan. */
+  inside(x: number, y: number, width: number, height: number, draw: () => void): void {
+    this.ctx.save()
+    this.ctx.beginPath()
+    this.ctx.rect(x, y, width, height)
+    this.ctx.clip()
+    draw()
+    this.ctx.restore()
+  }
+
   word(text: string, x: number, y: number, size: number, color: string): void {
     for (const letter of text) {
       const rows = LETTERS[letter]

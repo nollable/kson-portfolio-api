@@ -1,3 +1,5 @@
+import { decorations } from '../decor/decorations'
+import { MANCAVE } from '../mancave'
 import { air } from './air'
 import { clock } from './clock'
 import { freeSpots } from './freeSpots'
@@ -16,4 +18,5 @@ import { workbench } from './workbench'
 /** Allt i rummet utom hojarna och tavlorna. Skalet måste vara först, resten av bakgrunden ritas ovanpå det. */
 export const FURNITURE: FurnitureGroup[] = [
   shell, lamps, toolBoard, windowGroup, clock, workbench, storage, lift, air, tyres, printer, freeSpots, sign,
+  ...MANCAVE, decorations,
 ]
