@@ -203,7 +203,7 @@ erDiagram
 | `GET` | `/api/admin/job-letters` | De generella breven. `PUT` på `/sv` eller `/en` sparar ett |
 | `GET` `POST` | `/api/admin/job-sheet` | Exportera till, eller importera från, Excel. Rader som redan finns hoppas över |
 
-**`SiteController`** och **`AdminSiteController`**, startsidans inställningar
+**`SiteController`** och **`AdminSiteController`**, startsidans inställningar och texterna på mc-sidorna
 
 | Metod | Route | Beskrivning |
 |---|---|---|

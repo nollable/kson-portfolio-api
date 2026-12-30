@@ -52,6 +52,8 @@ export function cardSummary(card: Card, form: SiteForm, { t, site, language, now
     case 'hero': return shown('hero.title')
     case 'about': return shown('about.heading')
     case 'contact': return joined([shown('contact.name'), shown('contact.intro')])
+    case 'garage': return joined([shown('mc.garage.ownHeading') || t('site.summary.ownHeading'), shown('mc.garage.lead')])
+    case 'bike': return joined([shown('mc.bike.fuse.title'), shown('mc.bike.gallery.title'), shown('mc.bike.log.title')])
     case 'timeline': {
       const last = form.timeline.at(-1)
       return listed(form.timeline.length, last ? t('site.summary.last', { title: text(last.value.title) }) : '')

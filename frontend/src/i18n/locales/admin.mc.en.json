@@ -2,6 +2,7 @@
   "list": {
     "title": "Motorcycles",
     "new": "+ New motorcycle",
+    "texts": "Change the texts of the page",
     "loading": "Loading the motorcycles...",
     "empty": "No motorcycles yet. Add the first one!",
     "fetchAll": "load the motorcycles",

@@ -53,6 +53,14 @@ const images = (element: FakeElement) => element.all().filter((e) => e.tagName =
 const button = (page: FakeElement, text: string) =>
   page.find((e) => e.tagName === 'BUTTON' && (e.getAttribute('aria-label') ?? e.textContent).includes(text))
 
+it.each(['sv', 'en'])('every text from admin is shown (%s)', async (language) => {
+  const { applySite } = await import('../site/site')
+  const { TEXT_GROUPS } = await import('../components/admin/site/siteForm')
+  applySite({ texts: Object.fromEntries(TEXT_GROUPS.bike.map((key) => [key, { sv: `[sv ${key}]`, en: `[en ${key}]` }])) })
+  const page = await show({ fuseBox: true, images: [image('a', { cover: true }), image('b')], log: [entry('1')] }, language)
+  for (const key of TEXT_GROUPS.bike) expect(page.textContent).toContain(`[${language} ${key}]`)
+})
+
 describe('the cover image', () => {
   it('is the chosen one', async () => {
     const page = await show({ images: [image('a'), image('b', { cover: true })] })

@@ -21,6 +21,15 @@ export const TEXT_GROUPS = {
     'contact.linkedin', 'contact.github',
   ],
   situation: ['situation.JOB_SEEKING.line', 'situation.INTERNSHIP.line', 'situation.EMPLOYED.line', 'situation.VACATION.line'],
+  garage: [
+    'mc.garage.eyebrow', 'mc.garage.ownHeading', 'mc.garage.lead', 'mc.garage.title',
+    'mc.garage.lampOff', 'mc.garage.lampOn', 'mc.garage.open',
+    'mc.garage.free.status', 'mc.garage.free.name', 'mc.garage.free.text', 'mc.garage.log.eyebrow', 'mc.garage.log.heading',
+  ],
+  bike: [
+    'mc.bike.back', 'mc.bike.fuse.title', 'mc.bike.fuse.intro',
+    'mc.bike.gallery.eyebrow', 'mc.bike.gallery.title', 'mc.bike.log.eyebrow', 'mc.bike.log.title',
+  ],
 } as const
 
 export type TextKey = (typeof TEXT_GROUPS)[keyof typeof TEXT_GROUPS][number]
@@ -155,7 +164,7 @@ export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
 /** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'features'] as const
+export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'garage', 'bike', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 
@@ -170,6 +179,8 @@ function gapsIn(card: Card, form: SiteForm): EnglishGap[] {
     case 'hero':
     case 'about':
     case 'contact':
+    case 'garage':
+    case 'bike':
       return inTexts(TEXT_GROUPS[card])
     case 'timeline':
       return form.timeline.flatMap(({ value }) => TIMELINE_PARTS.map((part) => listGap(value[part], timelineStandards(part))))
@@ -199,6 +210,8 @@ function cardSettings(card: Card, settings: SiteSettings): unknown {
     case 'hero':
     case 'about':
     case 'contact':
+    case 'garage':
+    case 'bike':
       return texts(TEXT_GROUPS[card])
     default: return settings.lists?.[card]
   }
@@ -212,7 +225,7 @@ export function changedCards(saved: SiteSettings, form: SiteForm): Card[] {
 
 /** Kortet där fältet finns. field är sökvägen i serverns svar, t.ex. "texts.hero.title.sv" eller "lists.lines[2].en". */
 export function cardOf(field: string | null): Card | undefined {
-  const path = (field ?? '').split(/[.[]/)
+  const path = (field ?? '').replace(/^texts\.mc\./, 'texts.').split(/[.[]/)
   const name = path[0] === 'texts' || path[0] === 'lists' ? path[1] : path[0]
   return name === 'weather' ? 'figure' : CARDS.find((card) => card === name)
 }

@@ -37,7 +37,7 @@ export default function McPage() {
         <div className="mc-head">
           <span className="eyebrow">{t('garage.eyebrow')}</span>
           {/* Utan svar vet vi inte hur många de är. */}
-          <h1>{floor ? headingText(floor.length) : t('garage.title')}</h1>
+          <h1>{headingText(floor?.length)}</h1>
           <p>{t('garage.lead')}</p>
         </div>
         {content}

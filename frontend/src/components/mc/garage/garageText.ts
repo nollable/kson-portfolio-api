@@ -5,8 +5,12 @@ import '../../../i18n/mc'
 /** Talen som har ett eget ord i texterna. Större tal skrivs med siffror. */
 const WORDS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] as const
 
-/** Rubriken, t.ex. "Fem hojar, ett garage." */
-export function headingText(count: number): string {
+/** Den egna rubriken från admin. Annars räknas hojarna, t.ex. "Fem hojar, ett garage." Utan antal visas bara garagets namn. */
+export function headingText(count: number | undefined): string {
+  // Inte t(): den visar nyckeln när texten är tom.
+  const own: unknown = i18n.getResource(i18n.language, 'mc', 'garage.ownHeading')
+  if (typeof own === 'string' && own) return own
+  if (count === undefined) return i18n.t('garage.title', { ns: 'mc' })
   const word = WORDS.find((number) => number === String(count))
   const number = word ? i18n.t(`garage.numbers.${word}`, { ns: 'mc' }) : String(count)
   return i18n.t('garage.heading', { ns: 'mc', count, number })

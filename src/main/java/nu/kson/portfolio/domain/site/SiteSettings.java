@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Everything that can be changed on the front page, saved as one document per version.
+ * Everything that can be changed on the front page, and the texts on the other pages, saved as one document per version.
  *
  * <p>A missing value means the standard value, here and in the records inside. That is what lets an old version
  * be read after new settings have been added. {@code texts} only holds what differs from the frontend's own texts.

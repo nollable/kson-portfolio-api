@@ -79,6 +79,7 @@
     "reset": "Reset",
     "resetLabel": "Reset {{field}}, {{language}}",
     "standardHint": "Empty a field or press Reset to get the standard text back.",
+    "ownHeadingHint": "Leave your own heading empty and the page counts the motorcycles itself, such as \"Five bikes, one garage.\"",
     "englishUnchanged": "The English text is not changed. Visitors reading English see the standard text.",
     "englishMissing": "The English text is missing. Visitors reading English see the Swedish text.",
     "englishCount_one": "The English text is missing in {{count}} place. You can still publish.",
@@ -95,6 +96,8 @@
       "lookHint": "The colours, the figure and what it says.",
       "texts": "Texts",
       "textsHint": "What the page says, from top to bottom.",
+      "mc": "The motorcycle pages",
+      "mcHint": "The texts in the garage and on each motorcycle's page. The motorcycles themselves are changed under MC.",
       "layout": "Layout",
       "layoutHint": "What is shown, and in which order."
     },
@@ -120,7 +123,8 @@
       "hidden": "Hidden: {{names}}",
       "allOn": "Everything is on",
       "someOn": "{{on}} of {{all}} are on",
-      "latest": "Latest is version {{id}}, {{when}}"
+      "latest": "Latest is version {{id}}, {{when}}",
+      "ownHeading": "Counts the motorcycles itself"
     },
     "figure": {
       "title": "The figure and the weather",
@@ -209,7 +213,9 @@
     "groups": {
       "hero": "Top of the page",
       "about": "About me",
-      "contact": "The contact card"
+      "contact": "The contact card",
+      "garage": "The garage",
+      "bike": "The motorcycles' pages"
     },
     "texts": {
       "hero": {
@@ -262,6 +268,41 @@
         },
         "VACATION": {
           "line": "The line below the name: On vacation"
+        }
+      },
+      "mc": {
+        "garage": {
+          "eyebrow": "Small heading",
+          "ownHeading": "Your own heading",
+          "lead": "Introduction",
+          "title": "The garage's name (the sign and the browser tab)",
+          "lampOff": "The button that turns off the lamp",
+          "lampOn": "The button that turns on the lamp",
+          "open": "The link to a motorcycle",
+          "free": {
+            "status": "The free spot, label",
+            "name": "The free spot, heading",
+            "text": "The free spot, text"
+          },
+          "log": {
+            "eyebrow": "Latest from the build log, small heading",
+            "heading": "Latest from the build log, heading"
+          }
+        },
+        "bike": {
+          "back": "The button to the garage",
+          "fuse": {
+            "title": "The fuse box, heading",
+            "intro": "The fuse box, text"
+          },
+          "gallery": {
+            "eyebrow": "The gallery, small heading",
+            "title": "The gallery, heading"
+          },
+          "log": {
+            "eyebrow": "The build log, small heading",
+            "title": "The build log, heading"
+          }
         }
       }
     },
@@ -350,6 +391,7 @@
     },
     "save": "Save draft",
     "previewButton": "Preview",
+    "previewMc": "Preview MC",
     "publish": "Publish",
     "discard": "Discard draft",
     "comment": "Comment for the version (optional)",

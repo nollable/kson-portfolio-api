@@ -210,8 +210,12 @@ class SiteSettingsRulesTest {
     @Test
     void everyTextKeyExistsInTheFrontend() {
         JsonNode texts = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/sv.json"));
-        assertThat(SiteSettingsRules.TEXT_KEYS)
-                .allSatisfy(key -> assertThat(texts.at("/" + key.replace('.', '/')).isString()).as(key).isTrue());
+        JsonNode mcTexts = JsonMapper.shared().readTree(Path.of("frontend/src/i18n/locales/mc.sv.json"));
+        assertThat(SiteSettingsRules.TEXT_KEYS).allSatisfy(key -> {
+            String path = "/" + key.replace('.', '/');
+            JsonNode text = path.startsWith("/mc/") ? mcTexts.at(path.substring("/mc".length())) : texts.at(path);
+            assertThat(text.isString()).as(key).isTrue();
+        });
     }
 
     /** Every text can be edited in admin, where its label has the same name. */

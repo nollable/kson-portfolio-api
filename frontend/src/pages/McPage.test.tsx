@@ -75,6 +75,31 @@ describe('the heading', () => {
     const { heading } = await open([...bikes(2), bike('sold', { status: 'SOLD' })])
     expect(heading()).toBe('Två hojar, ett garage.')
   })
+
+  it('is the own one from admin, and is still counted in a language without one', async () => {
+    const { applySite } = await import('../site/site')
+    applySite({ texts: { 'mc.garage.ownHeading': { sv: 'Mitt garage', en: '' } } })
+    expect((await open(bikes(2))).heading()).toBe('Mitt garage')
+    expect((await open(bikes(2), 'en')).heading()).toBe('Two bikes, one garage.')
+  })
+})
+
+describe('the texts from admin', () => {
+  const page = async (language: Language) => {
+    const { applySite } = await import('../site/site')
+    const { TEXT_GROUPS } = await import('../components/admin/site/siteForm')
+    applySite({ texts: Object.fromEntries(TEXT_GROUPS.garage.map((key) => [key, { sv: `[sv ${key}]`, en: `[en ${key}]` }])) })
+    log = [entry('a')]
+    const opened = await open(bikes(1), language)
+    return { ...opened, keys: TEXT_GROUPS.garage }
+  }
+
+  it.each(['sv', 'en'] as const)('are all shown (%s)', async (language) => {
+    const { page: shown, lamp, keys } = await page(language)
+    const lit = shown.textContent
+    await click(lamp())
+    for (const key of keys) expect(lit + shown.textContent).toContain(`[${language} ${key}]`)
+  })
 })
 
 describe('the floor', () => {

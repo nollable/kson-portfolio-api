@@ -35,7 +35,7 @@ class PublicSettingsTest {
     @Test
     void everythingOnTheStandardPageIsPublic() {
         SiteSettings settings = visible(null);
-        for (String part : List.of("hero.", "about.", "contact.")) {
+        for (String part : List.of("hero.", "about.", "contact.", "mc.")) {
             assertThat(keys(settings, part)).isNotEmpty().isEqualTo(allKeys(part));
         }
         assertThat(settings.lists()).isEqualTo(LISTS);
@@ -76,7 +76,10 @@ class PublicSettingsTest {
     @Test
     void theTextsOfAHiddenAboutSectionAreNotPublic() {
         SiteSettings settings = visible(null, "om");
-        assertThat(settings.texts().keySet()).isEqualTo(allKeys("hero."));
+        for (String part : List.of("about.", "contact.", "situation.")) {
+            assertThat(keys(settings, part)).isEmpty();
+        }
+        assertThat(keys(settings, "hero.")).isEqualTo(allKeys("hero."));
         assertThat(settings.lists()).isEqualTo(new SiteLists(null, null, null));
     }
 
@@ -90,6 +93,13 @@ class PublicSettingsTest {
     @Test
     void theButtonToHiddenProjectsIsNotPublic() {
         assertThat(visible(null, "projekt").texts()).doesNotContainKey("hero.projects").containsKey("hero.github");
+    }
+
+    @Test
+    void theTextsOfTheMotorcyclePagesAreNotPublicWhenThePagesAreOff() {
+        Map<String, Translated> texts = Map.of("mc.garage.lead", TEXT, "hero.title", TEXT);
+        SiteSettings settings = new SiteSettings(texts, null, null, Map.of("mc", false), null, null, null, null);
+        assertThat(PublicSettings.of(settings, TODAY).texts()).containsOnlyKeys("hero.title");
     }
 
     @Test

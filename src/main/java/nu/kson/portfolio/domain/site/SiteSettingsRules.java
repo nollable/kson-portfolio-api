@@ -13,7 +13,10 @@ public final class SiteSettingsRules {
     public static final int MAX_TEXT = 1000;
     public static final int MAX_ITEMS = 30;
 
-    /** The texts that can be changed, named as in the frontend's sv.json. The lists and the situation have their own fields. */
+    /**
+     * The texts that can be changed, named as in the frontend's sv.json. The lists and the situation have their own fields.
+     * The other pages have their name first, and then the key in the page's own file: mc.garage.lead is in mc.sv.json.
+     */
     public static final Set<String> TEXT_KEYS = Set.of(
             "hero.selfHosted", "hero.title", "hero.lead", "hero.projects", "hero.github",
             "about.eyebrow", "about.heading", "about.p1", "about.p2", "about.p3", "about.offlineLabel",
@@ -22,7 +25,13 @@ public final class SiteSettingsRules {
             "contact.facts.likes", "contact.facts.likesValue", "contact.facts.background", "contact.facts.backgroundValue",
             "contact.send", "contact.cv", "contact.cvSv", "contact.cvEn", "contact.copyEmail", "contact.copied",
             "contact.linkedin", "contact.github",
-            "situation.JOB_SEEKING.line", "situation.INTERNSHIP.line", "situation.EMPLOYED.line", "situation.VACATION.line");
+            "situation.JOB_SEEKING.line", "situation.INTERNSHIP.line", "situation.EMPLOYED.line", "situation.VACATION.line",
+            "mc.garage.eyebrow", "mc.garage.ownHeading", "mc.garage.lead", "mc.garage.title",
+            "mc.garage.lampOff", "mc.garage.lampOn", "mc.garage.open",
+            "mc.garage.free.status", "mc.garage.free.name", "mc.garage.free.text",
+            "mc.garage.log.eyebrow", "mc.garage.log.heading",
+            "mc.bike.back", "mc.bike.fuse.title", "mc.bike.fuse.intro",
+            "mc.bike.gallery.eyebrow", "mc.bike.gallery.title", "mc.bike.log.eyebrow", "mc.bike.log.title");
 
     /** The looks that can be chosen as a fixed theme. The frontend has the same names in theme.ts and themes.css. */
     public static final Set<String> THEMES = Set.of("spring", "summer", "autumn", "winter",

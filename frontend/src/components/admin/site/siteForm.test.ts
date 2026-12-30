@@ -149,6 +149,8 @@ describe('the cards', () => {
     offline: { offline: [] },
     lines: { lines: [] },
     contact: { texts: { ...form.texts, 'contact.name': { sv: 'Ny', en: 'New' } } },
+    garage: { texts: { ...form.texts, 'mc.garage.lead': { sv: 'Ny', en: 'New' } } },
+    bike: { texts: { ...form.texts, 'mc.bike.log.title': { sv: 'Ny', en: 'New' } } },
     features: { features: { ...form.features, game: false } },
   }
 
@@ -187,6 +189,7 @@ describe('the cards', () => {
   it.each([
     ['texts.hero.title.sv', 'hero'], ['texts.situation.EMPLOYED.line.sv', 'situation'], ['situation.custom', 'situation'],
     ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['theme.name', 'theme'], ['sections[1].id', 'sections'], ['figure.head', 'figure'], ['weather.enabled', 'figure'], ['features.nope', 'features'],
+    ['texts.mc.garage.free.name.sv', 'garage'], ['texts.mc.bike.back.en', 'bike'],
     ['comment', undefined], [null, undefined],
   ])('%s is in %s', (field, card) => {
     expect(cardOf(field)).toBe(card)

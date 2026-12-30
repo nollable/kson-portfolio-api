@@ -9,6 +9,7 @@
   "garage": {
     "title": "The garage",
     "eyebrow": "MC / The garage",
+    "ownHeading": "",
     "heading_zero": "No bikes, one garage.",
     "heading_one": "One bike, one garage.",
     "heading_other": "{{number}} bikes, one garage.",
