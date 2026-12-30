@@ -56,8 +56,8 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=true
 
-  # En kopia av databasen per dygn i deploy/backups, de senaste 14 dagarna. Återställning: se README.
-  # Kopian ligger på samma disk som databasen, så hämta hem den ibland.
+  # En kopia av databasen, bilderna och CV:t per dygn i deploy/backups och i en Samba-mapp på en
+  # annan maskin, de senaste 14 dagarna. Uppsättning och återställning: se README.
   backup:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -70,7 +70,19 @@ services:
       PGDATABASE: portfolio
       PGPASSWORD: ${DB_PASSWORD}
       TZ: Europe/Stockholm
+      # Tomt lösenord = kopian sparas bara här.
+      BACKUP_SMB_HOST: ${BACKUP_SMB_HOST:-192.168.0.227}
+      BACKUP_SMB_SHARE: ${BACKUP_SMB_SHARE:-share}
+      BACKUP_SMB_DIR: ${BACKUP_SMB_DIR:-kson-backup}
+      BACKUP_SMB_USER: ${BACKUP_SMB_USER:-}
+      BACKUP_SMB_PASSWORD: ${BACKUP_SMB_PASSWORD:-}
+      # Push till mobilen när backupen misslyckas.
+      HA_URL: ${HA_URL:-http://192.168.0.227:8123}
+      HA_TOKEN: ${HA_TOKEN:-}
+      HA_NOTIFY_SERVICE: ${HA_NOTIFY_SERVICE:-}
     volumes:
+      - images:/data/images:ro
+      - cv:/data/cv:ro
       - ./backups:/backups
       - ./backup.sh:/backup.sh:ro
     entrypoint: ["/bin/sh", "/backup.sh"]
