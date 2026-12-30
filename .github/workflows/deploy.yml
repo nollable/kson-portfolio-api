@@ -1,6 +1,7 @@
 name: Deploy
 
-# Bygger arm64-images till GHCR när main uppdateras. Watchtower på Pi:n hämtar dem.
+# Testar main och bygger sedan arm64-images till GHCR. Är testerna röda byggs inget.
+# Watchtower på Pi:n hämtar de nya images.
 on:
   push:
     branches: [main]
@@ -11,7 +12,13 @@ permissions:
   packages: write
 
 jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   images:
+    needs: tests
     runs-on: ubuntu-latest
     strategy:
       matrix:
