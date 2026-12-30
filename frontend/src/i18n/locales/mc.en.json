@@ -16,6 +16,65 @@
     "loading": "Loading the motorcycle...",
     "error": "Could not load the motorcycle: {{message}}",
     "notFound": "Motorcycle not found",
-    "back": "To the garage"
+    "back": "To the garage",
+    "photo": "Photo of {{name}}",
+    "pixelArt": "Pixel drawing of {{name}}",
+    "owned": "Mine {{years}}",
+    "soldIn": "Sold {{year}}",
+    "boughtIn": "Bought {{year}}",
+    "category": {
+      "ENGINE": "Engine",
+      "ELECTRICAL": "Electrical",
+      "CHASSIS": "Chassis",
+      "PAINT": "Paint",
+      "OTHER": "Other"
+    },
+    "gallery": {
+      "eyebrow": "Gallery",
+      "title": "More photos",
+      "viewer": "Photos of the motorcycle",
+      "position": "Photo {{number}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "log": {
+      "eyebrow": "Build log",
+      "title": "Step by step",
+      "before": "Before",
+      "after": "After"
+    },
+    "fuse": {
+      "title": "How the bike gets its power",
+      "intro": "The electrical system is not finished yet. This is how it is meant to work. Pull a fuse and try to start.",
+      "pull": "Pull fuse",
+      "insert": "Insert fuse",
+      "keyOn": "Turn key on",
+      "keyOff": "Turn key off",
+      "start": "Start",
+      "circuit": {
+        "esp32": "ESP32",
+        "lights": "Lights",
+        "ignition": "Ignition",
+        "starter": "Starter"
+      },
+      "power": {
+        "on": "Has power",
+        "dead": "No power",
+        "out": "Fuse out"
+      },
+      "message": {
+        "ready": "The ignition is on. Press Start.",
+        "keyIsOff": "The key is off.",
+        "keyOff": "The key is off. Nothing happens.",
+        "esp32Out": "The ESP32 lost power and everything went dark.",
+        "noEsp32": "The ESP32 is dead, so no circuit gets power.",
+        "lightsOut": "The light went out.",
+        "silent": "The starter gets no power. Dead silent.",
+        "noSpark": "The starter turns the engine over, but there is no spark.",
+        "died": "The engine died.",
+        "running": "It runs!",
+        "runningDark": "It runs, but without lights. Don't ride home like that."
+      }
+    }
   }
 }
