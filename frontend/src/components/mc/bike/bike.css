@@ -391,7 +391,7 @@
   gap: 4px;
 }
 .bike-log-photos figure {
-  width: 148px;
+  width: 120px;
   margin: 0;
 }
 .bike-log-photos button {
@@ -433,11 +433,8 @@
     min-width: 0;
   }
   .bike-log-photos {
-    flex: 0 0 340px;
+    flex: 0 0 252px;
     margin-left: auto;
-  }
-  .bike-log-photos figure {
-    width: 164px;
   }
   .bike-log-pair {
     gap: 12px;
@@ -454,9 +451,6 @@
   .bike-photos {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-  }
-  .bike-log-photos figure {
-    width: 120px;
   }
   /* Som i skissen: kabeln får inte plats. */
   .fuse-wire {
