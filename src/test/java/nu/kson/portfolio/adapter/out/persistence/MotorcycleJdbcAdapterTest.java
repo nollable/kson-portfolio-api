@@ -1,7 +1,9 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.domain.motorcycle.EngineSound;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.LatestLogEntry;
 import nu.kson.portfolio.domain.motorcycle.LogEntry;
 import nu.kson.portfolio.domain.motorcycle.LogImageRole;
@@ -9,6 +11,7 @@ import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleStatus;
 import nu.kson.portfolio.domain.motorcycle.SpecRow;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 import nu.kson.portfolio.domain.project.Slug;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -120,14 +123,28 @@ class MotorcycleJdbcAdapterTest {
     @Test
     void readsEveryOptionalField() {
         set("""
-                model_year = 1999, summary_en = 'S', description = 'D', description_en = 'E', status = 'SOLD', hidden = true,
-                acquired_year = 2010, sold_year = 2019, on_lift = true, fuse_box = true, sort_order = 7""");
+                model_year = 1999, summary_en = 'S', description = 'D', description_en = 'E', status = 'PLANNED', hidden = true,
+                acquired_year = 2010, garage_spot = 'RIGHT_3', engine_sound = 'V_TWIN', fuse_box = true, sort_order = 7""");
         var d = read().motorcycle().details();
         assertThat(d.modelYear()).isEqualTo(1999);
         assertThat(List.of(d.summaryEn(), d.description(), d.descriptionEn())).containsExactly("S", "D", "E");
-        assertThat(d.status()).isEqualTo(MotorcycleStatus.SOLD);
-        assertThat(List.of(d.acquiredYear(), d.soldYear(), d.sortOrder())).containsExactly(2010, 2019, 7);
-        assertThat(d.hidden() && d.onLift() && d.fuseBox()).isTrue();
+        assertThat(d.garageSpot()).isEqualTo(GarageSpot.RIGHT_3);
+        assertThat(d.engineSound()).isEqualTo(EngineSound.V_TWIN);
+        assertThat(d.status()).isEqualTo(MotorcycleStatus.PLANNED);
+        assertThat(List.of(d.acquiredYear(), d.sortOrder())).containsExactly(2010, 7);
+        assertThat(d.hidden() && d.fuseBox()).isTrue();
+    }
+
+    @Test
+    void readsTheYearOfSale() {
+        set("status = 'SOLD', sold_year = 2019");
+        assertThat(read().motorcycle().details().soldYear()).isEqualTo(2019);
+    }
+
+    @Test
+    void theDatabaseRefusesTwoMotorcyclesOnTheSameSpot() {
+        assertThatThrownBy(() -> set("garage_spot = 'LIFT'"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("motorcycle_one_per_garage_spot");
     }
 
     @Test
@@ -185,6 +202,34 @@ class MotorcycleJdbcAdapterTest {
     void theDatabaseRefusesHalfALamp() {
         assertThatThrownBy(() -> addSprite("/new.png", "1, 2, 3, null", true))
                 .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("motorcycle_sprite_whole_lamp");
+    }
+
+    private void setWheels(String wheels) {
+        jdbc.sql("""
+                        update motorcycle_sprite set (rear_x, rear_y, front_x, front_y, wheel_r) = (%s)
+                        where motorcycle_id = :id""".formatted(wheels)).param("id", id).update();
+    }
+
+    @Test
+    void theWheelsAreRead() {
+        addSprite("/new.png", "null, null, null, null", true);
+        assertThat(read().garage().sprite().wheels()).isNull();
+        setWheels("22, 50, 90, 51, 9");
+        assertThat(read().garage().sprite().wheels()).isEqualTo(new Wheels(22, 50, 90, 51, 9));
+    }
+
+    @Test
+    void theDatabaseRefusesWheelsWithoutARadius() {
+        addSprite("/new.png", "null, null, null, null", true);
+        assertThatThrownBy(() -> setWheels("22, 50, 90, 50, null"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("motorcycle_sprite_all_wheels");
+    }
+
+    @Test
+    void theDatabaseRefusesWheelsOutsideTheSprite() {
+        addSprite("/new.png", "null, null, null, null", true);
+        assertThatThrownBy(() -> setWheels("22, 50, 90, 56, 9"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("motorcycle_sprite_wheels_inside");
     }
 
     @Test
@@ -261,23 +306,26 @@ class MotorcycleJdbcAdapterTest {
                 .andExpect(jsonPath("$[?(@.title == 'Hemligt')]").doesNotExist());
     }
 
-    /** V20 fills the garage, so it is not empty when the page goes live. */
+    /** V20 and V22 fill the garage, so it is not empty when the page goes live. */
     @Test
-    void theGarageOpensWithEightMotorcycles() throws Exception {
+    void theGarageOpensWithNineMotorcycles() throws Exception {
         jdbc.sql("delete from motorcycle where id = :id").param("id", id).update();
         mockMvc.perform(get("/api/motorcycles"))
                 .andExpect(jsonPath("$[*].slug", contains("harley-chopper", "suzuki-gs-1000-1982",
-                        "suzuki-gs-550-1978", "suzuki-gs-550-1980", "suzuki-bandit-1200s-2002",
+                        "suzuki-gs-550-1978", "suzuki-gs-550-1980", "suzuki-bandit-1200s-2002", "crescent-1260",
                         "harley-night-train-1999", "suzuki-bandit-1200s-silver", "ktm-690-smc")))
                 .andExpect(jsonPath("$[*].status", contains("DONE", "RENOVATING", "IN_PROGRESS", "RIDING", "RIDING",
-                        "SOLD", "SOLD", "SOLD")))
-                .andExpect(jsonPath("$[?(@.onLift == true)].slug").value("suzuki-gs-1000-1982"))
+                        "PLANNED", "SOLD", "SOLD", "SOLD")))
+                .andExpect(jsonPath("$[*].garageSpot", contains("LEFT_1", "LIFT", "LEFT_2", "RIGHT_1", "RIGHT_2", "LEFT_3",
+                        null, null, null)))
+                .andExpect(jsonPath("$[*].engineSound", contains("V_TWIN", "FOUR", "FOUR", "FOUR", "FOUR", "SINGLE",
+                        "NONE", "NONE", "NONE")))
                 .andExpect(jsonPath("$[?(@.summaryEn == '')]").doesNotExist())
-                .andExpect(jsonPath("$[7].sprite.imageUrl").value("/sprites/mc/ktm-690-smc.png"))
-                .andExpect(jsonPath("$[*].sprite.lamp.x", contains(77, 83, 82, 84, 86, 85, 86, 88)))
-                .andExpect(jsonPath("$[*].sprite.lamp.y", contains(17, 15, 16, 15, 20, 13, 20, 19)))
-                .andExpect(jsonPath("$[*].sprite.lamp.w", contains(3, 4, 3, 3, 5, 3, 5, 3)))
-                .andExpect(jsonPath("$[*].sprite.lamp.h", contains(4, 7, 6, 7, 5, 6, 5, 4)));
+                .andExpect(jsonPath("$[8].sprite.imageUrl").value("/sprites/mc/ktm-690-smc.png"))
+                .andExpect(jsonPath("$[*].sprite.lamp.x", contains(77, 83, 82, 84, 86, 88, 85, 86, 88)))
+                .andExpect(jsonPath("$[*].sprite.lamp.y", contains(17, 15, 16, 15, 20, 24, 13, 20, 19)))
+                .andExpect(jsonPath("$[*].sprite.lamp.w", contains(3, 4, 3, 3, 5, 3, 3, 5, 3)))
+                .andExpect(jsonPath("$[*].sprite.lamp.h", contains(4, 7, 6, 7, 5, 5, 6, 5, 4)));
         mockMvc.perform(get("/api/motorcycles/suzuki-gs-550-1978")).andExpect(jsonPath("$.fuseBox").value(true));
     }
 }

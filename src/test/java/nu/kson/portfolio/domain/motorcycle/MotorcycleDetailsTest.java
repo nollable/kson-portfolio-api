@@ -115,6 +115,29 @@ class MotorcycleDetailsTest {
     }
 
     @Test
+    void rejectsMissingEngineSound() {
+        m.engineSound = null;
+        assertRejected("engineSound");
+    }
+
+    @Test
+    void rejectsSoldYearWhenPlanned() {
+        m.status = MotorcycleStatus.PLANNED;
+        m.soldYear = 2019;
+        assertRejected("soldYear");
+    }
+
+    @Test
+    void keepsTheSpotOfAMotorcycleInTheGarage() {
+        assertThat(m.spot(GarageSpot.LEFT_1).details().garageSpot()).isEqualTo(GarageSpot.LEFT_1);
+    }
+
+    @Test
+    void aSoldMotorcycleLeavesItsSpot() {
+        assertThat(m.spot(GarageSpot.LEFT_1).sold(null).details().garageSpot()).isNull();
+    }
+
+    @Test
     void rejectsMoreThan12Specs() {
         m.specs = TestMotorcycles.specs(13);
         assertRejected("specs");

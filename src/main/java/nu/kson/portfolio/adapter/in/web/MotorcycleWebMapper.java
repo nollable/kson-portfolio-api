@@ -8,6 +8,7 @@ import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 
 final class MotorcycleWebMapper {
 
@@ -17,7 +18,8 @@ final class MotorcycleWebMapper {
     static MotorcycleCardResponse toCard(GarageMotorcycle garage) {
         MotorcycleDetails d = garage.motorcycle().details();
         return new MotorcycleCardResponse(garage.motorcycle().slug().value(), d.name(), d.modelYear(), d.summary(),
-                d.summaryEn(), d.status().name(), d.acquiredYear(), d.soldYear(), d.onLift(), d.fallbackShape().name(),
+                d.summaryEn(), d.status().name(), d.acquiredYear(), d.soldYear(),
+                d.garageSpot() == null ? null : d.garageSpot().name(), d.engineSound().name(), d.fallbackShape().name(),
                 toSprite(garage.sprite()));
     }
 
@@ -25,7 +27,8 @@ final class MotorcycleWebMapper {
         MotorcycleCardResponse card = toCard(profile.garage());
         MotorcycleDetails d = profile.motorcycle().details();
         return new MotorcycleDetailResponse(card.slug(), card.name(), card.modelYear(), card.summary(), card.summaryEn(),
-                card.status(), card.acquiredYear(), card.soldYear(), card.onLift(), card.fallbackShape(), card.sprite(),
+                card.status(), card.acquiredYear(), card.soldYear(), card.garageSpot(), card.engineSound(),
+                card.fallbackShape(), card.sprite(),
                 d.description(), d.descriptionEn(), d.fuseBox(),
                 d.specs().stream().map(s -> new SpecRowResponse(s.label(), s.labelEn(), s.value(), s.valueEn())).toList(),
                 profile.images().stream().map(MotorcycleWebMapper::toImage).toList(),
@@ -34,11 +37,15 @@ final class MotorcycleWebMapper {
 
     /** Null means the drawing for the fallback shape. */
     static SpriteResponse toSprite(Sprite sprite) {
-        return sprite == null ? null : new SpriteResponse(sprite.imageUrl(), toLamp(sprite.lamp()));
+        return sprite == null ? null : new SpriteResponse(sprite.imageUrl(), toLamp(sprite.lamp()), toWheels(sprite.wheels()));
     }
 
     static LampResponse toLamp(Lamp lamp) {
         return lamp == null ? null : new LampResponse(lamp.x(), lamp.y(), lamp.w(), lamp.h());
+    }
+
+    static WheelsResponse toWheels(Wheels w) {
+        return w == null ? null : new WheelsResponse(w.rearX(), w.rearY(), w.frontX(), w.frontY(), w.radius());
     }
 
     static MotorcycleImageResponse toImage(MotorcycleImage i) {

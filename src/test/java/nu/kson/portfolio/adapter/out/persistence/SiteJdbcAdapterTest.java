@@ -1,7 +1,11 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.application.site.SiteService;
 import nu.kson.portfolio.domain.site.Figure;
+import nu.kson.portfolio.domain.site.GarageSettings;
+import nu.kson.portfolio.domain.site.GarageStyle;
+import nu.kson.portfolio.domain.site.GarageView;
 import nu.kson.portfolio.domain.site.SectionSetting;
 import nu.kson.portfolio.domain.site.SiteLists;
 import nu.kson.portfolio.domain.site.SiteSettings;
@@ -20,8 +24,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
@@ -69,7 +75,8 @@ class SiteJdbcAdapterTest {
                 new SiteLists(List.of(new TimelineItem(text, text, text)), List.of(), null),
                 List.of(new SectionSetting("om", false)), Map.of("terminal", false),
                 new Situation(SituationType.VACATION, LocalDate.of(2026, 7, 1), SituationType.CUSTOM, text),
-                new Theme(ThemeMode.NEUTRAL, null), new Figure("NONE", null, null, null, null, null, null), new Weather(false));
+                new Theme(ThemeMode.NEUTRAL, null), new Figure("NONE", null, null, null, null, null, null), new Weather(false),
+                new GarageSettings(GarageView.ROOM, GarageStyle.BRICK, false, Map.of("sofa", false)));
 
         assertThat(store.saveDraft(settings, 0, NOW)).isTrue();
 
@@ -186,6 +193,33 @@ class SiteJdbcAdapterTest {
         publish("Två");
         assertThat(store.deleteVersion(2)).isFalse();
         assertThat(store.latestPublished()).contains(titled("Två"));
+    }
+
+    /** A version from before the garage could be a room, all the way through the service. */
+    @Test
+    void aVersionFromBeforeTheRoomCanBeReadRestoredAndPublished() {
+        insertPublished("""
+                {"texts": {"hero.title": {"sv": "Gammal", "en": ""}}, "weather": {"enabled": false}}""");
+        SiteService site = new SiteService(store, Clock.fixed(NOW, ZoneOffset.UTC));
+        assertThat(site.published().garage()).isEqualTo(SiteSettings.defaults().garage());
+
+        assertThat(site.restore(1, 0).settings().garage().view()).isEqualTo(GarageView.CLASSIC);
+        site.publish(1, null);
+
+        assertThat(store.published(2).orElseThrow()).isEqualTo(store.published(1).orElseThrow());
+        assertThat(site.published().garage().view()).isEqualTo(GarageView.CLASSIC);
+    }
+
+    @Test
+    void aDraftFromBeforeTheRoomCanBePublished() {
+        jdbc.sql("""
+                update site_draft set content = '{"texts": {"hero.title": {"sv": "Gammal"}}}', version = 1""").update();
+        SiteService site = new SiteService(store, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        site.publish(1, null);
+
+        assertThat(site.published()).isEqualTo(titled("Gammal"));
+        assertThat(site.published().garage().view()).isEqualTo(GarageView.CLASSIC);
     }
 
     @Test

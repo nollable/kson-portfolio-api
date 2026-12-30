@@ -9,7 +9,7 @@ import type { AdminMotorcycle, FallbackShape, MotorcycleStatus } from '../../../
 import { isChanged, useUnsavedChanges } from '../../../hooks/useUnsavedChanges'
 import '../../../i18n/mc'
 import { TextArea, TextInput } from '../../form/TextInput'
-import { EMPTY_FORM, type MotorcycleForm, SHAPES, slugify, STATUSES, toForm, toInput, withStatus } from './motorcycleForm'
+import { EMPTY_FORM, type MotorcycleForm, SHAPES, slugify, STATUSES, toForm, toInput, withLift, withStatus } from './motorcycleForm'
 import SpecEditor from './SpecEditor'
 
 interface Problem {
@@ -136,7 +136,12 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
           <section className="admin-card af-fields">
             <h2>{t('admin:edit.display')}</h2>
             <Check label={t('edit.hidden')} checked={form.hidden} onChange={(hidden) => set('hidden', hidden)} />
-            <Check label={t('edit.onLift')} checked={form.onLift} onChange={(onLift) => set('onLift', onLift)} />
+            {/* En såld hoj har ingen plats på golvet. */}
+            {form.status !== 'SOLD' && (
+              <Check label={t('edit.onLift')} checked={form.garageSpot === 'LIFT'}
+                onChange={(onLift) => setForm((f) => withLift(f, onLift, initial.form.garageSpot))} />
+            )}
+            {errorFor('garageSpot')}
             <Check label={t('edit.fuseBox')} checked={form.fuseBox} onChange={(fuseBox) => set('fuseBox', fuseBox)} />
             <Field label={t('edit.fallbackShape')} hint={t('edit.fallbackHint')} error={errorFor('fallbackShape')}>
               <select value={form.fallbackShape} onChange={(e) => set('fallbackShape', e.target.value as FallbackShape)}>

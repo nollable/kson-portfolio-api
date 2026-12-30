@@ -6,5 +6,6 @@ public enum MotorcycleStatus {
     DONE,
     IN_PROGRESS,
     RENOVATING,
+    PLANNED,
     SOLD
 }

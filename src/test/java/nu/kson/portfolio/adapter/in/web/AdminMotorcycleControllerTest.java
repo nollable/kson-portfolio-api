@@ -44,7 +44,7 @@ class AdminMotorcycleControllerTest {
     private static final String BODY = """
             {"slug":"new-bike","name":"KTM 690 SMC","modelYear":2010,"summary":"Orange","summaryEn":"Also orange",
              "description":"Text","descriptionEn":"Text too","status":"SOLD","hidden":true,"acquiredYear":2015,
-             "soldYear":2019,"onLift":true,"fuseBox":true,
+             "soldYear":2019,"garageSpot":null,"engineSound":"SINGLE","fuseBox":true,
              "specs":[{"label":"Motor","labelEn":"Engine","value":"654 cc","valueEn":""}],
              "fallbackShape":"SPORT","version":0}
             """;
@@ -63,7 +63,7 @@ class AdminMotorcycleControllerTest {
 
     private void givenHiddenMotorcycle() {
         store.add(new MotorcycleProfile(new GarageMotorcycle(withVersion(motorcycle().hidden().sortOrder(3).withSlug("gs-550"), 0),
-                new Sprite("/sprites/mc/gs-550.png", null)), List.of(), List.of(new LogEntry(ENTRY,
+                new Sprite("/sprites/mc/gs-550.png", null, null)), List.of(), List.of(new LogEntry(ENTRY,
                 LocalDate.parse("2026-01-02"), LogCategory.ENGINE, "Kolvar", "", "", "", List.of(), 0))));
     }
 
@@ -76,8 +76,8 @@ class AdminMotorcycleControllerTest {
         givenHiddenMotorcycle();
         mockMvc.perform(get("/api/admin/motorcycles")).andExpect(status().isOk()).andExpect(content().json("""
                 [{"slug":"gs-550","name":"Suzuki GS 550","modelYear":1978,"summary":"Café racer","summaryEn":"",
-                  "status":"RIDING","acquiredYear":null,"soldYear":null,"onLift":false,"fallbackShape":"NAKED",
-                  "sprite":{"imageUrl":"/sprites/mc/gs-550.png","lamp":null},
+                  "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":null,"engineSound":"NONE","fallbackShape":"NAKED",
+                  "sprite":{"imageUrl":"/sprites/mc/gs-550.png","lamp":null,"wheels":null},
                   "description":"","descriptionEn":"","fuseBox":false,"specs":[],"images":[],
                   "log":[{"id":"%s","date":"2026-01-02","category":"ENGINE","title":"Kolvar","titleEn":"","body":"",
                           "bodyEn":"","images":[],"version":0}],
@@ -105,7 +105,8 @@ class AdminMotorcycleControllerTest {
                 .andExpect(content().json("""
                         {"slug":"new-bike","name":"KTM 690 SMC","modelYear":2010,"summary":"Orange",
                          "summaryEn":"Also orange","description":"Text","descriptionEn":"Text too","status":"SOLD",
-                         "hidden":true,"acquiredYear":2015,"soldYear":2019,"onLift":true,"fuseBox":true,
+                         "hidden":true,"acquiredYear":2015,"soldYear":2019,"garageSpot":null,"engineSound":"SINGLE",
+                         "fuseBox":true,
                          "specs":[{"label":"Motor","labelEn":"Engine","value":"654 cc","valueEn":""}],
                          "fallbackShape":"SPORT","sprite":null,"images":[],"log":[],"version":0,"sortOrder":0}"""));
     }
@@ -122,6 +123,16 @@ class AdminMotorcycleControllerTest {
         send(put("/api/admin/motorcycles/gs-550"), BODY).andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("KTM 690 SMC"))
                 .andExpect(jsonPath("$.version").value(1));
+    }
+
+    @Test
+    void putSavesTheSpotOfAPlannedMotorcycle() throws Exception {
+        givenHiddenMotorcycle();
+        String planned = BODY.replace("\"SOLD\"", "\"PLANNED\"").replace("\"soldYear\":2019", "\"soldYear\":null")
+                .replace("\"garageSpot\":null", "\"garageSpot\":\"LIFT\"");
+        send(put("/api/admin/motorcycles/gs-550"), planned).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PLANNED"))
+                .andExpect(jsonPath("$.garageSpot").value("LIFT"));
     }
 
     @Test
@@ -148,7 +159,9 @@ class AdminMotorcycleControllerTest {
     @CsvSource(delimiter = '|', textBlock = """
             "version":0             | "version":null           | version
             "hidden":true           | "hidden":null            | hidden
-            "onLift":true           | "onLift":null            | onLift
+            "garageSpot":null       | "garageSpot":"ROOF"      | garageSpot
+            "engineSound":"SINGLE"  | "engineSound":null       | engineSound
+            "engineSound":"SINGLE"  | "engineSound":"BOXER"    | engineSound
             "fuseBox":true          | "fuseBox":null           | fuseBox
             "name":"KTM 690 SMC"    | "name":" "               | name
             "status":"SOLD"         | "status":"STOLEN"        | status

@@ -5,6 +5,7 @@ import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleSpriteStore;
 import nu.kson.portfolio.domain.motorcycle.Lamp;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Writes {@code motorcycle_image} and {@code motorcycle_sprite} from Flyway V19. MotorcycleJdbcAdapter reads them. */
+/** Writes {@code motorcycle_image} and {@code motorcycle_sprite} from Flyway V19 and V21. MotorcycleJdbcAdapter reads them. */
 @Component
 public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, MotorcycleSpriteStore {
 
@@ -68,11 +69,16 @@ public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, Motor
     @Transactional
     public void addCurrent(UUID id, UUID motorcycleId, Sprite sprite, Instant at) {
         clearCurrent(motorcycleId);
+        Wheels wheels = sprite.wheels();
         withLamp(jdbc.sql("""
-                insert into motorcycle_sprite (id, motorcycle_id, image_url, lamp_x, lamp_y, lamp_w, lamp_h, is_current,
-                                               created_at)
-                values (:id, :motorcycleId, :url, :x, :y, :w, :h, true, :at)"""), sprite.lamp())
+                insert into motorcycle_sprite (id, motorcycle_id, image_url, lamp_x, lamp_y, lamp_w, lamp_h,
+                                               rear_x, rear_y, front_x, front_y, wheel_r, is_current, created_at)
+                values (:id, :motorcycleId, :url, :x, :y, :w, :h, :rearX, :rearY, :frontX, :frontY, :radius, true, :at)"""),
+                sprite.lamp())
                 .param("id", id).param("motorcycleId", motorcycleId).param("url", sprite.imageUrl())
+                .param("rearX", wheels == null ? null : wheels.rearX()).param("rearY", wheels == null ? null : wheels.rearY())
+                .param("frontX", wheels == null ? null : wheels.frontX()).param("frontY", wheels == null ? null : wheels.frontY())
+                .param("radius", wheels == null ? null : wheels.radius())
                 .param("at", Timestamp.from(at)).update();
     }
 

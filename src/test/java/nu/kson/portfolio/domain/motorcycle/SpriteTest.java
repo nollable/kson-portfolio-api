@@ -38,13 +38,13 @@ class SpriteTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "https://example.com/a.png", "//example.com/a.png"})
     void rejectsAPictureThatIsNotAPathOnTheSite(String url) {
-        assertThatThrownBy(() -> new Sprite(url, null))
+        assertThatThrownBy(() -> new Sprite(url, null, null))
                 .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("imageUrl");
     }
 
     @Test
     void rejectsAPictureAddressOver500Characters() {
-        assertThatThrownBy(() -> new Sprite("/" + "x".repeat(500), null))
+        assertThatThrownBy(() -> new Sprite("/" + "x".repeat(500), null, null))
                 .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("imageUrl");
     }
 }

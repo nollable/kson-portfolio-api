@@ -120,7 +120,7 @@ public class MotorcycleAdminService implements MotorcycleAdminUseCase {
 
     private static MotorcycleDetails withSortOrder(MotorcycleDetails d, int sortOrder) {
         return new MotorcycleDetails(d.name(), d.modelYear(), d.summary(), d.summaryEn(), d.description(),
-                d.descriptionEn(), d.status(), d.hidden(), d.acquiredYear(), d.soldYear(), d.onLift(), d.fuseBox(),
-                d.specs(), d.fallbackShape(), sortOrder);
+                d.descriptionEn(), d.status(), d.hidden(), d.acquiredYear(), d.soldYear(), d.garageSpot(),
+                d.engineSound(), d.fuseBox(), d.specs(), d.fallbackShape(), sortOrder);
     }
 }

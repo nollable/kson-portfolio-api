@@ -4,6 +4,7 @@
     "DONE": "Klar",
     "IN_PROGRESS": "Pågår",
     "RENOVATING": "Renoveras",
+    "PLANNED": "Ska renoveras",
     "SOLD": "Såld"
   },
   "garage": {

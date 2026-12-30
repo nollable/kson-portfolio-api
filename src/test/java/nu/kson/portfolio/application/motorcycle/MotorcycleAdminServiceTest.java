@@ -61,7 +61,7 @@ class MotorcycleAdminServiceTest {
 
     private void given(String slug, TestMotorcycles motorcycle, String spriteUrl, String... imageUrls) {
         store.add(new MotorcycleProfile(new GarageMotorcycle(withVersion(motorcycle.withSlug(slug), 0),
-                spriteUrl == null ? null : new Sprite(spriteUrl, null)),
+                spriteUrl == null ? null : new Sprite(spriteUrl, null, null)),
                 Arrays.stream(imageUrls).map(u -> new MotorcycleImage(UUID.randomUUID(), u, 1, 1, "", "", false)).toList(),
                 List.of()));
     }
