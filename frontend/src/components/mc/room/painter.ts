@@ -58,6 +58,8 @@ export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bi
   drawWallPlaces(backgroundPen, wall, look.colors, bicycle)
 
   const pen = new Pen(ctx)
+  ctx.imageSmoothingEnabled = false
+  const glows = FURNITURE.flatMap((group) => group.glow?.(look) ?? [])
   const things = FURNITURE.flatMap((group) => group.things?.(look) ?? [])
 
   const paint = ({ animation, highlighted, turn, still }: Frame) => {
@@ -80,7 +82,7 @@ export function createPainter(canvas: HTMLCanvasElement, { look, bikes, wall, bi
     if (pointedAt) pen.rect(pointedAt.place.x - 6, pointedAt.place.y + 4, 122, 3, look.colors.accent)
     for (const thing of [...things, ...standing].sort((a, b) => a.y - b.y)) thing.draw(pen, { time, power })
     lighting.cast(ctx)
-    for (const group of FURNITURE) group.glow?.(pen, look, { time, power })
+    for (const glow of glows) glow(pen, { time, power })
     if (!still && power > 0.3) dust(pen, time)
   }
   return { light: (animation) => lighting.mix(animation), paint }

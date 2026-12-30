@@ -2,7 +2,10 @@ import { useMemo } from 'react'
 import type { MotorcycleCard } from '../../../api/types'
 import { useNow } from '../../../hooks/useNow'
 import { useGarage } from '../../../site/garage'
+import { useTheme } from '../../../site/theme'
+import { useWeather } from '../../../site/weather'
 import { spriteUrl } from '../garage/garageText'
+import { decorFor } from './decor/decor'
 import { skyAt } from './furniture/window'
 import { SPOTS } from './measures'
 import type { RoomContent } from './painter'
@@ -27,6 +30,8 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
   const garage = useGarage()
   const style = useStyleName(garage.style)
   const sky = skyAt(useNow(60_000))
+  const theme = useTheme()
+  const weather = useWeather()?.type ?? null
   const floor = useMemo(() => placeBikes(standing), [standing])
   const wall = useMemo(() => hangWall(sold, garage.items.bike), [sold, garage])
 
@@ -36,14 +41,23 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
   ], [standing, sold]))
 
   const content = useMemo((): RoomContent => ({
-    look: { style, colors: PALETTES[style], sky, has: (item) => garage.items[item], freeSpots: floor.free },
+    look: {
+      style,
+      colors: PALETTES[style],
+      sky,
+      weather,
+      decor: garage.decor ? decorFor(theme) : null,
+      rider: standing.length > 0 ? sprites.get(spriteUrl(standing[0])) ?? null : null,
+      has: (item) => garage.items[item],
+      freeSpots: floor.free,
+    },
     bikes: floor.placed.flatMap(({ bike, spot }) => {
       const sprite = sprites.get(spriteUrl(bike))
       return sprite ? [{ slug: bike.slug, sprite, lamp: bike.sprite?.lamp ?? null, wheels: bike.sprite?.wheels ?? null, place: SPOTS[spot] }] : []
     }),
     wall: { ...wall, places: wall.places.map((place) => place.map((bike) => sprites.get(spriteUrl(bike)) ?? null)) },
     bicycle: sprites.get(BICYCLE.url) ?? null,
-  }), [style, sky, garage, floor, wall, sprites])
+  }), [style, sky, weather, theme, standing, garage, floor, wall, sprites])
 
   return { floor, wall, content }
 }

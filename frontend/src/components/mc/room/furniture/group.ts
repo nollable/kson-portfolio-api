@@ -1,7 +1,9 @@
-import type { GarageItem, GarageSpot } from '../../../../api/types'
+import type { GarageItem, GarageSpot, WeatherType } from '../../../../api/types'
+import type { Decor } from '../decor/decor'
 import type { Pool } from '../light'
 import { createLayer, Pen } from '../pen'
 import type { Palette, StyleName } from '../styles'
+import type { BikeSprite } from '../thick'
 import type { Sky } from './window'
 
 /** Det som bestämmer hur rummet ser ut. Ändras något av det ritas möblerna om. */
@@ -9,6 +11,12 @@ export interface Look {
   style: StyleName
   colors: Palette
   sky: Sky
+  /** null: vädret är okänt eller avstängt. */
+  weather: WeatherType | null
+  /** Pyntet för temat. null: inget pynt. */
+  decor: Decor | null
+  /** Hojen i spelet på tv:n. null tills bilden har laddats. */
+  rider: BikeSprite | null
   /** Om prylen är på i admin. */
   has: (item: GarageItem) => boolean
   freeSpots: GarageSpot[]
@@ -35,8 +43,8 @@ export interface FurnitureGroup {
   things?: (look: Look) => Thing[]
   /** Eget ljus, som finns även när taklampan är släckt. */
   pools?: (look: Look) => Pool[]
-  /** Det som lyser själv, ovanpå ljuset. Ritas varje bildruta. */
-  glow?: (pen: Pen, look: Look, moment: Moment) => void
+  /** Det som lyser själv, ovanpå ljuset. Svaret ritar varje bildruta. */
+  glow?: (look: Look) => (pen: Pen, moment: Moment) => void
 }
 
 interface Area { x: number; y: number; width: number; height: number }
