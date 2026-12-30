@@ -58,7 +58,7 @@ function EditExisting({ slug }: { slug: string }) {
     <>
       {justCreated && <p role="status">{t('edit.created')}</p>}
       <MotorcycleFields key={reloads} bike={data} onReload={reload} />
-      <MotorcycleMedia />
+      <MotorcycleMedia bike={data} />
     </>
   )
 }

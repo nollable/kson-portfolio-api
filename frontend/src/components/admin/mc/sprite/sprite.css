@@ -1,0 +1,22 @@
+/* 720 px är sex skärmpixlar per bildpixel. */
+.garage-stage.sprite-stage {
+  width: 720px;
+}
+.sprite-stage.can-place {
+  cursor: crosshair;
+  user-select: none;
+  /* Annars scrollar mobilen sidan i stället för att rita rutan. */
+  touch-action: none;
+}
+/* Ramen har fast färg, som rekvisitan i garaget, och syns mot alla hojar. */
+.sprite-lamp {
+  fill: #ff3df266;
+  stroke: #ff3df2;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.lamp-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 120px));
+  gap: 12px;
+}

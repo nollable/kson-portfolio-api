@@ -1,11 +1,12 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError } from '../../../api/admin'
-import { createMotorcycle, type MotorcycleInput, updateMotorcycle } from '../../../api/adminMotorcycles'
+import { createMotorcycle, updateMotorcycle } from '../../../api/adminMotorcycles'
 import type { AdminMotorcycle, FallbackShape, MotorcycleStatus } from '../../../api/types'
-import { forgetUnsavedChanges, isChanged, useUnsavedChanges } from '../../../hooks/useUnsavedChanges'
+import { isChanged, useUnsavedChanges } from '../../../hooks/useUnsavedChanges'
 import '../../../i18n/mc'
 import { TextArea, TextInput } from '../../form/TextInput'
 import { EMPTY_FORM, type MotorcycleForm, SHAPES, slugify, STATUSES, toForm, toInput, withStatus } from './motorcycleForm'
@@ -30,7 +31,7 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   // Versionen hör ihop med värdena i fälten, även om hojen hämtas igen under tiden.
-  const [initial] = useState(() => ({ form: bike ? toForm(bike) : EMPTY_FORM, version: bike?.version }))
+  const [initial, setInitial] = useState(() => ({ form: bike ? toForm(bike) : EMPTY_FORM, version: bike?.version }))
   const [form, setForm] = useState(initial.form)
   useUnsavedChanges(isChanged(initial.form, form))
   // Slugen följer namnet tills den ändras för hand. En sparad hoj behåller alltid sin slug.
@@ -40,9 +41,14 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
   const set = <K extends keyof MotorcycleForm>(key: K, value: MotorcycleForm[K]) => setForm((f) => ({ ...f, [key]: value }))
 
   const save = useMutation({
-    mutationFn: (input: MotorcycleInput) => (bike ? updateMotorcycle(bike.slug, input) : createMotorcycle(input)),
-    onSuccess: async (saved) => {
-      forgetUnsavedChanges()
+    mutationFn: (sent: MotorcycleForm) => {
+      const input = toInput(sent, initial.version)
+      return bike ? updateMotorcycle(bike.slug, input) : createMotorcycle(input)
+    },
+    onSuccess: async (saved, sent) => {
+      // Bara det här formuläret är sparat. Ett påbörjat logginlägg på samma sida ska fortfarande ge en fråga,
+      // och stannar man för att skriva klart det gäller den nya versionen. flushSync: före navigate här under.
+      flushSync(() => setInitial({ form: sent, version: saved.version }))
       await queryClient.invalidateQueries()
       // En ny hoj stannar kvar i formuläret, för nu går det att lägga till bilder och logg.
       if (bike) navigate('/admin/mc', { viewTransition: true })
@@ -62,7 +68,7 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
     setProblem(null)
-    save.mutate(toInput(form, initial.version))
+    save.mutate(form)
   }
 
   const errorFor = (field: keyof MotorcycleForm) =>

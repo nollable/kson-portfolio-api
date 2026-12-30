@@ -1,17 +1,22 @@
-import { useTranslation } from 'react-i18next'
+import type { AdminMotorcycle } from '../../../api/types'
+import GalleryEditor from './gallery/GalleryEditor'
+import LogEditor from './log/LogEditor'
+import SpriteEditor from './sprite/SpriteEditor'
 
-const PLACES = ['gallery', 'sprite', 'log'] as const
+interface MotorcycleMediaProps {
+  bike: AdminMotorcycle
+}
 
 /**
- * Platserna för galleri, pixelbild och logg, som M6 fyller (docs/PLAN-mc.md). De ligger utanför formuläret,
- * eftersom de sparas för sig och loggen har ett eget formulär.
+ * Galleriet, pixelbilden och loggen. De ligger utanför formuläret, eftersom de sparas för sig
+ * och loggen har ett eget formulär.
  */
-export default function MotorcycleMedia() {
-  const { t } = useTranslation('adminMc')
-  return PLACES.map((place) => (
-    <section key={place} id={place} className="admin-card" aria-labelledby={`${place}-title`}>
-      <h2 id={`${place}-title`}>{t(`${place}.title`)}</h2>
-      <p className="muted">{t(`${place}.placeholder`)}</p>
-    </section>
-  ))
+export default function MotorcycleMedia({ bike }: MotorcycleMediaProps) {
+  return (
+    <>
+      <GalleryEditor bike={bike} />
+      <SpriteEditor bike={bike} />
+      <LogEditor bike={bike} />
+    </>
+  )
 }
