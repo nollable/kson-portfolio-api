@@ -32,3 +32,10 @@
     height: 32px;
   }
 }
+
+/* Knapparna bredvid rubriken i listan. */
+.mc-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

@@ -62,6 +62,11 @@ describe('what is chosen in a card', () => {
     expect(summary('hero', { texts: { 'hero.title': { sv: 'Hej', en: 'Hi' } } }, 'en')).toBe('Hi')
   })
 
+  it('says that the garage counts the motorcycles until it has a heading of its own', () => {
+    expect(summary('garage')).toMatch(/^Räknar hojarna själv · /)
+    expect(summary('garage', { texts: { 'mc.garage.ownHeading': { sv: 'Mitt garage', en: '' } } })).toMatch(/^Mitt garage · /)
+  })
+
   it('shows the standard text when the field is emptied, as the page does', () => {
     const text = summarize('about', (form) => { form.texts['about.heading'] = { sv: ' ', en: 'Something else' } })
     expect(text).toBe(sv.about.heading)

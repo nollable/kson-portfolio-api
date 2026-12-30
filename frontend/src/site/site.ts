@@ -1,12 +1,10 @@
 import type { SiteDraft, SiteSettings } from '../api/types'
-import i18n from '../i18n'
-import en from '../i18n/locales/en.json'
-import sv from '../i18n/locales/sv.json'
 import { setFeatures } from './features'
 import { setFigure } from './figure'
 import { setLists } from './lists'
 import { setSections } from './sections'
 import { setSituation } from './situation'
+import { setTexts } from './texts'
 import { setTheme } from './theme'
 import { setWeatherOn } from './weather'
 
@@ -28,15 +26,9 @@ async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Lägger de ändrade texterna ovanpå sv.json och en.json, och sätter listorna, sektionerna, situationen, temat, figurens kläder och rörelser, vädret och vilka delar som är på. Tidigare ändringar försvinner först. */
+/** Lägger de ändrade texterna ovanpå språkfilerna, och sätter listorna, sektionerna, situationen, temat, figurens kläder och rörelser, vädret och vilka delar som är på. Tidigare ändringar försvinner först. */
 export function applySite(settings: SiteSettings): void {
-  // Utan deep läggs en kopia in. Annars skrivs ändringarna in i själva sv och en, och standardtexten är borta.
-  i18n.addResourceBundle('sv', 'translation', sv)
-  i18n.addResourceBundle('en', 'translation', en)
-  for (const [key, text] of Object.entries(settings.texts)) {
-    if (text.sv) i18n.addResource('sv', 'translation', key, text.sv)
-    if (text.en) i18n.addResource('en', 'translation', key, text.en)
-  }
+  setTexts(settings.texts)
   setFeatures(settings.features)
   setLists(settings.lists)
   setSections(settings.sections)
@@ -48,11 +40,11 @@ export function applySite(settings: SiteSettings): void {
 
 /**
  * Hämtar inställningarna innan sidan ritas första gången, så att standardtexten aldrig hinner synas först.
- * Med /?preview=1 används utkastet. Går det inte att hämta (inte inloggad) visas den publicerade sidan.
+ * Med ?preview=1 används utkastet, på alla sidor utom admin. Går det inte att hämta (inte inloggad) visas den publicerade sidan.
  * Kastar aldrig: svarar inte backend gäller standardtexterna.
  */
 export async function loadSite(location: Pick<Location, 'pathname' | 'search'>): Promise<void> {
-  const wantsPreview = location.pathname === '/' && new URLSearchParams(location.search).get('preview') === '1'
+  const wantsPreview = !location.pathname.startsWith('/admin') && new URLSearchParams(location.search).get('preview') === '1'
   // En gemensam tidsgräns, så att utkastet och reserven tillsammans aldrig tar längre tid än MAX_WAIT_MS.
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), MAX_WAIT_MS)

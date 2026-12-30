@@ -83,7 +83,10 @@ export default function AdminMcPage() {
           <span className="eyebrow">Admin</span>
           <h1>{t('list.title')}</h1>
         </div>
-        <Link viewTransition className="btn primary" to="/admin/mc/new">{t('list.new')}</Link>
+        <div className="mc-head-actions">
+          <Link viewTransition className="btn ghost" to="/admin/site">{t('list.texts')}</Link>
+          <Link viewTransition className="btn primary" to="/admin/mc/new">{t('list.new')}</Link>
+        </div>
       </div>
 
       {error && <AdminError error={error} what={t('list.fetchAll')} />}

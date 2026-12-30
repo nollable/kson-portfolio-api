@@ -79,6 +79,7 @@
     "reset": "Återställ",
     "resetLabel": "Återställ {{field}}, {{language}}",
     "standardHint": "Töm ett fält eller tryck Återställ för att få tillbaka standardtexten.",
+    "ownHeadingHint": "Lämna den egna rubriken tom så räknar sidan hojarna själv, till exempel \"Fem hojar, ett garage.\"",
     "englishUnchanged": "Engelskan är inte ändrad. Besökare på engelska ser standardtexten.",
     "englishMissing": "Engelskan saknas. Besökare på engelska ser den svenska texten.",
     "englishCount_one": "Engelskan saknas på {{count}} ställe. Det går att publicera ändå.",
@@ -95,6 +96,8 @@
       "lookHint": "Färgerna, figuren och vad den säger.",
       "texts": "Texter",
       "textsHint": "Det som står på sidan, uppifrån och ner.",
+      "mc": "MC-sidorna",
+      "mcHint": "Texterna i garaget och på hojarnas sidor. Hojarna själva ändras under MC.",
       "layout": "Upplägg",
       "layoutHint": "Vad som syns och i vilken ordning."
     },
@@ -120,7 +123,8 @@
       "hidden": "Dolt: {{names}}",
       "allOn": "Allt är på",
       "someOn": "{{on}} av {{all}} är på",
-      "latest": "Senast version {{id}}, {{when}}"
+      "latest": "Senast version {{id}}, {{when}}",
+      "ownHeading": "Räknar hojarna själv"
     },
     "figure": {
       "title": "Figuren och vädret",
@@ -209,7 +213,9 @@
     "groups": {
       "hero": "Överst på sidan",
       "about": "Om mig",
-      "contact": "Kontaktkortet"
+      "contact": "Kontaktkortet",
+      "garage": "Garaget",
+      "bike": "Hojarnas sidor"
     },
     "texts": {
       "hero": {
@@ -262,6 +268,41 @@
         },
         "VACATION": {
           "line": "Raden under namnet: Semester"
+        }
+      },
+      "mc": {
+        "garage": {
+          "eyebrow": "Liten rubrik",
+          "ownHeading": "Egen rubrik",
+          "lead": "Ingress",
+          "title": "Garagets namn (skylten och fliken i webbläsaren)",
+          "lampOff": "Knappen som släcker lampan",
+          "lampOn": "Knappen som tänder lampan",
+          "open": "Länken till en hoj",
+          "free": {
+            "status": "Lediga platsen, etikett",
+            "name": "Lediga platsen, rubrik",
+            "text": "Lediga platsen, text"
+          },
+          "log": {
+            "eyebrow": "Senaste ur byggloggen, liten rubrik",
+            "heading": "Senaste ur byggloggen, rubrik"
+          }
+        },
+        "bike": {
+          "back": "Knappen till garaget",
+          "fuse": {
+            "title": "Säkringsdosan, rubrik",
+            "intro": "Säkringsdosan, text"
+          },
+          "gallery": {
+            "eyebrow": "Galleriet, liten rubrik",
+            "title": "Galleriet, rubrik"
+          },
+          "log": {
+            "eyebrow": "Byggloggen, liten rubrik",
+            "title": "Byggloggen, rubrik"
+          }
         }
       }
     },
@@ -350,6 +391,7 @@
     },
     "save": "Spara utkast",
     "previewButton": "Förhandsvisa",
+    "previewMc": "Förhandsvisa MC",
     "publish": "Publicera",
     "discard": "Kasta utkast",
     "comment": "Kommentar till versionen (valfri)",

@@ -9,6 +9,7 @@
   "garage": {
     "title": "Garaget",
     "eyebrow": "MC / Garaget",
+    "ownHeading": "",
     "heading_zero": "Inga hojar, ett garage.",
     "heading_one": "En hoj, ett garage.",
     "heading_other": "{{number}} hojar, ett garage.",

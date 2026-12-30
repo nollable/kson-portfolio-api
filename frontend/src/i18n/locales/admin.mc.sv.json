@@ -2,6 +2,7 @@
   "list": {
     "title": "Motorcyklar",
     "new": "+ Ny motorcykel",
+    "texts": "Ändra sidans texter",
     "loading": "Hämtar motorcyklarna...",
     "empty": "Inga motorcyklar än. Lägg till den första!",
     "fetchAll": "hämta motorcyklarna",

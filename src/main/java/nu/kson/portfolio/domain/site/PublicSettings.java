@@ -40,6 +40,8 @@ public final class PublicSettings {
             case "hero" -> isVisible(settings, "hero") && (!key.equals("hero.projects") || isVisible(settings, "projekt"));
             case "about", "contact" -> isVisible(settings, "om");
             case "situation" -> isVisible(settings, "om") && settings.situation().chooses(SituationType.valueOf(path[1]));
+            // The motorcycle pages are gone when their feature is turned off.
+            case "mc" -> settings.features().get("mc");
             default -> false;
         };
     }
