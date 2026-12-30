@@ -29,6 +29,14 @@ export const coverImage = ({ images }: Pick<MotorcycleDetail, 'images'>): Motorc
 export const photoAlt = (image: MotorcycleImage, bike: Pick<MotorcycleCard, 'name' | 'modelYear'>): string =>
   local(image.alt, image.altEn) || i18n.t('mc:bike.photo', { name: bikeTitle(bike) })
 
+/** Hojens bilder med alt-text på sidans språk. Visningsbilden ligger först, resten i galleriets ordning. */
+export function bikePhotos(bike: MotorcycleDetail): MotorcycleImage[] {
+  const cover = coverImage(bike)
+  if (!cover) return []
+  return [cover, ...bike.images.filter((image) => image !== cover)]
+    .map((image) => ({ ...image, alt: photoAlt(image, bike) }))
+}
+
 /** "3 maj 2026" eller "3 May 2026". */
 export const logDate = (date: string): string =>
   new Intl.DateTimeFormat(i18n.t('locale'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })

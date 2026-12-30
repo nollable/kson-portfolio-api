@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import type { MotorcycleDetail, MotorcycleStatus } from '../../../api/types'
+import type { MotorcycleDetail, MotorcycleImage, MotorcycleStatus } from '../../../api/types'
 import { paragraphs } from '../../projects/projectText'
-import { bikeTitle, coverImage, local, ownedYears, photoAlt } from './bikeText'
+import { bikeTitle, local, ownedYears } from './bikeText'
 import PixelBike from './PixelBike'
 
 const STATUS_CLASS = {
@@ -14,12 +14,14 @@ const STATUS_CLASS = {
 
 interface BikeIntroProps {
   bike: MotorcycleDetail
+  /** Visningsbilden. Utan den visas pixelbilden. */
+  cover: MotorcycleImage | undefined
+  onOpen: (button: HTMLButtonElement) => void
 }
 
 /** Överst på hojsidan: status, namn, beskrivning, specar och visningsbilden. */
-export default function BikeIntro({ bike }: BikeIntroProps) {
+export default function BikeIntro({ bike, cover, onOpen }: BikeIntroProps) {
   const { t } = useTranslation('mc')
-  const cover = coverImage(bike)
   const years = ownedYears(bike)
   // En hoj som ännu saknar beskrivning får sammanfattningen från garaget.
   const text = local(bike.description, bike.descriptionEn) || local(bike.summary, bike.summaryEn)
@@ -44,7 +46,11 @@ export default function BikeIntro({ bike }: BikeIntroProps) {
       </div>
       <div className="bike-cover">
         {cover
-          ? <img src={cover.imageUrl} alt={photoAlt(cover, bike)} width={cover.width} height={cover.height} />
+          ? (
+            <button type="button" aria-haspopup="dialog" onClick={(e) => onOpen(e.currentTarget)}>
+              <img src={cover.imageUrl} alt={cover.alt} width={cover.width} height={cover.height} />
+            </button>
+          )
           : <PixelBike bike={bike} alt={t('bike.pixelArt', { name: bikeTitle(bike) })} />}
       </div>
     </section>
