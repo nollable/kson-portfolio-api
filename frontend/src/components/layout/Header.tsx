@@ -1,6 +1,6 @@
 import KonamiBot from './KonamiBot'
 import SectionLink from './SectionLink'
-import { Link } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { trackClick } from '../../api/stats'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
@@ -34,6 +34,7 @@ export default function Header({ onTerminal }: HeaderProps) {
               <SectionLink id="kontakt">{t('header.contact')}</SectionLink>
             </>
           )}
+          {features.mc && <NavLink viewTransition to="/mc">{t('header.mc')}</NavLink>}
           {features.terminal && (
             <button type="button" className="term-btn" onClick={() => { trackClick('header:terminal'); onTerminal() }}>
               &gt;_ Terminal

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import '../../../i18n/mc'
+import { trackClick } from '../../../api/stats'
 import type { MotorcycleCard } from '../../../api/types'
 import FloorBike from './FloorBike'
 import FreeSpot from './FreeSpot'
@@ -21,7 +22,7 @@ export default function Garage({ floor, sold }: GarageProps) {
     <section className={lit ? 'garage' : 'garage is-dark'} aria-labelledby="garage">
       <div className="garage-bar">
         <h2 id="garage">{t('garage.title')}</h2>
-        <button type="button" className="garage-switch" onClick={() => setLit(!lit)}>
+        <button type="button" className="garage-switch" onClick={() => { trackClick('fun:garage-lamp'); setLit(!lit) }}>
           {lit ? t('garage.lampOff') : t('garage.lampOn')}
         </button>
       </div>

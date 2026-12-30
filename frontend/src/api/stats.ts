@@ -51,7 +51,7 @@ export function trackClick(target: string): void {
   sendEvent('click', target)
 }
 
-/** Räknar en sidvisning: page:home eller page:projects:<slug>. */
+/** Räknar en sidvisning: page:home, page:projects:<slug>, page:mc eller page:mc:<slug>. */
 export function trackPageView(target: string): void {
   sendOnce('pageview', target)
 }

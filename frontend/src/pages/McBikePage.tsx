@@ -5,6 +5,9 @@ import '../i18n/mc'
 import { ApiError } from '../api/client'
 import { getMotorcycle } from '../api/motorcycles'
 import BikeDetail from '../components/mc/bike/BikeDetail'
+import { bikeTitle } from '../components/mc/bike/bikeText'
+import { usePageTitle } from '../hooks/usePageTitle'
+import { usePageView } from '../hooks/useTracking'
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
 
@@ -19,7 +22,12 @@ export default function McBikePage() {
     retry: (count, err) => !isNotFound(err) && count < 2,
   })
 
-  if (data && !isNotFound(error)) return <div className="container"><BikeDetail key={data.slug} bike={data} /></div>
+  const bike = data && !isNotFound(error) ? data : null
+  usePageTitle(bike && bikeTitle(bike))
+  // Räknas först när hojen finns, så felstavade adresser inte skickas.
+  usePageView(bike && `page:mc:${bike.slug}`)
+
+  if (bike) return <div className="container"><BikeDetail key={bike.slug} bike={bike} /></div>
 
   let content
   if (isNotFound(error)) {

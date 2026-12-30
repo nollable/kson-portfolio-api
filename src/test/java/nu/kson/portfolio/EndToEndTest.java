@@ -4,6 +4,8 @@ import nu.kson.portfolio.adapter.out.persistence.ProjectJpaRepository;
 import nu.kson.portfolio.support.TestUserAgents;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -166,6 +168,19 @@ class EndToEndTest {
                 .andExpect(jsonPath("$.days.length()").value(1))
                 .andExpect(jsonPath("$.clicks[?(@.label == 'contact:github')]").exists())
                 .andExpect(jsonPath("$.browsers[?(@.label == 'Firefox')]").exists());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"pageview, page:mc", "pageview, page:mc:suzuki-gs-550-1978", "click, fun:garage-lamp", "click, fun:fuse-box"})
+    void theMotorcyclePagesAreCounted(String type, String target) throws Exception {
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"%s\",\"target\":\"%s\"}".formatted(type, target))
+                        .header("CF-Connecting-IP", randomIp())
+                        .header("User-Agent", TestUserAgents.FIREFOX_LINUX))
+                .andExpect(status().isNoContent());
+        String list = type.equals("click") ? "$.clicks" : "$.details.pages";
+        mockMvc.perform(get("/api/admin/stats").param("days", "1"))
+                .andExpect(jsonPath(list + "[?(@.label == '" + target + "')]").exists());
     }
 
     @Test

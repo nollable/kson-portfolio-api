@@ -5,12 +5,16 @@ import { getMotorcycles } from '../api/motorcycles'
 import Garage from '../components/mc/garage/Garage'
 import { headingText } from '../components/mc/garage/garageText'
 import LatestLog from '../components/mc/garage/LatestLog'
+import { usePageTitle } from '../hooks/usePageTitle'
+import { usePageView } from '../hooks/useTracking'
 import './McPage.css'
 
 /** Garaget: hojarna på golvet, de sålda på väggen och det senaste ur byggloggen. */
 export default function McPage() {
   const { t } = useTranslation('mc')
   const { data, isPending, error } = useQuery({ queryKey: ['motorcycles'], queryFn: getMotorcycles })
+  usePageTitle(t('garage.title'))
+  usePageView('page:mc')
   const floor = data?.filter(({ status }) => status !== 'SOLD')
 
   let content

@@ -47,6 +47,8 @@ const CLICK_NAMES = {
   'fun:pumpkin': 'click.pumpkin',
   'fun:robot:footer': 'click.robotFooter',
   'fun:robot:keys': 'click.konami',
+  'fun:garage-lamp': 'click.garageLamp',
+  'fun:fuse-box': 'click.fuseBox',
 } as const
 
 /** Egennamn som är likadana på båda språken. */
@@ -72,6 +74,8 @@ export function clickName(target: string, titleOf: TitleOf): string {
 export function pageName(target: string, titleOf: TitleOf): string {
   if (target === 'page:home') return ta('names.home')
   if (target.startsWith('page:projects:')) return titleOf(target.slice('page:projects:'.length))
+  if (target === 'page:mc') return ta('names.garage')
+  if (target.startsWith('page:mc:')) return ta('names.motorcycle', { slug: target.slice('page:mc:'.length) })
   return target.replace(/^page:/, '')
 }
 

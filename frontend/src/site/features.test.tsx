@@ -54,6 +54,7 @@ const MARKS: Record<Feature, string[]> = {
   visitors: ['class="digits"'],
   scene: ['class="scene '],
   decor: ['class="snow', 'class="decor-lane'],
+  mc: ['href="/mc"'],
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -68,6 +69,11 @@ describe('readFeatures', () => {
   it('turns on everything that is not mentioned', () => {
     expect(readFeatures(undefined)).toEqual(Object.fromEntries(FEATURES.map((name) => [name, true])))
     expect(readFeatures({ game: false })).toMatchObject({ game: false, terminal: true })
+  })
+
+  it('has the motorcycles on for a page saved before they existed', () => {
+    const before = Object.fromEntries(FEATURES.filter((name) => name !== 'mc').map((name) => [name, false]))
+    expect(readFeatures(before)).toEqual({ ...before, mc: true })
   })
 })
 

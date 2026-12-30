@@ -18,10 +18,11 @@
 
 </div>
 
-API:t driver portfoliosajten **kson.nu**. Det gör två saker:
+API:t driver portfoliosajten **kson.nu**. Det gör tre saker:
 
 - **Projekt:** en publik lista över mina projekt och ett admin-API för att skapa, ändra och ta bort dem.
 - **Homelab:** en liten statusruta med sensorvärden från Home Assistant och klusterstatus från Prometheus.
+- **Motorcyklar:** ett pixelgarage på `/mc` med en egen sida per hoj, se [Mc-delen](#mc-delen).
 
 Det roliga ligger i *hur* koden kom till. Jag skrev en spec och delade upp den i 22 små tasks. Sedan fick en lokal modell, qwen3-coder via aider, bygga en task i taget, medan ett PowerShell-skript kontrollerade varje steg innan något committades. Den lokala modellen klarade T01–T14, och Claude tog över resten. Hur det gick till står under [Agentloopen](#agentloopen).
 
@@ -35,6 +36,7 @@ Det roliga ligger i *hur* koden kom till. Jag skrev en spec och delade upp den i
 - [Exempel](#exempel)
 - [Validering och statuskoder](#validering-och-statuskoder)
 - [Affärsregler](#affärsregler)
+- [Mc-delen](#mc-delen)
 - [Tester](#tester)
 - [Arkitektur](#arkitektur)
 - [Agentloopen](#agentloopen)
@@ -212,6 +214,25 @@ erDiagram
 | `POST` | `/api/admin/site/versions/{id}/restore` | Kopiera en gammal version till utkastet |
 
 Alla ändringar av utkastet tar versionen klienten läste som `?version=` och svarar `409` om utkastet har ändrats sedan dess.
+
+**`MotorcycleController`**, publikt
+
+| Metod | Route | Beskrivning |
+|---|---|---|
+| `GET` | `/api/motorcycles` | Alla synliga hojar: garaget i ordning, sedan de sålda |
+| `GET` | `/api/motorcycles/{slug}` | En hoj med specar, bilder och bygglogg. `404` om den är dold |
+| `GET` | `/api/motorcycle-log?limit=3` | Det senaste ur byggloggen, högst 10 |
+
+**`AdminMotorcycleController`** med flera
+
+| Metod | Route | Beskrivning |
+|---|---|---|
+| `GET` `POST` | `/api/admin/motorcycles` | Alla hojar, även dolda, eller en ny |
+| `GET` `PUT` `DELETE` | `/api/admin/motorcycles/{slug}` | En hoj. `PUT` kräver `version` |
+| `PUT` | `/api/admin/motorcycle-order` | Ny ordning, med alla hojar exakt en gång |
+| `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}` |
+| `PUT` `DELETE` | `/api/admin/motorcycles/{slug}/sprite` | Pixelbilden och strålkastaren. `PUT` på `/sprite/lamp` flyttar bara strålkastaren |
+| `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen. `PUT` och `DELETE` på `/log/{id}` |
 
 **`HomelabController`**
 
@@ -400,6 +421,20 @@ Klienten läser projektet igen, visar den nya versionen och låter användaren g
 | Båda fallerar, ingen tidigare data | `OFFLINE` utan data |
 
 Resultatet cachas i 30 sekunder, även när hämtningen misslyckas. Home Assistant-sensorer som svarar `404` hoppas över. Prometheus-värden rundas av, CPU begränsas till 0–100, och `nodesReady` kan aldrig bli större än `nodesTotal`.
+
+<p align="right"><a href="#readme-top">Till toppen ↑</a></p>
+
+## Mc-delen
+
+`/mc` visar motorcyklarna i ett pixelgarage. Osålda står på golvet och sålda hänger på väggen. Varje hoj har en egen sida med galleri och bygglogg. Allt sköts under fliken MC i admin, så en köpt, såld eller ombyggd hoj kräver ingen ny kod.
+
+- **Såld eller borttagen:** en såld hoj behåller sida, bilder och logg. Ta bort raderar allt och är till för misstag.
+- **Dold:** en dold hoj och dess logg syns varken i API:t eller i sitemapen.
+- **Foton:** webbläsaren gör om dem till WebP före uppladdning, och backend nekar filer med `EXIF` eller `XMP`. Mobilfoton innehåller ofta GPS-koordinater, och de ska aldrig ut.
+- **Pixelbilder:** PNG på exakt 120x64, sparade oförändrade. Utan pixelbild visas en reservhoj.
+- **Av och på:** funktionen `mc` under Funktioner i admin tar bort länken i headern, och `/mc` visar "Sidan finns inte".
+
+Planen med alla mål finns i [`docs/PLAN-mc.md`](docs/PLAN-mc.md).
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
