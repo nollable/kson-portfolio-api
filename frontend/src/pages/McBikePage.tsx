@@ -4,10 +4,11 @@ import { Link, useParams } from 'react-router'
 import '../i18n/mc'
 import { ApiError } from '../api/client'
 import { getMotorcycle } from '../api/motorcycles'
+import BikeDetail from '../components/mc/bike/BikeDetail'
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
 
-/** En hojs egen sida. Än så länge bara namnet, den fylls i M2 (docs/PLAN-mc.md). */
+/** En hojs egen sida, /mc/:slug. */
 export default function McBikePage() {
   const { t } = useTranslation('mc')
   const { slug = '' } = useParams()
@@ -18,21 +19,23 @@ export default function McBikePage() {
     retry: (count, err) => !isNotFound(err) && count < 2,
   })
 
+  if (data && !isNotFound(error)) return <div className="container"><BikeDetail key={data.slug} bike={data} /></div>
+
   let content
   if (isNotFound(error)) {
     content = <h1>{t('bike.notFound')}</h1>
   } else if (error) {
     content = <p className="error">{t('bike.error', { message: error.message })}</p>
-  } else if (!data) {
-    content = <p className="muted">{t('bike.loading')}</p>
   } else {
-    content = <h1>{data.name}</h1>
+    content = <p className="muted">{t('bike.loading')}</p>
   }
 
   return (
-    <div className="container project-state">
-      {content}
-      <Link viewTransition to="/mc" className="btn ghost">{'\u2190'} {t('bike.back')}</Link>
+    <div className="container">
+      <div className="project-state">
+        {content}
+        <Link viewTransition to="/mc" className="btn ghost">{'\u2190'} {t('bike.back')}</Link>
+      </div>
     </div>
   )
 }
