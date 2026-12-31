@@ -155,6 +155,12 @@ describe('the room', () => {
   it('enlarges the pixels without blurring them', () => {
     expect(roomCss).toMatch(/\.room-canvas \{[^}]*image-rendering: pixelated/)
   })
+
+  it('has no hover that sticks on a touch screen', () => {
+    const withoutHoverBlock = roomCss.replace(/@media \(hover: hover\) \{[\s\S]*?\n\}/, '')
+    expect(roomCss).toContain('.room button:hover')
+    expect(withoutHoverBlock).not.toContain(':hover')
+  })
 })
 
 describe('the panel', () => {
