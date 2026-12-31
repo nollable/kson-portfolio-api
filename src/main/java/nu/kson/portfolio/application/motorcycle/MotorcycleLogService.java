@@ -67,7 +67,7 @@ public class MotorcycleLogService implements MotorcycleLogAdminUseCase {
 
     private static LogImage logImage(ImageUse use, MotorcycleProfile profile) {
         return profile.images().stream().filter(i -> i.id().equals(use.imageId())).findFirst()
-                .map(image -> new LogImage(image, use.role()))
+                .map(image -> new LogImage(image, use.role(), use.thumbnail(), use.caption(), use.captionEn()))
                 .orElseThrow(() -> new DomainValidationException("images",
                         "The image is not in the gallery of this motorcycle: " + use.imageId()));
     }

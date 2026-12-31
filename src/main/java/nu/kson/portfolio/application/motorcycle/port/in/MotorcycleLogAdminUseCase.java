@@ -26,6 +26,6 @@ public interface MotorcycleLogAdminUseCase {
         }
     }
 
-    record ImageUse(UUID imageId, LogImageRole role) {
+    record ImageUse(UUID imageId, LogImageRole role, boolean thumbnail, String caption, String captionEn) {
     }
 }

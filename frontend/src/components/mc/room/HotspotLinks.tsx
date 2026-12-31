@@ -13,7 +13,7 @@ interface HotspotLinksProps {
   onActive: (key: string | null) => void
   onAction: (action: RoomAction) => void
   musicOn: boolean
-  /** Medan något är valt går ytorna inte att nå. */
+  /** Ytorna går inte att nå, till exempel medan en hoj är ute. */
   inert: boolean
 }
 
@@ -23,7 +23,7 @@ const moving = ({ seconds }: Hotspot): CSSProperties =>
 
 /** Namnet ovanför ytan, men aldrig utanför rummet. */
 const above = ({ x, y, width }: Hotspot): CSSProperties =>
-  ({ left: acrossRoom(Math.max(110, Math.min(ROOM.width - 110, x + width / 2))), top: downRoom(Math.max(26, y)) })
+  ({ left: acrossRoom(Math.max(ROOM.left + 110, Math.min(ROOM.right - 110, x + width / 2))), top: downRoom(Math.max(26, y)) })
 
 /** Riktiga länkar och knappar ovanpå canvasen, så att rummet går att använda med tangentbord och skärmläsare. */
 export default function HotspotLinks({ spots, active, onActive, onAction, musicOn, inert }: HotspotLinksProps) {

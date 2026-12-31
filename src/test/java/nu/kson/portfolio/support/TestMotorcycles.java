@@ -63,7 +63,7 @@ public final class TestMotorcycles {
 
     public MotorcycleDetails details() {
         return new MotorcycleDetails(name, modelYear, summary, summaryEn, description, descriptionEn, status, hidden,
-                acquiredYear, soldYear, garageSpot, engineSound, false, specs, fallbackShape, sortOrder);
+                acquiredYear, soldYear, garageSpot, engineSound, null, false, specs, fallbackShape, sortOrder);
     }
 
     public Motorcycle withSlug(String slug) {

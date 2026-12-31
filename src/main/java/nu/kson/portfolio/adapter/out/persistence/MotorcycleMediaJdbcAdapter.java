@@ -57,6 +57,16 @@ public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, Motor
         }
     }
 
+    @Override
+    @Transactional
+    public boolean replaceFile(UUID motorcycleId, MotorcycleImage image) {
+        return jdbc.sql("""
+                        update motorcycle_image set image_url = :url, width = :width, height = :height
+                        where id = :id and motorcycle_id = :motorcycleId""")
+                .param("url", image.imageUrl()).param("width", image.width()).param("height", image.height())
+                .param("id", image.id()).param("motorcycleId", motorcycleId).update() > 0;
+    }
+
     /** The database removes it from the log. */
     @Override
     @Transactional

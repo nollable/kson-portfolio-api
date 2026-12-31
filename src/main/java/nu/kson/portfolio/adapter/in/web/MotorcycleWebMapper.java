@@ -19,8 +19,8 @@ final class MotorcycleWebMapper {
         MotorcycleDetails d = garage.motorcycle().details();
         return new MotorcycleCardResponse(garage.motorcycle().slug().value(), d.name(), d.modelYear(), d.summary(),
                 d.summaryEn(), d.status().name(), d.acquiredYear(), d.soldYear(),
-                d.garageSpot() == null ? null : d.garageSpot().name(), d.engineSound().name(), d.fallbackShape().name(),
-                toSprite(garage.sprite()));
+                d.garageSpot() == null ? null : d.garageSpot().name(), d.engineSound().name(),
+                SoundClipResponse.of(garage.engineRecording()), d.fallbackShape().name(), toSprite(garage.sprite()));
     }
 
     static MotorcycleDetailResponse toDetail(MotorcycleProfile profile) {
@@ -28,7 +28,7 @@ final class MotorcycleWebMapper {
         MotorcycleDetails d = profile.motorcycle().details();
         return new MotorcycleDetailResponse(card.slug(), card.name(), card.modelYear(), card.summary(), card.summaryEn(),
                 card.status(), card.acquiredYear(), card.soldYear(), card.garageSpot(), card.engineSound(),
-                card.fallbackShape(), card.sprite(),
+                card.engineRecording(), card.fallbackShape(), card.sprite(),
                 d.description(), d.descriptionEn(), d.fuseBox(),
                 d.specs().stream().map(s -> new SpecRowResponse(s.label(), s.labelEn(), s.value(), s.valueEn())).toList(),
                 profile.images().stream().map(MotorcycleWebMapper::toImage).toList(),
@@ -54,7 +54,8 @@ final class MotorcycleWebMapper {
 
     static LogEntryResponse toLogEntry(LogEntry e) {
         return new LogEntryResponse(e.id(), e.date(), e.category().name(), e.title(), e.titleEn(), e.body(), e.bodyEn(),
-                e.images().stream().map(i -> new LogImageResponse(toImage(i.image()), i.role().name())).toList(),
+                e.images().stream().map(i -> new LogImageResponse(toImage(i.image()), i.role().name(), i.thumbnail(), i.caption(),
+                        i.captionEn())).toList(),
                 e.version());
     }
 

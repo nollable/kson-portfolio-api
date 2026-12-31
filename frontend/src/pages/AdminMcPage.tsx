@@ -100,6 +100,7 @@ export default function AdminMcPage() {
         </div>
         <div className="mc-head-actions">
           <Link viewTransition className="btn ghost" to="/admin/site">{t('list.texts')}</Link>
+          <Link viewTransition className="btn ghost" to="/admin/mc/sounds">{t('sounds.title')}</Link>
           <Link viewTransition className="btn primary" to="/admin/mc/new">{t('list.new')}</Link>
         </div>
       </div>

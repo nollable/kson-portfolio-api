@@ -1,0 +1,355 @@
+/* Motorljuden i admin. */
+.sound-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.sound-row h2,
+.sound-row p {
+  margin: 0;
+}
+.sound-track {
+  position: relative;
+  /* Plats för halva greppet på markörerna längst ut. */
+  margin: 0 12px;
+  background: var(--surface-2);
+}
+.sound-track canvas {
+  display: block;
+  width: 100%;
+  height: 96px;
+  color: var(--text-3);
+}
+.sound-region {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  pointer-events: none;
+}
+.sound-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  pointer-events: none;
+}
+.sound-marker {
+  --marker: var(--accent);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  margin-left: -12px;
+  cursor: ew-resize;
+  /* Annars rullar sidan när man drar med fingret. */
+  touch-action: none;
+}
+.sound-marker::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: var(--marker);
+}
+.sound-marker::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 5px;
+  width: 14px;
+  height: 14px;
+  background: var(--marker);
+}
+/* Starten har greppet högst upp, så att den går att nå när den ligger på samma plats som slingan. */
+.sound-marker.is-start {
+  --marker: var(--warn);
+  bottom: 50%;
+}
+.sound-marker.is-start::after {
+  top: 0;
+  bottom: auto;
+}
+.sound-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 12px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.sound-times .is-start {
+  color: var(--warn);
+}
+.sound-rev {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+.sound-list input[type='range'] {
+  accent-color: var(--accent);
+}
+/* .btn är annars alltid en länk, och en knapp har en egen kant. */
+.mc-head-actions button.btn {
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+}
+.sound-row h3 {
+  margin: 0;
+}
+.sound-track.can-select {
+  cursor: crosshair;
+  touch-action: none;
+}
+.sound-marker[data-outside] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sound-below {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 8px 12px 0;
+}
+.sound-below .sound-times {
+  margin: 0;
+}
+.sound-zoom {
+  display: flex;
+  gap: 6px;
+}
+.sound-zoom .ap-btn {
+  min-width: 36px;
+}
+.sound-drop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  padding: 22px;
+  color: var(--text-3);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+.sound-drop.is-over {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.sound-drop button.btn,
+.sound-workshop button.btn {
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+}
+.sound-guide {
+  margin: 14px 0 0;
+  color: var(--text-3);
+}
+.sound-guide summary,
+.sound-step summary,
+.sound-source summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.sound-guide li {
+  margin: 4px 0;
+}
+.sound-group {
+  margin-top: 34px;
+}
+.sound-group > h2 {
+  margin: 0;
+}
+.sound-group > p {
+  margin: 4px 0 14px;
+}
+.sound-workshop h2:focus {
+  outline: none;
+}
+.sound-step {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.sound-step h3 {
+  margin: 0;
+}
+details.sound-step {
+  display: block;
+}
+.sound-step summary {
+  font-weight: 600;
+}
+.sound-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  align-items: start;
+  padding-top: 10px;
+}
+.sound-tools .af-field,
+.sound-source .af-field + .af-field {
+  margin-top: 0;
+}
+.sound-source .af-field {
+  margin: 8px 0 14px;
+}
+.sound-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sound-categories label {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  color: var(--text-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.sound-categories strong {
+  font-size: 1rem;
+  color: var(--text);
+}
+.sound-categories .is-chosen {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+/* Hela rutan är knappen, men den riktiga ligger kvar för tangentbord och skärmläsare. */
+.sound-categories input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sound-categories label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sound-place {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-3);
+}
+.sound-workshop input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* Delarna av en motor. Färgen är densamma på kortet, i bilden och på markörerna. */
+.is-START { --part: #ff9f43; }
+.is-IDLE { --part: #4ade80; }
+.is-REV { --part: #facc15; }
+.is-LEAVE { --part: #ff6b6b; }
+.sound-parts {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.sound-parts > p {
+  margin: 0;
+}
+.sound-part-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sound-part {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px dashed var(--border-strong);
+  border-top: 4px solid color-mix(in srgb, var(--part) 35%, transparent);
+  border-radius: var(--radius);
+}
+.sound-part.is-on {
+  border-style: solid;
+  border-top-color: var(--part);
+}
+.sound-part.is-active {
+  background: color-mix(in srgb, var(--part) 10%, transparent);
+  border-color: var(--part);
+}
+.sound-part.is-heard {
+  box-shadow: 0 0 0 2px var(--part);
+}
+.sound-part-pick {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px 12px;
+  font: inherit;
+  color: var(--text-3);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.sound-part-pick strong {
+  color: var(--text);
+}
+.sound-part-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.sound-now strong {
+  color: var(--part);
+}
+.sound-region[class*=' is-'] {
+  background: color-mix(in srgb, var(--part) 20%, transparent);
+}
+.sound-region.is-active {
+  background: color-mix(in srgb, var(--part) 38%, transparent);
+}
+.sound-label {
+  position: absolute;
+  z-index: 1;
+  padding: 1px 6px;
+  font: 600 11px/1.3 var(--font-body);
+  color: #0b0f17;
+  background: var(--part);
+  border: 0;
+  cursor: pointer;
+}
+.sound-label.is-START { top: 0; }
+.sound-label.is-IDLE { top: 19px; }
+.sound-label.is-REV { top: 38px; }
+.sound-label.is-LEAVE { top: 57px; }
+.sound-parts .sound-marker {
+  --marker: var(--part);
+  z-index: 2;
+}

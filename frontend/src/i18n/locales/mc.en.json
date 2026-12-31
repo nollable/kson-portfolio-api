@@ -50,6 +50,7 @@
     "lamp": "Lamp",
     "camera": "Move the camera",
     "zones": {
+      "sold": "Memories",
       "left": "Left",
       "workshop": "Workshop",
       "right": "Right",
@@ -63,7 +64,9 @@
     "speaker": "Speaker",
     "pool": "Pool table",
     "computer": "The computer, opens the terminal",
-    "rack": "The server rack, to the homelab"
+    "rack": "The server rack, to the homelab",
+    "ambience": "Ambience",
+    "credits": "Sounds in the garage:"
   },
   "panel": {
     "label": "What you have chosen",
@@ -74,7 +77,9 @@
     "benchEmpty": "Nothing written yet.",
     "benchError": "Could not load the build log: {{message}}",
     "engineOn": "Start the engine",
-    "engineOff": "Stop the engine"
+    "engineOff": "Stop the engine",
+    "rev": "Rev",
+    "sound": "Engine sound:"
   },
   "game": {
     "cones": {
@@ -97,6 +102,9 @@
         "bandit": "The fastest. You have been warned.",
         "crescent": "Pedal! Slow but hard to hit.",
         "nightTrain": "The flames do not make it faster. Sadly.",
+        "gsxr": "The fastest of them all. The cones hear the stubby before they see it.",
+        "crf": "Built to jump. The cones are only a warm-up.",
+        "exc": "Loves to jump, but misses the forest.",
         "banditSilver": "As fast as the blue one.",
         "ktm": "Jumps the highest.",
         "gold": "Almost cheating."
@@ -147,7 +155,9 @@
       "eyebrow": "Build log",
       "title": "Step by step",
       "before": "Before",
-      "after": "After"
+      "after": "After",
+      "images_one": "{{count}} photo",
+      "images_other": "{{count}} photos"
     },
     "fuse": {
       "title": "How the bike gets its power",

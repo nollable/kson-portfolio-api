@@ -59,12 +59,24 @@ function drawBeam(pen: Pen, x: number, y: number, facing: 1 | -1) {
   drawPool(pen, { x, y, radiusX: 14, radiusY: 14, color: HEADLIGHT, strength: 0.8 })
 }
 
+/** Här börjar ljuset ta slut, och så här mörkt är det längst in bland de sålda. */
+const SHADE = { from: 60, to: -190, strength: 0.3 }
+
+/** Ljuset avtar mjukt åt vänster, så att garaget försvinner in i skuggan utan någon kant. */
+function fadeOut(pen: Pen) {
+  for (let x = ROOM.left; x < SHADE.from; x += 2) {
+    const inside = Math.min(1, (SHADE.from - x) / (SHADE.from - SHADE.to))
+    pen.faded(SHADE.strength * inside * inside * (3 - 2 * inside), () => pen.rect(x, 0, 2, ROOM.height, '#070b1c'))
+  }
+}
+
 /** Rummets grundljus med skenen ovanpå, på en egen canvas. */
-function createLightLayer(ambient: string, pools: Pool[]): HTMLCanvasElement | null {
+function createLightLayer(ambient: string, pools: Pool[], fades: boolean): HTMLCanvasElement | null {
   const layer = createRoomLayer()
   if (!layer) return null
   const pen = new Pen(layer)
-  pen.rect(0, 0, ROOM.width, ROOM.height, ambient)
+  pen.rect(ROOM.left, 0, ROOM.width, ROOM.height, ambient)
+  if (fades) fadeOut(pen)
   layer.globalCompositeOperation = 'lighter'
   for (const pool of pools) drawPool(pen, pool)
   return layer.canvas
@@ -92,8 +104,8 @@ export interface Lighting {
  */
 export function createLighting(style: StyleName, colors: Palette, bikes: RoomBike[], furniture: Pool[]): Lighting | null {
   const always = style === 'NEON' ? [...furniture, ...NEON_FLOOR] : furniture
-  const dark = createLightLayer(DARK, always)
-  const lit = createLightLayer(colors.ambient, [...ceilingPools(colors.lamp), ...always])
+  const dark = createLightLayer(DARK, always, false)
+  const lit = createLightLayer(colors.ambient, [...ceilingPools(colors.lamp), ...always], true)
   const mixed = createRoomLayer()
   const stage = createLayer(STAGE_LIGHT.radiusX * 2, STAGE_LIGHT.radiusY * 2 + 2)
   if (!dark || !lit || !mixed || !stage) return null
@@ -118,9 +130,9 @@ export function createLighting(style: StyleName, colors: Palette, bikes: RoomBik
   const blend = ({ power, headlights, rides }: LightLevels) => {
     mixed.globalCompositeOperation = 'source-over'
     mixed.globalAlpha = 1
-    if (power < 1) mixed.drawImage(dark, 0, 0)
+    if (power < 1) mixed.drawImage(dark, ROOM.left, 0)
     mixed.globalAlpha = power
-    if (power > 0) mixed.drawImage(lit, 0, 0)
+    if (power > 0) mixed.drawImage(lit, ROOM.left, 0)
     mixed.globalCompositeOperation = 'lighter'
     for (const beam of beams) {
       const level = headlights.get(beam.slug) ?? 0
@@ -152,7 +164,7 @@ export function createLighting(style: StyleName, colors: Palette, bikes: RoomBik
     },
     cast(target) {
       target.globalCompositeOperation = 'multiply'
-      target.drawImage(mixed.canvas, 0, 0)
+      target.drawImage(mixed.canvas, ROOM.left, 0)
       target.globalCompositeOperation = 'source-over'
     },
   }

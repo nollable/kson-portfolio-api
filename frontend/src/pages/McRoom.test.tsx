@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { GarageSettings, MotorcycleCard, SiteSettings } from '../api/types'
+import type { GarageSettings, MotorcycleCard, SiteSettings, SoundClip } from '../api/types'
 import roomCss from '../components/mc/room/Room.css?raw'
 import { fakeAudio } from '../test/fakeAudio'
 import { testBike } from '../test/testBike'
@@ -12,6 +12,7 @@ import { click, type FakeElement, installFakeDom, render, send } from '../test/f
 beforeEach(() => {
   vi.resetModules()
   installFakeDom()
+  sounds = []
 })
 /** Sidor som är öppna i testet. De stängs efteråt, annars fortsätter de att hämta och räkna i nästa test. */
 const opened: (() => Promise<void>)[] = []
@@ -25,7 +26,12 @@ afterEach(async () => {
 const PHOTOS = ['1', '2', '3', '4'].map((id) => ({ id, imageUrl: `/${id}.jpg`, width: 4, height: 3, alt: '', altEn: '', cover: id === '2' }))
 const LOG = [{ id: 'l', date: '2026-12-24', title: 'Ny kedja', titleEn: '', motorcycleSlug: 'gs', motorcycleName: 'Suzuki GS 550' }]
 
+/** Ljuden ur biblioteket. */
+let sounds: SoundClip[] = []
+
 function respond(url: string, cards: MotorcycleCard[]) {
+  if (url === '/api/garage-sounds') return Response.json(sounds)
+  if (url.endsWith('.mp3')) return new Response(new Uint8Array(4))
   if (url === '/api/motorcycles') return Response.json(cards)
   if (url.startsWith('/api/motorcycle-log')) return Response.json(LOG)
   const card = cards.find(({ slug }) => url === `/api/motorcycles/${slug}`)
@@ -111,7 +117,7 @@ describe('which garage is shown', () => {
 describe('the room', () => {
   const room = { view: 'ROOM' } as const
 
-  it('has a link with a name on every bike and picture', async () => {
+  it('has a link with a name on every bike, also the sold ones', async () => {
     const { hotspots } = await open([parked, ...sold(1)], room)
     expect(hotspots()).toEqual([
       ['sold-1, såld', '/mc#sold-1'], ['Mekbänken', '/mc#mekbanken'], ...SWEDISH, ['Suzuki GS 550, 1978', '/mc#gs'], ...SWEDISH_FLOOR,
@@ -126,7 +132,7 @@ describe('the room', () => {
 
   it('lists every bike, also those that do not fit in the room', async () => {
     const { hotspots, list } = await open([parked, testBike('homeless'), ...sold(8)], room)
-    expect(hotspots()).toHaveLength(1 + 5 + 1 + SWEDISH.length + SWEDISH_FLOOR.length)
+    expect(hotspots()).toHaveLength(1 + 6 + 1 + SWEDISH.length + SWEDISH_FLOOR.length)
     expect(list()).toEqual(['gs', 'homeless', ...sold(8).map(({ slug }) => slug)].map((slug) => `/mc/${slug}`))
   })
 
@@ -146,9 +152,9 @@ describe('the room', () => {
     expect(withClass('room-tip')).toHaveLength(0)
   })
 
-  it('has four buttons for the camera, two of them only on a phone', async () => {
+  it('has five buttons for the camera, two of them only on a phone', async () => {
     const { withClass } = await open([parked], room)
-    expect(withClass('room-zones')[0].all().map(({ textContent }) => textContent)).toEqual(['Vänster', 'Mekhörnan', 'Höger', 'Mancave'])
+    expect(withClass('room-zones')[0].all().map(({ textContent }) => textContent)).toEqual(['Minnen', 'Vänster', 'Mekhörnan', 'Höger', 'Mancave'])
     expect(withClass('phone-only').map(({ textContent }) => textContent)).toEqual(['Vänster', 'Höger'])
   })
 
@@ -206,12 +212,21 @@ describe('the panel', () => {
     expect(unknown.withClass('room-hotspot')).toHaveLength(2 + SWEDISH.length + SWEDISH_FLOOR.length)
   })
 
-  it('opens at once for a picture, since nothing rolls out', async () => {
+  it('waits longer for a sold one, which has further to roll', async () => {
     const { hotspot, panel, isOpen } = await open(sold(1), room)
     await click(hotspot('sold-1'))
-    await wait(20)
+    await wait(ROLLED)
+    expect(isOpen()).toBe(false)
+    await wait(ROLLED)
     expect(isOpen()).toBe(true)
     expect(panel().textContent).toContain('Såld')
+  })
+
+  it('opens at once from the list for a sold one that does not fit, since nothing rolls out', async () => {
+    const { withClass, isOpen } = await open(sold(7), room, 'sv', '/mc#sold-7')
+    await wait(20)
+    expect(isOpen()).toBe(true)
+    expect(withClass('room-hotspot').some((spot) => spot.getAttribute('data-target') === 'sold-7')).toBe(false)
   })
 
   it('shows the latest from the build log for the workbench', async () => {
@@ -253,6 +268,120 @@ describe('the sound', () => {
     await wait(700)
     expect(button('Starta motorn')).toBeTruthy()
     expect(audio.playing()).toBe(0)
+  })
+
+  it('plays a recorded engine, with a throttle and the name of the one who recorded it', async () => {
+    const audio = fakeAudio()
+    const recorded = testBike('harley', {
+      garageSpot: 'LEFT_1', engineRecording: {
+        id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, startEnd: null, loopStart: 3, loopEnd: 9, volume: 1, version: 0,
+        rev: { audioUrl: '/rev.mp3', start: 0, end: 2 }, leave: null, credit: 'Someone, CC BY 4.0', sourceUrl: 'https://freesound.org/s/1/',
+      },
+    })
+    const { page, hotspot, button, panel } = await open([recorded], room)
+    await click(hotspot('harley'))
+    await wait(700)
+    expect(panel().textContent).toContain('Motorljud: Someone, CC BY 4.0')
+    expect(panel().textContent).not.toContain('Gasa')
+    vi.stubGlobal('fetch', async () => new Response(new Uint8Array(4)))
+    await click(button('Starta motorn'))
+    await wait(20)
+    await click(button('Gasa'))
+    await wait(20)
+    expect(audio.sources()).toMatchObject([{ loop: true, loopStart: 3 }, { startedAt: [0, 0, 2] }])
+    await send('keydown', page, { key: 'Escape' })
+    expect(audio.playing()).toBe(0)
+  })
+
+  describe('an engine with a sound for riding away', () => {
+    const recorded = testBike('harley', {
+      garageSpot: 'LEFT_1', engineRecording: {
+        id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, startEnd: null, loopStart: 0, loopEnd: 4,
+        volume: 1, version: 0, rev: null, leave: { audioUrl: '/a.mp3', start: 5, end: 9 }, credit: '', sourceUrl: '',
+      },
+    })
+    async function running() {
+      const audio = fakeAudio()
+      const opened = await open([recorded], room)
+      await click(opened.hotspot('harley'))
+      await wait(700)
+      await click(opened.button('Starta motorn'))
+      await wait(20)
+      return { ...opened, audio }
+    }
+
+    it('rides away when the panel is closed, but falls silent when you leave the page', async () => {
+      const { audio, page, unmount } = await running()
+      await send('keydown', page, { key: 'Escape' })
+      await wait(20)
+      expect(audio.sources().at(-1)).toMatchObject({ startedAt: [0, 5, 4] })
+      expect(audio.playing()).toBe(2)
+      await unmount()
+      expect(audio.playing()).toBe(0)
+    })
+
+    it('is just turned off with the button', async () => {
+      const { audio, button } = await running()
+      await click(button('Stäng av motorn'))
+      await wait(20)
+      expect(audio.sources()).toHaveLength(1)
+      expect(audio.playing()).toBe(0)
+    })
+
+    it('does not ride away when you leave the page with the engine running', async () => {
+      const { audio, unmount } = await running()
+      await unmount()
+      await wait(20)
+      expect(audio.sources()).toHaveLength(1)
+      expect(audio.playing()).toBe(0)
+    })
+  })
+
+  describe('from the library', () => {
+    const clip = (category: SoundClip['category'], placement: SoundClip['placement'], own: Partial<SoundClip> = {}): SoundClip => ({
+      id: placement ?? '', name: 'Ljudet', category, placement, audioUrl: `/${placement}.mp3`, start: 0, startEnd: null, loopStart: 0, loopEnd: 5, volume: 1,
+      rev: null, leave: null, credit: '', sourceUrl: '', version: 0, ...own,
+    })
+    async function openWith(clips: SoundClip[]) {
+      const audio = fakeAudio()
+      sounds = clips
+      const opened = await open([parked], room)
+      await wait(20)
+      return { ...opened, audio }
+    }
+
+    it('plays the music in the speakers', async () => {
+      const { audio, button } = await openWith([clip('MUSIC', 'SPEAKERS')])
+      await click(button('Musik'))
+      await wait(20)
+      expect(audio.sources()).toMatchObject([{ loop: true, loopEnd: 5 }])
+      await click(button('Musik'))
+      expect(audio.playing()).toBe(0)
+    })
+
+    it('plays an effect when the lamp is switched', async () => {
+      const { audio, button } = await openWith([clip('EFFECT', 'LAMP')])
+      expect(audio.started()).toBe(0)
+      await click(button('Lampa'))
+      await wait(20)
+      expect(audio.sources()).toMatchObject([{ startedAt: [0, 0, 5] }])
+    })
+
+    it('has a button for the ambience only when there is some, and names those who made the sounds', async () => {
+      const { audio, button, page } = await openWith([clip('AMBIENCE', 'BACKGROUND', { credit: 'Regnmakaren' })])
+      expect(audio.started()).toBe(0)
+      await click(button('Miljöljud'))
+      await wait(20)
+      expect(audio.playing()).toBe(1)
+      expect(page.textContent).toContain('Ljud i garaget: Ljudet: Regnmakaren')
+      await click(button('Miljöljud'))
+      expect(audio.playing()).toBe(0)
+    })
+
+    it('has no button for the ambience otherwise', async () => {
+      const { page } = await openWith([])
+      expect(page.textContent).not.toContain('Miljöljud')
+    })
   })
 
   it('has no engine button for a bike without a sound', async () => {
@@ -329,6 +458,34 @@ describe('the games', () => {
     expect(await keydown(page, ' ')).toBe(false)
   })
 
+  it.each([
+    ['luftslangen', 'phone', true, false],
+    ['kontrollforlust', 'phone', true, false],
+    ['luftslangen', 'computer', false, true],
+    ['mekbanken', 'phone', true, true],
+  ])('with %s open on a %s, the room can be reached only if the game is below it', async (target, _, phone, blocked) => {
+    window.matchMedia = ((query: string) => ({
+      matches: phone && query.includes('max-width: 720px'), addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    const { withClass } = await open([parked], room, 'sv', `/mc#${target}`)
+    await wait(20)
+    expect(withClass('room-hotspots')[0].hasAttribute('inert')).toBe(blocked)
+  })
+
+  it('closes the game on a phone when you choose a bike in the room', async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('max-width: 720px'), addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    const { withClass, hotspot, panel, address } = await open([parked], room, 'sv', '/mc#luftslangen')
+    await wait(20)
+    await click(hotspot('gs'))
+    expect(address().textContent).toBe('/mc#gs')
+    expect(withClass('room-hotspots')[0].hasAttribute('inert')).toBe(true)
+    await wait(1500)
+    expect(withClass('game-screen')).toHaveLength(0)
+    expect(panel().textContent).toContain('Suzuki GS 550')
+  })
+
   it('starts the air hose with the arrow keys and the buttons', async () => {
     const { withClass, panel, button } = await open([parked], room, 'sv', '/mc#luftslangen')
     await wait(20)
@@ -386,9 +543,12 @@ describe('the statistics', () => {
     expect(clicks).toEqual(['fun:garage-bike', 'fun:garage-engine'])
   })
 
-  it('do not count a picture on the wall as a bike that rolls out', async () => {
+  it('count a sold one that rolls out, but not one that does not fit in the room', async () => {
     const { hotspot } = await open(sold(1), room)
     await click(hotspot('sold-1'))
+    await wait(20)
+    expect(clicks).toEqual(['fun:garage-bike'])
+    await open(sold(7), room, 'sv', '/mc#sold-7')
     await wait(20)
     expect(clicks).toEqual([])
   })

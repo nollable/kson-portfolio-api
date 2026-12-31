@@ -2,8 +2,11 @@ import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MotorcycleImage } from '../../../api/types'
 
+/** En bild ur loggen kan ha en text under sig. */
+export type ViewerPhoto = MotorcycleImage & { caption?: string }
+
 interface PhotoViewerProps {
-  photos: MotorcycleImage[]
+  photos: ViewerPhoto[]
   /** Bilden som visas, eller null när rutan är stängd. */
   index: number | null
   onMove: (index: number) => void
@@ -59,6 +62,7 @@ export default function PhotoViewer({ photos, index, onMove, onClose }: PhotoVie
         </button>
       </div>
       {photo && <img key={photo.id} src={photo.imageUrl} alt={photo.alt} width={photo.width} height={photo.height} />}
+      {photo?.caption && <p className="bike-viewer-caption">{photo.caption}</p>}
       {photos.length > 1 && (
         <div className="bike-viewer-steps">
           <button type="button" className="px-btn" onClick={() => move(-1)}>{'\u2190'} {t('bike.gallery.previous')}</button>

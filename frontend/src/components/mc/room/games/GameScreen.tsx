@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useInView } from '../../../../hooks/useInView'
 import { usePhone } from '../camera'
 import { Pen } from '../pen'
 
@@ -6,7 +7,7 @@ interface GameScreenProps {
   width: number
   height: number
   label: string
-  /** Spelet står stilla tills panelen är öppen. */
+  /** Spelet står stilla tills panelen är öppen, och medan skärmen är utanför bild. */
   open: boolean
   /** Skärmen får tillbaka fokus när den här ändras, till exempel när man har valt hoj. */
   subject?: string
@@ -22,6 +23,7 @@ const LONGEST_STEP_S = 0.04
 export default function GameScreen({ width, height, label, open, subject, frame, onPress }: GameScreenProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const phone = usePhone()
+  const inView = useInView(canvas)
 
   useEffect(() => {
     if (!open) return
@@ -36,7 +38,7 @@ export default function GameScreen({ width, height, label, open, subject, frame,
     ctx.imageSmoothingEnabled = false
     const pen = new Pen(ctx)
     frame(pen, 0)
-    if (!open) return
+    if (!open || !inView) return
     let last = performance.now()
     let request = requestAnimationFrame(function tick(now) {
       request = requestAnimationFrame(tick)
@@ -44,7 +46,7 @@ export default function GameScreen({ width, height, label, open, subject, frame,
       last = now
     })
     return () => cancelAnimationFrame(request)
-  }, [open, frame])
+  }, [open, inView, frame])
 
   return (
     <canvas ref={canvas} className="game-screen" width={width} height={height} tabIndex={0} role="application" aria-label={label} data-game=""

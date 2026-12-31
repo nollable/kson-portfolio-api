@@ -5,7 +5,7 @@ import type { Pen } from './pen'
 import { drawSpokes } from './ride/draw'
 import { placeOnPath, wheelTurn } from './ride/path'
 import { AT_HOME, isRolling, type Ride } from './ride/ride'
-import { type BikeSprite, THICK } from './thick'
+import { type BikeSprite, CENTER, THICK } from './thick'
 
 export interface RoomBike {
   slug: string
@@ -64,7 +64,7 @@ function leanBack({ ctx }: Pen, wheels: Wheels | null, place: SpotPlace, lean: n
  * skakar den, och lean hur mycket den lutar bakåt, i radianer.
  */
 export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boolean, ride: Ride = AT_HOME, shake = 0, lean = 0): void {
-  const { sprite, lamp, wheels } = bike
+  const { sprite, wheels } = bike
   const place = placeNow(bike, ride)
   const { x, y, facing, lift } = place
   const body = { ...place, lift: lift - shake }
@@ -72,15 +72,18 @@ export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boo
   if (shiny) reflection(pen, sprite, place)
   pen.ctx.save()
   if (lean) leanBack(pen, wheels, body, lean)
-  pen.ctx.drawImage(facing === 1 ? sprite.right : sprite.left, Math.round(x), Math.round(topOf(body)) - THICK.top)
+  const left = Math.round(x) - THICK.left
+  const top = Math.round(topOf(body)) - THICK.top
+  pen.ctx.drawImage(facing === 1 ? sprite.right : sprite.left, left, top)
   if (wheels && isRolling(ride)) {
-    drawSpokes(pen, wheels, wheelTurn(bike.place, place, wheels.radius), x, topOf(place), facing)
+    drawSpokes(pen, wheels, wheelTurn(bike.place, place, wheels.radius), x + CENTER, topOf(place) - CENTER, facing)
   }
-  if (lamp && headlight > 0) {
-    const shining = lampInRoom(lamp, body)
-    pen.faded(headlight, () => pen.rect(shining.x, shining.y, shining.w, shining.h, '#fffbe0'))
-  }
+  const glow = facing === 1 ? sprite.glowRight : sprite.glowLeft
+  if (glow && headlight > 0) pen.faded(headlight, () => pen.ctx.drawImage(glow, left, top))
   pen.ctx.restore()
   // Spännbandet på lyften tas av innan hojen rullar.
-  if (lift > 0 && ride.progress < 0.05) pen.rect(x + 74, y - 52, 1, 50, '#e23a22')
+  if (lift > 0 && ride.progress < 0.05) {
+    // Från styret snett ner till lyftens framkant.
+    for (let i = 0; i < 44; i++) pen.rect(x + (facing === 1 ? 76 + i * 0.72 : 43 - i * 0.72), y - lift - 44 + i, 2, 1, i === 24 || i === 25 ? '#d8dee8' : '#e0862a')
+  }
 }

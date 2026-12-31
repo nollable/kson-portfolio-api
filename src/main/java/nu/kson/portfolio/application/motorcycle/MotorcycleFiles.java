@@ -31,7 +31,7 @@ public class MotorcycleFiles {
             throw new DomainValidationException("file", "The file is empty");
         }
         if (content.length > maxBytes) {
-            throw new DomainValidationException("file", "The image must not exceed " + (maxBytes / (1024 * 1024)) + " MB");
+            throw new DomainValidationException("file", "The file must not exceed " + (maxBytes / (1024 * 1024)) + " MB");
         }
     }
 

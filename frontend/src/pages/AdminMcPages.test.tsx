@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AdminMotorcycle } from '../api/types'
+import type { AdminMotorcycle, SoundClip } from '../api/types'
 import { adminBike } from '../components/admin/mc/testBikes'
 import { fakeAudio } from '../test/fakeAudio'
 import { click, type FakeElement, installFakeDom, render, send } from '../test/fakeDom'
@@ -16,13 +16,38 @@ interface Sent {
 /** Hojarna på den låtsade servern. */
 let bikes: AdminMotorcycle[]
 let sent: Sent[]
+/** Ljuden i biblioteket. */
+let recordings: SoundClip[]
 /** Svaret på nästa ändring, när den ska misslyckas. */
 let refusal: Response | null
 
 const problem = (status: number, detail: string, field?: string) => Response.json({ detail, field }, { status })
 
+const recording = (id: string, own: Partial<SoundClip> = {}): SoundClip => ({
+  id, name: id, category: 'ENGINE', placement: null, audioUrl: `/${id}.mp3`, start: 0, startEnd: null, loopStart: 3, loopEnd: 9, volume: 1, rev: null, leave: null, credit: '', sourceUrl: '', version: 2, ...own,
+})
+
+function answerRecordings(method: string, url: string, body: Sent['body']): Response {
+  if (method === 'GET') return Response.json(recordings)
+  sent.push({ method, url, body })
+  if (refusal) return refusal
+  const id = url.split('/')[4]
+  if (method === 'POST') {
+    recordings = [...recordings, recording('ny')]
+    return Response.json(recordings.at(-1), { status: 201 })
+  }
+  if (method === 'DELETE') {
+    recordings = recordings.filter((other) => other.id !== id)
+    return new Response(null, { status: 204 })
+  }
+  recordings = recordings.map((other) => (other.id === id ? { ...other, ...body, version: other.version + 1 } : other))
+  return Response.json(recordings.find((other) => other.id === id))
+}
+
 function answer(method: string, url: string, body: Sent['body']): Response {
   if (url === '/api/admin/contact-messages') return Response.json([])
+  if (url.endsWith('.mp3')) return new Response(new Uint8Array(4))
+  if (url.startsWith('/api/admin/sounds')) return answerRecordings(method, url, body)
   const slug = url.split('/')[4]
   if (method === 'GET') {
     if (!slug) return Response.json(bikes)
@@ -49,9 +74,11 @@ beforeEach(() => {
   vi.resetModules()
   installFakeDom()
   sent = []
+  recordings = []
   refusal = null
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) =>
-    answer(init.method ?? 'GET', url, typeof init.body === 'string' ? JSON.parse(init.body) : undefined))
+    answer(init.method ?? 'GET', url, typeof init.body === 'string' ? JSON.parse(init.body)
+      : init.body instanceof FormData ? Object.fromEntries(init.body) as Sent['body'] : undefined))
   // Fokus efter en flytt provas i en riktig webbläsare.
   Object.assign(globalThis.document, { getElementById: () => null })
 })
@@ -61,16 +88,18 @@ afterEach(() => vi.unstubAllGlobals())
 const settle = (ms = 30) => act(() => new Promise((done) => setTimeout(done, ms)))
 /** Raden får tillbaka fokus efter 50 ms. */
 const settleMove = () => settle(80)
-const is = (tag: string, text: string) => (element: FakeElement) => element.tagName === tag && element.textContent === text
+const is = (tag: string, text: string) => (element: FakeElement) => element.tagName === tag && element.textContent.replace(/^[▶■] /, '') === text
 
 async function open(path: string, language = 'sv') {
   await (await import('../i18n')).default.changeLanguage(language)
   const List = (await import('./AdminMcPage')).default
   const Edit = (await import('./AdminMcEditPage')).default
+  const Sounds = (await import('./AdminMcSoundsPage')).default
   const { hasUnsavedChanges } = await import('../hooks/useUnsavedChanges')
   const router = createMemoryRouter([
     { path: '/admin/mc', element: <List /> },
     { path: '/admin/mc/new', element: <Edit /> },
+    { path: '/admin/mc/sounds', element: <Sounds /> },
     { path: '/admin/mc/:slug', element: <Edit /> },
   ], { initialEntries: [path] })
   const client = new QueryClient()
@@ -112,6 +141,8 @@ async function open(path: string, language = 'sv') {
     },
   }
 }
+
+const openMenu = (row: FakeElement) => click(row.find((element) => element.getAttribute('aria-expanded') === 'false'))
 
 describe('the list', () => {
   beforeEach(() => {
@@ -156,11 +187,17 @@ describe('the list', () => {
     expect(sent).toEqual([{ method: 'PUT', url: '/api/admin/motorcycle-order', body: { slugs: ['chopper', 'gs-550', 'ktm'] } }])
   })
 
-  it('marks as sold with one button and moves it to the sold ones', async () => {
+  it('marks as sold in the menu and moves it to the sold ones', async () => {
     const { press, row, group } = await open('/admin/mc')
+    await openMenu(row('gs-550'))
     await press('Markera som såld', row('gs-550'))
     expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/motorcycles/gs-550', body: { status: 'SOLD', soldYear: null, version: 3 } }])
     expect(group('Sålda')?.textContent).toContain('/mc/gs-550')
+  })
+
+  it('has a shortcut to a new log entry', async () => {
+    const { row } = await open('/admin/mc')
+    expect(row('gs-550').find(is('A', '+ Logg')).getAttribute('href')).toBe('/admin/mc/gs-550?tab=log')
   })
 
   it('asks before deleting and suggests marking as sold instead', async () => {
@@ -186,6 +223,7 @@ describe('the list', () => {
   it('says when something fails', async () => {
     refusal = problem(409, 'Changed in the meantime')
     const { press, row, has } = await open('/admin/mc')
+    await openMenu(row('gs-550'))
     await press('Markera som såld', row('gs-550'))
     expect(has('Kunde inte markera som såld: Changed in the meantime')).toBe(true)
   })
@@ -283,6 +321,7 @@ describe('the floor', () => {
 
   it('has a free place when the bike on it is marked as sold', async () => {
     const { press, row, button } = await openFloor()
+    await openMenu(row('gs'))
     await press('Markera som såld', row('gs'))
     expect(button('Ledig, Vänster, längst in')).toBeDefined()
     expect(() => button('gs, utan plats')).toThrow()
@@ -312,7 +351,7 @@ describe('the form', () => {
     await submit()
     expect(sent).toMatchObject([{ method: 'POST', url: '/api/admin/motorcycles', body: { slug: 'ktm-690-smc', summary: 'Orange' } }])
     expect(path()).toBe('/admin/mc/ktm-690-smc')
-    expect(places()).toEqual(['gallery', 'sprite', 'log'])
+    expect(places()).toEqual(['log', 'gallery', 'sprite'])
   })
 
   it('shows an error from the server at its field', async () => {
@@ -362,6 +401,37 @@ describe('the form', () => {
     expect(page.find(is('BUTTON', 'Lyssna')).hasAttribute('disabled')).toBe(true)
   })
 
+  it('saves a recorded sound, and keeps the simple one behind it', async () => {
+    recordings = [recording('Singel')]
+    bikes = [adminBike('ktm', { engineSound: 'SINGLE' })]
+    const { page, submit } = await open('/admin/mc/ktm')
+    const select = page.find((element) => element.getAttribute('id') === 'engine-sound')
+    Object.assign(select, { value: 'Singel' })
+    await send('change', select)
+    await submit()
+    expect(sent).toMatchObject([{ body: { engineSound: 'SINGLE', engineRecordingId: 'Singel' } }])
+  })
+
+  it('keeps the recorded sound when something else is saved, even if the library cannot be loaded', async () => {
+    bikes = [adminBike('ktm', { engineRecording: recording('Singel') })]
+    const { fill, submit, has } = await open('/admin/mc/ktm')
+    expect(has('Inspelat ljud')).toBe(true)
+    await fill('Namn', 'KTM')
+    await submit()
+    expect(sent).toMatchObject([{ body: { engineRecordingId: 'Singel' } }])
+  })
+
+  it('goes back to the simple sound', async () => {
+    recordings = [recording('Singel')]
+    bikes = [adminBike('ktm', { engineRecording: recordings[0] })]
+    const { page, submit } = await open('/admin/mc/ktm')
+    const select = page.find((element) => element.getAttribute('id') === 'engine-sound')
+    Object.assign(select, { value: 'SINGLE' })
+    await send('change', select)
+    await submit()
+    expect(sent).toMatchObject([{ body: { engineSound: 'SINGLE', engineRecordingId: null } }])
+  })
+
   it('has no lift for a sold one', async () => {
     const { fill, label } = await open('/admin/mc/gs-550')
     expect(label('Står på lyften')).toBeDefined()
@@ -397,14 +467,16 @@ describe('the form', () => {
     expect(sent).toMatchObject([{ method: 'PUT', body: { status: 'SOLD', soldYear: null, version: 3 } }])
   })
 
-  it('warns about unsaved changes until they are saved', async () => {
-    const { fill, submit, hasUnsavedChanges, path } = await open('/admin/mc/gs-550')
+  it('warns about unsaved changes until they are saved, and stays on the page', async () => {
+    const { fill, submit, hasUnsavedChanges, path, has } = await open('/admin/mc/gs-550')
     expect(hasUnsavedChanges()).toBe(false)
     await fill('Namn', 'GS')
     expect(hasUnsavedChanges()).toBe(true)
+    expect(has('Du har ändringar som inte är sparade')).toBe(true)
     await submit()
     expect(hasUnsavedChanges()).toBe(false)
-    expect(path()).toBe('/admin/mc')
+    expect(has('Ändringarna är sparade')).toBe(true)
+    expect(path()).toBe('/admin/mc/gs-550')
   })
 
   it('keeps what is written when the motorcycle is changed somewhere else, until it is reloaded', async () => {
@@ -448,5 +520,171 @@ describe('the form', () => {
       { label: 'Lack', labelEn: 'Paint', value: 'Brun', valueEn: 'Brown' },
       { label: 'Vikt', labelEn: 'Weight', value: '200 kg', valueEn: '' },
     ])
+  })
+})
+
+describe('the sounds', () => {
+  let audio: ReturnType<typeof fakeAudio>
+  beforeEach(() => {
+    audio = fakeAudio()
+    vi.stubGlobal('requestAnimationFrame', () => 0)
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    recordings = [recording('harley', { rev: { audioUrl: '/rev.mp3', start: 0, end: 2 } }), recording('singel')]
+    bikes = [adminBike('ktm', { engineRecording: recordings[1] }), adminBike('crf', { engineRecording: recordings[1] })]
+  })
+  const slider = (page: FakeElement, name: string) =>
+    page.find((element) => element.getAttribute('role') === 'slider' && element.getAttribute('aria-label') === name)
+
+  /** Kortet för en del av en motor. */
+  const pick = async (page: FakeElement, part: string) => {
+    await click(page.find((element) => element.getAttribute('class') === 'sound-part-pick' && element.textContent.startsWith(part)))
+    await settle()
+  }
+
+  it('are listed with the bikes that use them', async () => {
+    const { has } = await open('/admin/mc/sounds')
+    expect(has('harleyAnvänds inte av någon hoj')).toBe(true)
+    expect(has('singelAnvänds av ktm, crf')).toBe(true)
+  })
+
+  it('can be edited with the arrow keys, and are saved with the version that was read', async () => {
+    const { page, press, has, hasUnsavedChanges } = await open('/admin/mc/sounds')
+    await press('Redigera')
+    await send('keydown', slider(page, 'Tomgång från'), { key: 'ArrowRight', shiftKey: true })
+    await pick(page, 'Varva')
+    await send('keydown', slider(page, 'Varva till'), { key: 'ArrowLeft', shiftKey: false })
+    expect(hasUnsavedChanges()).toBe(true)
+    await send('submit', page.find((element) => element.tagName === 'FORM'))
+    await settle()
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley', body: { start: 0, startEnd: 3, loopStart: 3.1, loopEnd: 9, rev: { audioUrl: '/rev.mp3', start: 0, end: 1.99 }, leave: null, version: 2 } }])
+    expect(has('Ljudet är sparat')).toBe(true)
+    expect(hasUnsavedChanges()).toBe(false)
+  })
+
+  it('say when they have been changed somewhere else', async () => {
+    refusal = problem(409, 'Version conflict')
+    const { page, press, has } = await open('/admin/mc/sounds')
+    await press('Redigera')
+    await send('keydown', slider(page, 'Tomgång från'), { key: 'ArrowRight' })
+    await send('submit', page.find((element) => element.tagName === 'FORM'))
+    await settle()
+    expect(has('Ljudet har ändrats någon annanstans')).toBe(true)
+  })
+  it('are put in the garage directly from the list', async () => {
+    recordings = [recording('blues', { category: 'MUSIC', placement: 'SPEAKERS' }), recording('klick', { category: 'EFFECT' })]
+    const { page, control } = await open('/admin/mc/sounds')
+    const music = control('Spelas i högtalarna')
+    Object.assign(music, { checked: false })
+    await click(music)
+    await settle()
+    const effect = page.find((element) => element.tagName === 'SELECT')
+    Object.assign(effect, { value: 'LAMP' })
+    await send('change', effect)
+    await settle()
+    expect(sent.map(({ url, body }) => [url, body?.placement, body?.version])).toEqual([
+      ['/api/admin/sounds/blues', null, 2], ['/api/admin/sounds/klick', 'LAMP', 2],
+    ])
+  })
+
+  /** Väljer vad det är för ljud. */
+  const kind = async (choice: FakeElement) => {
+    Object.assign(choice, { checked: true })
+    await click(choice)
+    await settle()
+  }
+
+  async function openFile(name = 'Bandit_idle.m4a', content = 'ftypM4A') {
+    const opened = await open('/admin/mc/sounds')
+    const input = opened.page.find((element) => element.getAttribute('aria-label') === 'Öppna ljudfil')
+    Object.assign(input, { files: [new File([content], name)] })
+    await send('change', input)
+    await settle()
+    const save = async () => {
+      await send('submit', opened.page.find((element) => element.tagName === 'FORM'))
+      await settle()
+    }
+    return { ...opened, save }
+  }
+
+  it('are cut from a file, which is sent as WAV when the server does not take it', async () => {
+    const { page, control, fill, save, has } = await openFile()
+    await kind(control('Effekt'))
+    await send('keydown', slider(page, 'Till'), { key: 'PageDown', shiftKey: true })
+    await fill('Namn', 'Klick')
+    await save()
+    expect(sent).toMatchObject([{ method: 'POST', url: '/api/admin/sounds', body: { name: 'Klick', category: 'EFFECT', start: '0', loopEnd: '7' } }])
+    const file = sent[0].body?.file as File
+    expect([file.name, await file.slice(0, 4).text()]).toEqual(['Klick.wav', 'RIFF'])
+    expect(has('"Klick" är sparat')).toBe(true)
+  })
+
+  it('keep looping while the part is changed, until it is stopped', async () => {
+    const { page, control, press } = await openFile()
+    await kind(control('Musik'))
+    await press('Lyssna på biten')
+    expect(audio.sources().at(-1)?.loop).toBeFalsy()
+    await press('Loopa')
+    expect(audio.sources().at(-1)).toMatchObject({ loop: true, loopEnd: 12 })
+    await send('keydown', slider(page, 'Till'), { key: 'PageDown', shiftKey: true })
+    await settle(300)
+    expect(audio.playing()).toBe(1)
+    // Biten är 7 sekunder nu, och den börjar två sekunder före skarven.
+    expect(audio.sources().at(-1)).toMatchObject({ loop: true, loopEnd: 7, startedAt: [0, 5] })
+    await press('Stoppa')
+    expect(audio.playing()).toBe(0)
+  })
+
+  it('are heard once when they are effects', async () => {
+    const { page, control, press } = await openFile()
+    await kind(control('Musik'))
+    await press('Loopa')
+    await kind(control('Effekt'))
+    expect(page.all().some(is('BUTTON', 'Loopa'))).toBe(false)
+    await press('Lyssna på biten')
+    expect(audio.sources().at(-1)?.loop).toBeFalsy()
+  })
+
+  it('are sent unchanged when the whole file is saved', async () => {
+    const { save } = await openFile('Bandit_idle.mp3', 'ID3 content')
+    await save()
+    expect(sent).toMatchObject([{ body: { name: 'Bandit idle', category: 'ENGINE' } }])
+    expect((sent[0].body?.file as File).name).toBe('Bandit_idle.mp3')
+  })
+
+  it('have an engine with all its parts in one file', async () => {
+    const { page, save, has } = await openFile('Harley.mp3', 'ID3 content')
+    await pick(page, 'Varva')
+    await send('keydown', slider(page, 'Varva till'), { key: 'PageDown', shiftKey: true })
+    await pick(page, 'Åk iväg')
+    expect(has('Du markerar nu: Åk iväg')).toBe(true)
+    await save()
+    expect(sent).toMatchObject([{ body: { category: 'ENGINE', loopStart: '0', loopEnd: '12', revStart: '9', revEnd: '9.2', leaveStart: '9', leaveEnd: '12' } }])
+    expect((sent[0].body?.file as File).name).toBe('Harley.mp3')
+  })
+
+  it('can leave out a part again', async () => {
+    const { page, save } = await openFile()
+    await pick(page, 'Varva')
+    await click(page.find((element) => element.getAttribute('aria-label') === 'Ta bort Varva'))
+    await settle()
+    await save()
+    expect(sent[0].body).not.toHaveProperty('revStart')
+  })
+
+  it('test ride the whole engine, and turn the button red meanwhile', async () => {
+    const { page, press } = await openFile()
+    await press('Provkör')
+    const stop = page.find(is('BUTTON', 'Stoppa'))
+    expect(stop.getAttribute('class')).toBe('ap-btn play stop')
+    expect(audio.sources().at(-1)).toMatchObject({ loop: true })
+    await click(stop)
+    expect(audio.playing()).toBe(0)
+  })
+
+  it('can become a part that is missing in an engine', async () => {
+    const { control, save } = await openFile()
+    await kind(control('Del till en motor'))
+    await save()
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley/parts/REV', body: { start: '0', end: '12' } }])
   })
 })

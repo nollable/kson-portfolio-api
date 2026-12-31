@@ -1,4 +1,4 @@
-import type { LogEntry, MotorcycleCard, MotorcycleDetail, MotorcycleImage } from '../../../api/types'
+import type { LogEntry, LogImage, MotorcycleCard, MotorcycleDetail, MotorcycleImage } from '../../../api/types'
 import i18n from '../../../i18n'
 import '../../../i18n/mc'
 import { pick } from '../../../site/translated'
@@ -42,14 +42,17 @@ export const logDate = (date: string): string =>
   new Intl.DateTimeFormat(i18n.t('locale'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${date}T00:00:00Z`))
 
+/** Adressen till ett inlägg på hojens sida. Inlägget är utfällt när man kommer dit. */
+export const logAnchor = (id: string): string => `log-${id}`
+
 export interface LogPictures {
-  normal: MotorcycleImage[]
+  normal: LogImage[]
   /** Första före med första efter, och så vidare. Den ena kan saknas. */
-  pairs: { before?: MotorcycleImage; after?: MotorcycleImage }[]
+  pairs: { before?: LogImage; after?: LogImage }[]
 }
 
 export function logPictures({ images }: Pick<LogEntry, 'images'>): LogPictures {
-  const having = (role: LogEntry['images'][number]['role']) => images.filter((i) => i.role === role).map((i) => i.image)
+  const having = (role: LogEntry['images'][number]['role']) => images.filter((i) => i.role === role)
   const before = having('BEFORE')
   const after = having('AFTER')
   return {

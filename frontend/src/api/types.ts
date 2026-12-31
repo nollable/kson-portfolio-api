@@ -411,6 +411,38 @@ export type EngineSound = 'V_TWIN' | 'FOUR' | 'SINGLE' | 'NONE'
 export type LogCategory = 'ENGINE' | 'ELECTRICAL' | 'CHASSIS' | 'PAINT' | 'OTHER'
 export type LogImageRole = 'NORMAL' | 'BEFORE' | 'AFTER'
 
+/** En del av en motor som hörs en gång, i motorns fil eller en egen. Tider i sekunder in i filen. */
+export interface SoundPart { audioUrl: string; start: number; end: number }
+
+export type SoundCategory = 'ENGINE' | 'MUSIC' | 'EFFECT' | 'AMBIENCE'
+/** Var i garaget ett ljud hörs. */
+export type SoundPlacement = 'SPEAKERS' | 'BACKGROUND' | 'LAMP' | 'POOL'
+
+/** Ett ljud ur biblioteket. Det börjar på start, och går från loopEnd tillbaka till loopStart tills någon stänger av. */
+export interface SoundClip {
+  id: string
+  name: string
+  category: SoundCategory
+  /** null: bara sparat, eller en motor som väljs på hojen. */
+  placement: SoundPlacement | null
+  audioUrl: string
+  start: number
+  /** Där en motors start slutar. null: den går rakt in i slingan. */
+  startEnd: number | null
+  loopStart: number
+  loopEnd: number
+  /** 1 är som i filen. */
+  volume: number
+  /** Gaspådraget. */
+  rev: SoundPart | null
+  /** När hojen åker iväg. */
+  leave: SoundPart | null
+  /** Visas i garaget, för licenser som kräver det. */
+  credit: string
+  sourceUrl: string
+  version: number
+}
+
 export interface Lamp { x: number; y: number; w: number; h: number }
 /** Navens mitt och fälgarnas radie, i pixelbildens egna pixlar. */
 export interface Wheels { rearX: number; rearY: number; frontX: number; frontY: number; radius: number }
@@ -430,6 +462,8 @@ export interface MotorcycleCard {
   /** Platsen på golvet. null: hojen har ingen, eller är såld. */
   garageSpot: GarageSpot | null
   engineSound: EngineSound
+  /** null: hojen har det enkla ljudet i engineSound. */
+  engineRecording: SoundClip | null
   fallbackShape: FallbackShape
   /** null: visa reservhojen för fallbackShape. */
   sprite: Sprite | null
@@ -445,6 +479,17 @@ export interface MotorcycleImage {
   cover: boolean
 }
 
+/** Ett foto ur galleriet, i ett inlägg i loggen. */
+export interface LogImage {
+  image: MotorcycleImage
+  role: LogImageRole
+  /** Syns när inlägget är ihopfällt. Högst fyra per inlägg. */
+  thumbnail: boolean
+  /** Vad bilden visar just den gången. */
+  caption: string
+  captionEn: string
+}
+
 export interface LogEntry {
   id: string
   date: string // YYYY-MM-DD
@@ -453,7 +498,7 @@ export interface LogEntry {
   titleEn: string
   body: string
   bodyEn: string
-  images: { image: MotorcycleImage; role: LogImageRole }[]
+  images: LogImage[]
   version: number
 }
 

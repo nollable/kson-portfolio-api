@@ -56,6 +56,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.room-panel .panel-credit {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+}
 .panel-more {
   display: inline-flex;
   gap: 8px;
@@ -110,6 +114,9 @@
     position: static;
     display: none;
     width: auto;
+    /* Sidan scrollar, inte panelen. Annars fastnar svep som börjar i panelen. */
+    overflow: visible;
+    overscroll-behavior: auto;
     border-top: 4px solid var(--room-accent);
     border-left: 0;
     transform: none;

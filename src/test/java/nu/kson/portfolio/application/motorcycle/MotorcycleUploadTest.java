@@ -79,6 +79,19 @@ class MotorcycleUploadTest {
     }
 
     @Test
+    void keepsTheOldPhotoWhenTheDatabaseFailsDuringAReplacement() {
+        UUID imageId = UUID.randomUUID();
+        reader.add(motorcycle().withSlug("edited"), null,
+                List.of(new MotorcycleImage(imageId, "/api/images/motorcycles/old.webp", 40, 30, "", "", false)));
+        saved.put("old.webp", new byte[]{1});
+        database.failing = true;
+
+        assertThatThrownBy(() -> images.replaceImage(Slug.of("edited"), imageId, TestImages.webp("lossy")))
+                .isSameAs(FakeDatabase.FAILURE);
+        assertThat(saved).containsOnlyKeys("old.webp");
+    }
+
+    @Test
     void removesTheSpriteWhenTheDatabaseFails() {
         database.failing = true;
 
@@ -139,6 +152,12 @@ class MotorcycleUploadTest {
 
         @Override
         public void update(UUID motorcycleId, List<MotorcycleImage> images) {
+        }
+
+        @Override
+        public boolean replaceFile(UUID motorcycleId, MotorcycleImage image) {
+            failIfDown();
+            return true;
         }
 
         @Override

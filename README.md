@@ -221,6 +221,7 @@ Alla ändringar av utkastet tar versionen klienten läste som `?version=` och sv
 |---|---|---|
 | `GET` | `/api/motorcycles` | Alla synliga hojar: garaget i ordning, sedan de sålda |
 | `GET` | `/api/motorcycles/{slug}` | En hoj med specar, bilder och bygglogg. `404` om den är dold |
+| `GET` | `/api/garage-sounds` | Musiken, effekterna och miljöljuden som hörs i garaget |
 | `GET` | `/api/motorcycle-log?limit=3` | Det senaste ur byggloggen, högst 10 |
 
 **`AdminMotorcycleController`** med flera
@@ -231,9 +232,11 @@ Alla ändringar av utkastet tar versionen klienten läste som `?version=` och sv
 | `GET` `PUT` `DELETE` | `/api/admin/motorcycles/{slug}` | En hoj. `PUT` kräver `version` |
 | `PUT` | `/api/admin/motorcycle-order` | Ny ordning, med alla hojar exakt en gång |
 | `PUT` | `/api/admin/motorcycle-spots` | Vilken hoj som står var. Hela golvet på en gång, så att två hojar kan byta plats |
-| `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}` |
+| `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}`, och `PUT` på `/images/{id}/file` byter filen på ett redigerat foto |
 | `PUT` `DELETE` | `/api/admin/motorcycles/{slug}/sprite` | Pixelbilden och strålkastaren. `PUT` på `/sprite/lamp` flyttar bara strålkastaren, och på `/sprite/wheels` bara hjulen |
-| `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen. `PUT` och `DELETE` på `/log/{id}` |
+| `GET` `POST` | `/api/admin/sounds` | Ljudbiblioteket, eller ett nytt ljud: motor, musik, effekt eller miljö. En hoj väljer motor med `engineRecordingId` |
+| `PUT` `DELETE` | `/api/admin/sounds/{id}` | Namn, kategori, plats i garaget, tider, volym och källa, eller ta bort. `PUT` på `/audio` byter filen, och på `/parts/REV` eller `/parts/LEAVE` får gasen eller åk iväg en egen fil |
+| `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen, med högst fyra bilder som miniatyrer och en text per bild. `PUT` och `DELETE` på `/log/{id}` |
 
 **`HomelabController`**
 
@@ -427,12 +430,12 @@ Resultatet cachas i 30 sekunder, även när hämtningen misslyckas. Home Assista
 
 ## Mc-delen
 
-`/mc` visar motorcyklarna i ett pixelgarage. Osålda står på golvet och sålda hänger på väggen. Varje hoj har en egen sida med galleri och bygglogg. Allt sköts under fliken MC i admin, så en köpt, såld eller ombyggd hoj kräver ingen ny kod.
+`/mc` visar motorcyklarna i ett pixelgarage. Osålda står på golvet, och de sålda hänger på väggen eller står i skuggan beroende på utseende. Varje hoj har en egen sida med galleri och bygglogg. Allt sköts under fliken MC i admin, så en köpt, såld eller ombyggd hoj kräver ingen ny kod.
 
 Garaget finns i två utseenden, och admin väljer vilket som visas:
 
 - **Raden** (`CLASSIC`): hojarna på rad, sedda från sidan.
-- **Rummet** (`ROOM`): garaget sett snett uppifrån med en mancave till höger, ritat pixel för pixel på en canvas på 1140x420. Varje hoj har sin plats, rullar ut på vridplattan när man väljer den och rullar tillbaka när man stänger. Sålda hojar hänger på väggen. I mancaven finns musik, biljard och två spel. Datorn öppnar terminalen och serverracket går till homelab.
+- **Rummet** (`ROOM`): garaget sett snett uppifrån med en mancave till höger, ritat pixel för pixel på en canvas på 1470x420. Varje hoj har sin plats, rullar ut på vridplattan när man väljer den och rullar tillbaka när man stänger. Sålda hojar står i skuggan längst till vänster och kan också rulla fram. I mancaven finns musik, biljard och två spel. Datorn öppnar terminalen och serverracket går till homelab.
 
 Allt man kan trycka på i rummet är riktiga knappar och länkar ovanpå canvasen, så det fungerar med tangentbord och skärmläsare, och alla hojar finns även i en vanlig lista under. Inget låter av sig själv, och med `prefers-reduced-motion` står rummet still. Platser, stil, pynt, prylar, hjul och motorljud ställs in i admin. Koden ligger i `frontend/src/components/mc/room/`, planen i [`docs/PLAN-mc2.md`](docs/PLAN-mc2.md).
 
@@ -586,7 +589,7 @@ T15 fastnade ändå, eftersom testerna bara stubbade en av fyra Prometheus-fråg
 
 ## Backup
 
-Containern `backup` i `deploy/docker-compose.yml` sparar varje natt databasen (`portfolio-<datum>.dump`) och bilderna och CV:t (`portfolio-filer-<datum>.tar.gz`) i `deploy/backups`. Kopian skickas också till en Samba-mapp på en annan maskin, så att den överlever en trasig disk. Båda ställena behåller 14 dagar. Misslyckas det tre gånger i rad kommer en push via Home Assistant.
+Containern `backup` i `deploy/docker-compose.yml` sparar varje natt databasen (`portfolio-<datum>.dump`) och bilderna, ljuden och CV:t (`portfolio-filer-<datum>.tar.gz`) i `deploy/backups`. Kopian skickas också till en Samba-mapp på en annan maskin, så att den överlever en trasig disk. Båda ställena behåller 14 dagar. Misslyckas det tre gånger i rad kommer en push via Home Assistant.
 
 Samba-mappen ställs in med `BACKUP_SMB_USER` och `BACKUP_SMB_PASSWORD` i `deploy/.env`. Utan lösenord sparas kopian bara lokalt.
 

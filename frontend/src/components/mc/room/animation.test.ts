@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isMoving, startAnimation, step, type Wanted, wantsHeadlight } from './animation'
 import { lampInRoom, type RoomBike } from './bikes'
-import { SPOTS } from './measures'
+import { SOLD_SPOTS, SPOTS } from './measures'
 
 const lamp = { x: 85, y: 17, w: 3, h: 5 }
 // Bilden används inte här.
@@ -32,6 +32,12 @@ describe('the headlights', () => {
     expect(wantsHeadlight(withLamp, { lampOn: true, highlighted: 'with', chosen: null })).toBe(true)
     expect(wantsHeadlight(withLamp, { lampOn: true, highlighted: 'without', chosen: null })).toBe(false)
     expect(wantsHeadlight(withoutLamp, { lampOn: true, highlighted: 'without', chosen: null })).toBe(false)
+  })
+
+  it('stay off on the sold ones when the lamp goes out, until you point at them', () => {
+    const sold = { ...withLamp, place: SOLD_SPOTS[0] }
+    expect(wantsHeadlight(sold, { lampOn: false, highlighted: null, chosen: null })).toBe(false)
+    expect(wantsHeadlight(sold, { lampOn: false, highlighted: 'with', chosen: null })).toBe(true)
   })
 
   it('sit on the other side of a mirrored bike', () => {

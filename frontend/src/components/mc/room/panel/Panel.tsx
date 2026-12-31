@@ -4,7 +4,7 @@ import type { MotorcycleCard } from '../../../../api/types'
 import GoldPanel from '../extras/GoldPanel'
 import ConeGame from '../games/ConeGame'
 import SnakeGame from '../games/SnakeGame'
-import type { Sound } from '../sound/useSound'
+import type { Engine } from '../sound/useSound'
 import BenchPanel from './BenchPanel'
 import BikePanel from './BikePanel'
 import './Panel.css'
@@ -21,7 +21,7 @@ interface PanelProps {
   rider: MotorcycleCard | null
   onRider: (slug: string) => void
   /** Motorn i den valda hojen. */
-  engine: Sound
+  engine: Engine
 }
 
 /** Rutan bredvid rummet, eller under det på mobil. Stängd går den inte att nå med tangentbord eller skärmläsare. */

@@ -41,6 +41,7 @@ export const router = createBrowserRouter([
           { path: 'projects/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectEditPage')).default } },
           { path: 'mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcPage')).default } },
           { path: 'mc/new', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcEditPage')).default } },
+          { path: 'mc/sounds', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcSoundsPage')).default } },
           { path: 'mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcEditPage')).default } },
         ],
       },

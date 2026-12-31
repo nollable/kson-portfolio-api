@@ -8,6 +8,7 @@ const LETTERS: Record<string, string[]> = {
   A: ['0110', '1001', '1111', '1001', '1001'],
   C: ['0111', '1000', '1000', '1000', '0111'],
   E: ['1111', '1000', '1110', '1000', '1111'],
+  I: ['111', '010', '010', '010', '111'],
   K: ['1001', '1010', '1100', '1010', '1001'],
   M: ['10001', '11011', '10101', '10001', '10001'],
   N: ['1001', '1101', '1011', '1001', '1001'],
@@ -32,8 +33,15 @@ export function createLayer(width: number, height: number, settings?: CanvasRend
   return canvas.getContext('2d', settings)
 }
 
+/** Flyttar ritytan så att x stämmer med måtten i measures.ts. Går att göra om hur många gånger som helst. */
+export const alignToRoom = (ctx: CanvasRenderingContext2D): void => ctx.setTransform(1, 0, 0, 1, -ROOM.left, 0)
+
 /** Ett lager som täcker hela rummet. Utan genomskinlighet går det fortare att lägga dit. */
-export const createRoomLayer = (): CanvasRenderingContext2D | null => createLayer(ROOM.width, ROOM.height, { alpha: false })
+export function createRoomLayer(): CanvasRenderingContext2D | null {
+  const layer = createLayer(ROOM.width, ROOM.height, { alpha: false })
+  if (layer) alignToRoom(layer)
+  return layer
+}
 
 /** Ritar hela pixlar i rummets egna koordinater. */
 export class Pen {

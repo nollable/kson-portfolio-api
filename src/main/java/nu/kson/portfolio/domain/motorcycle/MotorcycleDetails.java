@@ -3,6 +3,7 @@ package nu.kson.portfolio.domain.motorcycle;
 import nu.kson.portfolio.domain.DomainValidationException;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Everything about a motorcycle that is edited in the admin form. Empty English texts mean that the Swedish ones are shown.
@@ -10,7 +11,8 @@ import java.util.List;
  * @param name        without the model year
  * @param soldYear    only for a sold motorcycle, and may be unknown
  * @param garageSpot  its place on the garage floor, or null without one. Dropped when it is sold, so that the place is free
- * @param engineSound NONE when it cannot be started
+ * @param engineSound the simple sound, or NONE
+ * @param engineRecordingId the {@link SoundClip} that is heard instead of {@code engineSound}, or null
  * @param fuseBox     the fuse game is shown on its page
  */
 public record MotorcycleDetails(
@@ -26,6 +28,7 @@ public record MotorcycleDetails(
         Integer soldYear,
         GarageSpot garageSpot,
         EngineSound engineSound,
+        UUID engineRecordingId,
         boolean fuseBox,
         List<SpecRow> specs,
         FallbackShape fallbackShape,

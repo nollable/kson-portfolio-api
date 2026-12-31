@@ -1,8 +1,6 @@
 import type { GarageItem, MotorcycleCard, SectionId } from '../../../api/types'
-import { PICTURE, SPOTS, WALL_PLACES } from './measures'
 import { BENCH, CONES, SNAKE } from './panel/selection'
-import type { PlacedBike } from './spots'
-import { shownAt, type Wall } from './wall'
+import type { StandingBike } from './spots'
 
 /** Det som händer direkt i rummet, utan att något öppnas. */
 export type RoomAction = 'music' | 'pool' | 'terminal' | 'cat' | 'cone'
@@ -13,7 +11,7 @@ export type HotspotText =
 
 /** En yta i rummet som går att välja, i rummets pixlar. */
 interface Area {
-  /** Samma så länge ytan ligger kvar, även när tavlan bläddrar. */
+  /** Samma så länge ytan ligger kvar. */
   key: string
   x: number
   y: number
@@ -30,24 +28,12 @@ export type ActionSpot = Area & { action: RoomAction; name: HotspotText }
 export type PageSpot = Area & { to: string; name: HotspotText }
 export type Hotspot = LinkSpot | ActionSpot | PageSpot
 
-/** Tavlan som bläddrar. Den står still medan man pekar på den. */
-export const TURNING_PICTURE = `picture-${WALL_PLACES.length - 1}`
-
-export function pictureHotspots(wall: Wall<MotorcycleCard>, turn: number): LinkSpot[] {
-  return wall.places.flatMap((place, i) => {
-    const bike = shownAt(place, turn)
-    if (!bike) return []
-    return [{ key: `picture-${i}`, target: bike.slug, name: bike, x: WALL_PLACES[i], y: 10, width: PICTURE.width, height: PICTURE.height + 4 }]
-  })
-}
-
 export const BENCH_HOTSPOT: LinkSpot = { key: BENCH, target: BENCH, name: 'panel.bench', x: 288, y: 84, width: 146, height: 76 }
 
 /** De bakersta först, så att den närmaste hojen ligger överst där två ytor går omlott. */
-export function bikeHotspots(placed: PlacedBike[]): LinkSpot[] {
-  return placed
-    .map(({ bike, spot }) => ({ bike, place: SPOTS[spot] }))
-    .sort((a, b) => a.place.y - b.place.y)
+export function bikeHotspots(standing: StandingBike[]): LinkSpot[] {
+  return standing
+    .toSorted((a, b) => a.place.y - b.place.y)
     .map(({ bike, place }) => (
       { key: bike.slug, target: bike.slug, name: bike, x: place.x, y: place.y - 64 - place.lift, width: 120, height: 72 }
     ))

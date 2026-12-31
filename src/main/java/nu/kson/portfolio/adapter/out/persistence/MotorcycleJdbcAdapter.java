@@ -38,7 +38,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The motorcycle tables from Flyway V19 and V21. {@code specs} is stored as JSON with the names in {@link SpecRow}, so
+ * The motorcycle tables from Flyway V19, V21, V26 and V27. {@code specs} is stored as JSON with the names in {@link SpecRow}, so
  * renaming a component there needs a migration of the documents.
  */
 @Component
@@ -48,8 +48,10 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
 
     private static final String SELECT = """
             select m.*, s.image_url as sprite_url, s.lamp_x, s.lamp_y, s.lamp_w, s.lamp_h,
-                s.rear_x, s.rear_y, s.front_x, s.front_y, s.wheel_r
-            from motorcycle m left join motorcycle_sprite s on s.motorcycle_id = m.id and s.is_current\s""";
+                s.rear_x, s.rear_y, s.front_x, s.front_y, s.wheel_r,
+            """ + SoundJdbcAdapter.COLUMNS + """
+            from motorcycle m left join motorcycle_sprite s on s.motorcycle_id = m.id and s.is_current
+            left join sound_clip r on r.id = m.engine_recording_id\s""";
 
     private final JdbcClient jdbc;
 
@@ -113,7 +115,7 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
     private Map<UUID, List<LogImage>> logImages(UUID motorcycleId) {
         Map<UUID, List<LogImage>> byEntry = new HashMap<>();
         jdbc.sql("""
-                        select l.entry_id, l.role, i.*
+                        select l.entry_id, l.role, l.thumbnail, l.caption, l.caption_en, i.*
                         from motorcycle_log_image l
                         join motorcycle_log_entry e on e.id = l.entry_id
                         join motorcycle_image i on i.id = l.image_id
@@ -122,7 +124,8 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
                 .param("id", motorcycleId)
                 .query(rs -> {
                     byEntry.computeIfAbsent(rs.getObject("entry_id", UUID.class), id -> new ArrayList<>())
-                            .add(new LogImage(image(rs), LogImageRole.valueOf(rs.getString("role"))));
+                            .add(new LogImage(image(rs), LogImageRole.valueOf(rs.getString("role")),
+                                    rs.getBoolean("thumbnail"), rs.getString("caption"), rs.getString("caption_en")));
                 });
         return byEntry;
     }
@@ -138,7 +141,8 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
                 rs.getString("summary"), rs.getString("summary_en"), rs.getString("description"),
                 rs.getString("description_en"), MotorcycleStatus.valueOf(rs.getString("status")), rs.getBoolean("hidden"),
                 integer(rs, "acquired_year"), integer(rs, "sold_year"), spot == null ? null : GarageSpot.valueOf(spot),
-                EngineSound.valueOf(rs.getString("engine_sound")), rs.getBoolean("fuse_box"),
+                EngineSound.valueOf(rs.getString("engine_sound")), rs.getObject("engine_recording_id", UUID.class),
+                rs.getBoolean("fuse_box"),
                 List.of(JSON.readValue(rs.getString("specs"), SpecRow[].class)),
                 FallbackShape.valueOf(rs.getString("fallback_shape")), rs.getInt("sort_order"));
         Motorcycle motorcycle = new Motorcycle(rs.getObject("id", UUID.class), Slug.of(rs.getString("slug")), details,
@@ -147,7 +151,7 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
         return new GarageMotorcycle(motorcycle, spriteUrl == null ? null : new Sprite(spriteUrl,
                 Lamp.ofNullable(integer(rs, "lamp_x"), integer(rs, "lamp_y"), integer(rs, "lamp_w"), integer(rs, "lamp_h")),
                 Wheels.ofNullable(integer(rs, "rear_x"), integer(rs, "rear_y"), integer(rs, "front_x"), integer(rs, "front_y"),
-                        integer(rs, "wheel_r"))));
+                        integer(rs, "wheel_r"))), SoundJdbcAdapter.recording(rs));
     }
 
     private static Integer integer(ResultSet rs, String column) throws SQLException {

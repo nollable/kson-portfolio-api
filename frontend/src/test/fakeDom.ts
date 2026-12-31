@@ -79,6 +79,9 @@ export class FakeElement extends EventTarget {
     return this.matches(selector) ? this : this.parentNode?.closest(selector) ?? null
   }
 
+  /** React letar efter de andra alternativknapparna i gruppen. */
+  querySelectorAll() { return [] }
+
   /** Alternativen i en select. */
   get options() { return this.all().filter((element) => element.tagName === 'OPTION') }
 

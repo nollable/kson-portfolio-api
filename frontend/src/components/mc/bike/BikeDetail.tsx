@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import type { MotorcycleDetail, MotorcycleImage } from '../../../api/types'
+import { Link, useLocation } from 'react-router'
+import type { MotorcycleDetail } from '../../../api/types'
 import './bike.css'
 import BikeGallery from './BikeGallery'
 import BikeIntro from './BikeIntro'
 import BikeLog from './BikeLog'
 import { bikePhotos } from './bikeText'
 import FuseBox from './FuseBox'
-import PhotoViewer from './PhotoViewer'
+import PhotoViewer, { type ViewerPhoto } from './PhotoViewer'
 
 interface BikeDetailProps {
   bike: MotorcycleDetail
@@ -16,11 +16,12 @@ interface BikeDetailProps {
 
 export default function BikeDetail({ bike }: BikeDetailProps) {
   const { t } = useTranslation('mc')
+  const { hash } = useLocation()
   // Rutan bläddrar bland bilderna där man klickade: hela galleriet eller ett inlägg i loggen.
-  const [open, setOpen] = useState<{ photos: MotorcycleImage[]; index: number } | null>(null)
+  const [open, setOpen] = useState<{ photos: ViewerPhoto[]; index: number } | null>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const photos = bikePhotos(bike)
-  const openPhoto = (from: MotorcycleImage[], index: number, button: HTMLButtonElement) => {
+  const openPhoto = (from: ViewerPhoto[], index: number, button: HTMLButtonElement) => {
     opener.current = button
     setOpen({ photos: from, index })
   }
@@ -31,7 +32,8 @@ export default function BikeDetail({ bike }: BikeDetailProps) {
       <BikeIntro bike={bike} cover={photos[0]} onOpen={(button) => openPhoto(photos, 0, button)} />
       {bike.fuseBox && <FuseBox bike={bike} />}
       <BikeGallery photos={photos.slice(1)} onOpen={(i, button) => openPhoto(photos, i + 1, button)} />
-      <BikeLog bike={bike} onOpen={openPhoto} />
+      {/* Ny adress till ett inlägg fäller ut det. */}
+      <BikeLog key={hash} bike={bike} linked={hash.slice(1)} onOpen={openPhoto} />
       <PhotoViewer
         photos={open?.photos ?? []}
         index={open?.index ?? null}

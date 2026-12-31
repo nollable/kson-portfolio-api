@@ -177,4 +177,92 @@ class GarageMigrationTest {
                 .containsEntry("garage_spot", null).containsEntry("engine_sound", "NONE");
         assertThat(wheels("crescent-1260")).isEmpty();
     }
+
+    private List<String> lamps(String slug) {
+        return jdbc.sql("select concat_ws(',', lamp_x, lamp_y, lamp_w, lamp_h) from " + SCHEMA + ".motorcycle_sprite s join "
+                        + SCHEMA + ".motorcycle m on m.id = s.motorcycle_id where m.slug = :slug")
+                .param("slug", slug).query(String.class).list();
+    }
+
+    @Test
+    void theGsxrIsAddedLastAsSold() {
+        add("sist-hoj", "RIDING", false, false, 30);
+
+        migrateTo("23");
+
+        // V22 has already added the Crescent as number 31.
+        assertThat(row("suzuki-gsx-r-1000-2003")).containsEntry("status", "SOLD").containsEntry("sort_order", 32)
+                .containsEntry("garage_spot", null);
+        assertThat(wheels("suzuki-gsx-r-1000-2003")).containsExactly("24,50,92,50,9");
+    }
+
+    @Test
+    void anOwnGsxrIsLeftAlone() {
+        add("suzuki-gsx-r-1000-2003", "SOLD", false, false, 2);
+
+        migrateTo("23");
+
+        assertThat(row("suzuki-gsx-r-1000-2003")).containsEntry("name", "Egen");
+        assertThat(wheels("suzuki-gsx-r-1000-2003")).isEmpty();
+    }
+
+    @Test
+    void onlyTheBundledNightTrainGetsANewLamp() {
+        migrateTo("22");
+        jdbc.sql("insert into " + SCHEMA + ".motorcycle_sprite (id, motorcycle_id, image_url, lamp_x, lamp_y, lamp_w, lamp_h, is_current, created_at) "
+                + "select gen_random_uuid(), id, '/api/images/motorcycles/a.png', 85, 13, 3, 6, false, now() from " + SCHEMA
+                + ".motorcycle where slug = 'harley-night-train-1999'").update();
+
+        migrateTo("23");
+
+        assertThat(lamps("harley-night-train-1999")).containsExactlyInAnyOrder("94,17,3,7", "85,13,3,6");
+    }
+
+    @Test
+    void theHondaAndTheExcAreAddedLastAsSold() {
+        migrateTo("24");
+
+        // The Crescent is number 8 and the GSX-R number 9.
+        assertThat(row("honda-crf450r-2009")).containsEntry("status", "SOLD").containsEntry("sort_order", 10);
+        assertThat(row("ktm-450-exc")).containsEntry("status", "SOLD").containsEntry("sort_order", 11).containsEntry("model_year", null);
+        assertThat(lamps("honda-crf450r-2009")).containsExactly("");
+        assertThat(lamps("ktm-450-exc")).containsExactly("89,15,3,5");
+        assertThat(wheels("ktm-450-exc")).containsExactly("24,47,96,47,11");
+    }
+
+    @Test
+    void anOwnExcIsLeftAloneAndTheHondaIsStillAdded() {
+        add("ktm-450-exc", "SOLD", false, false, 2);
+
+        migrateTo("24");
+
+        assertThat(row("ktm-450-exc")).containsEntry("name", "Egen");
+        assertThat(lamps("ktm-450-exc")).isEmpty();
+        assertThat(wheels("honda-crf450r-2009")).containsExactly("24,47,96,47,11");
+    }
+
+    @Test
+    void theSoldOnesGetASoundAndWheels() {
+        migrateTo("25");
+
+        assertThat(jdbc.sql("select concat_ws(' ', slug, engine_sound) from " + SCHEMA + ".motorcycle where status = 'SOLD'")
+                .query(String.class).list()).containsExactlyInAnyOrder(
+                "harley-night-train-1999 V_TWIN", "suzuki-bandit-1200s-silver FOUR", "ktm-690-smc SINGLE",
+                "suzuki-gsx-r-1000-2003 FOUR", "honda-crf450r-2009 SINGLE", "ktm-450-exc SINGLE");
+        assertThat(wheels("harley-night-train-1999")).containsExactly("27,48,101,48,10");
+        assertThat(wheels("ktm-690-smc")).containsExactly("25,47,96,49,10");
+    }
+
+    @Test
+    void aSoundAndAnUploadedPictureOfTheOwnersAreLeftAlone() {
+        migrateTo("24");
+        change("ktm-690-smc", "engine_sound = 'V_TWIN'");
+        jdbc.sql("update " + SCHEMA + ".motorcycle_sprite set image_url = '/api/images/motorcycles/a.png' where motorcycle_id = "
+                + "(select id from " + SCHEMA + ".motorcycle where slug = 'ktm-690-smc')").update();
+
+        migrateTo("25");
+
+        assertThat(row("ktm-690-smc")).containsEntry("engine_sound", "V_TWIN");
+        assertThat(wheels("ktm-690-smc")).containsExactly("");
+    }
 }

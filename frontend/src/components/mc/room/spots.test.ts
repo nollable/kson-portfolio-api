@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GarageSpot } from '../../../api/types'
-import { SPOTS } from './measures'
-import { placeBikes } from './spots'
+import { isInTheShade, SOLD_SPOTS, SPOTS } from './measures'
+import { placeBikes, placeSold } from './spots'
 import { testBike } from '../../../test/testBike'
 
 const slugs = (bikes: { slug: string }[]) => bikes.map(({ slug }) => slug)
@@ -36,5 +36,24 @@ describe('placeBikes', () => {
 
   it('does not count the lift as a free spot on the floor', () => {
     expect(placeBikes([]).free).toEqual(['LEFT_1', 'LEFT_2', 'LEFT_3', 'RIGHT_1', 'RIGHT_2', 'RIGHT_3'])
+  })
+})
+
+describe('placeSold', () => {
+  const sold = (count: number) => Array.from({ length: count }, (_, i) => testBike(`sold-${i}`, { status: 'SOLD' }))
+
+  it('fills the row closest to the light first', () => {
+    const [first, , third, fourth] = placeSold(sold(4)).map(({ place }) => place)
+    expect(first.x).toBe(third.x)
+    expect(fourth.x).toBeLessThan(first.x)
+  })
+
+  it('leaves the ones that do not fit out', () => {
+    expect(placeSold(sold(9)).map(({ bike }) => bike.slug)).toEqual(sold(6).map(({ slug }) => slug))
+  })
+
+  it('is in the shade, and nobody else is', () => {
+    expect(SOLD_SPOTS.every(isInTheShade)).toBe(true)
+    expect(Object.values(SPOTS).some(isInTheShade)).toBe(false)
   })
 })

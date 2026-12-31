@@ -29,6 +29,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -274,6 +275,37 @@ class MotorcycleMediaEndToEndTest {
         assertThat(files()).hasSize(1);
     }
 
+    private ResultActions replaceFile(String imageId, byte[] content) throws Exception {
+        MockMultipartHttpServletRequestBuilder request = multipart(HttpMethod.PUT, BIKE + "/images/" + imageId + "/file");
+        return mockMvc.perform(request.file(new MockMultipartFile("file", "p.webp", "image/webp", content)));
+    }
+
+    @Test
+    void anEditedPhotoKeepsItsTextsCoverAndPlaceInTheLog() throws Exception {
+        String id = addImage(BIKE);
+        putJson(BIKE + "/images", "[" + texts(id, "Motorn", true) + "]");
+        addLog(logJson("Kedja", use(id, "BEFORE"), "null"));
+        String oldUrl = read(mockMvc.perform(get(PUBLIC)), "$.images[0].imageUrl");
+
+        String newUrl = read(replaceFile(id, TestImages.webp("lossless")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id)), "$.imageUrl");
+
+        assertThat(newUrl).isNotEqualTo(oldUrl);
+        assertThat(files()).containsExactly(file(newUrl));
+        mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.images[0].imageUrl").value(newUrl))
+                .andExpect(jsonPath("$.images[0].alt").value("Motorn")).andExpect(jsonPath("$.images[0].cover").value(true))
+                .andExpect(jsonPath("$.log[0].images[0].image.imageUrl").value(newUrl));
+    }
+
+    @Test
+    void aPhotoCannotBeReplacedThroughAnotherMotorcycleOrWithAnotherFormat() throws Exception {
+        String foreign = addImage(OTHER_BIKE);
+        replaceFile(foreign, TestImages.webp("lossless")).andExpect(status().isNotFound());
+        replaceFile(addImage(BIKE), TestImages.png(40, 30)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("file"));
+        assertThat(files()).hasSize(2);
+    }
+
     // Sprite
 
     @Test
@@ -392,6 +424,41 @@ class MotorcycleMediaEndToEndTest {
                 .andExpect(jsonPath("$.log[0].category").value("ENGINE"))
                 .andExpect(jsonPath("$.log[0].images[*].image.id", contains(after, before)))
                 .andExpect(jsonPath("$.log[0].images[*].role", contains("AFTER", "BEFORE")));
+    }
+
+    @Test
+    void thumbnailsAndCaptionsAreSavedPerImage() throws Exception {
+        String chosen = """
+                {"imageId":"%s","role":"NORMAL","thumbnail":true,"caption":"Slitet drev","captionEn":"Worn sprocket"}"""
+                .formatted(addImage(BIKE));
+
+        addLog(logJson("Kedja", chosen + "," + use(addImage(BIKE), "NORMAL"), "null")).andExpect(status().isCreated());
+
+        mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.log[0].images[*].thumbnail", contains(true, false)))
+                .andExpect(jsonPath("$.log[0].images[*].caption", contains("Slitet drev", "")))
+                .andExpect(jsonPath("$.log[0].images[0].captionEn").value("Worn sprocket"));
+    }
+
+    @Test
+    void aFifthThumbnailIsRefused() throws Exception {
+        List<String> images = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            images.add("""
+                    {"imageId":"%s","role":"NORMAL","thumbnail":true}""".formatted(addImage(BIKE)));
+        }
+        addLog(logJson("Kedja", String.join(",", images), "null")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("images"));
+    }
+
+    /** An entry that was written with the wrong date is moved, and the page shows the newest first. */
+    @Test
+    void theDateOfAnEntryCanBeChangedAfterwards() throws Exception {
+        String id = read(addLog(logJson("Först", "", "null")), "$.id");
+        addLog(logJson("Sedan", "", "null"));
+
+        putJson(BIKE + "/log/" + id, logJson("Först", "", "0").replace("2025-05-01", "2025-06-01")).andExpect(status().isOk());
+
+        mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.log[*].title", contains("Först", "Sedan")));
     }
 
     @Test

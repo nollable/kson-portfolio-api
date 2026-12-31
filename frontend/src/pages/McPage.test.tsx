@@ -9,7 +9,7 @@ import { click, type FakeElement, installFakeDom, render } from '../test/fakeDom
 
 const bike = (slug: string, own: Partial<MotorcycleCard> = {}): MotorcycleCard => ({
   slug, name: slug, modelYear: null, summary: 'Svensk text', summaryEn: '', status: 'RIDING',
-  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', fallbackShape: 'NAKED',
+  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', engineRecording: null, fallbackShape: 'NAKED',
   sprite: { imageUrl: `/sprites/mc/${slug}.png`, lamp: { x: 77, y: 17, w: 3, h: 4 }, wheels: null }, ...own,
 })
 const bikes = (count: number) => Array.from({ length: count }, (_, i) => bike(`bike-${i}`))
@@ -201,7 +201,8 @@ describe('from the build log', () => {
     const { page, withClass } = await open(bikes(1))
     expect(asked).toContain('/api/motorcycle-log?limit=3')
     expect(withClass('latest-log')[0].textContent).toContain('Ur byggloggen')
-    const links = page.all().filter((element) => element.getAttribute('href') === '/mc/gs-550')
+    const links = page.all().filter((element) => element.getAttribute('href')?.startsWith('/mc/gs-550#'))
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['1', '2', '3'].map((id) => `/mc/gs-550#log-${id}`))
     expect(links.map(({ textContent }) => textContent)).toEqual(Array(3).fill('24 dec. 2026Ny kedjaSuzuki GS 550'))
   })
 

@@ -9,6 +9,7 @@ import type { AdminMotorcycle, FallbackShape, MotorcycleStatus } from '../../../
 import { isChanged, useUnsavedChanges } from '../../../hooks/useUnsavedChanges'
 import '../../../i18n/mc'
 import { TextArea, TextInput } from '../../form/TextInput'
+import EnglishFold from './EnglishFold'
 import EngineSoundField from './EngineSoundField'
 import { EMPTY_FORM, type MotorcycleForm, SHAPES, slugify, STATUSES, toForm, toInput, withLift, withStatus } from './motorcycleForm'
 import SpecEditor from './SpecEditor'
@@ -34,7 +35,9 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
   // Versionen hör ihop med värdena i fälten, även om hojen hämtas igen under tiden.
   const [initial, setInitial] = useState(() => ({ form: bike ? toForm(bike) : EMPTY_FORM, version: bike?.version }))
   const [form, setForm] = useState(initial.form)
-  useUnsavedChanges(isChanged(initial.form, form))
+  const changed = isChanged(initial.form, form)
+  useUnsavedChanges(changed)
+  const [saved, setSaved] = useState(false)
   // Slugen följer namnet tills den ändras för hand. En sparad hoj behåller alltid sin slug.
   const [slugTouched, setSlugTouched] = useState(Boolean(bike))
   const [problem, setProblem] = useState<Problem | null>(null)
@@ -51,8 +54,8 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
       // och stannar man för att skriva klart det gäller den nya versionen. flushSync: före navigate här under.
       flushSync(() => setInitial({ form: sent, version: saved.version }))
       await queryClient.invalidateQueries()
-      // En ny hoj stannar kvar i formuläret, för nu går det att lägga till bilder och logg.
-      if (bike) navigate('/admin/mc', { viewTransition: true })
+      // Man stannar kvar, för det är vanligt att fortsätta med bilder eller logg.
+      if (bike) setSaved(true)
       else navigate(`/admin/mc/${saved.slug}`, { replace: true, state: { created: true }, viewTransition: true })
     },
     onError: (e: Error) => {
@@ -69,6 +72,7 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
     setProblem(null)
+    setSaved(false)
     save.mutate(form)
   }
 
@@ -105,12 +109,15 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
             <Field label={t('admin:edit.description')} hint={t('edit.descriptionHint')} error={errorFor('description')}>
               <TextArea rows={8} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} />
             </Field>
-            <Field label={t('admin:edit.summaryEnCount', { count: form.summaryEn.length })} hint={t('admin:edit.enHint')} error={errorFor('summaryEn')}>
-              <TextArea lang="en" rows={3} maxLength={300} value={form.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
-            </Field>
-            <Field label={t('admin:edit.descriptionEn')} hint={t('admin:edit.enHint')} error={errorFor('descriptionEn')}>
-              <TextArea lang="en" rows={8} maxLength={5000} value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
-            </Field>
+            <EnglishFold filled={form.summaryEn !== '' || form.descriptionEn !== ''}
+              hasError={problem?.field === 'summaryEn' || problem?.field === 'descriptionEn'}>
+              <Field label={t('admin:edit.summaryEnCount', { count: form.summaryEn.length })} hint={t('admin:edit.enHint')} error={errorFor('summaryEn')}>
+                <TextArea lang="en" rows={3} maxLength={300} value={form.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
+              </Field>
+              <Field label={t('admin:edit.descriptionEn')} hint={t('admin:edit.enHint')} error={errorFor('descriptionEn')}>
+                <TextArea lang="en" rows={8} maxLength={5000} value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
+              </Field>
+            </EnglishFold>
           </section>
           <SpecEditor rows={form.specs} onChange={(specs) => set('specs', specs)} error={errorFor('specs')} />
         </div>
@@ -143,8 +150,9 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
                 onChange={(onLift) => setForm((f) => withLift(f, onLift, initial.form.garageSpot))} />
             )}
             {errorFor('garageSpot')}
-            <EngineSoundField value={form.engineSound} onChange={(sound) => set('engineSound', sound)} />
+            <EngineSoundField value={form} onChange={(sound) => setForm((f) => ({ ...f, ...sound }))} />
             {errorFor('engineSound')}
+            {errorFor('engineRecordingId')}
             <Check label={t('edit.fuseBox')} checked={form.fuseBox} onChange={(fuseBox) => set('fuseBox', fuseBox)} />
             <Field label={t('edit.fallbackShape')} hint={t('edit.fallbackHint')} error={errorFor('fallbackShape')}>
               <select value={form.fallbackShape} onChange={(e) => set('fallbackShape', e.target.value as FallbackShape)}>
@@ -167,11 +175,14 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
         </div>
       )}
 
-      <div className="af-submit">
+      <div className="af-submit mc-save">
         <button type="submit" className="btn primary" disabled={save.isPending}>
           {t(save.isPending ? 'admin:edit.saving' : bike ? 'admin:edit.saveChanges' : 'edit.create')}
         </button>
-        <Link viewTransition className="btn ghost" to="/admin/mc">{t('admin:common.cancel')}</Link>
+        <Link viewTransition className="btn ghost" to="/admin/mc">{t(bike ? 'edit.back' : 'admin:common.cancel')}</Link>
+        <span role="status" className={changed ? 'mc-unsaved' : undefined}>
+          {bike && changed ? t('edit.unsaved') : saved && t('edit.saved')}
+        </span>
       </div>
     </form>
   )

@@ -3,6 +3,7 @@ import type { GarageSpot, MotorcycleCard, Sprite } from '../../../../api/types'
 import { SPRITE } from '../../garage/stage'
 import { createLayer } from '../pen'
 import { GOLD } from '../panel/selection'
+import { depthUrl } from '../thick'
 
 /** GS 550:an från 1978, så som den ligger bland de färdiga pixelbilderna. */
 const SOURCE: Sprite = {
@@ -10,6 +11,8 @@ const SOURCE: Sprite = {
   lamp: { x: 82, y: 16, w: 3, h: 6 },
   wheels: { rearX: 22, rearY: 50, frontX: 90, frontY: 50, radius: 9 },
 }
+
+export const GOLD_DEPTH = depthUrl(SOURCE.imageUrl)
 
 /** Färgar pixlarna i guld efter hur ljusa de är. Det genomskinliga förblir genomskinligt. */
 export function gild(pixels: Uint8ClampedArray): void {
@@ -49,6 +52,6 @@ export function useGoldenBike(won: boolean, spot: GarageSpot | null, name: strin
   }, [won])
   return useMemo(() => (won && imageUrl ? {
     slug: GOLD, name, modelYear: null, summary: '', summaryEn: '', status: 'DONE', acquiredYear: null, soldYear: null,
-    garageSpot: spot, engineSound: 'FOUR', fallbackShape: 'NAKED', sprite: { ...SOURCE, imageUrl },
+    garageSpot: spot, engineSound: 'FOUR', engineRecording: null, fallbackShape: 'NAKED', sprite: { ...SOURCE, imageUrl },
   } : null), [won, imageUrl, spot, name])
 }

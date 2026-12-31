@@ -7,8 +7,9 @@ import type { AdminMotorcycle, LogCategory, LogEntry } from '../../../../api/typ
 import { isChanged, useReportChanges, useUnsavedChanges } from '../../../../hooks/useUnsavedChanges'
 import { TextArea, TextInput } from '../../../form/TextInput'
 import { todayIso } from '../../../jobs/jobsView'
-import { CATEGORIES, emptyLogForm, type LogForm, toLogForm, toLogInput, withImage } from './logForm'
-import LogImagePicker from './LogImagePicker'
+import EnglishFold from '../EnglishFold'
+import { CATEGORIES, emptyLogForm, type LogForm, toLogForm, toLogInput } from './logForm'
+import LogImages from './LogImages'
 
 interface LogEntryFormProps {
   bike: AdminMotorcycle
@@ -36,9 +37,10 @@ export default function LogEntryForm({ bike, entry, onChanged, onSaved, onCancel
   const [initial] = useState(() => ({ form: entry ? toLogForm(entry) : emptyLogForm(todayIso()), version: entry?.version }))
   const [form, setForm] = useState(initial.form)
   const [problem, setProblem] = useState<Problem | null>(null)
+  const [uploading, setUploading] = useState(false)
   const changed = isChanged(initial.form, form)
-  useUnsavedChanges(changed)
-  useReportChanges(changed, onChanged)
+  useUnsavedChanges(changed || uploading)
+  useReportChanges(changed || uploading, onChanged)
 
   const set = <K extends keyof LogForm>(key: K, value: LogForm[K]) => setForm((f) => ({ ...f, [key]: value }))
 
@@ -83,7 +85,7 @@ export default function LogEntryForm({ bike, entry, onChanged, onSaved, onCancel
       <fieldset className="af log-fields" disabled={save.isPending}>
         <div className="log-when">
           {field('date', t('log.date'),
-            <input type="date" required value={form.date} onChange={(e) => set('date', e.target.value)} />)}
+            <input type="date" required value={form.date} onChange={(e) => set('date', e.target.value)} />, t('log.dateHint'))}
           {field('category', t('log.category'), (
             <select value={form.category} onChange={(e) => set('category', e.target.value as LogCategory)}>
               {CATEGORIES.map((category) => <option key={category} value={category}>{t(`mc:bike.category.${category}`)}</option>)}
@@ -95,12 +97,13 @@ export default function LogEntryForm({ bike, entry, onChanged, onSaved, onCancel
           <TextInput autoFocus required maxLength={120} value={form.title} onChange={(e) => set('title', e.target.value)} />)}
         {field('body', t('log.body'),
           <TextArea rows={6} maxLength={5000} value={form.body} onChange={(e) => set('body', e.target.value)} />, t('log.bodyHint'))}
-        {field('titleEn', t('log.entryTitleEn'),
-          <TextInput lang="en" maxLength={120} value={form.titleEn} onChange={(e) => set('titleEn', e.target.value)} />, t('admin:edit.enHint'))}
-        {field('bodyEn', t('log.bodyEn'),
-          <TextArea lang="en" rows={6} maxLength={5000} value={form.bodyEn} onChange={(e) => set('bodyEn', e.target.value)} />, t('admin:edit.enHint'))}
-        <LogImagePicker gallery={bike.images} chosen={form.images} error={errorFor('images')}
-          onChoose={(id, role) => setForm((f) => withImage(f, id, role))} />
+        <LogImages bike={bike} images={form.images} error={errorFor('images')} onChange={setForm} onUploading={setUploading} />
+        <EnglishFold filled={form.titleEn !== '' || form.bodyEn !== ''} hasError={problem?.field === 'titleEn' || problem?.field === 'bodyEn'}>
+          {field('titleEn', t('log.entryTitleEn'),
+            <TextInput lang="en" maxLength={120} value={form.titleEn} onChange={(e) => set('titleEn', e.target.value)} />, t('admin:edit.enHint'))}
+          {field('bodyEn', t('log.bodyEn'),
+            <TextArea lang="en" rows={6} maxLength={5000} value={form.bodyEn} onChange={(e) => set('bodyEn', e.target.value)} />, t('admin:edit.enHint'))}
+        </EnglishFold>
       </fieldset>
 
       {problem && (
@@ -114,8 +117,8 @@ export default function LogEntryForm({ bike, entry, onChanged, onSaved, onCancel
           )}
         </div>
       )}
-      <div className="af-inline">
-        <button type="submit" className="ap-btn primary" disabled={save.isPending}>
+      <div className="af-inline mc-save">
+        <button type="submit" className="ap-btn primary" disabled={save.isPending || uploading}>
           {t(save.isPending ? 'admin:edit.saving' : 'log.save')}
         </button>
         <button type="button" className="ap-btn" disabled={save.isPending} onClick={onCancel}>{t('admin:common.cancel')}</button>

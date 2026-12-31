@@ -50,6 +50,7 @@
     "lamp": "Lampa",
     "camera": "Flytta kameran",
     "zones": {
+      "sold": "Minnen",
       "left": "Vänster",
       "workshop": "Mekhörnan",
       "right": "Höger",
@@ -63,7 +64,9 @@
     "speaker": "Högtalare",
     "pool": "Biljard",
     "computer": "Datorn, öppnar terminalen",
-    "rack": "Serverracket, till homelab"
+    "rack": "Serverracket, till homelab",
+    "ambience": "Miljöljud",
+    "credits": "Ljud i garaget:"
   },
   "panel": {
     "label": "Det du har valt",
@@ -74,7 +77,9 @@
     "benchEmpty": "Inget är skrivet än.",
     "benchError": "Kunde inte hämta byggloggen: {{message}}",
     "engineOn": "Starta motorn",
-    "engineOff": "Stäng av motorn"
+    "engineOff": "Stäng av motorn",
+    "rev": "Gasa",
+    "sound": "Motorljud:"
   },
   "game": {
     "cones": {
@@ -97,6 +102,9 @@
         "bandit": "Snabbast. Du är varnad.",
         "crescent": "Trampa! Långsam men svår att träffa.",
         "nightTrain": "Flammorna ger inte mer fart. Tyvärr.",
+        "gsxr": "Snabbast av alla. Konerna hör stubben innan de ser den.",
+        "crf": "Byggd för att hoppa. Konerna är bara uppvärmning.",
+        "exc": "Hoppar gärna, men saknar skogen.",
         "banditSilver": "Lika snabb som den blå.",
         "ktm": "Hoppar högst.",
         "gold": "Fusk, nästan."
@@ -147,7 +155,9 @@
       "eyebrow": "Bygglogg",
       "title": "Moment för moment",
       "before": "Före",
-      "after": "Efter"
+      "after": "Efter",
+      "images_one": "{{count}} bild",
+      "images_other": "{{count}} bilder"
     },
     "fuse": {
       "title": "Så får hojen ström",

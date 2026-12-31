@@ -28,6 +28,7 @@ export interface MotorcycleForm {
   soldYear: string
   garageSpot: GarageSpot | null
   engineSound: EngineSound
+  engineRecordingId: string | null
   fuseBox: boolean
   specs: Row<SpecFields>[]
   fallbackShape: FallbackShape
@@ -47,6 +48,7 @@ export const EMPTY_FORM: MotorcycleForm = {
   soldYear: '',
   garageSpot: null,
   engineSound: 'NONE',
+  engineRecordingId: null,
   fuseBox: false,
   specs: [],
   fallbackShape: 'NAKED',
@@ -62,6 +64,7 @@ export function toForm(bike: AdminMotorcycle): MotorcycleForm {
     fallbackShape } = bike
   return {
     name, slug, summary, summaryEn, description, descriptionEn, status, hidden, garageSpot, engineSound, fuseBox, fallbackShape,
+    engineRecordingId: bike.engineRecording?.id ?? null,
     modelYear: yearText(bike.modelYear),
     acquiredYear: yearText(bike.acquiredYear),
     soldYear: yearText(bike.soldYear),
@@ -95,6 +98,7 @@ export function toInput(form: MotorcycleForm, version?: number): MotorcycleInput
     soldYear: toYear(form.soldYear),
     garageSpot: form.garageSpot,
     engineSound: form.engineSound,
+    engineRecordingId: form.engineRecordingId,
     fuseBox: form.fuseBox,
     specs: form.specs.map(({ value: { label, value } }) => ({
       label: label.sv.trim(), labelEn: label.en.trim(), value: value.sv.trim(), valueEn: value.en.trim(),

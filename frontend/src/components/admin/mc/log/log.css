@@ -17,8 +17,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 16px;
+  align-items: start;
 }
-.log-pictures ul {
+.log-gallery {
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
@@ -26,7 +27,7 @@
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 10px;
 }
-.log-pictures li {
+.log-gallery li {
   display: grid;
   align-content: start;
   gap: 8px;
@@ -36,7 +37,7 @@
   border-radius: 8px;
   background: var(--surface);
 }
-.log-pictures li.is-chosen {
+.log-gallery li.is-chosen {
   border-color: var(--accent);
 }
 .log-choice {
@@ -59,7 +60,76 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* ---------- Bilderna i inlägget ---------- */
+.log-photo-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.log-photo-fields select {
+  width: auto;
+}
+.log-thumb {
+  justify-content: center;
+}
+.log-thumb.is-on {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Listan ---------- */
+.log-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.log-date {
+  min-height: 32px;
+  padding: 2px 8px;
+  margin-left: -8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+.log-date:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.log-date-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.af.log-date-form input {
+  width: auto;
+}
+.log-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.log-thumbs img {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
 @media (max-width: 720px) {
+  .photo-row > .log-photo-fields {
+    grid-column: 1 / -1;
+  }
+  .log-date {
+    min-height: 44px;
+  }
+
   .ap-row.log-row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -67,7 +137,7 @@
     justify-content: flex-start;
   }
   /* iPhone zoomar in på fält med mindre text än 16 px. */
-  .log-form :is(input, textarea, select) {
+  :is(.log-form, .log-date-form) :is(input, textarea, select) {
     font-size: 16px;
   }
 }
