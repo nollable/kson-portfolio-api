@@ -16,12 +16,9 @@ import Field from './Field'
 import FileButton from './FileButton'
 import PlacementField from './PlacementField'
 import { readSound, toUpload } from './readSound'
-import { CATEGORIES, firstTimes, loopMarkers, revMarkers, type SoundForm, toForm, withCategory, withForm, withMarker } from './soundForm'
+import { beforeSeam, CATEGORIES, firstTimes, loopMarkers, revMarkers, type SoundForm, toForm, withCategory, withForm, withMarker } from './soundForm'
 import { useListen } from './useListen'
 import Waveform from './Waveform'
-
-/** Så länge före skarven man börjar lyssna. */
-const BEFORE_SEAM_S = 2
 
 const useFile = (url: string | undefined) => useQuery({
   queryKey: ['engine-sound-file', url], queryFn: () => loadSound(url ?? ''), enabled: Boolean(url), retry: false, staleTime: Infinity,
@@ -56,9 +53,11 @@ export default function SoundEditor({ clip, bikes, onChanged, onCut }: SoundEdit
     setNews('')
     setDraft({ form: { ...form, ...values }, version: draft?.version ?? clip.version })
   }
-  /** Det som låter är inte längre det som visas. */
+  /** Låter det börjar det om vid skarven med de nya tiderna, så att man hör den medan man drar. */
   const moveMarker = (values: Partial<SoundForm>) => {
-    listen.stop()
+    const next = { ...form, ...values }
+    const from = next.category === 'EFFECT' || next.start !== form.start ? next.start : beforeSeam(next)
+    listen.refresh(() => listen.play(withForm(clip, next), { from }))
     change(values)
   }
 
@@ -135,7 +134,7 @@ export default function SoundEditor({ clip, bikes, onChanged, onCut }: SoundEdit
         </button>
         {form.category !== 'EFFECT' && (
           <button type="button" className="ap-btn" disabled={!sound.data}
-            onClick={() => listen.play(heard, { from: Math.max(form.loopStart, form.loopEnd - BEFORE_SEAM_S) })}>
+            onClick={() => listen.play(heard, { from: beforeSeam(form) })}>
             {t('sounds.listenSeam')}
           </button>
         )}

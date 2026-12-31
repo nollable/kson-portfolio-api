@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { peaks, suggestTimes, suggestVolume } from './analyse'
-import { loopMarkers, nameOf, placed, revMarkers, toForm } from './soundForm'
+import { firstTimes, loopMarkers, nameOf, placed, revMarkers, toForm } from './soundForm'
 
 const RATE = 1000
 
@@ -26,6 +26,16 @@ describe('the suggested times', () => {
 
   it('work for a silent file', () => {
     expect(suggestTimes(sound([0, 3]), RATE).loopEnd).toBe(3)
+  })
+})
+
+describe('the times of an engine', () => {
+  it('are the whole part when it is only idle, so that the seam is where it was cut', () => {
+    expect(firstTimes('ENGINE', sound([0.2, 5]), RATE)).toEqual({ start: 0, loopStart: 0, loopEnd: 5 })
+  })
+
+  it('leave the starter out of the loop', () => {
+    expect(firstTimes('ENGINE', sound([0.6, 2], [0.2, 8]), RATE).loopStart).toBeGreaterThanOrEqual(2)
   })
 })
 

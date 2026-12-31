@@ -337,6 +337,9 @@
     "zoomIn": "Zooma in",
     "zoomOut": "Zooma ut",
     "effectHint": "Dra i markörerna. Bara det markerade hörs. Filen ändras aldrig.",
-    "tooBigToRead": "Filen är större än 80 MB. Klipp den kortare på datorn först."
+    "tooBigToRead": "Filen är större än 80 MB. Klipp den kortare på datorn först.",
+    "loop": "Loopa",
+    "loopHint": "Med Loopa på fortsätter biten att spelas medan du drar i markörerna, så att du hör övergången.",
+    "loopedPart": "Starten hörs en gång. Sedan loopas {{from}} till {{to}}."
   }
 }

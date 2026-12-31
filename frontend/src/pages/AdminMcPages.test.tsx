@@ -512,8 +512,9 @@ describe('the form', () => {
 })
 
 describe('the sounds', () => {
+  let audio: ReturnType<typeof fakeAudio>
   beforeEach(() => {
-    fakeAudio()
+    audio = fakeAudio()
     vi.stubGlobal('requestAnimationFrame', () => 0)
     vi.stubGlobal('cancelAnimationFrame', () => {})
     recordings = [recording('harley', { rev: { audioUrl: '/rev.mp3', start: 0, end: 2 } }), recording('singel')]
@@ -591,6 +592,33 @@ describe('the sounds', () => {
     const file = sent[0].body?.file as File
     expect([file.name, await file.slice(0, 4).text()]).toEqual(['Klick.wav', 'RIFF'])
     expect(has('"Klick" är sparat')).toBe(true)
+  })
+
+  it('keep looping while the part is changed, until it is stopped', async () => {
+    const { page, press } = await openFile()
+    await press('Lyssna på biten')
+    expect(audio.sources().at(-1)?.loop).toBeFalsy()
+    await press('Loopa')
+    expect(audio.sources().at(-1)).toMatchObject({ loop: true, loopEnd: 12 })
+    await send('keydown', slider(page, 'Till'), { key: 'PageDown', shiftKey: true })
+    await settle(300)
+    expect(audio.playing()).toBe(1)
+    // Biten är 7 sekunder nu, och den börjar två sekunder före skarven.
+    expect(audio.sources().at(-1)).toMatchObject({ loop: true, loopEnd: 7, startedAt: [0, 5] })
+    await press('Stoppa')
+    expect(audio.playing()).toBe(0)
+  })
+
+  it('are heard once when they are effects', async () => {
+    const { page, control, press } = await openFile()
+    await press('Loopa')
+    const effect = control('Effekt')
+    Object.assign(effect, { checked: true })
+    await click(effect)
+    await settle()
+    expect(page.all().some(is('BUTTON', 'Loopa'))).toBe(false)
+    await press('Lyssna på biten')
+    expect(audio.sources().at(-1)?.loop).toBeFalsy()
   })
 
   it('are sent unchanged when the whole file is saved', async () => {

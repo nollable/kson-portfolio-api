@@ -20,9 +20,23 @@ export const firstPlacement = (category: SoundCategory): SoundPlacement | null =
 /** Kortaste ljudet som går att spara. */
 export const minSeconds = (category: SoundCategory) => (category === 'EFFECT' ? 0.05 : MIN_LOOP_S)
 
-/** Tiderna för ett nytt ljud. Bara en motor har en start som inte ska upprepas. */
-export const firstTimes = (category: SoundCategory, samples: Float32Array, rate: number): LoopTimes =>
-  (category === 'ENGINE' ? suggestTimes(samples, rate) : { start: 0, loopStart: 0, loopEnd: samples.length / rate })
+/** Så mycket får förslaget missa i kanterna och ändå räknas som hela biten. */
+const EDGE_S = 0.6
+
+/**
+ * Tiderna för ett nytt ljud. Bara en motor har en start som inte ska upprepas. Är den redan klippt till bara tomgång
+ * loopas hela biten, så att skarven blir där man klippte.
+ */
+export function firstTimes(category: SoundCategory, samples: Float32Array, rate: number): LoopTimes {
+  const whole = { start: 0, loopStart: 0, loopEnd: samples.length / rate }
+  if (category !== 'ENGINE') return whole
+  const times = suggestTimes(samples, rate)
+  return times.loopStart <= EDGE_S && whole.loopEnd - times.loopEnd <= EDGE_S ? whole : times
+}
+
+/** Så länge före skarven man börjar lyssna. */
+const BEFORE_SEAM_S = 2
+export const beforeSeam = ({ loopStart, loopEnd }: LoopTimes) => Math.max(loopStart, loopEnd - BEFORE_SEAM_S)
 
 export const toForm = (r: SoundClip): SoundForm => ({
   name: r.name, category: r.category, placement: r.placement, start: r.start, loopStart: r.loopStart, loopEnd: r.loopEnd,

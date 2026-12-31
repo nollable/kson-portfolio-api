@@ -337,6 +337,9 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "effectHint": "Drag the markers. Only what is selected is heard. The file is never changed.",
-    "tooBigToRead": "The file is larger than 80 MB. Make it shorter on the computer first."
+    "tooBigToRead": "The file is larger than 80 MB. Make it shorter on the computer first.",
+    "loop": "Loop",
+    "loopHint": "With Loop on, the part keeps playing while you drag the markers, so that you hear the transition.",
+    "loopedPart": "The start is heard once. Then {{from}} to {{to}} is looped."
   }
 }
