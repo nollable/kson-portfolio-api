@@ -25,6 +25,7 @@ import RoomCanvas from './RoomCanvas'
 import { useGarageSounds } from './sound/useGarageSounds'
 import { useAmbience, useEngine, useMusic } from './sound/useSound'
 import { placeBikes } from './spots'
+import { useMouseDrag } from './useMouseDrag'
 import { useRoomContent } from './useRoomContent'
 
 interface RoomProps {
@@ -78,9 +79,13 @@ export default function Room({ bikes, heading }: RoomProps) {
   const [active, setActive] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const lookAt = useCamera(scroller, still)
-  const zoom = useZoom(scroller, chosen !== null, usePhone())
+  const phone = usePhone()
+  const mouseDrag = useMouseDrag(chosen === null)
+  const zoom = useZoom(scroller, chosen !== null, phone)
   useFocusReturn(stage, selection?.key ?? null)
   const inGame = isGame(selection)
+  /** På mobil ligger spelet under rummet, och då går det att välja något annat i rummet utan att stänga spelet först. */
+  const blocked = selection !== null && !(phone && inGame)
   useEffect(() => {
     if (inGame) lookAt('mancave')
   }, [inGame, lookAt])
@@ -102,7 +107,7 @@ export default function Room({ bikes, heading }: RoomProps) {
     music: toggleMusic, pool: () => { sounds.playEffect('POOL'); setShots(shots + 1) }, terminal: openTerminal, cat: extras.touchCat, cone: extras.touchCone,
   }
   const wanted = {
-    lampOn, highlighted: selection ? null : active, chosen, engineOn: engine.playing, musicOn: music.playing, shots,
+    lampOn, highlighted: blocked ? null : active, chosen, engineOn: engine.playing, musicOn: music.playing, shots,
   }
   const accent: CSSProperties & Record<'--room-accent', string> = { '--room-accent': content.look.colors.accent }
 
@@ -125,11 +130,11 @@ export default function Room({ bikes, heading }: RoomProps) {
         </div>
       </div>
       <div className="room-stage" ref={stage}>
-        <div className={chosen ? 'room-view is-locked' : 'room-view'} ref={scroller}>
+        <div className={chosen ? 'room-view is-locked' : 'room-view'} ref={scroller} {...mouseDrag}>
           <div className="room-inner" style={zoom}>
             <RoomCanvas content={content} wanted={wanted} extras={extras.view} still={still}
               label={t('room.canvas')} />
-            <HotspotLinks spots={spots} active={active} onActive={setActive} inert={selection !== null}
+            <HotspotLinks spots={spots} active={active} onActive={setActive} inert={blocked}
               musicOn={music.playing} onAction={(action) => actions[action]()} />
             {chosen && <StageButton key={chosen} onTrick={() => { if (extras.liftFront(chosen)) engine.rev() }} />}
           </div>

@@ -458,6 +458,34 @@ describe('the games', () => {
     expect(await keydown(page, ' ')).toBe(false)
   })
 
+  it.each([
+    ['luftslangen', 'phone', true, false],
+    ['kontrollforlust', 'phone', true, false],
+    ['luftslangen', 'computer', false, true],
+    ['mekbanken', 'phone', true, true],
+  ])('with %s open on a %s, the room can be reached only if the game is below it', async (target, _, phone, blocked) => {
+    window.matchMedia = ((query: string) => ({
+      matches: phone && query.includes('max-width: 720px'), addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    const { withClass } = await open([parked], room, 'sv', `/mc#${target}`)
+    await wait(20)
+    expect(withClass('room-hotspots')[0].hasAttribute('inert')).toBe(blocked)
+  })
+
+  it('closes the game on a phone when you choose a bike in the room', async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('max-width: 720px'), addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    const { withClass, hotspot, panel, address } = await open([parked], room, 'sv', '/mc#luftslangen')
+    await wait(20)
+    await click(hotspot('gs'))
+    expect(address().textContent).toBe('/mc#gs')
+    expect(withClass('room-hotspots')[0].hasAttribute('inert')).toBe(true)
+    await wait(1500)
+    expect(withClass('game-screen')).toHaveLength(0)
+    expect(panel().textContent).toContain('Suzuki GS 550')
+  })
+
   it('starts the air hose with the arrow keys and the buttons', async () => {
     const { withClass, panel, button } = await open([parked], room, 'sv', '/mc#luftslangen')
     await wait(20)

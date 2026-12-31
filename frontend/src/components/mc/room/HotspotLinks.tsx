@@ -13,7 +13,7 @@ interface HotspotLinksProps {
   onActive: (key: string | null) => void
   onAction: (action: RoomAction) => void
   musicOn: boolean
-  /** Medan något är valt går ytorna inte att nå. */
+  /** Ytorna går inte att nå, till exempel medan en hoj är ute. */
   inert: boolean
 }
 
