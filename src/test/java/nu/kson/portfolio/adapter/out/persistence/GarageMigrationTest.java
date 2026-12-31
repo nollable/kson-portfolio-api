@@ -217,4 +217,27 @@ class GarageMigrationTest {
 
         assertThat(lamps("harley-night-train-1999")).containsExactlyInAnyOrder("94,17,3,7", "85,13,3,6");
     }
+
+    @Test
+    void theHondaAndTheExcAreAddedLastAsSold() {
+        migrateTo("24");
+
+        // The Crescent is number 8 and the GSX-R number 9.
+        assertThat(row("honda-crf450r-2009")).containsEntry("status", "SOLD").containsEntry("sort_order", 10);
+        assertThat(row("ktm-450-exc")).containsEntry("status", "SOLD").containsEntry("sort_order", 11).containsEntry("model_year", null);
+        assertThat(lamps("honda-crf450r-2009")).containsExactly("");
+        assertThat(lamps("ktm-450-exc")).containsExactly("89,15,3,5");
+        assertThat(wheels("ktm-450-exc")).containsExactly("24,47,96,47,11");
+    }
+
+    @Test
+    void anOwnExcIsLeftAloneAndTheHondaIsStillAdded() {
+        add("ktm-450-exc", "SOLD", false, false, 2);
+
+        migrateTo("24");
+
+        assertThat(row("ktm-450-exc")).containsEntry("name", "Egen");
+        assertThat(lamps("ktm-450-exc")).isEmpty();
+        assertThat(wheels("honda-crf450r-2009")).containsExactly("24,47,96,47,11");
+    }
 }

@@ -277,29 +277,86 @@ def gs_1000():
     return b
 
 
+def suzuki_motor(b, silver='#aab4c3'):
+    """Radfyran från höger: konfilter, förgasare, kamaxellock, flänsar, kopplingskåpan och det svarta DOHC-locket."""
+    b.shape([(43.4, 32.4), (47.6, 31.4), (47.6, 37.6), (43.4, 36.8)], '#4a556c', 8, curved=False, light=1.6)
+    b.paint([(x, y) for x in (44, 46) for y in range(33, 37)], '#7f8ba0')
+    b.rect(48, 32, 1, 5, CHROME, 8)
+    b.disc(51.5, 33.4, 2.2, silver, 7)
+    b.disc(52, 36.6, 1.7, '#8390a6', 7)
+    b.shape([(54.5, 29.5), (66, 29.5), (67, 34), (55, 34)], '#8e9aae', 8, curved=False)
+    for x in (56.5, 64):
+        b.disc(x, 31.3, 2, '#d7dfe9', 8)
+        b.disc(x, 31.3, 0.8, '#59657a', 8)
+    b.shape([(55, 34), (66.5, 34), (64.5, 43), (54.5, 43)], '#4a556c', 8, curved=False)
+    for y in range(34, 43, 2):
+        b.line([(55, y + 0.5), (66.4 - (y - 34) * 0.2, y + 0.5)], '#a9b4c5', 9)
+    b.shape([(43.5, 45), (47, 42), (64, 42.5), (65.5, 48), (64, 54), (58, 56), (46, 55.5), (43, 51)], '#7f8ba0', 8, curved=False)
+    b.disc(50.7, 48.8, 5, silver, 9)
+    b.disc(50.7, 48.8, 3.4, '#c3cddb', 9, light=1.12, dark=0.9)
+    b.disc(59.8, 50.2, 3.2, '#d7dfe9', 9)
+    b.disc(59.8, 50.2, 2.1, '#262d3d', 9, light=1.3)
+    b.paint([(59, 49), (60, 49), (49, 46)], SHINE)
+
+
 def cafe():
+    """Café racer: vinröd tank, svart sadel med rullar och uppvikt bakkant, guldfälg och guldstötdämpare bak. Efter foto."""
     b = Bike()
-    b.wheel(22, 50, 13.2, 9, IRON, depth=4, spokes=12, disc=4, disc_color='#c9a987')
-    b.wheel(90, 50, 13.2, 9, IRON, depth=4, spokes=12, disc=5, disc_color='#c9a987')
-    gs(b, '#5b677e', '#39445a', BLACK)
-    b.tube([(69, 32), (74, 35), (74.5, 46), (70, 55), (58, 57), (40, 57)], 2.2, '#77839a', both(3), curved=True)
-    b.shape([(42, 55), (20, 52.5), (17, 54.5), (18, 57), (42, 59)], '#59657b', both(4), curved=False)
-    b.tube([(38, 46), (28, 27)], 1.6, BLACK, both(3))
-    shock(b, (29, 28), (23.5, 49), STEEL)
-    # Batterilådan i den öppna ramtriangeln.
-    b.shape([(37, 29), (45, 29), (43, 38), (38, 38)], '#465268', 4, curved=False)
-    b.shape([(17, 20.5), (20, 18), (26, 18.5), (30, 21.5), (49, 22.5), (50, 26), (20, 25.5)], '#333c50', 5, curved=False, light=1.6)
-    for x in range(31, 48, 4):
-        b.rect(x, 23, 1, 3, '#262d3d', 5)  # Sömmarna.
-    b.rect(16, 21, 1, 3, '#d8263c', 3)
-    tank = b.shape([(48, 26), (49, 21), (54, 15.5), (61, 13.5), (69, 14), (73.5, 18), (73, 26)], '#7c4526', 5, light=1.5)
-    b.paint([p for p in tank if p[1] >= 24], '#53290f')
-    b.line([(54, 18.5), (59, 16.5), (66, 16.5)], '#b9774a', 5)
-    front(b, (75.5, 15), (90.5, 50.5), '#59657b', gaiter=BLACK)
-    b.lamp(82, 16, 3, 6, BLACK, length=6)
-    b.disc(77.5, 12.5, 1.9, CHROME, 4)
-    b.tube([(76, 14.5), (71, 12.5), (66, 13)], 1.3, STEEL, both(5))
-    b.tube([(68, 12.7), (63.5, 13.2)], 2, BLACK, both(5))
+    wine, black, gold = '#631d2a', '#262d3e', '#d0a04a'
+    b.wheel(22, 50, 13.6, 9.6, gold, depth=7, band=1.1, spokes=16, spoke='#4a556c', disc=0)
+    b.wheel(90, 50, 13.6, 9.6, CHROME, depth=4, band=1.1, spokes=16, spoke='#8b98ae', disc=5)
+    b.disc(22.5, 50.5, 5.4, '#a3afc1', 5, light=1.25, dark=0.75)  # Trumbromsen.
+    b.disc(22.5, 50.5, 3.4, '#8b98ae', 6, light=1.15)
+    b.disc(22.5, 50.5, 1.4, SHINE, 7)
+    b.line([(22, 50), (16, 53)], CHROME, 6)
+    b.tube([(74, 26), (69, 44), (66, 56), (59, 58), (42, 57)], 1.8, '#2b3245', both(4))
+    b.tube([(29, 28), (42, 49)], 2, '#2b3245', both(4))
+    b.tube([(17, 28.4), (34, 29.4), (48, 29.6)], 1.8, '#2b3245', both(3))
+    b.tube([(42, 50), (22.5, 51)], 2.2, '#2f3547', both(3))
+    suzuki_motor(b)
+    # Avgassystemet i krom, med en ljuddämpare som vidgar sig bakåt.
+    b.tube([(65.5, 36.5), (70, 39), (70.6, 47), (66.5, 54.5), (58, 57), (49, 56.8)], 2.2, CHROME, both(5), curved=True)
+    b.shape([(51, 55.2), (25, 49), (23.4, 51), (24.4, 54.6), (49, 58.6)], CHROME, both(6), curved=False, light=1.25)
+    b.line([(26, 50.8), (49, 56)], SHINE, both(6))
+    b.shape([(23.4, 49.6), (25.4, 49), (26, 55), (24, 54.4)], '#59657a', both(6), curved=False)
+    b.tube([(40, 52), (36, 51.5)], 1.6, '#252b3a', both(6))
+    # Stötdämparen: svart fjäder, guld upptill och guldbehållare bredvid.
+    b.tube([(29.5, 31), (24.5, 47)], 2.8, '#30384a', both(5))
+    for i in range(0, 12, 2):
+        b.rect(int(27.4 - i * 0.31), 34 + i, 3, 1, '#59657a', both(5))
+    b.rect(28, 30, 3, 2, gold, both(5))
+    b.shape([(24.4, 29.6), (27, 29), (26.4, 35), (23.6, 35)], gold, both(6), curved=False, light=1.3)
+    # Sidokåpan med den röda linjen.
+    b.shape([(32, 30), (47.4, 30), (46.4, 37), (43.4, 39.6), (38, 39)], black, 7, curved=False, light=1.8)
+    b.line([(34.4, 32), (39, 37.6), (43, 38)], '#c4323f', 7)
+    saddle = b.shape([(16.6, 24), (18.4, 20.4), (22, 19.2), (28, 20.8), (33, 23), (47, 24.4), (47.4, 29), (33, 28.6), (22, 28), (17.4, 27)], '#2d3547', 7, curved=False, light=1.8)
+    b.round(saddle, 3.8, top=0.55, bottom=0.9)
+    for x in range(31, 47, 3):  # Rullarna.
+        b.paint([(x, y) for y in range(22, 28)], '#1d2331')
+        b.paint([(x + 1, y) for y in range(24, 26)], '#465268')
+    b.line([(18, 26), (30, 26.6)], '#465268', 7)
+    b.rect(15, 26, 2, 2, '#d8263c', 3)
+    tank = b.shape([(46, 29.4), (46.6, 25), (50, 21), (57, 17.6), (65, 16), (71, 16.6), (74.4, 19.4), (74.6, 26), (71, 30), (58, 30.6)], wine, 7, light=1.7)
+    b.round(tank, 4.2, top=0.3, bottom=0.8)
+    b.line([(54, 21), (60, 18.8), (67, 17.8)], '#b85a68', 6)
+    b.paint([p for p in tank if p[1] >= 29], '#4a1520')
+    b.paint([(x, 23) for x in (60, 61, 63, 64, 66, 67, 69, 70)] + [(x, 24) for x in (60, 63, 66, 69)], '#e9eef5')
+    b.rect(60, 15, 4, 1, '#59657a', 2)
+    # Kromskärmen fram, gaffeln och reflexen.
+    b.arc(90, 50, 14.9, 60, 172, 2, CHROME, 5, light=1.35, dark=0.6)
+    b.line([(76.5, 49), (90, 50.5)], '#8b98ae', both(3))
+    b.fork((75, 15), (84.5, 38), 2.2, CHROME, 4)
+    b.fork((83.5, 35.5), (90.5, 50.5), 3, '#77839a', 4)
+    b.tube([(82, 34), (84, 34.6)], 2.2, '#252b3a', both(4))
+    b.disc(79.6, 25.4, 1.4, '#e0762a', both(4))
+    b.disc(90.5, 50.5, 1.7, SHINE, both(4))
+    b.shape([(75.5, 8.8), (79, 9.6), (80, 14), (76, 14)], '#252b3a', 7, curved=False, light=1.7)
+    b.rect(78, 10, 1, 3, CHROME, 7)
+    b.lamp(82, 16, 3, 6, black, length=6, ring=4.4)
+    b.tube([(75, 13.4), (74, 9.4), (70, 9.6)], 1.4, CHROME, both(6))
+    b.rect(74, 10, 2, 1, CHROME, 12)
+    b.tube([(70, 9.8), (64, 12)], 2.2, '#252b3a', both(8), light=1.7)
+    b.line([(71, 11.5), (66, 14)], CHROME, both(7))
     return b
 
 
@@ -800,6 +857,114 @@ def crescent():
     return b
 
 
+def knobbly(b, x, y, outer, rim, depth, color, spokes, spoke):
+    """Ett crosshjul med klossar runt däcket."""
+    b.wheel(x, y, outer, rim, color, depth=depth, band=1.4, spokes=spokes, spoke=spoke, disc=5, disc_color='#8b98ae')
+    for k in range(26):
+        a = 2 * math.pi * k / 26
+        i, j = math.floor(x + 0.5 + math.cos(a) * (outer + 0.5)), math.floor(y + 0.5 + math.sin(a) * (outer + 0.5))
+        if (i, j) not in b.pixels and 0 <= i < 120 and 0 <= j < 64:
+            b.rect(i, j, 1, 1, '#333c50', depth * 0.8)
+
+
+def dirt_bike(plastic, light, seat, tubes, upper_fork, lower_fork, rims, enduro):
+    """En fyrtaktare på knoppdäck. Crossaren har aluminiumram och nummerplåt fram, enduron rörram och lykta."""
+    b = Bike()
+    alu = '#bcc5d1'
+    knobbly(b, 24, 47, 15.4, 10.6, 8, rims, 18, '#a9b4c4')
+    knobbly(b, 96, 47, 15.8, 12, 5, rims, 18, '#a9b4c4')
+    # Kedjan i guld, drevet och svingen.
+    b.disc(24.5, 47.5, 5.2, '#c9a24a', 1, light=1.2, dark=0.8)
+    b.disc(24.5, 47.5, 4.4, '#c3cad4', 1, light=1.1, dark=0.85)
+    for a in range(0, 360, 60):
+        b.paint([(math.floor(24.5 + math.cos(math.radians(a)) * 3.2), math.floor(47.5 + math.sin(math.radians(a)) * 3.2))], '#39445a')
+    b.line([(25, 42.4), (53, 43.4)], '#c9a24a', 1)
+    b.line([(25, 52.6), (53, 48.6)], '#c9a24a', 1)
+    b.shape([(23, 46), (40, 44.2), (54, 43), (56, 47.6), (40, 48.4), (24, 49.6)], alu, both(4), curved=False, light=1.25, dark=0.7)
+    b.disc(24.5, 47.5, 1.8, '#59657a', both(4))
+    b.tube([(51, 32), (47, 43)], 2.4, '#59657a', 3)  # Fjädern.
+    # Ljuddämparen sticker ut under bakskärmen.
+    b.tube([(48, 34), (38, 32)], 2.2, '#a08a68', both(4))
+    can = b.tube([(38, 31.4), (17, 24.6)], 5.4, '#2b3245' if not enduro else '#b4bdc9', both(5), light=1.7, dark=0.7)
+    b.paint([p for p in can if p[0] in (36, 20)], '#aab4c3')
+    b.paint([p for p in can if p[0] < 17], '#1d2331')
+    # Motorn och avgasröret fram.
+    b.shape([(57, 32), (68, 30), (70, 38), (68, 42), (58, 42)], '#7f8ba0', 6, curved=False)
+    for y in (33, 35, 37):
+        b.line([(58, y + 0.5), (68, y - 0.5)], '#a9b4c5', 6)
+    b.shape([(54, 41), (68, 40), (72, 45), (68, 51), (56, 51.4), (53, 47)], '#8e9aae', 8, curved=False)
+    b.disc(66, 45.6, 3, '#aab4c3', 9)
+    b.disc(66, 45.6, 1.5, '#c3cddb', 9)
+    b.disc(59.5, 46.6, 3, '#77839a', 9)
+    b.paint([(65, 44), (58, 45)], SHINE)
+    b.tube([(69, 32), (74.6, 35), (74, 41), (68, 45.4)], 2, '#a08a68' if not enduro else '#aab4c3', 7, curved=True, light=1.35)
+    # Ramen.
+    if enduro:
+        b.tube([(79, 17), (74, 34), (73, 48), (69, 52), (56, 52), (53, 46)], 1.8, tubes, both(4), light=1.25)
+        b.tube([(78, 19), (62, 28), (53, 36), (53, 47)], 1.8, tubes, both(4), light=1.25)
+    else:
+        b.tube([(79, 18), (74, 32), (73, 47), (69, 51.6), (56, 52)], 1.8, alu, both(4))
+        b.tube([(77, 19), (66, 27), (57, 35), (54, 43), (55, 51)], 3.6, alu, both(4), curved=True, light=1.25, dark=0.75)
+    b.tube([(56, 53), (62, 54)], 1.7, '#59657a', both(6))  # Fotpinnen.
+    # Plasten: sidokåpan, bakskärmen och kylarvingen.
+    side = b.shape([(56, 30), (46, 26.4), (36, 24), (31, 25), (37, 32.6), (50, 37.6), (55.4, 37)], plastic, 6, curved=False, light=light)
+    b.round(side, 3.4, top=0.8, bottom=0.8)
+    tail = b.shape([(44, 22.4), (34, 18.6), (20, 14.6), (8, 13), (6.4, 14.4), (18, 18.6), (28, 23), (36, 28), (44, 27)], plastic, 6, curved=False, light=light)
+    b.round(tail, 3.4, top=0.7, bottom=1)
+    wing = b.shape([(54, 28.4), (62, 24), (71, 18.4), (75, 20.4), (83.4, 29.6), (77.6, 38), (73.6, 36), (68, 31.6), (58, 32)], plastic, 9, curved=False, light=light)
+    b.round(wing, 4.8, top=0.7, bottom=0.8)
+    saddle = b.shape([(33, 19), (44, 19.6), (56, 22.6), (64, 20.8), (72, 16.4), (74.4, 17.4), (68, 23), (57, 28), (44, 25), (34, 21.4)], seat, 6, curved=False, light=1.6)
+    b.round(saddle, 3.2, top=0.65)
+    # Den höga framskärmen.
+    guard = b.shape([(83, 26.4), (91, 22.6), (101, 23.6), (110.6, 29.4), (111, 31), (101, 27.4), (92, 26.6), (86, 29.4)], plastic, 6, curved=False, light=light)
+    b.round(guard, 3.4, top=0.8, bottom=1)
+    # Upp och ner-gaffeln med skydd nertill.
+    b.fork((78.6, 10), (88, 30.6), 3, upper_fork, 4)
+    b.fork((87.4, 29.4), (92, 39), 2.2, CHROME, 4)
+    b.tube([(91, 35.4), (96.4, 47.4)], 2.6, lower_fork, both(4), light=1.5)
+    b.disc(96.5, 47.5, 1.8, '#c3cad4', both(5))
+    b.shape([(76, 11.6), (81, 9.6), (82.4, 12), (77.4, 14)], '#aab4c3', 8, curved=False)
+    b.shape([(82, 24), (86, 22.4), (87.2, 24.8), (83, 26.4)], '#aab4c3', 8, curved=False)
+    # Styret med skumrulle och handtag.
+    b.tube([(78.6, 10.4), (77, 5.6), (73.6, 5)], 1.5, '#59657a', both(5), light=1.5)
+    b.rect(77, 7, 2, 2, '#262d3e', 9)
+    b.tube([(74, 5), (67.4, 6.4)], 2.2, '#262d3e', both(8), light=1.7)
+    return b
+
+
+def crf():
+    """Honda CRF450R 2009, helt svart, med guldgaffel, aluminiumram och svart ljuddämpare. Efter foto."""
+    b = dirt_bike('#262d3d', 2.1, '#3f4759', None, '#cdb277', '#262d3d', '#c9d0da', enduro=False)
+    b.shape([(83, 9.4), (86, 9), (90, 20), (87, 22.6), (84.4, 20.4)], '#262d3d', 6, curved=False, light=1.9)  # Nummerplåten.
+    b.paint([(x, 23) for x in range(46, 52)], '#c9a94e')  # Märket på sadeln.
+    b.line([(62, 27), (73, 23)], '#465268', 9)
+    b.line([(39, 27.6), (52, 32.6)], '#465268', 7)
+    b.line([(74, 32), (79, 30)], '#465268', 9)
+    b.rect(66, 6, 1, 2, '#e8c23a', both(8))
+    b.line([(74, 7), (79, 8.4)], '#d23a55', both(7))
+    return b
+
+
+def exc():
+    """KTM 450 EXC i standardutförande: orange och svart, orange rörram, lykta i masken och bakljus."""
+    orange = '#f2701f'
+    b = dirt_bike(orange, 1.3, '#2b3245', orange, '#e8a24a', '#30384a', '#aab4c3', enduro=True)
+    b.patch([(33, 25), (44, 27), (55, 31.6), (55, 36.8), (48, 36), (38, 32)], '#262d3d', light=1.5)
+    b.patch([(40, 28), (50, 31.6), (51, 34), (44, 32.4)], '#eef2f8', light=1, dark=0.9)
+    b.patch([(66, 29.6), (74, 27.6), (80, 30), (77, 36), (73, 34)], '#262d3d', light=1.4)
+    b.patch([(66, 26), (73, 23), (76, 25), (70, 28)], '#eef2f8', light=1, dark=0.9)
+    mask = b.shape([(83, 9.6), (87, 9.2), (91, 15), (91.6, 21), (87, 23.4), (83.6, 20)], orange, 7, curved=False)
+    b.round(mask, 3.8, top=0.6, bottom=0.7)
+    b.patch([(85, 10), (87, 9.8), (88, 13), (86, 13)], '#262d3d', light=1.4)
+    for i, (top, tall) in enumerate(((15, 5), (15, 5), (16, 3))):
+        b.rect(89 + i, top, 1, tall, '#ffe9a8', 5 - i)
+        b.paint([(89 + i, top)], '#fff8e0')
+    b.rect(7, 14, 3, 2, '#d8263c', 4)
+    b.shape([(8, 16), (14, 17.6), (13, 25), (9, 24)], '#262d3d', 3, curved=False, light=1.6)
+    b.shape([(66, 3.6), (69, 2.6), (71, 8.4), (67.4, 9)], '#f2701f', both(9), curved=False)  # Handskydden.
+    return b
+
+
 def mtb():
     b = Bike()
     frame = '#647696'
@@ -846,6 +1011,8 @@ def grey(color):
 if __name__ == '__main__':
     chopper().save('harley-chopper')
     gsxr().save('suzuki-gsx-r-1000-2003')
+    crf().save('honda-crf450r-2009')
+    exc().save('ktm-450-exc')
     night_train().save('harley-night-train-1999')
     gs_1000().save('suzuki-gs-1000-1982')
     gs_1980().save('suzuki-gs-550-1980')
