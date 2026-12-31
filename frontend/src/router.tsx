@@ -3,6 +3,7 @@ import App from './App'
 import { AppError, NotFound, PageLoading } from './pages/RouteStates'
 import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
+import FeatureRoute from './site/FeatureRoute'
 
 /**
  * Alla sidor på kson.nu. Håll i synk med nginx.conf, som bara släpper igenom kända adresser.
@@ -19,6 +20,13 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/projects/:slug', element: <div className="container"><ProjectPage /></div> },
       {
+        element: <FeatureRoute feature="mc" />,
+        children: [
+          { path: '/mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McPage')).default } },
+          { path: '/mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/McBikePage')).default } },
+        ],
+      },
+      {
         path: '/admin',
         HydrateFallback: PageLoading,
         children: [
@@ -31,6 +39,9 @@ export const router = createBrowserRouter([
           { path: 'projects', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectsPage')).default } },
           { path: 'projects/new', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectEditPage')).default } },
           { path: 'projects/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminProjectEditPage')).default } },
+          { path: 'mc', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcPage')).default } },
+          { path: 'mc/new', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcEditPage')).default } },
+          { path: 'mc/:slug', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminMcEditPage')).default } },
         ],
       },
       { path: '*', element: <NotFound /> },

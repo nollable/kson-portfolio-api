@@ -27,7 +27,7 @@ public final class PublicSettings {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         return new SiteSettings(texts, about ? settings.lists() : null, settings.sections(), settings.features(),
                 new Situation(situation.type(), situation.until(), situation.then(), custom),
-                settings.theme(), settings.figure(), settings.weather());
+                settings.theme(), settings.figure(), settings.weather(), settings.garage());
     }
 
     private static boolean isShown(SiteSettings settings, String key) {
@@ -40,6 +40,8 @@ public final class PublicSettings {
             case "hero" -> isVisible(settings, "hero") && (!key.equals("hero.projects") || isVisible(settings, "projekt"));
             case "about", "contact" -> isVisible(settings, "om");
             case "situation" -> isVisible(settings, "om") && settings.situation().chooses(SituationType.valueOf(path[1]));
+            // The motorcycle pages are gone when their feature is turned off.
+            case "mc" -> settings.features().get("mc");
             default -> false;
         };
     }

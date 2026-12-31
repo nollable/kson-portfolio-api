@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import type { Translated } from '../../../api/types'
 import { type Outfit, SLOTS } from '../../../site/clothes'
 import { FEATURES } from '../../../site/features'
+import { GARAGE_ITEMS } from '../../../site/garage'
 import { currentTheme } from '../../../site/theme'
 import { pick } from '../../../site/translated'
 import { shortDay } from '../statsView'
@@ -28,6 +29,7 @@ export function cardSummary(card: Card, form: SiteForm, { t, site, language, now
     return text({ sv: own.sv.trim() || standard.sv, en: own.en.trim() || standard.en })
   }
   const joined = (parts: string[]) => parts.filter(Boolean).join(' · ')
+  const counted = (on: number, all: number) => (on === all ? t('site.summary.allOn') : t('site.summary.someOn', { on, all }))
   const listed = (count: number, content: string) => (count === 0 ? t('site.summary.empty') : joined([t('site.summary.items', { count }), content]))
 
   switch (card) {
@@ -52,6 +54,8 @@ export function cardSummary(card: Card, form: SiteForm, { t, site, language, now
     case 'hero': return shown('hero.title')
     case 'about': return shown('about.heading')
     case 'contact': return joined([shown('contact.name'), shown('contact.intro')])
+    case 'garage': return joined([shown('mc.garage.ownHeading') || t('site.summary.ownHeading'), shown('mc.garage.lead')])
+    case 'bike': return joined([shown('mc.bike.fuse.title'), shown('mc.bike.gallery.title'), shown('mc.bike.log.title')])
     case 'timeline': {
       const last = form.timeline.at(-1)
       return listed(form.timeline.length, last ? t('site.summary.last', { title: text(last.value.title) }) : '')
@@ -64,7 +68,16 @@ export function cardSummary(card: Card, form: SiteForm, { t, site, language, now
     }
     case 'features': {
       const on = FEATURES.filter((name) => form.features[name]).length
-      return on === FEATURES.length ? t('site.summary.allOn') : t('site.summary.someOn', { on, all: FEATURES.length })
+      return counted(on, FEATURES.length)
+    }
+    case 'room': {
+      const { view, style, decor, items } = form.garage
+      if (view === 'CLASSIC') return t('site.room.views.CLASSIC')
+      const on = GARAGE_ITEMS.filter((item) => items[item]).length
+      return joined([
+        t('site.room.views.ROOM'), t(`site.room.styles.${style}`), t(decor ? 'site.summary.decorOn' : 'site.summary.decorOff'),
+        t('site.summary.things', { things: counted(on, GARAGE_ITEMS.length) }),
+      ])
     }
   }
 }

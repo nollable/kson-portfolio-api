@@ -1,0 +1,48 @@
+/* Motorcyklarna i admin. Resten av listan och formuläret kommer från AdminProjectsPage.css. */
+.ap-row.mc-row {
+  grid-template-columns: 28px 120px 1fr auto;
+}
+.mc-thumb {
+  width: 120px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.ap-actions.mc-confirm {
+  grid-column: 1 / -1;
+}
+.mc-sold-note {
+  margin: -4px 0 10px;
+  font-size: 0.85rem;
+}
+.mc-years {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 16px;
+}
+.af-side .mc-years .af-field {
+  margin-top: 0;
+}
+.mc-engine select {
+  flex: 1;
+  min-width: 0;
+}
+.mc-engine .ap-btn {
+  min-height: 44px;
+}
+@media (max-width: 720px) {
+  .ap-row.mc-row {
+    grid-template-columns: 28px 60px 1fr auto;
+  }
+  .mc-thumb {
+    width: 60px;
+    height: 32px;
+  }
+}
+
+/* Knapparna bredvid rubriken i listan. */
+.mc-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

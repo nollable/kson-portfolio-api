@@ -1,0 +1,198 @@
+{
+  "status": {
+    "RIDING": "On the road",
+    "DONE": "Finished",
+    "IN_PROGRESS": "In progress",
+    "RENOVATING": "Being restored",
+    "PLANNED": "To be restored",
+    "SOLD": "Sold"
+  },
+  "garage": {
+    "title": "The garage",
+    "eyebrow": "MC / The garage",
+    "ownHeading": "",
+    "heading_zero": "No bikes, one garage.",
+    "heading_one": "One bike, one garage.",
+    "heading_other": "{{number}} bikes, one garage.",
+    "numbers": {
+      "2": "Two",
+      "3": "Three",
+      "4": "Four",
+      "5": "Five",
+      "6": "Six",
+      "7": "Seven",
+      "8": "Eight",
+      "9": "Nine",
+      "10": "Ten",
+      "11": "Eleven",
+      "12": "Twelve"
+    },
+    "lead": "This is where I keep what I'm wrenching on: restorations, home-built electrics and code that ends up on two wheels. Pick a bike.",
+    "loading": "Loading the garage...",
+    "error": "Could not load the motorcycles: {{message}}",
+    "lampOff": "Lights off",
+    "lampOn": "Lights on",
+    "wall": "Sold bikes",
+    "soldYear": "Sold {{year}}",
+    "open": "Open",
+    "free": {
+      "status": "Free spot",
+      "name": "The next bike",
+      "text": "There is always room for one more."
+    },
+    "log": {
+      "eyebrow": "Latest in the garage",
+      "heading": "From the build log"
+    }
+  },
+  "room": {
+    "canvas": "The garage seen from above at an angle, with the bikes in their places",
+    "lamp": "Lamp",
+    "camera": "Move the camera",
+    "zones": {
+      "left": "Left",
+      "workshop": "Workshop",
+      "right": "Right",
+      "mancave": "Man cave"
+    },
+    "list": "All bikes",
+    "floor": "In the garage",
+    "sold": "Sold",
+    "soldName": "{{name}}, sold",
+    "music": "Music",
+    "speaker": "Speaker",
+    "pool": "Pool table",
+    "computer": "The computer, opens the terminal",
+    "rack": "The server rack, to the homelab"
+  },
+  "panel": {
+    "label": "What you have chosen",
+    "close": "Close",
+    "more": "See the whole bike",
+    "bench": "The workbench",
+    "benchText": "The latest from all the bikes.",
+    "benchEmpty": "Nothing written yet.",
+    "benchError": "Could not load the build log: {{message}}",
+    "engineOn": "Start the engine",
+    "engineOff": "Stop the engine"
+  },
+  "game": {
+    "cones": {
+      "title": "Cone Rage",
+      "tv": "Cone Rage on the TV",
+      "text": "The cones have escaped from the roadworks. Jump with space or tap the screen.",
+      "screen": "Game: jump over the cones",
+      "start": "Tap the game to start",
+      "score_one": "{{count}} cone",
+      "score_other": "{{count}} cones",
+      "over": "CONEtact! {{cones}}. Tap to ride again",
+      "record": "CONEtact! {{cones}}, a new record. Tap to ride again",
+      "choose": "Choose a bike",
+      "best": "Record: {{cones}}.",
+      "feel": {
+        "chopper": "Heavy. Jump in good time.",
+        "gs1000": "Strong, even though it is on the lift.",
+        "gs550Old": "Light and kind. Good to start with.",
+        "gs550": "Just right.",
+        "bandit": "The fastest. You have been warned.",
+        "crescent": "Pedal! Slow but hard to hit.",
+        "nightTrain": "The flames do not make it faster. Sadly.",
+        "banditSilver": "As fast as the blue one.",
+        "ktm": "Jumps the highest.",
+        "gold": "Almost cheating."
+      }
+    },
+    "snake": {
+      "title": "The air hose",
+      "text": "Pick up nuts with the arrow keys or the buttons. Do not run into yourself.",
+      "screen": "Game: steer the hose to the nuts",
+      "start": "Choose a direction to start",
+      "score_one": "{{count}} nut",
+      "score_other": "{{count}} nuts",
+      "over": "{{nuts}}. Best: {{best}}. Choose a direction to play again",
+      "direction": {
+        "left": "Left",
+        "up": "Up",
+        "down": "Down",
+        "right": "Right"
+      }
+    }
+  },
+  "bike": {
+    "loading": "Loading the motorcycle...",
+    "error": "Could not load the motorcycle: {{message}}",
+    "notFound": "Motorcycle not found",
+    "back": "To the garage",
+    "photo": "Photo of {{name}}",
+    "pixelArt": "Pixel drawing of {{name}}",
+    "owned": "Mine {{years}}",
+    "soldIn": "Sold {{year}}",
+    "boughtIn": "Bought {{year}}",
+    "category": {
+      "ENGINE": "Engine",
+      "ELECTRICAL": "Electrical",
+      "CHASSIS": "Chassis",
+      "PAINT": "Paint",
+      "OTHER": "Other"
+    },
+    "gallery": {
+      "eyebrow": "Gallery",
+      "title": "More photos",
+      "viewer": "Photos of the motorcycle",
+      "position": "Photo {{number}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "log": {
+      "eyebrow": "Build log",
+      "title": "Step by step",
+      "before": "Before",
+      "after": "After"
+    },
+    "fuse": {
+      "title": "How the bike gets its power",
+      "intro": "The electrical system is not finished yet. This is how it is meant to work. Pull a fuse and try to start.",
+      "pull": "Pull fuse",
+      "insert": "Insert fuse",
+      "keyOn": "Turn key on",
+      "keyOff": "Turn key off",
+      "start": "Start",
+      "circuit": {
+        "esp32": "ESP32",
+        "lights": "Lights",
+        "ignition": "Ignition",
+        "starter": "Starter"
+      },
+      "power": {
+        "on": "Has power",
+        "dead": "No power",
+        "out": "Fuse out"
+      },
+      "message": {
+        "ready": "The ignition is on. Press Start.",
+        "keyIsOff": "The key is off.",
+        "keyOff": "The key is off. Nothing happens.",
+        "esp32Out": "The ESP32 lost power and everything went dark.",
+        "noEsp32": "The ESP32 is dead, so no circuit gets power.",
+        "lightsOut": "The light went out.",
+        "silent": "The starter gets no power. Dead silent.",
+        "noSpark": "The starter turns the engine over, but there is no spark.",
+        "died": "The engine died.",
+        "running": "It runs!",
+        "runningDark": "It runs, but without lights. Don't ride home like that."
+      }
+    }
+  },
+  "extras": {
+    "cat": "The cat",
+    "stage": "The bike on the turntable",
+    "found": "{{found}} of {{total}} secrets",
+    "allInGarage": "All {{total}}! Something new is in the garage",
+    "allInGame": "All {{total}}! Something new is in Cone Rage",
+    "gold": {
+      "name": "The golden bike",
+      "status": "Secret",
+      "text": "Only those who have found every secret in the garage can see it."
+    }
+  }
+}

@@ -107,6 +107,22 @@ describe('the theme', () => {
   })
 })
 
+describe('the garage', () => {
+  it('is saved when something in it is changed', () => {
+    const garage = { ...form.garage, style: 'NEON' as const, items: { ...form.garage.items, sofa: false } }
+    const changed = toSettings(saved, { ...form, garage })
+    expect(changed.garage).toEqual(garage)
+    expect(toForm(changed).garage).toEqual(garage)
+  })
+
+  it('is left alone when it is not, even when something else is', () => {
+    expect(toSettings(saved, { ...form, weather: false }).garage).toBeUndefined()
+    const garage = { view: 'ROOM' } as const
+    const before: SiteSettings = { ...saved, garage }
+    expect(toSettings(before, { ...toForm(before), weather: false }).garage).toEqual(garage)
+  })
+})
+
 describe('the sections', () => {
   it('are saved in their order, with what is hidden', () => {
     const sections = moveItem(form.sections, 4, 0).map((section) => ({ ...section, visible: section.id !== 'karta' }))
@@ -149,6 +165,9 @@ describe('the cards', () => {
     offline: { offline: [] },
     lines: { lines: [] },
     contact: { texts: { ...form.texts, 'contact.name': { sv: 'Ny', en: 'New' } } },
+    room: { garage: { ...form.garage, view: 'ROOM' } },
+    garage: { texts: { ...form.texts, 'mc.garage.lead': { sv: 'Ny', en: 'New' } } },
+    bike: { texts: { ...form.texts, 'mc.bike.log.title': { sv: 'Ny', en: 'New' } } },
     features: { features: { ...form.features, game: false } },
   }
 
@@ -187,6 +206,7 @@ describe('the cards', () => {
   it.each([
     ['texts.hero.title.sv', 'hero'], ['texts.situation.EMPLOYED.line.sv', 'situation'], ['situation.custom', 'situation'],
     ['lists.lines[2].en', 'lines'], ['lists.timeline', 'timeline'], ['theme.name', 'theme'], ['sections[1].id', 'sections'], ['figure.head', 'figure'], ['weather.enabled', 'figure'], ['features.nope', 'features'],
+    ['garage.view', 'room'], ['garage.items.sofa', 'room'], ['texts.mc.garage.free.name.sv', 'garage'], ['texts.mc.bike.back.en', 'bike'],
     ['comment', undefined], [null, undefined],
   ])('%s is in %s', (field, card) => {
     expect(cardOf(field)).toBe(card)

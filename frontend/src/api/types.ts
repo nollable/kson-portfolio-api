@@ -336,6 +336,21 @@ export interface Theme {
   name: string | null
 }
 
+/** Prylarna i garaget som går att stänga av. Samma namn som GarageSettings.ITEMS i backend. */
+export type GarageItem =
+  | 'engine' | 'air' | 'sofa' | 'speakers' | 'arcade' | 'pool' | 'desk' | 'bike' | 'printer' | 'rack'
+
+export interface GarageSettings {
+  /** Raden med hojar eller rummet snett uppifrån. Standard är CLASSIC. */
+  view: 'CLASSIC' | 'ROOM'
+  /** AUTO är KSON på dagen och NEON på kvällen. Standard är AUTO. */
+  style: 'AUTO' | 'KSON' | 'BRICK' | 'NEON'
+  /** Pynt efter temat. Standard är på. */
+  decor: boolean
+  /** En pryl som saknas är på. */
+  items: Partial<Record<GarageItem, boolean>>
+}
+
 /**
  * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Det som inte står här används inte än
  * och skickas tillbaka orört när utkastet sparas.
@@ -354,6 +369,8 @@ export interface SiteSettings {
   figure?: Partial<FigureClothes & FigureMoves>
   /** Vädret på figuren och i pratbubblan. Är på om det saknas. */
   weather?: { enabled: boolean }
+  /** Garaget på /mc. Det som saknas har standardvärdet. */
+  garage?: Partial<GarageSettings>
 }
 
 /** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */
@@ -385,3 +402,84 @@ export interface Weather {
 }
 
 export type WeatherResponse = ({ available: true } & Weather) | { available: false }
+
+// Mc-garaget. Kontraktet i docs/PLAN-mc.md och docs/PLAN-mc2.md: ändras bara om planen ändras. Speglas av records i adapter.in.web.
+export type MotorcycleStatus = 'RIDING' | 'DONE' | 'IN_PROGRESS' | 'RENOVATING' | 'PLANNED' | 'SOLD'
+export type FallbackShape = 'CHOPPER' | 'NAKED' | 'SPORT'
+export type GarageSpot = 'LEFT_1' | 'LEFT_2' | 'LEFT_3' | 'RIGHT_1' | 'RIGHT_2' | 'RIGHT_3' | 'LIFT'
+export type EngineSound = 'V_TWIN' | 'FOUR' | 'SINGLE' | 'NONE'
+export type LogCategory = 'ENGINE' | 'ELECTRICAL' | 'CHASSIS' | 'PAINT' | 'OTHER'
+export type LogImageRole = 'NORMAL' | 'BEFORE' | 'AFTER'
+
+export interface Lamp { x: number; y: number; w: number; h: number }
+/** Navens mitt och fälgarnas radie, i pixelbildens egna pixlar. */
+export interface Wheels { rearX: number; rearY: number; frontX: number; frontY: number; radius: number }
+export interface Sprite { imageUrl: string; lamp: Lamp | null; wheels: Wheels | null }
+export interface SpecRow { label: string; labelEn: string; value: string; valueEn: string }
+
+/** Ett kort i garaget eller en tavla på väggen. */
+export interface MotorcycleCard {
+  slug: string
+  name: string
+  modelYear: number | null
+  summary: string
+  summaryEn: string
+  status: MotorcycleStatus
+  acquiredYear: number | null
+  soldYear: number | null
+  /** Platsen på golvet. null: hojen har ingen, eller är såld. */
+  garageSpot: GarageSpot | null
+  engineSound: EngineSound
+  fallbackShape: FallbackShape
+  /** null: visa reservhojen för fallbackShape. */
+  sprite: Sprite | null
+}
+
+export interface MotorcycleImage {
+  id: string
+  imageUrl: string
+  width: number
+  height: number
+  alt: string
+  altEn: string
+  cover: boolean
+}
+
+export interface LogEntry {
+  id: string
+  date: string // YYYY-MM-DD
+  category: LogCategory
+  title: string
+  titleEn: string
+  body: string
+  bodyEn: string
+  images: { image: MotorcycleImage; role: LogImageRole }[]
+  version: number
+}
+
+export interface MotorcycleDetail extends MotorcycleCard {
+  description: string
+  descriptionEn: string
+  fuseBox: boolean
+  specs: SpecRow[]
+  images: MotorcycleImage[] // i ordning
+  log: LogEntry[]           // nyast först
+}
+
+/** Senaste ur loggen på /mc. */
+export interface LatestLogEntry {
+  id: string
+  date: string
+  title: string
+  titleEn: string
+  motorcycleSlug: string
+  motorcycleName: string
+}
+
+export interface AdminMotorcycle extends MotorcycleDetail {
+  hidden: boolean
+  sortOrder: number
+  version: number
+  createdAt: string
+  updatedAt: string
+}

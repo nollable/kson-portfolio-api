@@ -4,6 +4,7 @@ import { type Features, readFeatures } from '../../../site/features'
 import { readClothes, readMoves } from '../../../site/figure'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
 import type { FigureMoves } from '../../../site/moves'
+import { type Garage, readGarage } from '../../../site/garage'
 import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
 import { STANDARD_THEME } from '../../../site/theme'
@@ -21,6 +22,15 @@ export const TEXT_GROUPS = {
     'contact.linkedin', 'contact.github',
   ],
   situation: ['situation.JOB_SEEKING.line', 'situation.INTERNSHIP.line', 'situation.EMPLOYED.line', 'situation.VACATION.line'],
+  garage: [
+    'mc.garage.eyebrow', 'mc.garage.ownHeading', 'mc.garage.lead', 'mc.garage.title',
+    'mc.garage.lampOff', 'mc.garage.lampOn', 'mc.garage.open',
+    'mc.garage.free.status', 'mc.garage.free.name', 'mc.garage.free.text', 'mc.garage.log.eyebrow', 'mc.garage.log.heading',
+  ],
+  bike: [
+    'mc.bike.back', 'mc.bike.fuse.title', 'mc.bike.fuse.intro',
+    'mc.bike.gallery.eyebrow', 'mc.bike.gallery.title', 'mc.bike.log.eyebrow', 'mc.bike.log.title',
+  ],
 } as const
 
 export type TextKey = (typeof TEXT_GROUPS)[keyof typeof TEXT_GROUPS][number]
@@ -45,6 +55,7 @@ export interface SiteForm {
   moves: FigureMoves
   weather: boolean
   features: Features
+  garage: Garage
 }
 
 const EMPTY: Translated = { sv: '', en: '' }
@@ -69,6 +80,7 @@ export function toForm(settings: SiteSettings): SiteForm {
     moves: readMoves(settings.figure),
     weather: settings.weather?.enabled ?? true,
     features: readFeatures(settings.features),
+    garage: readGarage(settings.garage),
   }
 }
 
@@ -116,6 +128,8 @@ export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
     figure: { ...settings.figure, ...form.clothes, ...form.moves },
     weather: { enabled: form.weather },
     features: form.features,
+    // Ett orört garage sparas inte, så att det följer med om standardvärdena ändras.
+    garage: same(form.garage, readGarage(base.garage)) ? base.garage : form.garage,
   }
 }
 
@@ -154,8 +168,8 @@ export const chosenSituations = ({ type, until, then }: Situation) =>
 export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
-/** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'features'] as const
+/** Korten på adminsidan som går att ändra i. room är hur garaget ser ut, och garage är texterna i det. */
+export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'room', 'garage', 'bike', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 
@@ -170,6 +184,8 @@ function gapsIn(card: Card, form: SiteForm): EnglishGap[] {
     case 'hero':
     case 'about':
     case 'contact':
+    case 'garage':
+    case 'bike':
       return inTexts(TEXT_GROUPS[card])
     case 'timeline':
       return form.timeline.flatMap(({ value }) => TIMELINE_PARTS.map((part) => listGap(value[part], timelineStandards(part))))
@@ -196,9 +212,12 @@ function cardSettings(card: Card, settings: SiteSettings): unknown {
     case 'figure': return [settings.figure, settings.weather]
     case 'sections': return settings.sections
     case 'features': return settings.features
+    case 'room': return settings.garage
     case 'hero':
     case 'about':
     case 'contact':
+    case 'garage':
+    case 'bike':
       return texts(TEXT_GROUPS[card])
     default: return settings.lists?.[card]
   }
@@ -212,8 +231,9 @@ export function changedCards(saved: SiteSettings, form: SiteForm): Card[] {
 
 /** Kortet där fältet finns. field är sökvägen i serverns svar, t.ex. "texts.hero.title.sv" eller "lists.lines[2].en". */
 export function cardOf(field: string | null): Card | undefined {
-  const path = (field ?? '').split(/[.[]/)
+  const path = (field ?? '').replace(/^texts\.mc\./, 'texts.').split(/[.[]/)
   const name = path[0] === 'texts' || path[0] === 'lists' ? path[1] : path[0]
+  if (path[0] === 'garage') return 'room'
   return name === 'weather' ? 'figure' : CARDS.find((card) => card === name)
 }
 

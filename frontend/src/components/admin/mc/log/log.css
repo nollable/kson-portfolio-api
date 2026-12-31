@@ -1,0 +1,73 @@
+.ap-row.log-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: var(--surface-2);
+}
+.log-form {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.log-fields,
+.log-pictures {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.log-when {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+}
+.log-pictures ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.log-pictures li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.log-pictures li.is-chosen {
+  border-color: var(--accent);
+}
+.log-choice {
+  display: grid;
+  gap: 8px;
+  cursor: pointer;
+}
+.log-choice img {
+  display: block;
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
+.log-choice input {
+  flex: none;
+}
+.log-alt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .ap-row.log-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log-row .ap-actions {
+    justify-content: flex-start;
+  }
+  /* iPhone zoomar in på fält med mindre text än 16 px. */
+  .log-form :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}

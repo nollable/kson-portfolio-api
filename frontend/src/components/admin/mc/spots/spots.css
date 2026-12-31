@@ -1,0 +1,140 @@
+.floor {
+  display: grid;
+  gap: 12px;
+}
+.floor h2,
+.floor h3 {
+  margin: 0;
+}
+.floor h3 {
+  font-size: 0.9rem;
+}
+/* Hojen som är vald har ett långt namn ibland. Då ska golvet inte hoppa. */
+.floor-hint {
+  margin: 0;
+  min-height: 2.6em;
+}
+/* Golvet uppifrån, med platserna där de är i rummet. */
+.floor-plan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px;
+  max-width: 720px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.floor-left-1 { grid-area: 1 / 1; }
+.floor-left-2 { grid-area: 2 / 1; }
+.floor-left-3 { grid-area: 3 / 1; }
+.floor-lift { grid-area: 1 / 2; }
+.floor-right-1 { grid-area: 1 / 3; }
+.floor-right-2 { grid-area: 2 / 3; }
+.floor-right-3 { grid-area: 3 / 3; }
+.floor-turntable {
+  grid-area: 2 / 2 / 4 / 3;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 150px);
+  aspect-ratio: 1;
+  border: 2px dashed var(--border-strong);
+  border-radius: 50%;
+}
+.floor-place {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 6px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-2);
+  font: 500 0.8rem var(--font-body);
+  text-align: center;
+  cursor: default;
+}
+.floor-place.has-bike {
+  border-style: solid;
+  background: var(--surface);
+  color: var(--text);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Annars scrollar mobilen sidan i stället för att flytta hojen. */
+  touch-action: none;
+}
+.floor-place:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.floor-place.can-drop {
+  border-color: var(--accent-dark);
+  cursor: pointer;
+}
+.floor-place.can-drop:hover,
+.floor-place.is-over,
+.floor-place.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.floor-place.is-dragged {
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+}
+.floor-where {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.floor-name {
+  grid-row: 3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.floor-bike {
+  width: 100%;
+  max-width: 120px;
+  pointer-events: none;
+}
+.floor-bike img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+/* Hojarna till höger tittar in mot mitten, som i rummet. */
+:is(.floor-right-1, .floor-right-2, .floor-right-3) .floor-bike img {
+  transform: scaleX(-1);
+}
+.floor-outside {
+  display: grid;
+  gap: 6px;
+  max-width: 720px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px dashed transparent;
+  border-radius: 8px;
+}
+.floor-outside.is-over {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.floor-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.floor-tray .floor-place {
+  width: 132px;
+  min-height: 96px;
+}
+.floor-tray .ap-btn {
+  min-height: 44px;
+}

@@ -1,0 +1,470 @@
+/* Hojsidan, /mc/:slug. Skisserna finns i docs/mc/skisser. */
+.bike-page {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  padding: 24px 0 80px;
+}
+.bike-page .back-link {
+  margin-bottom: -32px;
+}
+
+/* ---------- Överst ---------- */
+.bike-intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 48px;
+  align-items: center;
+}
+.bike-about {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bike-about h1 {
+  font-size: clamp(34px, 4.4vw, 52px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.bike-status {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+.bike-status::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  background: currentColor;
+}
+.bike-status.ok { color: var(--ok); }
+.bike-status.warn { color: var(--warn); }
+.bike-status.muted,
+.bike-years { color: var(--muted); }
+.bike-lead {
+  display: grid;
+  gap: 12px;
+  max-width: 46ch;
+  color: var(--text-2);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.bike-specs {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 8px 0 0;
+}
+.bike-specs > div {
+  display: contents;
+}
+.bike-specs dt {
+  padding-top: 3px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--accent);
+}
+.bike-specs dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bike-cover {
+  flex: 1 1 420px;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+}
+/* Ett foto visas helt, i sina egna proportioner. */
+.bike-cover.photo {
+  aspect-ratio: auto;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+.bike-cover > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  cursor: zoom-in;
+}
+.bike-cover > button > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Fyra gånger pixelbildens 120 px. */
+.bike-cover .bike-pixels {
+  width: min(100%, 480px);
+}
+.bike-pixels {
+  position: relative;
+}
+.bike-pixels img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.bike-pixels svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Säkringsleken ---------- */
+.fuse-box {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.fuse-head {
+  display: grid;
+  gap: 6px;
+  padding: 24px 28px 0;
+}
+.fuse-head h2 {
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  font-weight: 400;
+}
+.fuse-head p {
+  color: var(--text-2);
+}
+.fuse-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 40px;
+  padding: 20px 28px 28px;
+}
+.fuse-stage {
+  flex: 1 1 400px;
+  min-width: 0;
+}
+.fuse-stage .bike-pixels {
+  border-bottom: 6px solid var(--border-strong);
+}
+/* Strålkastaren och röken är rekvisita och har samma färg i alla teman. */
+.fuse-beam {
+  fill: #ffe9a8;
+  opacity: 0.22;
+}
+.fuse-lamp {
+  fill: #4a586e;
+}
+.fuse-lamp.lit {
+  fill: #ffe9a8;
+}
+.fuse-smoke {
+  fill: #9aa7b8;
+  opacity: 0.7;
+}
+.fuse-message {
+  box-sizing: border-box;
+  min-height: 52px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.fuse-message.ok { color: var(--ok); }
+.fuse-message.warn { color: var(--warn); }
+.fuse-controls {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.fuse-controls ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fuse-controls li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fuse-btn {
+  min-height: 48px;
+  padding: 0 8px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-3);
+  border: 2px solid var(--border-strong);
+  box-shadow: 4px 4px 0 var(--border);
+  cursor: pointer;
+}
+.fuse-btn:hover {
+  border-color: var(--accent);
+}
+.fuse-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+.fuse-btn.primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent-dark);
+}
+.fuse-btn.primary:active {
+  box-shadow: none;
+}
+.fuse-controls li .fuse-btn {
+  flex: 0 0 168px;
+}
+.fuse-controls li.out .fuse-btn {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 18%, var(--surface-2));
+}
+.fuse-wire {
+  flex: 1 1 20px;
+  height: 6px;
+  background: var(--border);
+}
+.fuse-circuit {
+  flex: 0 0 116px;
+  display: grid;
+  line-height: 1.35;
+}
+.fuse-circuit strong {
+  font-weight: 600;
+}
+.fuse-circuit span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.on .fuse-wire { background: var(--ok); }
+.on .fuse-circuit span { color: var(--ok); }
+.out .fuse-circuit span { color: var(--danger); }
+.fuse-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fuse-start .fuse-btn {
+  flex: 1 1 150px;
+  font-size: 14px;
+}
+
+/* ---------- Galleriet ---------- */
+.bike-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.bike-section .eyebrow {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.bike-section h2 {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.bike-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bike-photos button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-3);
+  cursor: zoom-in;
+}
+.bike-photos button:hover {
+  border-color: var(--accent);
+}
+.bike-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.cf-dialog.bike-viewer {
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: min(320px, 100vw);
+  max-width: calc(100vw - 32px);
+}
+.bike-viewer > img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 170px);
+  margin: 0 auto;
+}
+.bike-viewer-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.bike-viewer-steps .px-btn {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+/* ---------- Byggloggen ---------- */
+.bike-log {
+  display: grid;
+  gap: 24px;
+  margin: 0 0 0 6px;
+  padding: 0 0 0 28px;
+  border-left: 2px dashed var(--border-strong);
+  list-style: none;
+}
+.bike-log > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.bike-log > li::before {
+  content: '';
+  position: absolute;
+  left: -37px;
+  top: 22px;
+  width: 14px;
+  height: 14px;
+  background: var(--border-strong);
+}
+.bike-log > li:first-child::before {
+  background: var(--accent);
+}
+.bike-log-text {
+  max-width: 75ch;
+  display: grid;
+  gap: 8px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.bike-log-text h3 {
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--text);
+}
+.bike-log-when {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--muted);
+}
+.bike-log-photos,
+.bike-log-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* Före och efter står närmare varandra än de andra bilderna. */
+.bike-log-pair {
+  gap: 4px;
+}
+.bike-log-photos figure {
+  width: 120px;
+  margin: 0;
+}
+.bike-log-photos button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-3);
+  cursor: zoom-in;
+}
+.bike-log-photos button:hover {
+  border-color: var(--accent);
+}
+.bike-log-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.bike-log-photos figcaption {
+  margin-top: 6px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* På dator ligger bilderna till höger om texten, två i bredd. */
+@media (min-width: 900px) {
+  .bike-log > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .bike-log-text {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .bike-log-photos {
+    flex: 0 0 252px;
+    margin-left: auto;
+  }
+  .bike-log-pair {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fuse-head {
+    padding-inline: 24px;
+  }
+  .fuse-body {
+    padding: 20px 24px 28px;
+  }
+  .bike-photos {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  /* Som i skissen: kabeln får inte plats. */
+  .fuse-wire {
+    display: none;
+  }
+  .fuse-circuit {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+/* Samma gräns som .cf-dialog, som fyller hela skärmen på mobil. */
+@media (max-width: 480px) {
+  .cf-dialog.bike-viewer {
+    width: 100vw;
+    max-width: 100vw;
+  }
+}

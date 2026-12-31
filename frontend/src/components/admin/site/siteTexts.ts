@@ -1,6 +1,11 @@
 import type { SiteSettings, Translated } from '../../../api/types'
 import en from '../../../i18n/locales/en.json'
+import mcEn from '../../../i18n/locales/mc.en.json'
+import mcSv from '../../../i18n/locales/mc.sv.json'
 import sv from '../../../i18n/locales/sv.json'
+import { placeOf } from '../../../site/textPlace'
+
+const FILES = { translation: { sv, en }, mc: { sv: mcSv, en: mcEn } }
 
 /** Texten i en språkfil efter nyckel, t.ex. "hero.title". */
 function lookup(file: object, key: string): string {
@@ -10,7 +15,11 @@ function lookup(file: object, key: string): string {
 }
 
 /** Texten som gäller när inget är ändrat. */
-export const standardText = (key: string): Translated => ({ sv: lookup(sv, key), en: lookup(en, key) })
+export function standardText(key: string): Translated {
+  const place = placeOf(key)
+  const file = FILES[place.ns]
+  return { sv: lookup(file.sv, place.key), en: lookup(file.en, place.key) }
+}
 
 /** Texten som ska stå i fältet: den ändrade, annars standardtexten. */
 export function shownText(settings: SiteSettings, key: string): Translated {

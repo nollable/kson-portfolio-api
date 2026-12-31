@@ -4,6 +4,7 @@
     "site": "Startsida",
     "stats": "Statistik",
     "projects": "Projekt",
+    "mc": "MC",
     "jobs": "Jobbsök",
     "inbox": "Inkorg",
     "unread": "{{count}} olästa"
@@ -78,6 +79,7 @@
     "reset": "Återställ",
     "resetLabel": "Återställ {{field}}, {{language}}",
     "standardHint": "Töm ett fält eller tryck Återställ för att få tillbaka standardtexten.",
+    "ownHeadingHint": "Lämna den egna rubriken tom så räknar sidan hojarna själv, till exempel \"Fem hojar, ett garage.\"",
     "englishUnchanged": "Engelskan är inte ändrad. Besökare på engelska ser standardtexten.",
     "englishMissing": "Engelskan saknas. Besökare på engelska ser den svenska texten.",
     "englishCount_one": "Engelskan saknas på {{count}} ställe. Det går att publicera ändå.",
@@ -94,6 +96,8 @@
       "lookHint": "Färgerna, figuren och vad den säger.",
       "texts": "Texter",
       "textsHint": "Det som står på sidan, uppifrån och ner.",
+      "mc": "MC-sidorna",
+      "mcHint": "Hur garaget ser ut, och texterna där och på hojarnas sidor. Hojarna själva ändras under MC.",
       "layout": "Upplägg",
       "layoutHint": "Vad som syns och i vilken ordning."
     },
@@ -119,7 +123,11 @@
       "hidden": "Dolt: {{names}}",
       "allOn": "Allt är på",
       "someOn": "{{on}} av {{all}} är på",
-      "latest": "Senast version {{id}}, {{when}}"
+      "latest": "Senast version {{id}}, {{when}}",
+      "ownHeading": "Räknar hojarna själv",
+      "decorOn": "pyntet på",
+      "decorOff": "pyntet av",
+      "things": "prylar: {{things}}"
     },
     "figure": {
       "title": "Figuren och vädret",
@@ -208,7 +216,9 @@
     "groups": {
       "hero": "Överst på sidan",
       "about": "Om mig",
-      "contact": "Kontaktkortet"
+      "contact": "Kontaktkortet",
+      "garage": "Garagets texter",
+      "bike": "Hojarnas sidor"
     },
     "texts": {
       "hero": {
@@ -261,6 +271,41 @@
         },
         "VACATION": {
           "line": "Raden under namnet: Semester"
+        }
+      },
+      "mc": {
+        "garage": {
+          "eyebrow": "Liten rubrik",
+          "ownHeading": "Egen rubrik",
+          "lead": "Ingress",
+          "title": "Garagets namn (skylten och fliken i webbläsaren)",
+          "lampOff": "Knappen som släcker lampan",
+          "lampOn": "Knappen som tänder lampan",
+          "open": "Länken till en hoj",
+          "free": {
+            "status": "Lediga platsen, etikett",
+            "name": "Lediga platsen, rubrik",
+            "text": "Lediga platsen, text"
+          },
+          "log": {
+            "eyebrow": "Senaste ur byggloggen, liten rubrik",
+            "heading": "Senaste ur byggloggen, rubrik"
+          }
+        },
+        "bike": {
+          "back": "Knappen till garaget",
+          "fuse": {
+            "title": "Säkringsdosan, rubrik",
+            "intro": "Säkringsdosan, text"
+          },
+          "gallery": {
+            "eyebrow": "Galleriet, liten rubrik",
+            "title": "Galleriet, rubrik"
+          },
+          "log": {
+            "eyebrow": "Byggloggen, liten rubrik",
+            "title": "Byggloggen, rubrik"
+          }
         }
       }
     },
@@ -344,10 +389,12 @@
       "uptime": "Upptidsstaplarna",
       "visitors": "Besökarräknaren",
       "scene": "Scenen bakom figuren (dag, natt och väder)",
-      "decor": "Temats pynt (till exempel släden i jultemat och fyrverkerierna på nyår)"
+      "decor": "Temats pynt (till exempel släden i jultemat och fyrverkerierna på nyår)",
+      "mc": "Mc-delen (länken i headern, garaget och hojsidorna)"
     },
     "save": "Spara utkast",
     "previewButton": "Förhandsvisa",
+    "previewMc": "Förhandsvisa MC",
     "publish": "Publicera",
     "discard": "Kasta utkast",
     "comment": "Kommentar till versionen (valfri)",
@@ -374,7 +421,38 @@
     "versionName": "Namn (valfritt)",
     "versionComment": "Kommentar (valfri)",
     "saveVersion": "Spara",
-    "cancelEdit": "Avbryt"
+    "cancelEdit": "Avbryt",
+    "room": {
+      "title": "Garaget",
+      "view": "Vy",
+      "views": {
+        "CLASSIC": "Klassiska garaget",
+        "ROOM": "Rummet snett uppifrån"
+      },
+      "style": "Stil",
+      "styles": {
+        "AUTO": "Efter solen",
+        "KSON": "Kson",
+        "BRICK": "Tegel",
+        "NEON": "Neon"
+      },
+      "classicHint": "Stilen, pyntet och prylarna syns bara i rummet snett uppifrån.",
+      "styleHint": "Efter solen är Kson på dagen och Neon på kvällen.",
+      "decor": "Pynt efter sidans tema",
+      "items": "Prylar",
+      "item": {
+        "engine": "Motorn på ställ",
+        "air": "Kompressorn och luftslangen",
+        "sofa": "Soffan",
+        "speakers": "Högtalarna",
+        "arcade": "Arkadspelet",
+        "pool": "Biljardbordet",
+        "desk": "Datorhörnan",
+        "bike": "El-mountainbiken",
+        "printer": "3D-skrivaren",
+        "rack": "Serverracket"
+      }
+    }
   },
   "inbox": {
     "title": "Inkorg",
@@ -611,10 +689,19 @@
     "egg": "Påskägget med CV:t",
     "pumpkin": "Pumpan med CV:t",
     "robotFooter": "Roboten i footern",
-    "konami": "Skrev konami-koden"
+    "konami": "Skrev konami-koden",
+    "garageLamp": "Tände eller släckte garagelampan",
+    "garageBike": "Rullade ut en hoj",
+    "garageEngine": "Startade en motor i garaget",
+    "garageCones": "Körde KONtrollförlust",
+    "garageSnake": "Spelade Luftslangen",
+    "garageMusic": "Satte på musiken i garaget",
+    "fuseBox": "Provade säkringsleken"
   },
   "names": {
     "home": "Startsidan",
+    "garage": "Garaget",
+    "motorcycle": "MC: {{slug}}",
     "unknownPlace": "Okänd plats",
     "link": "länk {{code}}",
     "direct": "direkt",

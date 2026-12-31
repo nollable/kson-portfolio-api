@@ -41,12 +41,13 @@ function pageWith(settings: SiteSettings): string {
 }
 
 it('has the cards in three groups, with what belongs to the figure together', () => {
-  const { situation, theme, sections, groups, lists, figure, featuresTitle, versions, cardGroups } = admin.site
+  const { situation, theme, sections, groups, room, lists, figure, featuresTitle, versions, cardGroups } = admin.site
   const headings = [...pageWith({ texts: {} }).matchAll(/<h([23])[^>]*>(?:<button[^>]*>)?([^<]*)</g)].map(([, level, title]) => [level, title])
   expect(headings).toEqual([
     ['2', cardGroups.look], ['3', theme.title], ['3', figure.title], ['3', lists.lines],
     ['2', cardGroups.texts], ['3', situation.title], ['3', groups.hero], ['3', groups.about], ['3', lists.timeline], ['3', lists.offline],
     ['3', groups.contact],
+    ['2', cardGroups.mc], ['3', room.title], ['3', groups.garage], ['3', groups.bike],
     ['2', cardGroups.layout], ['3', sections.title], ['3', featuresTitle],
     ['2', versions],
   ])

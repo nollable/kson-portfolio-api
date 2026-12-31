@@ -21,7 +21,7 @@ class PublicSettingsTest {
     private static SiteSettings visible(Situation situation, String... hiddenSections) {
         Map<String, Translated> texts = SiteSettingsRules.TEXT_KEYS.stream().collect(Collectors.toMap(Function.identity(), key -> TEXT));
         List<SectionSetting> sections = List.of(hiddenSections).stream().map(id -> new SectionSetting(id, false)).toList();
-        return PublicSettings.of(new SiteSettings(texts, LISTS, sections, null, situation, null, null, null), TODAY);
+        return PublicSettings.of(new SiteSettings(texts, LISTS, sections, null, situation, null, null, null, null), TODAY);
     }
 
     private static Set<String> keys(SiteSettings settings, String prefix) {
@@ -35,7 +35,7 @@ class PublicSettingsTest {
     @Test
     void everythingOnTheStandardPageIsPublic() {
         SiteSettings settings = visible(null);
-        for (String part : List.of("hero.", "about.", "contact.")) {
+        for (String part : List.of("hero.", "about.", "contact.", "mc.")) {
             assertThat(keys(settings, part)).isNotEmpty().isEqualTo(allKeys(part));
         }
         assertThat(settings.lists()).isEqualTo(LISTS);
@@ -76,7 +76,10 @@ class PublicSettingsTest {
     @Test
     void theTextsOfAHiddenAboutSectionAreNotPublic() {
         SiteSettings settings = visible(null, "om");
-        assertThat(settings.texts().keySet()).isEqualTo(allKeys("hero."));
+        for (String part : List.of("about.", "contact.", "situation.")) {
+            assertThat(keys(settings, part)).isEmpty();
+        }
+        assertThat(keys(settings, "hero.")).isEqualTo(allKeys("hero."));
         assertThat(settings.lists()).isEqualTo(new SiteLists(null, null, null));
     }
 
@@ -93,6 +96,13 @@ class PublicSettingsTest {
     }
 
     @Test
+    void theTextsOfTheMotorcyclePagesAreNotPublicWhenThePagesAreOff() {
+        Map<String, Translated> texts = Map.of("mc.garage.lead", TEXT, "hero.title", TEXT);
+        SiteSettings settings = new SiteSettings(texts, null, null, Map.of("mc", false), null, null, null, null, null);
+        assertThat(PublicSettings.of(settings, TODAY).texts()).containsOnlyKeys("hero.title");
+    }
+
+    @Test
     void theCustomTextIsPublicAsLongAsItIsShownSomewhere() {
         Situation custom = new Situation(SituationType.CUSTOM, null, null, TEXT);
         assertThat(visible(custom, "hero").situation()).isEqualTo(custom);
@@ -102,12 +112,19 @@ class PublicSettingsTest {
 
     @Test
     void aTextThatNoLongerExistsIsNotPublic() {
-        SiteSettings old = new SiteSettings(Map.of("hero.removed", TEXT), null, null, null, null, null, null, null);
+        SiteSettings old = new SiteSettings(Map.of("hero.removed", TEXT), null, null, null, null, null, null, null, null);
         assertThat(PublicSettings.of(old, TODAY).texts()).isEmpty();
     }
 
     @Test
     void theOtherSettingsAreUnchanged() {
         assertThat(PublicSettings.of(SiteSettings.defaults(), TODAY)).isEqualTo(SiteSettings.defaults());
+    }
+
+    @Test
+    void visitorsGetTheGarageSettings() {
+        GarageSettings garage = new GarageSettings(GarageView.ROOM, GarageStyle.BRICK, false, Map.of("sofa", false));
+        SiteSettings settings = new SiteSettings(null, null, null, null, null, null, null, null, garage);
+        assertThat(PublicSettings.of(settings, TODAY).garage()).isEqualTo(garage);
     }
 }

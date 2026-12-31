@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skiss: hojsida</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0;background:#0b0f17}
+a{color:#4ade80}a:hover{color:#86efac}
+a:focus-visible,button:focus-visible{outline:2px solid #4ade80;outline-offset:3px}
+</style>
+</head><body><div id="root"></div><template id="t">
+<div style="min-height: 100%; background: #0b0f17; color: #e6edf6; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
+<header style="border-bottom: 1px solid #232c3d">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<a href="#top" style="font-family: Silkscreen, monospace; font-size: 20px; color: #e6edf6; text-decoration: none; padding: 8px 0">KSON.NU<span style="color: #4ade80">_</span></a>
+<a href="garaget.html" style="padding: 10px 0; font-weight: 600">← Till garaget</a>
+</div>
+</header>
+<main id="top" style="max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; display: flex; flex-direction: column; gap: 64px">
+<section style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center">
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: Silkscreen, monospace; font-size: 14px; color: #f6a04d">■ Pågår</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.12">Suzuki GS 550, 1978</h1>
+<p style="margin: 0; color: #b4c0cf; font-size: 18px; max-width: 46ch">Ombyggd till café racer, och min testbänk för egen elektronik. Ett eget elsystem på ESP32 är under uppbyggnad.</p>
+<dl style="margin: 8px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px">
+<dt style="font-family: Silkscreen, monospace; font-size: 13px; color: #4ade80; padding-top: 3px">Motor</dt><dd style="margin: 0">[MOTOR]</dd>
+<dt style="font-family: Silkscreen, monospace; font-size: 13px; color: #4ade80; padding-top: 3px">Styrning</dt><dd style="margin: 0">ESP32, under uppbyggnad</dd>
+<dt style="font-family: Silkscreen, monospace; font-size: 13px; color: #4ade80; padding-top: 3px">Kod</dt><dd style="margin: 0">[LÄNK TILL REPO]</dd>
+</dl>
+</div>
+<div data-picture-slot style="flex: 1 1 420px; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; background: #1a2232; color: #9aa7b8; display: flex; align-items: center; justify-content: center">Omslagsbild på hojen</div>
+</section>
+<section style="border: 1px solid #232c3d; border-radius: 14px; background: #0f1520; overflow: hidden">
+<div style="padding: 24px 28px 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: Silkscreen, monospace; font-weight: 400; font-size: 18px">Så får hojen ström</h2>
+<p style="margin: 0; color: #b4c0cf">Så är det tänkt att fungera. Dra ur en säkring och försök starta.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px 40px; padding: 20px 28px 28px; align-items: center">
+<div style="flex: 1 1 400px; min-width: 0">
+<div style="position: relative; border-bottom: 6px solid #2b3648">
+<img src="data:image/png;base64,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" alt="Pixelteckning av GS 550:an" style="display: block; width: 100%; height: auto; image-rendering: pixelated">
+<svg aria-hidden="true" viewBox="0 0 120 64" shape-rendering="crispEdges" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M85 16L120 6V44L85 22Z" fill="#ffe9a8" opacity="{{ beam }}"></path>
+<path d="M82 16h3v6h-3z" fill="{{ headFill }}"></path>
+<path d="M5 47h4v3h-4zM1 42h4v3h-4zM0 53h3v2h-3z" fill="#9aa7b8" opacity="{{ smoke }}"></path>
+</svg>
+</div>
+<p aria-live="polite" style="margin: 16px 0 0; min-height: 52px; padding: 12px 16px; box-sizing: border-box; background: #0b0f17; border: 1px solid #232c3d; color: {{ msgColor }}">{{ msg }}</p>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ fuses }}" as="f" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" data-click="{{ f.flip }}" aria-pressed="{{ f.pulled }}" style="flex: 0 0 168px; min-height: 48px; font-family: Silkscreen, monospace; font-size: 13px; color: #e6edf6; background: {{ f.bg }}; border: 2px solid {{ f.border }}; box-shadow: 4px 4px 0 #232c3d; cursor: pointer">{{ f.action }}</button>
+<span aria-hidden="true" style="flex: 1 1 20px; height: 6px; background: {{ f.wire }}"></span>
+<span style="flex: 0 0 116px; display: flex; flex-direction: column; line-height: 1.35"><strong style="font-weight: 600">{{ f.name }}</strong><span style="font-size: 14px; color: {{ f.color }}">{{ f.state }}</span></span>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 12px">
+<button type="button" data-click="{{ turnKey }}" style="flex: 1 1 150px; min-height: 48px; font-family: Silkscreen, monospace; font-size: 14px; color: #e6edf6; background: #1a2232; border: 2px solid #2b3648; box-shadow: 4px 4px 0 #232c3d; cursor: pointer">{{ keyLabel }}</button>
+<button type="button" data-click="{{ start }}" style="flex: 1 1 150px; min-height: 48px; font-family: Silkscreen, monospace; font-size: 14px; color: #06210f; background: #4ade80; border: 2px solid #4ade80; box-shadow: 4px 4px 0 #1f4d33; cursor: pointer">Starta</button>
+</div>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 28px">
+<div>
+<p style="margin: 0 0 6px; font-family: Silkscreen, monospace; font-size: 14px; color: #4ade80">BYGGLOGG_</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.2">Moment för moment</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 40px; border-left: 2px dashed #2b3648; padding-left: 28px; margin-left: 6px">
+<article style="position: relative; display: flex; flex-wrap: wrap; gap: 20px 32px">
+<span aria-hidden="true" style="position: absolute; left: -36px; top: 5px; width: 14px; height: 14px; background: #4ade80"></span>
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: Silkscreen, monospace; font-size: 13px; color: #9aa7b8">[datum] · El</span>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.25">[Vad du gjorde]</h3>
+<p style="margin: 0; color: #b4c0cf">[Två till fyra meningar: vad som var fel, vad du gjorde och varför du valde den lösningen.]</p>
+</div>
+<div data-picture-slot style="flex: 1 1 320px; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #1a2232; color: #9aa7b8; display: flex; align-items: center; justify-content: center">Översiktsbild</div>
+</article>
+<article style="position: relative; display: flex; flex-wrap: wrap; gap: 20px 32px">
+<span aria-hidden="true" style="position: absolute; left: -36px; top: 5px; width: 14px; height: 14px; background: #2b3648"></span>
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: Silkscreen, monospace; font-size: 13px; color: #9aa7b8">[datum] · Motor</span>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.25">[Vad du gjorde]</h3>
+<p style="margin: 0; color: #b4c0cf">[Text om momentet. Före och efter visas bredvid varandra när du har båda.]</p>
+</div>
+<div style="flex: 1 1 320px; display: flex; gap: 12px">
+<div data-picture-slot style="flex: 1 1 0; width: 50%; aspect-ratio: 1 / 1; border-radius: 10px; background: #1a2232; color: #9aa7b8; display: flex; align-items: center; justify-content: center">Före</div>
+<div data-picture-slot style="flex: 1 1 0; width: 50%; aspect-ratio: 1 / 1; border-radius: 10px; background: #1a2232; color: #9aa7b8; display: flex; align-items: center; justify-content: center">Efter</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+</div>
+</template><script>
+class DCLogic{constructor(p){this.props=p||{}}setState(s){Object.assign(this.state,s);draw()}}
+
+const NAMES = { esp: 'ESP32', light: 'Belysning', ign: 'Tändning', starter: 'Startmotor' };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { key: true, run: false, tried: '', out: {} }; }
+  renderVals() {
+    const { key, run, tried, out } = this.state;
+    const esp = key && !out.esp;
+    const live = (id) => esp && !out[id];
+    const lit = live('light');
+    const why = !key ? 'Nyckeln är av. Inget händer.' : out.esp ? 'ESP32:an är död, så ingen krets får ström.' : out.starter ? 'Startmotorn får ingen ström. Helt tyst.' : out.ign ? 'Startmotorn drar runt, men det finns ingen gnista.' : '';
+    const msg = run ? (lit ? 'Den går!' : 'Den går, men utan ljus. Kör inte hem så.') : tried ? tried : !key ? 'Nyckeln är av.' : out.esp ? 'ESP32:an är strömlös och allt slocknade.' : out.light ? 'Ljuset slocknade.' : 'Tändningen är på. Tryck på Starta.';
+    const flip = (id) => () => { const o = { ...out, [id]: !out[id] }; const stop = o.esp || o.ign; this.setState({ out: o, run: run && !stop, tried: run && stop ? 'Motorn dog.' : '' }); };
+    return {
+      beam: lit ? 0.22 : 0, headFill: lit ? '#ffe9a8' : '#4a586e', smoke: run ? 0.7 : 0,
+      msg, msgColor: run ? '#4ade80' : tried || out.esp || out.light ? '#f6a04d' : '#e6edf6',
+      keyLabel: key ? 'Vrid av nyckeln' : 'Vrid på nyckeln',
+      turnKey: () => this.setState({ key: !key, run: false, tried: '' }),
+      start: () => { if (!run) this.setState(why ? { tried: why } : { run: true, tried: '' }); },
+      fuses: Object.keys(NAMES).map((id) => { const on = id === 'esp' ? esp : live(id); const p = !!out[id]; return {
+        name: NAMES[id], flip: flip(id), pulled: p, action: p ? 'Sätt i säkring' : 'Dra säkring',
+        bg: p ? '#3a1d1d' : '#1a2232', border: p ? '#f87171' : '#2b3648', wire: on ? '#4ade80' : '#232c3d',
+        state: p ? 'Säkring ute' : on ? 'Har ström' : 'Strömlös', color: p ? '#f87171' : on ? '#4ade80' : '#9aa7b8' }; })
+    };
+  }
+}
+
+const T=document.getElementById('t').innerHTML,root=document.getElementById('root');let fns=[];
+const get=(s,p)=>p.trim().split('.').reduce((o,k)=>o==null?o:o[k],s);
+function fill(h,s){return h.replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const v=get(s,p);if(typeof v==='function'){fns.push(v);return 'fn'+(fns.length-1)}return v})}
+const app=new Component({});
+function draw(){fns=[];const v=app.renderVals();const f=document.activeElement&&[...root.querySelectorAll('button')].indexOf(document.activeElement);
+let h=T.replace(/<sc-for list="\{\{ (\w+) \}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g,(m,l,a,b)=>v[l].map(x=>fill(b,{...v,[a]:x})).join(''));
+root.innerHTML=fill(h,v);root.querySelectorAll('[data-click]').forEach(e=>e.onclick=fns[+e.dataset.click.slice(2)]);if(f>=0)root.querySelectorAll('button')[f].focus()}
+draw()
+</script></body></html>

@@ -128,6 +128,9 @@
 .site-group-texts {
   --group: #7cc4ff;
 }
+.site-group-mc {
+  --group: #ffb26b;
+}
 .site-group-layout {
   --group: #c4a5ff;
 }

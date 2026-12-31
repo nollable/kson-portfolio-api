@@ -1,0 +1,198 @@
+{
+  "status": {
+    "RIDING": "Rullar",
+    "DONE": "Klar",
+    "IN_PROGRESS": "Pågår",
+    "RENOVATING": "Renoveras",
+    "PLANNED": "Ska renoveras",
+    "SOLD": "Såld"
+  },
+  "garage": {
+    "title": "Garaget",
+    "eyebrow": "MC / Garaget",
+    "ownHeading": "",
+    "heading_zero": "Inga hojar, ett garage.",
+    "heading_one": "En hoj, ett garage.",
+    "heading_other": "{{number}} hojar, ett garage.",
+    "numbers": {
+      "2": "Två",
+      "3": "Tre",
+      "4": "Fyra",
+      "5": "Fem",
+      "6": "Sex",
+      "7": "Sju",
+      "8": "Åtta",
+      "9": "Nio",
+      "10": "Tio",
+      "11": "Elva",
+      "12": "Tolv"
+    },
+    "lead": "Här samlar jag det jag skruvar på: renoveringar, egna elsystem och kod som hamnar på två hjul. Välj en hoj.",
+    "loading": "Laddar garaget...",
+    "error": "Kunde inte hämta hojarna: {{message}}",
+    "lampOff": "Släck lampan",
+    "lampOn": "Tänd lampan",
+    "wall": "Sålda hojar",
+    "soldYear": "Såld {{year}}",
+    "open": "Öppna",
+    "free": {
+      "status": "Ledig plats",
+      "name": "Nästa hoj",
+      "text": "Det finns alltid plats för en till."
+    },
+    "log": {
+      "eyebrow": "Senast i garaget",
+      "heading": "Ur byggloggen"
+    }
+  },
+  "room": {
+    "canvas": "Garaget sett snett uppifrån, med hojarna på sina platser",
+    "lamp": "Lampa",
+    "camera": "Flytta kameran",
+    "zones": {
+      "left": "Vänster",
+      "workshop": "Mekhörnan",
+      "right": "Höger",
+      "mancave": "Mancave"
+    },
+    "list": "Alla hojar",
+    "floor": "I garaget",
+    "sold": "Sålda",
+    "soldName": "{{name}}, såld",
+    "music": "Musik",
+    "speaker": "Högtalare",
+    "pool": "Biljard",
+    "computer": "Datorn, öppnar terminalen",
+    "rack": "Serverracket, till homelab"
+  },
+  "panel": {
+    "label": "Det du har valt",
+    "close": "Stäng",
+    "more": "Se hela hojen",
+    "bench": "Mekbänken",
+    "benchText": "Det senaste från alla hojar.",
+    "benchEmpty": "Inget är skrivet än.",
+    "benchError": "Kunde inte hämta byggloggen: {{message}}",
+    "engineOn": "Starta motorn",
+    "engineOff": "Stäng av motorn"
+  },
+  "game": {
+    "cones": {
+      "title": "KONtrollförlust",
+      "tv": "KONtrollförlust på tv:n",
+      "text": "Konerna har rymt från vägarbetet. Hoppa med mellanslag eller tryck på skärmen.",
+      "screen": "Spel: hoppa över konerna",
+      "start": "Tryck på spelet för att börja",
+      "score_one": "{{count}} kon",
+      "score_other": "{{count}} koner",
+      "over": "KONtakt! {{cones}}. Tryck för att köra igen",
+      "record": "KONtakt! {{cones}}, nytt rekord. Tryck för att köra igen",
+      "choose": "Välj hoj",
+      "best": "Rekord: {{cones}}.",
+      "feel": {
+        "chopper": "Tung. Hoppa i god tid.",
+        "gs1000": "Stark, fast den står på lyften.",
+        "gs550Old": "Lätt och snäll. Bra att börja med.",
+        "gs550": "Precis lagom.",
+        "bandit": "Snabbast. Du är varnad.",
+        "crescent": "Trampa! Långsam men svår att träffa.",
+        "nightTrain": "Flammorna ger inte mer fart. Tyvärr.",
+        "banditSilver": "Lika snabb som den blå.",
+        "ktm": "Hoppar högst.",
+        "gold": "Fusk, nästan."
+      }
+    },
+    "snake": {
+      "title": "Luftslangen",
+      "text": "Plocka muttrar med piltangenterna eller knapparna. Kör inte in i dig själv.",
+      "screen": "Spel: styr slangen till muttrarna",
+      "start": "Välj en riktning för att börja",
+      "score_one": "{{count}} mutter",
+      "score_other": "{{count}} muttrar",
+      "over": "{{nuts}}. Bäst: {{best}}. Välj en riktning för att köra igen",
+      "direction": {
+        "left": "Vänster",
+        "up": "Upp",
+        "down": "Ner",
+        "right": "Höger"
+      }
+    }
+  },
+  "bike": {
+    "loading": "Laddar hojen...",
+    "error": "Kunde inte hämta hojen: {{message}}",
+    "notFound": "Hojen finns inte",
+    "back": "Till garaget",
+    "photo": "Foto av {{name}}",
+    "pixelArt": "Pixelteckning av {{name}}",
+    "owned": "Min {{years}}",
+    "soldIn": "Såld {{year}}",
+    "boughtIn": "Köpt {{year}}",
+    "category": {
+      "ENGINE": "Motor",
+      "ELECTRICAL": "El",
+      "CHASSIS": "Chassi",
+      "PAINT": "Lack",
+      "OTHER": "Övrigt"
+    },
+    "gallery": {
+      "eyebrow": "Galleri",
+      "title": "Fler bilder",
+      "viewer": "Bilder på hojen",
+      "position": "Bild {{number}} av {{total}}",
+      "previous": "Förra",
+      "next": "Nästa"
+    },
+    "log": {
+      "eyebrow": "Bygglogg",
+      "title": "Moment för moment",
+      "before": "Före",
+      "after": "Efter"
+    },
+    "fuse": {
+      "title": "Så får hojen ström",
+      "intro": "Elsystemet är inte färdigbyggt. Så här är det tänkt att fungera. Dra ur en säkring och försök starta.",
+      "pull": "Dra säkring",
+      "insert": "Sätt i säkring",
+      "keyOn": "Vrid på nyckeln",
+      "keyOff": "Vrid av nyckeln",
+      "start": "Starta",
+      "circuit": {
+        "esp32": "ESP32",
+        "lights": "Belysning",
+        "ignition": "Tändning",
+        "starter": "Startmotor"
+      },
+      "power": {
+        "on": "Har ström",
+        "dead": "Strömlös",
+        "out": "Säkring ute"
+      },
+      "message": {
+        "ready": "Tändningen är på. Tryck på Starta.",
+        "keyIsOff": "Nyckeln är av.",
+        "keyOff": "Nyckeln är av. Inget händer.",
+        "esp32Out": "ESP32:an är strömlös och allt slocknade.",
+        "noEsp32": "ESP32:an är död, så ingen krets får ström.",
+        "lightsOut": "Ljuset slocknade.",
+        "silent": "Startmotorn får ingen ström. Helt tyst.",
+        "noSpark": "Startmotorn drar runt, men det finns ingen gnista.",
+        "died": "Motorn dog.",
+        "running": "Den går!",
+        "runningDark": "Den går, men utan ljus. Kör inte hem så."
+      }
+    }
+  },
+  "extras": {
+    "cat": "Katten",
+    "stage": "Hojen på vridplattan",
+    "found": "{{found}} av {{total}} hemligheter",
+    "allInGarage": "Alla {{total}}! Något nytt står i garaget",
+    "allInGame": "Alla {{total}}! Något nytt finns i KONtrollförlust",
+    "gold": {
+      "name": "Guldhojen",
+      "status": "Hemlig",
+      "text": "Den syns bara för den som har hittat alla hemligheter i garaget."
+    }
+  }
+}

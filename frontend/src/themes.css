@@ -1,4 +1,4 @@
-/* Startsidans teman. Ett tema byter bara variablerna i :root i index.css, via data-theme på <html> (site/theme.ts).
+/* Sidornas teman. Ett tema byter bara variablerna i :root i index.css, via data-theme på <html> (site/theme.ts).
    Utan attribut gäller :root, det neutrala temat. themes.test.ts kontrollerar kontrasten i varje tema.
    Färger som betyder något byts inte: --ok, --warn, --danger och --lan. */
 [data-theme] {

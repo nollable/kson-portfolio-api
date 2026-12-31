@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 interface CardGroupProps {
   /** Namnet under site.cardGroups i språkfilerna. Ger också gruppen dess färg. */
-  name: 'look' | 'texts' | 'layout'
+  name: 'look' | 'texts' | 'mc' | 'layout'
   children: ReactNode
 }
 

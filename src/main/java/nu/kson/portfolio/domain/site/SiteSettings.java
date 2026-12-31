@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Everything that can be changed on the front page, saved as one document per version.
+ * Everything that can be changed on the front page, and the texts on the other pages, saved as one document per version.
  *
  * <p>A missing value means the standard value, here and in the records inside. That is what lets an old version
  * be read after new settings have been added. {@code texts} only holds what differs from the frontend's own texts.
@@ -19,14 +19,14 @@ import java.util.Objects;
  */
 public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<SectionSetting> sections,
                            Map<String, Boolean> features, Situation situation, Theme theme, Figure figure,
-                           Weather weather) {
+                           Weather weather, GarageSettings garage) {
 
     /** The ids on the page, in the standard order. */
     public static final List<String> SECTIONS = List.of("hero", "karta", "projekt", "homelab", "om");
 
     /** Parts that can be turned off. All are on by default. The frontend has the same names in features.ts. */
     public static final List<String> FEATURES = List.of("terminal", "robots", "overclock", "game", "outages", "deploys",
-            "uptime", "visitors", "scene", "decor");
+            "uptime", "visitors", "scene", "decor", "mc");
 
     public SiteSettings {
         texts = withoutNulls(texts);
@@ -37,15 +37,16 @@ public record SiteSettings(Map<String, Translated> texts, SiteLists lists, List<
         theme = theme == null ? new Theme(null, null) : theme;
         figure = figure == null ? new Figure(null, null, null, null, null, null, null) : figure;
         weather = weather == null ? new Weather(null) : weather;
+        garage = garage == null ? new GarageSettings(null, null, null, null) : garage;
     }
 
     public static SiteSettings defaults() {
-        return new SiteSettings(null, null, null, null, null, null, null, null);
+        return new SiteSettings(null, null, null, null, null, null, null, null, null);
     }
 
     /** The settings as they apply on a day, see {@link Situation#on}. */
     public SiteSettings on(LocalDate day) {
-        return new SiteSettings(texts, lists, sections, features, situation.on(day), theme, figure, weather);
+        return new SiteSettings(texts, lists, sections, features, situation.on(day), theme, figure, weather, garage);
     }
 
     private static Map<String, Translated> withoutNulls(Map<String, Translated> texts) {

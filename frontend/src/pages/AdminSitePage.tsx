@@ -13,6 +13,7 @@ import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
 import CardGroup from '../components/admin/site/CardGroup'
 import FigurePreview from '../components/admin/site/FigurePreview'
 import FigureFields from '../components/admin/site/FigureFields'
+import GarageFields from '../components/admin/site/GarageFields'
 import ListEditor from '../components/admin/site/ListEditor'
 import SectionList from '../components/admin/site/SectionList'
 import SituationFields from '../components/admin/site/SituationFields'
@@ -43,14 +44,14 @@ const DRAFT_KEY = ['admin-site']
 const PUBLISHED_KEY = ['admin-site-published']
 
 /** Längre texter får ett fält med flera rader. */
-const MULTILINE: readonly TextKey[] = ['hero.title', 'hero.lead', 'about.p1', 'about.p2', 'about.p3']
+const MULTILINE: readonly TextKey[] = ['hero.title', 'hero.lead', 'about.p1', 'about.p2', 'about.p3', 'mc.garage.lead', 'mc.garage.free.text', 'mc.bike.fuse.intro']
 
 interface Change {
   run: () => Promise<SiteDraft>
   done: Done
 }
 
-/** Startsidans inställningar: ett utkast som sparas, förhandsvisas och publiceras, och versionerna som varit ute. */
+/** Startsidans inställningar och texterna på mc-sidorna: ett utkast som sparas, förhandsvisas och publiceras, och versionerna som varit ute. */
 export default function AdminSitePage() {
   const { t } = useTranslation('admin')
   const queryClient = useQueryClient()
@@ -260,6 +261,21 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
           </div>
         </CardGroup>
 
+        <CardGroup name="mc">
+          <div className="site-cards">
+            <FoldCard title={t('site.room.title')} {...card('room')}>
+              <GarageFields value={form.garage} onChange={(garage) => set({ garage })} />
+            </FoldCard>
+            <FoldCard title={t('site.groups.garage')} {...card('garage')}>
+              <span className="af-hint">{t('site.ownHeadingHint')}</span>
+              {TEXT_GROUPS.garage.map(text)}
+            </FoldCard>
+            <FoldCard title={t('site.groups.bike')} {...card('bike')}>
+              {TEXT_GROUPS.bike.map(text)}
+            </FoldCard>
+          </div>
+        </CardGroup>
+
         <CardGroup name="layout">
           <div className="site-cards">
             <SectionList sections={form.sections} summary={summary('sections')} status={status('sections')} onChange={(sections) => set({ sections })} />
@@ -295,6 +311,11 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
             <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open('/?preview=1', '_blank', 'noopener')}>
               {t('site.previewButton')}
             </button>
+            {form.features.mc && (
+              <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open('/mc?preview=1', '_blank', 'noopener')}>
+                {t('site.previewMc')}
+              </button>
+            )}
             <button
               type="button"
               className="btn ghost"

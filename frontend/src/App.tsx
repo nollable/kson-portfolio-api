@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import Decor from './components/decor/Decor'
 import AskDialog from './components/layout/AskDialog'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
@@ -11,11 +11,13 @@ import { useRefCodeCleanup } from './hooks/useRefCodeCleanup'
 import { useThemeAttribute } from './hooks/useThemeAttribute'
 import { useLeaveGuard } from './hooks/useUnsavedChanges'
 import { useFeatures } from './site/features'
+import { closeTerminal, openTerminal, useTerminal } from './site/terminal'
 
 /** Ramen runt alla sidor. Själva sidorna står i router.tsx och visas där <Outlet /> är. */
 export default function App() {
-  const [terminal, setTerminal] = useState(false)
+  const terminal = useTerminal()
   const features = useFeatures()
+  const { pathname } = useLocation()
   useRefCodeCleanup()
   useCanonical()
   useLeaveGuard()
@@ -23,13 +25,15 @@ export default function App() {
   useThemeAttribute()
   return (
     <>
-      <Header onTerminal={() => setTerminal(true)} />
+      <Header onTerminal={openTerminal} />
       <main>
+        {/* Pyntet hör till ramen, så att en ny sida får det av sig själv. Admin är alltid neutralt, som i useThemeAttribute. */}
+        {!pathname.startsWith('/admin') && <Decor />}
         <Outlet />
       </main>
       <Footer />
       <PreviewBar />
-      {features.terminal && terminal && <Terminal onExit={() => setTerminal(false)} />}
+      {features.terminal && terminal && <Terminal onExit={closeTerminal} />}
       <AskDialog />
       {/* Ny sida börjar överst, bakåt går till där man var, och /#projekt scrollar till sektionen. */}
       <ScrollRestoration />
