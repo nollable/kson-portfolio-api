@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MotorcycleCard } from '../../../../api/types'
-import { startEngine } from './engine'
+import { type RunningEngine, startEngine } from './engine'
 import { startMusic } from './music'
 
 /** Kör stop när fliken göms, så att inget låter när man har gått därifrån. */
@@ -27,16 +27,30 @@ export function useMusic(): Sound {
   return { playing, toggle: () => setPlaying(!playing) }
 }
 
+export interface Engine extends Sound {
+  /** Ett gaspådrag. Är motorn av händer inget. */
+  rev: () => void
+}
+
 /** Motorn i hojen som är vald. Den stannar när man stänger eller väljer något annat. */
-export function useEngine(bike: MotorcycleCard | null): Sound {
+export function useEngine(bike: MotorcycleCard | null): Engine {
   const [started, setStarted] = useState<string | null>(null)
   const slug = bike?.slug ?? null
   // Annars skulle motorn gå igång av sig själv nästa gång hojen väljs.
   if (started !== null && started !== slug) setStarted(null)
   const sound = bike?.engineSound ?? 'NONE'
   const playing = started !== null && started === slug && sound !== 'NONE'
-  useEffect(() => (playing ? startEngine(sound) : undefined), [playing, sound])
+  const running = useRef<RunningEngine | null>(null)
+  useEffect(() => {
+    if (!playing) return
+    const engine = startEngine(sound)
+    running.current = engine
+    return () => {
+      running.current = null
+      engine.stop()
+    }
+  }, [playing, sound])
   const [stop] = useState(() => () => setStarted(null))
   useStopWhenHidden(playing, stop)
-  return { playing, toggle: () => setStarted(playing ? null : slug) }
+  return { playing, toggle: () => setStarted(playing ? null : slug), rev: () => running.current?.rev() }
 }

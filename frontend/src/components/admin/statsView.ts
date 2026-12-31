@@ -48,6 +48,11 @@ const CLICK_NAMES = {
   'fun:robot:footer': 'click.robotFooter',
   'fun:robot:keys': 'click.konami',
   'fun:garage-lamp': 'click.garageLamp',
+  'fun:garage-bike': 'click.garageBike',
+  'fun:garage-engine': 'click.garageEngine',
+  'fun:garage-cones': 'click.garageCones',
+  'fun:garage-snake': 'click.garageSnake',
+  'fun:garage-music': 'click.garageMusic',
   'fun:fuse-box': 'click.fuseBox',
 } as const
 

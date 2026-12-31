@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MotorcycleCard } from '../../../../api/types'
+import GoldPanel from '../extras/GoldPanel'
 import ConeGame from '../games/ConeGame'
 import SnakeGame from '../games/SnakeGame'
 import type { Sound } from '../sound/useSound'
 import BenchPanel from './BenchPanel'
 import BikePanel from './BikePanel'
 import './Panel.css'
-import { isGame, type Selection } from './selection'
+import { GOLD, isGame, type Selection } from './selection'
 
 interface PanelProps {
   /** null innan något har valts. */
@@ -41,7 +42,7 @@ export default function Panel({ shown, open, onClose, bikes, rider, onRider, eng
           <button type="button" ref={close} onClick={onClose}>
             <span aria-hidden="true">{'\u2190'}</span> {t('panel.close')}
           </button>
-          {shown.kind === 'bike' && <BikePanel key={shown.key} bike={shown.bike} engine={engine} />}
+          {shown.kind === 'bike' && (shown.key === GOLD ? <GoldPanel engine={engine} /> : <BikePanel key={shown.key} bike={shown.bike} engine={engine} />)}
           {shown.kind === 'bench' && <BenchPanel />}
           {shown.kind === 'cones' && rider && <ConeGame key={round} bikes={bikes} rider={rider} onRider={onRider} open={open} />}
           {shown.kind === 'snake' && <SnakeGame key={round} open={open} />}

@@ -92,6 +92,25 @@
   transform: translate(-50%, -100%);
   pointer-events: none;
 }
+.room-note {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 16px;
+  margin: 0;
+  font: 400 14px/1.3 var(--font-pixel);
+  color: #e6edf6;
+  background: #0b0f17;
+  border: 2px solid var(--room-accent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.room-note:empty {
+  visibility: hidden;
+}
 .room-zones {
   display: flex;
   gap: 8px;
@@ -133,6 +152,10 @@
 }
 /* På mobil fyller rummet höjden, och resten når man genom att svepa. Samma gräns som i camera.ts. */
 @media (max-width: 720px) {
+  /* Panelen ligger under rummet, så rutan följer skärmen i stället. */
+  .room-note {
+    position: fixed;
+  }
   .room-inner {
     width: calc(min(62svh, 520px) * 2.7143);
   }

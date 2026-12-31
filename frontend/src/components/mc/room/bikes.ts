@@ -46,14 +46,32 @@ function reflection({ ctx }: Pen, { flat }: BikeSprite, { x, y, facing }: SpotPl
   ctx.restore()
 }
 
-/** Hojen på sin plats eller på väg. headlight är hur starkt strålkastaren lyser, 0 till 1, och shake hur långt ner motorn skakar den. */
-export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boolean, ride: Ride = AT_HOME, shake = 0): void {
+/** För en hoj utan hjulpunkter. */
+const REAR_HUB = { rearX: 22, rearY: 48 }
+
+/** Vrider det som ritas runt bakhjulet. */
+function leanBack({ ctx }: Pen, wheels: Wheels | null, place: SpotPlace, lean: number) {
+  const { rearX, rearY } = wheels ?? REAR_HUB
+  const x = place.x + (place.facing === 1 ? rearX : SPRITE.width - 1 - rearX)
+  const y = topOf(place) + rearY
+  ctx.translate(x, y)
+  ctx.rotate(-lean * place.facing)
+  ctx.translate(-x, -y)
+}
+
+/**
+ * Hojen på sin plats eller på väg. headlight är hur starkt strålkastaren lyser, 0 till 1, shake hur långt ner motorn
+ * skakar den, och lean hur mycket den lutar bakåt, i radianer.
+ */
+export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boolean, ride: Ride = AT_HOME, shake = 0, lean = 0): void {
   const { sprite, lamp, wheels } = bike
   const place = placeNow(bike, ride)
   const { x, y, facing, lift } = place
   const body = { ...place, lift: lift - shake }
   shadow(pen, sprite, place)
   if (shiny) reflection(pen, sprite, place)
+  pen.ctx.save()
+  if (lean) leanBack(pen, wheels, body, lean)
   pen.ctx.drawImage(facing === 1 ? sprite.right : sprite.left, Math.round(x), Math.round(topOf(body)) - THICK.top)
   if (wheels && isRolling(ride)) {
     drawSpokes(pen, wheels, wheelTurn(bike.place, place, wheels.radius), x, topOf(place), facing)
@@ -62,6 +80,7 @@ export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boo
     const shining = lampInRoom(lamp, body)
     pen.faded(headlight, () => pen.rect(shining.x, shining.y, shining.w, shining.h, '#fffbe0'))
   }
+  pen.ctx.restore()
   // Spännbandet på lyften tas av innan hojen rullar.
   if (lift > 0 && ride.progress < 0.05) pen.rect(x + 74, y - 52, 1, 50, '#e23a22')
 }

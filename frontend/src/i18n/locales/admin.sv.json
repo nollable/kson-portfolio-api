@@ -691,6 +691,11 @@
     "robotFooter": "Roboten i footern",
     "konami": "Skrev konami-koden",
     "garageLamp": "Tände eller släckte garagelampan",
+    "garageBike": "Rullade ut en hoj",
+    "garageEngine": "Startade en motor i garaget",
+    "garageCones": "Körde KONtrollförlust",
+    "garageSnake": "Spelade Luftslangen",
+    "garageMusic": "Satte på musiken i garaget",
     "fuseBox": "Provade säkringsleken"
   },
   "names": {

@@ -36,7 +36,7 @@ describe('the music', () => {
 
 it('does nothing in a browser without sound', () => {
   vi.stubGlobal('AudioContext', undefined)
-  expect(() => { startEngine('FOUR')(); startMusic()() }).not.toThrow()
+  expect(() => { startEngine('FOUR').stop(); startMusic()() }).not.toThrow()
 })
 
 describe('the smoke and the notes', () => {

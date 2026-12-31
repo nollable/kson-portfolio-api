@@ -61,7 +61,9 @@
     "soldName": "{{name}}, sold",
     "music": "Music",
     "speaker": "Speaker",
-    "pool": "Pool table"
+    "pool": "Pool table",
+    "computer": "The computer, opens the terminal",
+    "rack": "The server rack, to the homelab"
   },
   "panel": {
     "label": "What you have chosen",
@@ -76,8 +78,8 @@
   },
   "game": {
     "cones": {
-      "title": "Out of CONEtrol",
-      "tv": "Out of CONEtrol on the TV",
+      "title": "Cone Rage",
+      "tv": "Cone Rage on the TV",
       "text": "The cones have escaped from the roadworks. Jump with space or tap the screen.",
       "screen": "Game: jump over the cones",
       "start": "Tap the game to start",
@@ -178,6 +180,18 @@
         "running": "It runs!",
         "runningDark": "It runs, but without lights. Don't ride home like that."
       }
+    }
+  },
+  "extras": {
+    "cat": "The cat",
+    "stage": "The bike on the turntable",
+    "found": "{{found}} of {{total}} secrets",
+    "allInGarage": "All {{total}}! Something new is in the garage",
+    "allInGame": "All {{total}}! Something new is in Cone Rage",
+    "gold": {
+      "name": "The golden bike",
+      "status": "Secret",
+      "text": "Only those who have found every secret in the garage can see it."
     }
   }
 }

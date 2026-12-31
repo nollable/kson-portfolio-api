@@ -691,6 +691,11 @@
     "robotFooter": "Robot in the footer",
     "konami": "Typed the Konami code",
     "garageLamp": "Switched the garage lamp",
+    "garageBike": "Rolled out a bike",
+    "garageEngine": "Started an engine in the garage",
+    "garageCones": "Played Cone Rage",
+    "garageSnake": "Played The air hose",
+    "garageMusic": "Turned on the music in the garage",
     "fuseBox": "Tried the fuse box"
   },
   "names": {

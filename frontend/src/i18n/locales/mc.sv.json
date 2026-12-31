@@ -61,7 +61,9 @@
     "soldName": "{{name}}, såld",
     "music": "Musik",
     "speaker": "Högtalare",
-    "pool": "Biljard"
+    "pool": "Biljard",
+    "computer": "Datorn, öppnar terminalen",
+    "rack": "Serverracket, till homelab"
   },
   "panel": {
     "label": "Det du har valt",
@@ -178,6 +180,18 @@
         "running": "Den går!",
         "runningDark": "Den går, men utan ljus. Kör inte hem så."
       }
+    }
+  },
+  "extras": {
+    "cat": "Katten",
+    "stage": "Hojen på vridplattan",
+    "found": "{{found}} av {{total}} hemligheter",
+    "allInGarage": "Alla {{total}}! Något nytt står i garaget",
+    "allInGame": "Alla {{total}}! Något nytt finns i KONtrollförlust",
+    "gold": {
+      "name": "Guldhojen",
+      "status": "Hemlig",
+      "text": "Den syns bara för den som har hittat alla hemligheter i garaget."
     }
   }
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { trackClick } from '../../../../api/stats'
 import type { MotorcycleCard } from '../../../../api/types'
 import { nameWithYear, spriteUrl } from '../../garage/garageText'
 import type { Pen } from '../pen'
@@ -46,6 +47,7 @@ export default function ConeGame({ bikes, rider, onRider, open }: ConeGameProps)
   const change = useCallback((next: ConeRun) => {
     const before = run.current
     run.current = next
+    if (next.phase === 'running' && before.phase !== 'running') trackClick('fun:garage-cones')
     if (next.phase !== before.phase || next.score !== before.score) setShown(next)
   }, [])
 

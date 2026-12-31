@@ -36,10 +36,18 @@ export function engineCycle(sound: Exclude<EngineSound, 'NONE'>, sampleRate: num
 const VOLUME = 0.35
 const FADE_S = 0.25
 
-/** Startar motorn med ett gaspådrag, och ger det som stänger av den. */
-export function startEngine(sound: EngineSound): () => void {
+export interface RunningEngine {
+  stop: () => void
+  /** Ett gaspådrag till. */
+  rev: () => void
+}
+
+const SILENT: RunningEngine = { stop: () => {}, rev: () => {} }
+
+/** Startar motorn med ett gaspådrag. */
+export function startEngine(sound: EngineSound): RunningEngine {
   const audio = sound === 'NONE' ? null : openAudio()
-  if (!audio || sound === 'NONE') return () => {}
+  if (!audio || sound === 'NONE') return SILENT
   const samples = engineCycle(sound, audio.sampleRate)
   const buffer = audio.createBuffer(1, samples.length, audio.sampleRate)
   buffer.copyToChannel(samples, 0)
@@ -55,16 +63,22 @@ export function startEngine(sound: EngineSound): () => void {
   const now = audio.currentTime
   volume.gain.setValueAtTime(0, now)
   volume.gain.linearRampToValueAtTime(VOLUME, now + 0.15)
-  source.playbackRate.setValueAtTime(1, now)
-  source.playbackRate.linearRampToValueAtTime(2.6, now + 0.35)
-  source.playbackRate.linearRampToValueAtTime(1, now + 1.3)
+  const rev = () => {
+    const start = audio.currentTime
+    source.playbackRate.cancelScheduledValues(start)
+    source.playbackRate.setValueAtTime(1, start)
+    source.playbackRate.linearRampToValueAtTime(2.6, start + 0.35)
+    source.playbackRate.linearRampToValueAtTime(1, start + 1.3)
+  }
+  rev()
   source.start()
 
-  return () => {
+  const stop = () => {
     const end = audio.currentTime
     volume.gain.cancelScheduledValues(end)
     volume.gain.setValueAtTime(volume.gain.value, end)
     volume.gain.linearRampToValueAtTime(0, end + FADE_S)
     source.stop(end + FADE_S)
   }
+  return { stop, rev }
 }

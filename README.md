@@ -429,13 +429,20 @@ Resultatet cachas i 30 sekunder, även när hämtningen misslyckas. Home Assista
 
 `/mc` visar motorcyklarna i ett pixelgarage. Osålda står på golvet och sålda hänger på väggen. Varje hoj har en egen sida med galleri och bygglogg. Allt sköts under fliken MC i admin, så en köpt, såld eller ombyggd hoj kräver ingen ny kod.
 
+Garaget finns i två utseenden, och admin väljer vilket som visas:
+
+- **Raden** (`CLASSIC`): hojarna på rad, sedda från sidan.
+- **Rummet** (`ROOM`): garaget sett snett uppifrån med en mancave till höger, ritat pixel för pixel på en canvas på 1140x420. Varje hoj har sin plats, rullar ut på vridplattan när man väljer den och rullar tillbaka när man stänger. Sålda hojar hänger på väggen. I mancaven finns musik, biljard och två spel. Datorn öppnar terminalen och serverracket går till homelab.
+
+Allt man kan trycka på i rummet är riktiga knappar och länkar ovanpå canvasen, så det fungerar med tangentbord och skärmläsare, och alla hojar finns även i en vanlig lista under. Inget låter av sig själv, och med `prefers-reduced-motion` står rummet still. Platser, stil, pynt, prylar, hjul och motorljud ställs in i admin. Koden ligger i `frontend/src/components/mc/room/`, planen i [`docs/PLAN-mc2.md`](docs/PLAN-mc2.md).
+
 - **Såld eller borttagen:** en såld hoj behåller sida, bilder och logg. Ta bort raderar allt och är till för misstag.
 - **Dold:** en dold hoj och dess logg syns varken i API:t eller i sitemapen.
 - **Foton:** webbläsaren gör om dem till WebP före uppladdning, och backend nekar filer med `EXIF` eller `XMP`. Mobilfoton innehåller ofta GPS-koordinater, och de ska aldrig ut.
 - **Pixelbilder:** PNG på exakt 120x64, sparade oförändrade. Utan pixelbild visas en reservhoj.
 - **Av och på:** funktionen `mc` under Funktioner i admin tar bort länken i headern, och `/mc` visar "Sidan finns inte".
 
-Planen med alla mål finns i [`docs/PLAN-mc.md`](docs/PLAN-mc.md).
+Planen för mc-sidorna finns i [`docs/PLAN-mc.md`](docs/PLAN-mc.md).
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 
