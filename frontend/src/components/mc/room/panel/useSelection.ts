@@ -2,12 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import type { MotorcycleCard } from '../../../../api/types'
-import { RIDE_SECONDS } from '../ride/ride'
 import { bikeQuery } from './bikeQuery'
 import { GOLD, type Selection, selectionFrom } from './selection'
 
-/** Panelen börjar öppnas när hojen nästan är framme, så att allt är klart inom 1,2 sekunder. */
-const PANEL_DELAY_MS = RIDE_SECONDS * 700
+/** Så många millisekunder väntar panelen för varje sekund hojen rullar. Den börjar öppnas när hojen nästan är framme. */
+const PANEL_DELAY_MS = 700
 
 interface SelectionState {
   /** Det som är valt just nu. */
@@ -20,13 +19,13 @@ interface SelectionState {
   close: () => void
 }
 
-/** Adressen bestämmer vad som är valt, så att bakåt, framåt och länkar fungerar. rolls är om hojen rullar ut först. */
-export function useSelection(bikes: MotorcycleCard[], rolls: (slug: string) => boolean, still: boolean): SelectionState {
+/** Adressen bestämmer vad som är valt, så att bakåt, framåt och länkar fungerar. rideTime är hur många sekunder hojen rullar innan den är framme, 0 om den inte rullar. */
+export function useSelection(bikes: MotorcycleCard[], rideTime: (slug: string) => number, still: boolean): SelectionState {
   const { hash, search } = useLocation()
   const navigate = useNavigate()
   const selection = useMemo(() => selectionFrom(hash, bikes), [hash, bikes])
   const [shown, setShown] = useState<Selection | null>(null)
-  const delay = selection?.kind === 'bike' && rolls(selection.key) && !still ? PANEL_DELAY_MS : 0
+  const delay = selection?.kind === 'bike' && !still ? rideTime(selection.key) * PANEL_DELAY_MS : 0
 
   useEffect(() => {
     if (!selection) return

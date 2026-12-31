@@ -1,4 +1,4 @@
-import { FLOOR_SPOTS, FLOOR_Y, MANCAVE_X, ROOM, SPOTS, TURNTABLE } from '../measures'
+import { FLOOR_SPOTS, FLOOR_Y, MANCAVE_X, ROOM, SOLD_SPOTS, SPOTS, TURNTABLE } from '../measures'
 import { type Pen, shade } from '../pen'
 import type { Palette } from '../styles'
 import type { FurnitureGroup } from './group'
@@ -6,7 +6,7 @@ import type { FurnitureGroup } from './group'
 function brickWall(pen: Pen, { wall, wallShade }: Palette) {
   const lighter = shade(wall, 1.1)
   for (let y = 0; y < FLOOR_Y; y += 8) {
-    for (let x = ((y / 8) % 2) * 8 - 8; x < ROOM.width; x += 16) {
+    for (let x = ((y / 8) % 2) * 8 - 8 - 336; x < ROOM.right; x += 16) {
       pen.rect(x, y, 15, 7, (x * 7 + y * 13) % 5 ? wall : lighter)
       pen.rect(x + 15, y, 1, 7, wallShade)
       pen.rect(x, y + 7, 16, 1, wallShade)
@@ -15,9 +15,9 @@ function brickWall(pen: Pen, { wall, wallShade }: Palette) {
 }
 
 function panelWall(pen: Pen, { wallShade, accent }: Palette) {
-  for (let x = 0; x < ROOM.width; x += 24) pen.rect(x, 0, 1, FLOOR_Y, wallShade)
-  pen.rect(0, 96, ROOM.width, 36, wallShade)
-  pen.rect(0, 95, ROOM.width, 1, accent)
+  for (let x = -312; x < ROOM.right; x += 24) pen.rect(x, 0, 1, FLOOR_Y, wallShade)
+  pen.rect(ROOM.left, 96, ROOM.width, 36, wallShade)
+  pen.rect(ROOM.left, 95, ROOM.width, 1, accent)
 }
 
 /** En oregelbunden fläck med några droppar bredvid. */
@@ -42,15 +42,15 @@ function drain(pen: Pen, x: number, y: number) {
 
 function concreteFloor(pen: Pen, { floor, floorLine }: Palette) {
   const depth = ROOM.height - FLOOR_Y
-  pen.rect(0, FLOOR_Y, ROOM.width, depth, floor)
+  pen.rect(ROOM.left, FLOOR_Y, ROOM.width, depth, floor)
   // Korn i betongen.
   const [light, dark] = [shade(floor, 1.06), shade(floor, 0.95)]
-  for (let i = 0; i < 1500; i++) {
-    pen.rect((i * 397) % ROOM.width, FLOOR_Y + ((i * 211 + Math.floor(i / 7) * 13) % depth), 1 + (i % 3), 1, i % 2 ? light : dark)
+  for (let i = 0; i < 1900; i++) {
+    pen.rect(ROOM.left + ((i * 397) % ROOM.width), FLOOR_Y + ((i * 211 + Math.floor(i / 7) * 13) % depth), 1 + (i % 3), 1, i % 2 ? light : dark)
   }
   // Stora gjutna plattor.
-  for (const y of [FLOOR_Y + 40, FLOOR_Y + 120, FLOOR_Y + 220]) pen.rect(0, y, ROOM.width, 1, floorLine)
-  for (let x = -256; x < ROOM.width; x += 192) {
+  for (const y of [FLOOR_Y + 40, FLOOR_Y + 120, FLOOR_Y + 220]) pen.rect(ROOM.left, y, ROOM.width, 1, floorLine)
+  for (let x = -640; x < ROOM.right; x += 192) {
     for (let i = 0; i < depth; i++) pen.rect(x + i, ROOM.height - i, 1, 1, floorLine)
   }
   oilSpill(pen, 262, 292)
@@ -65,7 +65,7 @@ function woodFloor(pen: Pen, { wood }: Palette) {
   for (let row = 0; row < ROOM.height - FLOOR_Y; row++) {
     const y = ROOM.height - 1 - row
     const x = MANCAVE_X + Math.floor(row * 0.12)
-    pen.rect(x, y, ROOM.width - x, 1, row % 14 ? planks[Math.floor(row / 14) % 2] : joint)
+    pen.rect(x, y, ROOM.right - x, 1, row % 14 ? planks[Math.floor(row / 14) % 2] : joint)
     pen.rect(x - 3, y, 3, 1, '#aab6c6')
   }
   for (let plank = 0; plank < 21; plank++) {
@@ -74,8 +74,7 @@ function woodFloor(pen: Pen, { wood }: Palette) {
 }
 
 function spotLines(pen: Pen, { paint }: Palette) {
-  for (const name of FLOOR_SPOTS) {
-    const { x, y } = SPOTS[name]
+  for (const { x, y } of [...FLOOR_SPOTS.map((name) => SPOTS[name]), ...SOLD_SPOTS]) {
     for (let i = 0; i < 34; i++) {
       pen.rect(x - 10 + i, y + 8 - i, 2, 1, paint)
       pen.rect(x + 120 + i, y + 8 - i, 2, 1, paint)
@@ -100,10 +99,10 @@ function turntable(pen: Pen, { accent }: Palette) {
 /** Väggen, golvet, platsernas linjer och vridplattan. */
 export const shell: FurnitureGroup = {
   background(pen, { style, colors }) {
-    pen.rect(0, 0, ROOM.width, FLOOR_Y, colors.wall)
+    pen.rect(ROOM.left, 0, ROOM.width, FLOOR_Y, colors.wall)
     if (style === 'BRICK') brickWall(pen, colors)
     else panelWall(pen, colors)
-    pen.rect(0, FLOOR_Y - 4, ROOM.width, 4, shade(colors.wallShade, 0.6))
+    pen.rect(ROOM.left, FLOOR_Y - 4, ROOM.width, 4, shade(colors.wallShade, 0.6))
     concreteFloor(pen, colors)
     woodFloor(pen, colors)
     spotLines(pen, colors)

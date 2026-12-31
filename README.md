@@ -427,12 +427,12 @@ Resultatet cachas i 30 sekunder, även när hämtningen misslyckas. Home Assista
 
 ## Mc-delen
 
-`/mc` visar motorcyklarna i ett pixelgarage. Osålda står på golvet och sålda hänger på väggen. Varje hoj har en egen sida med galleri och bygglogg. Allt sköts under fliken MC i admin, så en köpt, såld eller ombyggd hoj kräver ingen ny kod.
+`/mc` visar motorcyklarna i ett pixelgarage. Osålda står på golvet, och de sålda hänger på väggen eller står i skuggan beroende på utseende. Varje hoj har en egen sida med galleri och bygglogg. Allt sköts under fliken MC i admin, så en köpt, såld eller ombyggd hoj kräver ingen ny kod.
 
 Garaget finns i två utseenden, och admin väljer vilket som visas:
 
 - **Raden** (`CLASSIC`): hojarna på rad, sedda från sidan.
-- **Rummet** (`ROOM`): garaget sett snett uppifrån med en mancave till höger, ritat pixel för pixel på en canvas på 1140x420. Varje hoj har sin plats, rullar ut på vridplattan när man väljer den och rullar tillbaka när man stänger. Sålda hojar hänger på väggen. I mancaven finns musik, biljard och två spel. Datorn öppnar terminalen och serverracket går till homelab.
+- **Rummet** (`ROOM`): garaget sett snett uppifrån med en mancave till höger, ritat pixel för pixel på en canvas på 1470x420. Varje hoj har sin plats, rullar ut på vridplattan när man väljer den och rullar tillbaka när man stänger. Sålda hojar står i skuggan längst till vänster och kan också rulla fram. I mancaven finns musik, biljard och två spel. Datorn öppnar terminalen och serverracket går till homelab.
 
 Allt man kan trycka på i rummet är riktiga knappar och länkar ovanpå canvasen, så det fungerar med tangentbord och skärmläsare, och alla hojar finns även i en vanlig lista under. Inget låter av sig själv, och med `prefers-reduced-motion` står rummet still. Platser, stil, pynt, prylar, hjul och motorljud ställs in i admin. Koden ligger i `frontend/src/components/mc/room/`, planen i [`docs/PLAN-mc2.md`](docs/PLAN-mc2.md).
 

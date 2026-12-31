@@ -8,8 +8,6 @@ import { createPainter, type RoomContent } from './painter'
 interface RoomCanvasProps {
   content: RoomContent
   wanted: Wanted
-  /** Hur många gånger den sista tavlan har bläddrat. */
-  turn: number
   extras: Extras
   still: boolean
   label: string
@@ -21,17 +19,17 @@ const CALM_FRAME_MS = 30
 const LONGEST_STEP_S = 0.05
 
 /** Rummet i sina egna pixlar. Webbläsaren förstorar det utan att sudda, se Room.css. */
-export default function RoomCanvas({ content, wanted: wantedNow, turn, extras, still, label }: RoomCanvasProps) {
+export default function RoomCanvas({ content, wanted: wantedNow, extras, still, label }: RoomCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const visible = useInView(canvas)
   const animation = useRef(startAnimation())
-  const wanted = useRef({ ...wantedNow, turn, extras })
+  const wanted = useRef({ ...wantedNow, extras })
   const redraw = useRef<(() => void) | null>(null)
 
   useEffect(() => {
-    wanted.current = { ...wantedNow, turn, extras }
+    wanted.current = { ...wantedNow, extras }
     redraw.current?.()
-  }, [wantedNow, turn, extras])
+  }, [wantedNow, extras])
 
   useEffect(() => {
     const painter = visible && canvas.current ? createPainter(canvas.current, content) : null
@@ -41,7 +39,7 @@ export default function RoomCanvas({ content, wanted: wantedNow, turn, extras, s
       return painter.light(animation.current)
     }
     const paint = () => painter.paint({
-      animation: animation.current, highlighted: wanted.current.highlighted, turn: wanted.current.turn,
+      animation: animation.current, highlighted: wanted.current.highlighted,
       extras: wanted.current.extras, now: performance.now(), still,
     })
     const redrawNow = () => {

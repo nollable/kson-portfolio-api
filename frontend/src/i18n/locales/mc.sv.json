@@ -50,6 +50,7 @@
     "lamp": "Lampa",
     "camera": "Flytta kameran",
     "zones": {
+      "sold": "Minnen",
       "left": "Vänster",
       "workshop": "Mekhörnan",
       "right": "Höger",

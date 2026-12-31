@@ -307,7 +307,7 @@ class MotorcycleJdbcAdapterTest {
                 .andExpect(jsonPath("$[?(@.title == 'Hemligt')]").doesNotExist());
     }
 
-    /** V20, V22, V23 and V24 fill the garage, so it is not empty when the page goes live. */
+    /** V20 and V22 to V25 fill the garage, so it is not empty when the page goes live. */
     @Test
     void theGarageOpensWithTwelveMotorcycles() throws Exception {
         jdbc.sql("delete from motorcycle where id = :id").param("id", id).update();
@@ -321,7 +321,7 @@ class MotorcycleJdbcAdapterTest {
                 .andExpect(jsonPath("$[*].garageSpot", contains("LEFT_1", "LIFT", "LEFT_2", "RIGHT_1", "RIGHT_2", "LEFT_3",
                         null, null, null, null, null, null)))
                 .andExpect(jsonPath("$[*].engineSound", contains("V_TWIN", "FOUR", "FOUR", "FOUR", "FOUR", "SINGLE",
-                        "NONE", "NONE", "NONE", "NONE", "NONE", "NONE")))
+                        "V_TWIN", "FOUR", "SINGLE", "FOUR", "SINGLE", "SINGLE")))
                 .andExpect(jsonPath("$[?(@.summaryEn == '')]").doesNotExist())
                 .andExpect(jsonPath("$[8].sprite.imageUrl").value("/sprites/mc/ktm-690-smc.png"))
                 // The motocross bike has no headlight, so it is not in these lists.

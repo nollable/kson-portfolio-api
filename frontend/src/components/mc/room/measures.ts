@@ -1,7 +1,10 @@
 import type { GarageSpot } from '../../../api/types'
 
-/** Hela rummet, i rummets egna pixlar. Garaget är till vänster och mancaven till höger. */
-export const ROOM = { width: 1140, height: 420 }
+/**
+ * Hela rummet, i rummets egna pixlar. Längst till vänster står de sålda hojarna i skuggan, sedan kommer resten av garaget
+ * och till höger mancaven. x räknas från det upplysta garagets vänsterkant, så skuggan ligger på minus.
+ */
+export const ROOM = { left: -330, right: 1140, width: 1470, height: 420 }
 /** Så mycket av bredden syns på en dator. Resten når man med knapparna. Samma tal i Room.css. */
 export const VIEW_WIDTH = 720
 /** Här möter väggen golvet. */
@@ -32,13 +35,20 @@ export const SPOTS: Record<GarageSpot, SpotPlace> = {
 /** Platserna med målade linjer. Lyften står för sig. */
 export const FLOOR_SPOTS = ['LEFT_1', 'LEFT_2', 'LEFT_3', 'RIGHT_1', 'RIGHT_2', 'RIGHT_3'] as const satisfies GarageSpot[]
 
-/** Vänsterkanten på väggens fem platser, i den ordning de fylls. Den sista delas med el-mountainbiken. */
-export const WALL_PLACES = [12, 146, 584, 1002, 734] as const
-export const PICTURE = { y: 12, width: 128, height: 74 }
+/** De sålda hojarnas platser, i den ordning de fylls: först raden närmast ljuset. */
+export const SOLD_SPOTS: readonly SpotPlace[] = [-152, -308].flatMap((x) => (
+  [214, 298, 382].map((y) => ({ x, y, facing: 1 as const, lift: 0 }))
+))
+
+/** Om platsen är bland de sålda, till vänster om det upplysta garaget. */
+export const isInTheShade = ({ x }: SpotPlace): boolean => x < 0
+
+/** Där el-mountainbiken hänger på väggen i mancaven. */
+export const BICYCLE_X = 734
 
 /** Mitten av vridplattan. */
 export const TURNTABLE = { x: 362, y: 364 }
 
 /** Dit knapparna flyttar kameran, som mitten av det man ser. */
-export const ZONES = { left: 90, workshop: 360, right: 630, mancave: 935 }
+export const ZONES = { sold: -165, left: 90, workshop: 360, right: 630, mancave: 935 }
 export type Zone = keyof typeof ZONES

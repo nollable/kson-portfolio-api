@@ -1,8 +1,13 @@
 import type { GarageSpot, MotorcycleCard } from '../../../api/types'
-import { FLOOR_SPOTS } from './measures'
+import { FLOOR_SPOTS, SOLD_SPOTS, type SpotPlace, SPOTS } from './measures'
 
-export interface PlacedBike {
+/** En hoj och var den står. */
+export interface StandingBike {
   bike: MotorcycleCard
+  place: SpotPlace
+}
+
+export interface PlacedBike extends StandingBike {
   spot: GarageSpot
 }
 
@@ -26,8 +31,12 @@ export function placeBikes(bikes: MotorcycleCard[]): Floor {
     else outside.push(bike)
   }
   return {
-    placed: [...taken].map(([spot, bike]) => ({ bike, spot })),
+    placed: [...taken].map(([spot, bike]) => ({ bike, spot, place: SPOTS[spot] })),
     free: FLOOR_SPOTS.filter((spot) => !taken.has(spot)),
     outside,
   }
 }
+
+/** Ställer de sålda i skuggan, i den ordning de kommer. De som inte får plats visas bara i listan under garaget. */
+export const placeSold = (sold: MotorcycleCard[]): StandingBike[] =>
+  sold.slice(0, SOLD_SPOTS.length).map((bike, i) => ({ bike, place: SOLD_SPOTS[i] }))

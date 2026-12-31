@@ -111,7 +111,7 @@ describe('which garage is shown', () => {
 describe('the room', () => {
   const room = { view: 'ROOM' } as const
 
-  it('has a link with a name on every bike and picture', async () => {
+  it('has a link with a name on every bike, also the sold ones', async () => {
     const { hotspots } = await open([parked, ...sold(1)], room)
     expect(hotspots()).toEqual([
       ['sold-1, såld', '/mc#sold-1'], ['Mekbänken', '/mc#mekbanken'], ...SWEDISH, ['Suzuki GS 550, 1978', '/mc#gs'], ...SWEDISH_FLOOR,
@@ -126,7 +126,7 @@ describe('the room', () => {
 
   it('lists every bike, also those that do not fit in the room', async () => {
     const { hotspots, list } = await open([parked, testBike('homeless'), ...sold(8)], room)
-    expect(hotspots()).toHaveLength(1 + 5 + 1 + SWEDISH.length + SWEDISH_FLOOR.length)
+    expect(hotspots()).toHaveLength(1 + 6 + 1 + SWEDISH.length + SWEDISH_FLOOR.length)
     expect(list()).toEqual(['gs', 'homeless', ...sold(8).map(({ slug }) => slug)].map((slug) => `/mc/${slug}`))
   })
 
@@ -146,9 +146,9 @@ describe('the room', () => {
     expect(withClass('room-tip')).toHaveLength(0)
   })
 
-  it('has four buttons for the camera, two of them only on a phone', async () => {
+  it('has five buttons for the camera, two of them only on a phone', async () => {
     const { withClass } = await open([parked], room)
-    expect(withClass('room-zones')[0].all().map(({ textContent }) => textContent)).toEqual(['Vänster', 'Mekhörnan', 'Höger', 'Mancave'])
+    expect(withClass('room-zones')[0].all().map(({ textContent }) => textContent)).toEqual(['Minnen', 'Vänster', 'Mekhörnan', 'Höger', 'Mancave'])
     expect(withClass('phone-only').map(({ textContent }) => textContent)).toEqual(['Vänster', 'Höger'])
   })
 
@@ -206,12 +206,21 @@ describe('the panel', () => {
     expect(unknown.withClass('room-hotspot')).toHaveLength(2 + SWEDISH.length + SWEDISH_FLOOR.length)
   })
 
-  it('opens at once for a picture, since nothing rolls out', async () => {
+  it('waits longer for a sold one, which has further to roll', async () => {
     const { hotspot, panel, isOpen } = await open(sold(1), room)
     await click(hotspot('sold-1'))
-    await wait(20)
+    await wait(ROLLED)
+    expect(isOpen()).toBe(false)
+    await wait(ROLLED)
     expect(isOpen()).toBe(true)
     expect(panel().textContent).toContain('Såld')
+  })
+
+  it('opens at once from the list for a sold one that does not fit, since nothing rolls out', async () => {
+    const { withClass, isOpen } = await open(sold(7), room, 'sv', '/mc#sold-7')
+    await wait(20)
+    expect(isOpen()).toBe(true)
+    expect(withClass('room-hotspot').some((spot) => spot.getAttribute('data-target') === 'sold-7')).toBe(false)
   })
 
   it('shows the latest from the build log for the workbench', async () => {
@@ -386,9 +395,12 @@ describe('the statistics', () => {
     expect(clicks).toEqual(['fun:garage-bike', 'fun:garage-engine'])
   })
 
-  it('do not count a picture on the wall as a bike that rolls out', async () => {
+  it('count a sold one that rolls out, but not one that does not fit in the room', async () => {
     const { hotspot } = await open(sold(1), room)
     await click(hotspot('sold-1'))
+    await wait(20)
+    expect(clicks).toEqual(['fun:garage-bike'])
+    await open(sold(7), room, 'sv', '/mc#sold-7')
     await wait(20)
     expect(clicks).toEqual([])
   })

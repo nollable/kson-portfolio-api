@@ -50,6 +50,7 @@
     "lamp": "Lamp",
     "camera": "Move the camera",
     "zones": {
+      "sold": "Memories",
       "left": "Left",
       "workshop": "Workshop",
       "right": "Right",

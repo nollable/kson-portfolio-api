@@ -9,6 +9,7 @@ import { helmetGroup } from './helmet'
 import { lamps } from './lamps'
 import { lift } from './lift'
 import { printer } from './printer'
+import { shadePart } from './shade'
 import { shell } from './shell'
 import { sign } from './sign'
 import { storage } from './storage'
@@ -20,6 +21,6 @@ import { workbench } from './workbench'
 
 /** Allt i rummet utom hojarna och tavlorna. Skalet måste vara först, resten av bakgrunden ritas ovanpå det. */
 export const FURNITURE: FurnitureGroup[] = [
-  shell, lamps, toolBoard, windowGroup, clock, workbench, storage, trolley, catBed, lift, helmetGroup, air, tyres, printer, freeSpots, sign,
+  shell, shadePart, lamps, toolBoard, windowGroup, clock, workbench, storage, trolley, catBed, lift, helmetGroup, air, tyres, printer, freeSpots, sign,
   ...MANCAVE, decorations,
 ]

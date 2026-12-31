@@ -240,4 +240,29 @@ class GarageMigrationTest {
         assertThat(lamps("ktm-450-exc")).isEmpty();
         assertThat(wheels("honda-crf450r-2009")).containsExactly("24,47,96,47,11");
     }
+
+    @Test
+    void theSoldOnesGetASoundAndWheels() {
+        migrateTo("25");
+
+        assertThat(jdbc.sql("select concat_ws(' ', slug, engine_sound) from " + SCHEMA + ".motorcycle where status = 'SOLD'")
+                .query(String.class).list()).containsExactlyInAnyOrder(
+                "harley-night-train-1999 V_TWIN", "suzuki-bandit-1200s-silver FOUR", "ktm-690-smc SINGLE",
+                "suzuki-gsx-r-1000-2003 FOUR", "honda-crf450r-2009 SINGLE", "ktm-450-exc SINGLE");
+        assertThat(wheels("harley-night-train-1999")).containsExactly("27,48,101,48,10");
+        assertThat(wheels("ktm-690-smc")).containsExactly("25,47,96,49,10");
+    }
+
+    @Test
+    void aSoundAndAnUploadedPictureOfTheOwnersAreLeftAlone() {
+        migrateTo("24");
+        change("ktm-690-smc", "engine_sound = 'V_TWIN'");
+        jdbc.sql("update " + SCHEMA + ".motorcycle_sprite set image_url = '/api/images/motorcycles/a.png' where motorcycle_id = "
+                + "(select id from " + SCHEMA + ".motorcycle where slug = 'ktm-690-smc')").update();
+
+        migrateTo("25");
+
+        assertThat(row("ktm-690-smc")).containsEntry("engine_sound", "V_TWIN");
+        assertThat(wheels("ktm-690-smc")).containsExactly("");
+    }
 }

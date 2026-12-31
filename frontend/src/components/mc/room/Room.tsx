@@ -12,12 +12,13 @@ import { useCamera, usePhone } from './camera'
 import StageButton from './extras/StageButton'
 import { useExtras } from './extras/useExtras'
 import { useRider } from './games/useRider'
-import { BENCH_HOTSPOT, bikeHotspots, mancaveHotspots, pictureHotspots, type RoomAction, TURNING_PICTURE } from './hotspots'
+import { BENCH_HOTSPOT, bikeHotspots, mancaveHotspots, type RoomAction } from './hotspots'
 import HotspotLinks from './HotspotLinks'
 import type { Zone } from './measures'
 import Panel from './panel/Panel'
 import { isGame } from './panel/selection'
 import { useSelection } from './panel/useSelection'
+import { rideSeconds } from './ride/path'
 import { useZoom } from './ride/zoom'
 import './Room.css'
 import RoomCanvas from './RoomCanvas'
@@ -30,20 +31,6 @@ interface RoomProps {
   bikes: MotorcycleCard[]
   /** Sidans rubrik, som står bredvid lampan. */
   heading: ReactNode
-}
-
-/** Så länge visar den sista tavlan samma hoj. */
-const TURN_MS = 4000
-
-/** Räknas upp varje gång den sista tavlan ska bläddra. */
-function useTurn(running: boolean): number {
-  const [turn, setTurn] = useState(0)
-  useEffect(() => {
-    if (!running) return
-    const timer = window.setInterval(() => setTurn((before) => before + 1), TURN_MS)
-    return () => window.clearInterval(timer)
-  }, [running])
-  return turn
 }
 
 /** När panelen stängs går fokus tillbaka till det som var valt: i rummet, eller i listan om det inte syns där. */
@@ -59,7 +46,7 @@ function useFocusReturn(stage: RefObject<HTMLElement | null>, selected: string |
   }, [stage, selected])
 }
 
-/** Garaget snett uppifrån, med mancaven till höger. Allt man kan klicka på är länkar och knappar ovanpå canvasen. */
+/** Garaget snett uppifrån, med de sålda i skuggan till vänster och mancaven till höger. Allt man kan klicka på är länkar och knappar ovanpå canvasen. */
 export default function Room({ bikes, heading }: RoomProps) {
   const { t } = useTranslation('mc')
   const standing = useMemo(() => bikes.filter(({ status }) => status !== 'SOLD'), [bikes])
@@ -70,11 +57,13 @@ export default function Room({ bikes, heading }: RoomProps) {
   /** Hojarna man kan välja i rummet och köra i spelet. */
   const everyBike = useMemo(() => (gold ? [...bikes, gold] : bikes), [bikes, gold])
   const [rider, setRider] = useRider(everyBike)
-  const { floor, wall, content } = useRoomContent(useMemo(() => (gold ? [...standing, gold] : standing), [standing, gold]), sold, rider)
+  const { floor, inShade, content } = useRoomContent(useMemo(() => (gold ? [...standing, gold] : standing), [standing, gold]), sold, rider)
+  /** Där hojen står i rummet. undefined: den får inte plats, eller finns inte. */
+  const placeOf = (slug: string) => [...floor.placed, ...inShade].find(({ bike }) => bike.slug === slug)?.place
   const [lampOn, setLampOn] = useState(true)
   const { selection, shown, open, choose, close } = useSelection(
-    everyBike, (slug) => floor.placed.some(({ bike }) => bike.slug === slug), still)
-  const chosen = floor.placed.find(({ bike }) => bike.slug === selection?.key)?.bike.slug ?? null
+    everyBike, (slug) => { const place = placeOf(slug); return place ? rideSeconds(place) : 0 }, still)
+  const chosen = selection && placeOf(selection.key) ? selection.key : null
   useEffect(() => {
     if (chosen) trackClick('fun:garage-bike')
   }, [chosen])
@@ -86,7 +75,6 @@ export default function Room({ bikes, heading }: RoomProps) {
   const [active, setActive] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const lookAt = useCamera(scroller, still)
-  const turn = useTurn(!still && active !== TURNING_PICTURE && wall.places.some((place) => place.length > 1))
   const zoom = useZoom(scroller, chosen !== null, usePhone())
   useFocusReturn(stage, selection?.key ?? null)
   const inGame = isGame(selection)
@@ -96,7 +84,7 @@ export default function Room({ bikes, heading }: RoomProps) {
   const { terminal } = useFeatures()
   const homelab = useSections().includes('homelab')
   const spots = [
-    ...pictureHotspots(wall, turn), BENCH_HOTSPOT, ...mancaveHotspots(content.look.has, { terminal, homelab }),
+    ...bikeHotspots(inShade), BENCH_HOTSPOT, ...mancaveHotspots(content.look.has, { terminal, homelab }),
     ...bikeHotspots(floor.placed), ...extras.spots(floor.free[0]),
   ]
   const toggleMusic = () => {
@@ -133,7 +121,7 @@ export default function Room({ bikes, heading }: RoomProps) {
       <div className="room-stage" ref={stage}>
         <div className={chosen ? 'room-view is-locked' : 'room-view'} ref={scroller}>
           <div className="room-inner" style={zoom}>
-            <RoomCanvas content={content} wanted={wanted} turn={turn} extras={extras.view} still={still}
+            <RoomCanvas content={content} wanted={wanted} extras={extras.view} still={still}
               label={t('room.canvas')} />
             <HotspotLinks spots={spots} active={active} onActive={setActive} inert={selection !== null}
               musicOn={music.playing} onAction={(action) => actions[action]()} />
@@ -145,6 +133,7 @@ export default function Room({ bikes, heading }: RoomProps) {
         <p className="room-note" role="status">{extras.note}</p>
       </div>
       <div className="room-zones" role="group" aria-label={t('room.camera')}>
+        {zoneButton('sold')}
         {zoneButton('left', 'phone-only')}
         {zoneButton('workshop')}
         {zoneButton('right', 'phone-only')}

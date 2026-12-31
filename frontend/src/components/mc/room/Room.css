@@ -46,7 +46,7 @@
 .decor-lane ~ .mc-room-page .room {
   --room-decor: 48px;
 }
-/* 720 av 1140 pixlar syns i bredd. Höjden får rum på skärmen tillsammans med rubriken och knapparna. */
+/* 720 av 1470 pixlar syns i bredd. Höjden får rum på skärmen tillsammans med rubriken och knapparna. */
 .room-stage {
   position: relative;
   width: min(100%, (100svh - 270px - var(--room-decor, 0px)) * 1.7143);
@@ -65,16 +65,16 @@
 }
 .room-inner {
   position: relative;
-  width: 158.3333%;
+  width: 204.1667%;
   transform-origin: 0 0;
   /* Samma tid som RIDE_SECONDS i ride/ride.ts. */
   transition: transform 900ms ease-in-out;
 }
-/* Canvasen är alltid 1140x420. pixelated gör att pixlarna är skarpa hur stor och tät skärmen än är. */
+/* Canvasen är alltid 1470x420. pixelated gör att pixlarna är skarpa hur stor och tät skärmen än är. */
 .room-canvas {
   display: block;
   width: 100%;
-  aspect-ratio: 1140 / 420;
+  aspect-ratio: 1470 / 420;
   background: #0b0f17;
   image-rendering: pixelated;
 }
@@ -166,7 +166,7 @@
     position: fixed;
   }
   .room-inner {
-    width: calc(min(62svh, 520px) * 2.7143);
+    width: calc(min(62svh, 520px) * 3.5);
   }
   .room .phone-only {
     display: block;

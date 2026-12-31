@@ -11,7 +11,7 @@ interface BikeListProps {
   onChoose: (slug: string) => void
 }
 
-/** Alla hojar som vanliga länkar: även de utan plats i rummet, och de sålda som väntar på att tavlan ska bläddra. */
+/** Alla hojar som vanliga länkar: även de utan plats i rummet, och de sålda som inte får plats i skuggan. */
 export default function BikeList({ floor, sold, onChoose }: BikeListProps) {
   const { t } = useTranslation('mc')
   const choose = (event: MouseEvent, slug: string) => {

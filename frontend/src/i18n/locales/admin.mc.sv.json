@@ -16,7 +16,7 @@
     "moved": "{{name}} flyttad till plats {{position}}",
     "orderFailed": "Kunde inte spara ordningen: {{message}}",
     "markSold": "Markera som såld",
-    "nowSold": "{{name}} är markerad som såld och får en tavla på väggen",
+    "nowSold": "{{name}} är markerad som såld och står nu bland de sålda",
     "soldFailed": "Kunde inte markera som såld: {{message}}",
     "confirmLabel": "Ta bort {{name}}",
     "confirm": "Tar bort sidan, bilderna och loggen för gott. Är hojen såld? Markera den som såld i stället, så finns allt kvar.",

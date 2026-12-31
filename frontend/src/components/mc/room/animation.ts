@@ -1,6 +1,8 @@
 import type { RoomBike } from './bikes'
 import { hitPool, isPoolRolling, type Pool, rackedPool, rollPool, settledPool } from './games/pool'
-import { advanceRide, AT_HOME, isRolling, type Ride } from './ride/ride'
+import { isInTheShade } from './measures'
+import { rideSeconds } from './ride/path'
+import { advanceRide, AT_HOME, isRolling, type Ride, RIDE_SECONDS } from './ride/ride'
 import { type Period, updatePeriod } from './sound/particles'
 
 /** Det som rör sig mjukt mellan två bildrutor. */
@@ -45,11 +47,11 @@ const flickers = (time: number): boolean => time < 0.1 || (time > 0.2 && time < 
 const approach = (from: number, to: number, step: number): number =>
   from < to ? Math.min(to, from + step) : Math.max(to, from - step)
 
-/** Om hojens strålkastare ska lysa. En hoj utan lampa är alltid mörk. */
+/** Om hojens strålkastare ska lysa. En hoj utan lampa är alltid mörk, och de sålda lyser bara när man pekar på dem. */
 export const wantsHeadlight = (
-  { slug, lamp }: RoomBike, { lampOn, highlighted, chosen }: Pick<Wanted, 'lampOn' | 'highlighted' | 'chosen'>,
+  { slug, lamp, place }: RoomBike, { lampOn, highlighted, chosen }: Pick<Wanted, 'lampOn' | 'highlighted' | 'chosen'>,
 ): boolean =>
-  lamp !== null && (!lampOn || highlighted === slug || chosen === slug)
+  lamp !== null && ((!lampOn && !isInTheShade(place)) || highlighted === slug || chosen === slug)
 
 function advanceEngine(before: Animation['engine'], { engineOn, chosen }: Wanted, time: number): Animation['engine'] {
   const slug = engineOn && chosen !== null ? chosen : before?.slug
@@ -77,8 +79,8 @@ export function step(before: Animation, wanted: Wanted, bikes: RoomBike[], secon
     const from = before.headlights.get(bike.slug) ?? 0
     return [bike.slug, still ? to : approach(from, to, seconds * 6)]
   }))
-  const rides = new Map(bikes.map(({ slug }) => (
-    [slug, advanceRide(before.rides.get(slug) ?? AT_HOME, wanted.chosen === slug, seconds, still)]
+  const rides = new Map(bikes.map(({ slug, place }) => (
+    [slug, advanceRide(before.rides.get(slug) ?? AT_HOME, wanted.chosen === slug, seconds * (RIDE_SECONDS / rideSeconds(place)), still)]
   )))
   return {
     time, power, headlights, rides,

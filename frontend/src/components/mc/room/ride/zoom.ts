@@ -13,7 +13,7 @@ const STAGE_AT = { computer: 0.27, phone: 0.5 }
 export function zoomTransform(scrolled: number, view: number, phone: boolean): string {
   const at = scrolled + view * (phone ? STAGE_AT.phone : STAGE_AT.computer)
   // Kameran får inte visa något utanför rummets kanter.
-  const x = Math.min(scrolled, Math.max(scrolled + view - ZOOM, at - (TURNTABLE.x / ROOM.width) * ZOOM))
+  const x = Math.min(scrolled, Math.max(scrolled + view - ZOOM, at - ((TURNTABLE.x - ROOM.left) / ROOM.width) * ZOOM))
   return `translate(${(x * 100).toFixed(3)}%, ${(1 - ZOOM) * 100}%) scale(${ZOOM})`
 }
 

@@ -6,17 +6,17 @@ import { SPOT } from './spot'
 /** En båge mellan två fästen. */
 const BOW = 95
 const BULB_GAP = 12
-const sag = (x: number) => Math.sin(((x % BOW) / BOW) * Math.PI) * 7
+const sag = (x: number) => Math.sin((((x - ROOM.left) % BOW) / BOW) * Math.PI) * 7
 
 /** Slingan i temats färger, längs hela taket. */
 function garland(colors: string[]): (pen: Pen, moment: Moment) => void {
-  const cable = stillThing(0, { x: 0, y: 0, width: ROOM.width, height: 14 }, (pen) => {
-    for (let x = 0; x < ROOM.width; x += 2) pen.rect(x, 4 + sag(x), 2, 1, '#1d5a38')
+  const cable = stillThing(0, { x: ROOM.left, y: 0, width: ROOM.width, height: 14 }, (pen) => {
+    for (let x = ROOM.left; x < ROOM.right; x += 2) pen.rect(x, 4 + sag(x), 2, 1, '#1d5a38')
   })
   return (pen, moment) => {
     cable.draw(pen, moment)
     for (let i = 0; i < ROOM.width / BULB_GAP; i++) {
-      const x = i * BULB_GAP + 3
+      const x = ROOM.left + i * BULB_GAP + 9
       // Neonskylten ska gå att läsa.
       if (x > 294 && x < 430) continue
       const y = 5 + sag(x)
