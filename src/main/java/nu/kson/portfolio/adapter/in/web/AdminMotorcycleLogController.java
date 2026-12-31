@@ -80,6 +80,7 @@ public class AdminMotorcycleLogController extends MotorcyclePartProblems {
         if (image == null || image.imageId() == null) {
             throw new DomainValidationException("images", "Every image needs an imageId");
         }
-        return new ImageUse(image.imageId(), image.role());
+        return new ImageUse(image.imageId(), image.role(), Boolean.TRUE.equals(image.thumbnail()), image.caption(),
+                image.captionEn());
     }
 }

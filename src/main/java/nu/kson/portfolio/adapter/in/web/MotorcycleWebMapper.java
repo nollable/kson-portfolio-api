@@ -54,7 +54,8 @@ final class MotorcycleWebMapper {
 
     static LogEntryResponse toLogEntry(LogEntry e) {
         return new LogEntryResponse(e.id(), e.date(), e.category().name(), e.title(), e.titleEn(), e.body(), e.bodyEn(),
-                e.images().stream().map(i -> new LogImageResponse(toImage(i.image()), i.role().name())).toList(),
+                e.images().stream().map(i -> new LogImageResponse(toImage(i.image()), i.role().name(), i.thumbnail(), i.caption(),
+                        i.captionEn())).toList(),
                 e.version());
     }
 

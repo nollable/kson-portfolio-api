@@ -87,7 +87,7 @@ class MotorcycleControllerTest {
                  "images":[%s],
                  "log":[{"id":"%s","date":"2026-01-02","category":"ELECTRICAL","title":"Nytt elsystem",
                          "titleEn":"New wiring","body":"Text","bodyEn":"","version":4,
-                         "images":[{"image":%s,"role":"BEFORE"}]}]}
+                         "images":[{"image":%s,"role":"BEFORE","thumbnail":false,"caption":"","captionEn":""}]}]}
                 """.formatted(image, ENTRY, image), JsonCompareMode.STRICT));
     }
 

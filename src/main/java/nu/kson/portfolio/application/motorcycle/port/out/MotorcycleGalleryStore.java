@@ -14,6 +14,9 @@ public interface MotorcycleGalleryStore {
     /** Texts, cover and order. The order is the one in the list. */
     void update(UUID motorcycleId, List<MotorcycleImage> images);
 
+    /** The address and size of the file. False when the motorcycle has no such image. */
+    boolean replaceFile(UUID motorcycleId, MotorcycleImage image);
+
     /** From the log as well. */
     void delete(UUID motorcycleId, UUID imageId);
 }

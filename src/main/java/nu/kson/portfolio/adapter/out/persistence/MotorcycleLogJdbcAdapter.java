@@ -13,7 +13,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Writes {@code motorcycle_log_entry} and {@code motorcycle_log_image} from Flyway V19. MotorcycleJdbcAdapter reads them.
+ * Writes {@code motorcycle_log_entry} and {@code motorcycle_log_image} from Flyway V19 and V29. MotorcycleJdbcAdapter reads them.
  */
 @Component
 public class MotorcycleLogJdbcAdapter implements MotorcycleLogStore {
@@ -62,10 +62,12 @@ public class MotorcycleLogJdbcAdapter implements MotorcycleLogStore {
         for (int i = 0; i < entry.images().size(); i++) {
             LogImage image = entry.images().get(i);
             jdbc.sql("""
-                            insert into motorcycle_log_image (entry_id, image_id, role, sort_order)
-                            values (:entryId, :imageId, :role, :sortOrder)""")
+                            insert into motorcycle_log_image (entry_id, image_id, role, thumbnail, caption, caption_en,
+                                                              sort_order)
+                            values (:entryId, :imageId, :role, :thumbnail, :caption, :captionEn, :sortOrder)""")
                     .param("entryId", entry.id()).param("imageId", image.image().id())
-                    .param("role", image.role().name()).param("sortOrder", i).update();
+                    .param("role", image.role().name()).param("thumbnail", image.thumbnail())
+                    .param("caption", image.caption()).param("captionEn", image.captionEn()).param("sortOrder", i).update();
         }
     }
 

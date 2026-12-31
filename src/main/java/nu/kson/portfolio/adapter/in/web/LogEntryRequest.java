@@ -11,6 +11,7 @@ import java.util.UUID;
 public record LogEntryRequest(LocalDate date, LogCategory category, String title, String titleEn, String body,
                               String bodyEn, List<Image> images, Long version) {
 
-    public record Image(UUID imageId, LogImageRole role) {
+    /** A missing {@code thumbnail} is false. */
+    public record Image(UUID imageId, LogImageRole role, Boolean thumbnail, String caption, String captionEn) {
     }
 }

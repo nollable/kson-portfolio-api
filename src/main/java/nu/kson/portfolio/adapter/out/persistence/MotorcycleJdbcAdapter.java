@@ -115,7 +115,7 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
     private Map<UUID, List<LogImage>> logImages(UUID motorcycleId) {
         Map<UUID, List<LogImage>> byEntry = new HashMap<>();
         jdbc.sql("""
-                        select l.entry_id, l.role, i.*
+                        select l.entry_id, l.role, l.thumbnail, l.caption, l.caption_en, i.*
                         from motorcycle_log_image l
                         join motorcycle_log_entry e on e.id = l.entry_id
                         join motorcycle_image i on i.id = l.image_id
@@ -124,7 +124,8 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
                 .param("id", motorcycleId)
                 .query(rs -> {
                     byEntry.computeIfAbsent(rs.getObject("entry_id", UUID.class), id -> new ArrayList<>())
-                            .add(new LogImage(image(rs), LogImageRole.valueOf(rs.getString("role"))));
+                            .add(new LogImage(image(rs), LogImageRole.valueOf(rs.getString("role")),
+                                    rs.getBoolean("thumbnail"), rs.getString("caption"), rs.getString("caption_en")));
                 });
         return byEntry;
     }

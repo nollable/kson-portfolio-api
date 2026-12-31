@@ -49,6 +49,25 @@ public class MotorcycleImageService implements MotorcycleImageAdminUseCase {
         return added.get();
     }
 
+    /** The old file goes last, so that the page always has a file to show. */
+    @Override
+    public MotorcycleImage replaceImage(Slug slug, UUID imageId, byte[] content) {
+        MotorcycleProfile profile = profile(slug);
+        MotorcycleImage old = image(profile, slug, imageId);
+        files.requireValidSize(content);
+        WebpFile photo = WebpFile.parse(content);
+        AtomicReference<MotorcycleImage> replaced = new AtomicReference<>();
+        files.save(content, "webp", imageUrl -> {
+            replaced.set(new MotorcycleImage(imageId, imageUrl, photo.width(), photo.height(), old.alt(), old.altEn(),
+                    old.cover()));
+            if (!gallery.replaceFile(profile.motorcycle().id(), replaced.get())) {
+                throw MotorcyclePartNotFoundException.image(slug, imageId);
+            }
+        });
+        files.delete(old.imageUrl());
+        return replaced.get();
+    }
+
     @Override
     public void updateGallery(Slug slug, List<ImageTexts> images) {
         MotorcycleProfile profile = profile(slug);
@@ -76,10 +95,14 @@ public class MotorcycleImageService implements MotorcycleImageAdminUseCase {
     @Override
     public void deleteImage(Slug slug, UUID imageId) {
         MotorcycleProfile profile = profile(slug);
-        MotorcycleImage image = profile.images().stream().filter(i -> i.id().equals(imageId)).findFirst()
-                .orElseThrow(() -> MotorcyclePartNotFoundException.image(slug, imageId));
+        MotorcycleImage image = image(profile, slug, imageId);
         gallery.delete(profile.motorcycle().id(), imageId);
         files.delete(image.imageUrl());
+    }
+
+    private static MotorcycleImage image(MotorcycleProfile profile, Slug slug, UUID imageId) {
+        return profile.images().stream().filter(i -> i.id().equals(imageId)).findFirst()
+                .orElseThrow(() -> MotorcyclePartNotFoundException.image(slug, imageId));
     }
 
     private MotorcycleProfile profile(Slug slug) {

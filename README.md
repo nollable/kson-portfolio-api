@@ -232,11 +232,11 @@ Alla ändringar av utkastet tar versionen klienten läste som `?version=` och sv
 | `GET` `PUT` `DELETE` | `/api/admin/motorcycles/{slug}` | En hoj. `PUT` kräver `version` |
 | `PUT` | `/api/admin/motorcycle-order` | Ny ordning, med alla hojar exakt en gång |
 | `PUT` | `/api/admin/motorcycle-spots` | Vilken hoj som står var. Hela golvet på en gång, så att två hojar kan byta plats |
-| `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}` |
+| `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}`, och `PUT` på `/images/{id}/file` byter filen på ett redigerat foto |
 | `PUT` `DELETE` | `/api/admin/motorcycles/{slug}/sprite` | Pixelbilden och strålkastaren. `PUT` på `/sprite/lamp` flyttar bara strålkastaren, och på `/sprite/wheels` bara hjulen |
 | `GET` `POST` | `/api/admin/sounds` | Ljudbiblioteket, eller ett nytt ljud: motor, musik, effekt eller miljö. En hoj väljer motor med `engineRecordingId` |
 | `PUT` `DELETE` | `/api/admin/sounds/{id}` | Namn, kategori, plats i garaget, tider, volym och källa, eller ta bort. `PUT` på `/audio` byter filen, och på `/parts/REV` eller `/parts/LEAVE` får gasen eller åk iväg en egen fil |
-| `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen. `PUT` och `DELETE` på `/log/{id}` |
+| `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen, med högst fyra bilder som miniatyrer och en text per bild. `PUT` och `DELETE` på `/log/{id}` |
 
 **`HomelabController`**
 

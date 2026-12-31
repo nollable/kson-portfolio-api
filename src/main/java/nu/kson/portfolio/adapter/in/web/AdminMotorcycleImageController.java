@@ -60,6 +60,17 @@ public class AdminMotorcycleImageController extends MotorcyclePartProblems {
         images.updateGallery(Slug.of(slug), request.stream().map(AdminMotorcycleImageController::toTexts).toList());
     }
 
+    @Operation(summary = "Give an image a new file, for example cropped or rotated. The texts, cover, order and log stay")
+    @ApiResponse(responseCode = "200", description = "Replaced, with the new address and size")
+    @ApiResponse(responseCode = "400", description = "Empty, too big, not WebP, or has EXIF or XMP", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Motorcycle or image not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "413", description = "Larger than the server accepts", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @PutMapping(value = "/{id}/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MotorcycleImageResponse replace(@PathVariable("slug") String slug, @PathVariable("id") UUID id,
+                                           @RequestParam(value = "file", required = false) MultipartFile file) {
+        return MotorcycleWebMapper.toImage(images.replaceImage(Slug.of(slug), id, bytes(file)));
+    }
+
     @Operation(summary = "Delete an image, from the log as well")
     @ApiResponse(responseCode = "204", description = "Deleted")
     @ApiResponse(responseCode = "404", description = "Motorcycle or image not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))

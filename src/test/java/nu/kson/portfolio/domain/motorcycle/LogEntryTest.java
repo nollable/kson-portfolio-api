@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static nu.kson.portfolio.support.TestMotorcycles.image;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -72,6 +73,25 @@ class LogEntryTest {
         MotorcycleImage image = image();
         assertRejected("images", () -> entry("Ny kedja", "", "", "",
                 List.of(new LogImage(image, LogImageRole.BEFORE), new LogImage(image, LogImageRole.AFTER))));
+    }
+
+    private static LogImage thumbnail(int number) {
+        MotorcycleImage image = image();
+        return new LogImage(new MotorcycleImage(new UUID(0, number), image.imageUrl(), 40, 30, "", "", false),
+                LogImageRole.NORMAL, true, "", "");
+    }
+
+    @Test
+    void allowsFourThumbnailsButNotFive() {
+        List<LogImage> five = IntStream.rangeClosed(1, 5).mapToObj(LogEntryTest::thumbnail).toList();
+        assertThat(entry("Ny kedja", "", "", "", five.subList(0, 4)).images()).hasSize(4);
+        assertRejected("images", () -> entry("Ny kedja", "", "", "", five));
+    }
+
+    @Test
+    void rejectsACaptionOver500Characters() {
+        assertRejected("caption", () -> new LogImage(image(), LogImageRole.NORMAL, false, "x".repeat(501), ""));
+        assertRejected("captionEn", () -> new LogImage(image(), LogImageRole.NORMAL, false, "", "x".repeat(501)));
     }
 
     @Test

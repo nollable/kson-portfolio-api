@@ -14,6 +14,12 @@ public interface MotorcycleImageAdminUseCase {
      */
     MotorcycleImage addImage(Slug slug, byte[] content);
 
+    /**
+     * Gives an image a new file, for a photo that was cropped or rotated. The texts, the cover, the order and the
+     * places in the log stay. The same rules for the file as in {@link #addImage}. The old file is deleted.
+     */
+    MotorcycleImage replaceImage(Slug slug, UUID imageId, byte[] content);
+
     /** Saves the whole gallery: every image exactly once, in the order they are shown, and at most one cover. */
     void updateGallery(Slug slug, List<ImageTexts> images);
 
