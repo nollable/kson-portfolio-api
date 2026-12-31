@@ -24,7 +24,7 @@ let refusal: Response | null
 const problem = (status: number, detail: string, field?: string) => Response.json({ detail, field }, { status })
 
 const recording = (id: string, own: Partial<SoundClip> = {}): SoundClip => ({
-  id, name: id, category: 'ENGINE', placement: null, audioUrl: `/${id}.mp3`, start: 0, loopStart: 3, loopEnd: 9, volume: 1, rev: null, credit: '', sourceUrl: '', version: 2, ...own,
+  id, name: id, category: 'ENGINE', placement: null, audioUrl: `/${id}.mp3`, start: 0, startEnd: null, loopStart: 3, loopEnd: 9, volume: 1, rev: null, leave: null, credit: '', sourceUrl: '', version: 2, ...own,
 })
 
 function answerRecordings(method: string, url: string, body: Sent['body']): Response {
@@ -88,7 +88,7 @@ afterEach(() => vi.unstubAllGlobals())
 const settle = (ms = 30) => act(() => new Promise((done) => setTimeout(done, ms)))
 /** Raden får tillbaka fokus efter 50 ms. */
 const settleMove = () => settle(80)
-const is = (tag: string, text: string) => (element: FakeElement) => element.tagName === tag && element.textContent === text
+const is = (tag: string, text: string) => (element: FakeElement) => element.tagName === tag && element.textContent.replace(/^[▶■] /, '') === text
 
 async function open(path: string, language = 'sv') {
   await (await import('../i18n')).default.changeLanguage(language)
@@ -523,6 +523,12 @@ describe('the sounds', () => {
   const slider = (page: FakeElement, name: string) =>
     page.find((element) => element.getAttribute('role') === 'slider' && element.getAttribute('aria-label') === name)
 
+  /** Kortet för en del av en motor. */
+  const pick = async (page: FakeElement, part: string) => {
+    await click(page.find((element) => element.getAttribute('class') === 'sound-part-pick' && element.textContent.startsWith(part)))
+    await settle()
+  }
+
   it('are listed with the bikes that use them', async () => {
     const { has } = await open('/admin/mc/sounds')
     expect(has('harleyAnvänds inte av någon hoj')).toBe(true)
@@ -532,12 +538,13 @@ describe('the sounds', () => {
   it('can be edited with the arrow keys, and are saved with the version that was read', async () => {
     const { page, press, has, hasUnsavedChanges } = await open('/admin/mc/sounds')
     await press('Redigera')
-    await send('keydown', slider(page, 'Loopen börjar'), { key: 'ArrowRight', shiftKey: true })
-    await send('keydown', slider(page, 'Gasen slutar'), { key: 'ArrowLeft', shiftKey: false })
+    await send('keydown', slider(page, 'Tomgång från'), { key: 'ArrowRight', shiftKey: true })
+    await pick(page, 'Varva')
+    await send('keydown', slider(page, 'Varva till'), { key: 'ArrowLeft', shiftKey: false })
     expect(hasUnsavedChanges()).toBe(true)
     await send('submit', page.find((element) => element.tagName === 'FORM'))
     await settle()
-    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley', body: { loopStart: 3.1, loopEnd: 9, revEnd: 1.99, version: 2 } }])
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley', body: { start: 0, startEnd: 3, loopStart: 3.1, loopEnd: 9, rev: { audioUrl: '/rev.mp3', start: 0, end: 1.99 }, leave: null, version: 2 } }])
     expect(has('Ljudet är sparat')).toBe(true)
     expect(hasUnsavedChanges()).toBe(false)
   })
@@ -546,7 +553,7 @@ describe('the sounds', () => {
     refusal = problem(409, 'Version conflict')
     const { page, press, has } = await open('/admin/mc/sounds')
     await press('Redigera')
-    await send('keydown', slider(page, 'Start'), { key: 'ArrowRight' })
+    await send('keydown', slider(page, 'Tomgång från'), { key: 'ArrowRight' })
     await send('submit', page.find((element) => element.tagName === 'FORM'))
     await settle()
     expect(has('Ljudet har ändrats någon annanstans')).toBe(true)
@@ -567,6 +574,13 @@ describe('the sounds', () => {
     ])
   })
 
+  /** Väljer vad det är för ljud. */
+  const kind = async (choice: FakeElement) => {
+    Object.assign(choice, { checked: true })
+    await click(choice)
+    await settle()
+  }
+
   async function openFile(name = 'Bandit_idle.m4a', content = 'ftypM4A') {
     const opened = await open('/admin/mc/sounds')
     const input = opened.page.find((element) => element.getAttribute('aria-label') === 'Öppna ljudfil')
@@ -582,10 +596,8 @@ describe('the sounds', () => {
 
   it('are cut from a file, which is sent as WAV when the server does not take it', async () => {
     const { page, control, fill, save, has } = await openFile()
+    await kind(control('Effekt'))
     await send('keydown', slider(page, 'Till'), { key: 'PageDown', shiftKey: true })
-    const effect = control('Effekt')
-    Object.assign(effect, { checked: true })
-    await click(effect)
     await fill('Namn', 'Klick')
     await save()
     expect(sent).toMatchObject([{ method: 'POST', url: '/api/admin/sounds', body: { name: 'Klick', category: 'EFFECT', start: '0', loopEnd: '7' } }])
@@ -595,7 +607,8 @@ describe('the sounds', () => {
   })
 
   it('keep looping while the part is changed, until it is stopped', async () => {
-    const { page, press } = await openFile()
+    const { page, control, press } = await openFile()
+    await kind(control('Musik'))
     await press('Lyssna på biten')
     expect(audio.sources().at(-1)?.loop).toBeFalsy()
     await press('Loopa')
@@ -611,11 +624,9 @@ describe('the sounds', () => {
 
   it('are heard once when they are effects', async () => {
     const { page, control, press } = await openFile()
+    await kind(control('Musik'))
     await press('Loopa')
-    const effect = control('Effekt')
-    Object.assign(effect, { checked: true })
-    await click(effect)
-    await settle()
+    await kind(control('Effekt'))
     expect(page.all().some(is('BUTTON', 'Loopa'))).toBe(false)
     await press('Lyssna på biten')
     expect(audio.sources().at(-1)?.loop).toBeFalsy()
@@ -628,12 +639,40 @@ describe('the sounds', () => {
     expect((sent[0].body?.file as File).name).toBe('Bandit_idle.mp3')
   })
 
-  it('can become the throttle of an engine that is already saved', async () => {
-    const { control, save } = await openFile()
-    const rev = control('Gaspådrag')
-    Object.assign(rev, { checked: true })
-    await click(rev)
+  it('have an engine with all its parts in one file', async () => {
+    const { page, save, has } = await openFile('Harley.mp3', 'ID3 content')
+    await pick(page, 'Varva')
+    await send('keydown', slider(page, 'Varva till'), { key: 'PageDown', shiftKey: true })
+    await pick(page, 'Åk iväg')
+    expect(has('Du markerar nu: Åk iväg')).toBe(true)
     await save()
-    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley/rev', body: { start: '0', end: '12' } }])
+    expect(sent).toMatchObject([{ body: { category: 'ENGINE', loopStart: '0', loopEnd: '12', revStart: '9', revEnd: '9.2', leaveStart: '9', leaveEnd: '12' } }])
+    expect((sent[0].body?.file as File).name).toBe('Harley.mp3')
+  })
+
+  it('can leave out a part again', async () => {
+    const { page, save } = await openFile()
+    await pick(page, 'Varva')
+    await click(page.find((element) => element.getAttribute('aria-label') === 'Ta bort Varva'))
+    await settle()
+    await save()
+    expect(sent[0].body).not.toHaveProperty('revStart')
+  })
+
+  it('test ride the whole engine, and turn the button red meanwhile', async () => {
+    const { page, press } = await openFile()
+    await press('Provkör')
+    const stop = page.find(is('BUTTON', 'Stoppa'))
+    expect(stop.getAttribute('class')).toBe('ap-btn play stop')
+    expect(audio.sources().at(-1)).toMatchObject({ loop: true })
+    await click(stop)
+    expect(audio.playing()).toBe(0)
+  })
+
+  it('can become a part that is missing in an engine', async () => {
+    const { control, save } = await openFile()
+    await kind(control('Del till en motor'))
+    await save()
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley/parts/REV', body: { start: '0', end: '12' } }])
   })
 })

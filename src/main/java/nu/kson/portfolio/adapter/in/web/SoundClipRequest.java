@@ -7,9 +7,15 @@ import nu.kson.portfolio.domain.motorcycle.SoundPlacement;
  * Everything but the files, which have addresses of their own.
  *
  * @param placement null when it is only saved
- * @param revStart {@code revStart} and {@code revEnd} are required when the recording has a rev, and ignored otherwise
- * @param version  the version the client read
+ * @param startEnd  null when the start goes straight on into the loop
+ * @param rev       {@code rev} and {@code leave} are null when the engine does not have them
+ * @param version   the version the client read
  */
-public record SoundClipRequest(String name, SoundCategory category, SoundPlacement placement, Double start, Double loopStart, Double loopEnd, Double volume,
-                                     Double revStart, Double revEnd, String credit, String sourceUrl, Long version) {
+public record SoundClipRequest(String name, SoundCategory category, SoundPlacement placement, Double start, Double startEnd,
+                               Double loopStart, Double loopEnd, Double volume, Part rev, Part leave, String credit,
+                               String sourceUrl, Long version) {
+
+    /** @param audioUrl null, or the address the client read. A new file is uploaded to an address of its own */
+    public record Part(String audioUrl, Double start, Double end) {
+    }
 }

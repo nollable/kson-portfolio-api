@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listSounds } from '../../../api/sounds'
 import type { EngineSound } from '../../../api/types'
+import PlayButton from './sound/PlayButton'
 import { canStart, startBike } from '../../mc/room/sound/startBike'
 
 const SOUNDS = ['V_TWIN', 'FOUR', 'SINGLE', 'NONE'] as const satisfies EngineSound[]
@@ -73,9 +74,7 @@ export default function EngineSoundField({ value, onChange }: EngineSoundFieldPr
             {SOUNDS.map((sound) => <option key={sound} value={sound}>{t(`edit.engineSounds.${sound}`)}</option>)}
           </optgroup>
         </select>
-        <button type="button" className="ap-btn" disabled={!canStart(chosen)} onClick={playing ? stop : listen}>
-          {t(playing ? 'edit.stop' : 'edit.listen')}
-        </button>
+        <PlayButton playing={playing} disabled={!canStart(chosen)} onPlay={listen} onStop={stop}>{t('edit.listen')}</PlayButton>
       </div>
       <span className="af-hint">{t('edit.engineHint')} <Link viewTransition to="/admin/mc/sounds">{t('edit.soundLibrary')}</Link></span>
     </div>

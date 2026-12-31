@@ -46,3 +46,18 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+/* Medan något låter är knappen röd och stoppar det. */
+.ap-btn.play {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.ap-btn.stop {
+  color: #fff;
+  background: #b3261e;
+  border-color: #e5484d;
+}
+.ap-btn.stop:hover {
+  background: #cf3a32;
+}

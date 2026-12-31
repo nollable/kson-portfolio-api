@@ -15,6 +15,9 @@ const TARGET_LEVEL = { ENGINE: 0.12, MUSIC: 0.09, EFFECT: 0.2, AMBIENCE: 0.03 } 
 /** En kort knäpp är nästan bara topp, så där är det toppen som avgör hur stark den låter. */
 const HIGHEST = { ENGINE: 1, MUSIC: 1, EFFECT: 0.4, AMBIENCE: 1 } as const satisfies Record<SoundCategory, number>
 
+/** Tiderna när starten går rakt in i slingan. */
+type Times = Omit<LoopTimes, 'startEnd'>
+
 const round = (seconds: number) => Math.floor(seconds * 100) / 100
 
 /** Medelstyrkan mellan två ljudprover. */
@@ -42,7 +45,7 @@ export function firstSound(samples: Float32Array, rate: number): number {
 }
 
 /** Ett förslag på tiderna: slingan blir det längsta stycket där motorn låter ungefär lika starkt hela tiden. */
-export function suggestTimes(samples: Float32Array, rate: number): LoopTimes {
+export function suggestTimes(samples: Float32Array, rate: number): Times {
   const duration = samples.length / rate
   const size = Math.floor(rate * WINDOW_S)
   const levels = Array.from({ length: Math.floor(samples.length / size) }, (_, i) => level(samples, i * size, (i + 1) * size))
@@ -65,7 +68,7 @@ export function suggestTimes(samples: Float32Array, rate: number): LoopTimes {
 }
 
 /** Volymen som gör slingan ungefär lika stark som i de andra ljuden av samma slag, utan att det starkaste i filen spricker. */
-export function suggestVolume(samples: Float32Array, rate: number, { loopStart, loopEnd }: LoopTimes, category: SoundCategory = 'ENGINE'): number {
+export function suggestVolume(samples: Float32Array, rate: number, { loopStart, loopEnd }: Pick<Times, 'loopStart' | 'loopEnd'>, category: SoundCategory = 'ENGINE'): number {
   const usual = level(samples, Math.floor(loopStart * rate), Math.min(samples.length, Math.floor(loopEnd * rate)))
   const loudest = peaks(samples, 1)[0]
   if (!usual || !loudest) return 1

@@ -40,9 +40,11 @@ export interface RunningEngine {
   stop: () => void
   /** Ett gaspådrag till. */
   rev: () => void
+  /** Åker iväg och tystnar. Utan ett sådant ljud stängs motorn bara av. */
+  leave: () => void
 }
 
-export const SILENT: RunningEngine = { stop: () => {}, rev: () => {} }
+export const SILENT: RunningEngine = { stop: () => {}, rev: () => {}, leave: () => {} }
 
 /** Startar motorn med ett gaspådrag. */
 export function startEngine(sound: EngineSound): RunningEngine {
@@ -80,5 +82,5 @@ export function startEngine(sound: EngineSound): RunningEngine {
     volume.gain.linearRampToValueAtTime(0, end + FADE_S)
     source.stop(end + FADE_S)
   }
-  return { stop, rev }
+  return { stop, rev, leave: stop }
 }

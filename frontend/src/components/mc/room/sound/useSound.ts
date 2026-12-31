@@ -45,7 +45,10 @@ export interface Engine extends Sound {
   rev: () => void
 }
 
-/** Motorn i hojen som är vald. Den stannar när man stänger eller väljer något annat. */
+/**
+ * Motorn i hojen som är vald. Stänger man panelen med motorn igång åker hojen iväg, om det finns ett ljud för det.
+ * Stänger man av den, eller lämnar sidan, tystnar den direkt.
+ */
 export function useEngine(bike: MotorcycleCard | null): Engine {
   const [started, setStarted] = useState<string | null>(null)
   const slug = bike?.slug ?? null
@@ -55,16 +58,45 @@ export function useEngine(bike: MotorcycleCard | null): Engine {
   const engineRecording = bike?.engineRecording ?? null
   const playing = started !== null && started === slug && canStart({ engineSound, engineRecording })
   const running = useRef<RunningEngine | null>(null)
+  /** Den som åker iväg låter en stund efter att panelen har stängts. */
+  const leaving = useRef<RunningEngine | null>(null)
+  const quiet = useRef(false)
+  // Före motorns egen effekt, för den som städas först får bestämma hur det slutar.
+  useEffect(() => {
+    quiet.current = false
+    const hush = () => { if (document.hidden) leaving.current?.stop() }
+    document.addEventListener('visibilitychange', hush)
+    return () => {
+      quiet.current = true
+      leaving.current?.stop()
+      document.removeEventListener('visibilitychange', hush)
+    }
+  }, [])
   useEffect(() => {
     if (!playing) return
+    leaving.current?.stop()
     const engine = startBike({ engineSound, engineRecording })
     running.current = engine
     return () => {
       running.current = null
-      engine.stop()
+      if (quiet.current) {
+        engine.stop()
+      } else {
+        leaving.current = engine
+        engine.leave()
+      }
+      quiet.current = false
     }
   }, [playing, engineSound, engineRecording])
-  const [stop] = useState(() => () => setStarted(null))
+  // Inspelningen kan vara stor, så den hämtas redan medan hojen rullar ut.
+  const audioUrl = engineRecording?.audioUrl
+  useEffect(() => {
+    if (audioUrl) void fetch(audioUrl).catch(() => {})
+  }, [audioUrl])
+  const [stop] = useState(() => () => {
+    if (running.current) quiet.current = true
+    setStarted(null)
+  })
   useStopWhenHidden(playing, stop)
-  return { playing, toggle: () => setStarted(playing ? null : slug), rev: () => running.current?.rev() }
+  return { playing, toggle: () => (playing ? stop() : setStarted(slug)), rev: () => running.current?.rev() }
 }

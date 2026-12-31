@@ -274,8 +274,8 @@ describe('the sound', () => {
     const audio = fakeAudio()
     const recorded = testBike('harley', {
       garageSpot: 'LEFT_1', engineRecording: {
-        id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, loopStart: 3, loopEnd: 9, volume: 1, version: 0,
-        rev: { audioUrl: '/rev.mp3', start: 0, end: 2 }, credit: 'Someone, CC BY 4.0', sourceUrl: 'https://freesound.org/s/1/',
+        id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, startEnd: null, loopStart: 3, loopEnd: 9, volume: 1, version: 0,
+        rev: { audioUrl: '/rev.mp3', start: 0, end: 2 }, leave: null, credit: 'Someone, CC BY 4.0', sourceUrl: 'https://freesound.org/s/1/',
       },
     })
     const { page, hotspot, button, panel } = await open([recorded], room)
@@ -293,10 +293,54 @@ describe('the sound', () => {
     expect(audio.playing()).toBe(0)
   })
 
+  describe('an engine with a sound for riding away', () => {
+    const recorded = testBike('harley', {
+      garageSpot: 'LEFT_1', engineRecording: {
+        id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, startEnd: null, loopStart: 0, loopEnd: 4,
+        volume: 1, version: 0, rev: null, leave: { audioUrl: '/a.mp3', start: 5, end: 9 }, credit: '', sourceUrl: '',
+      },
+    })
+    async function running() {
+      const audio = fakeAudio()
+      const opened = await open([recorded], room)
+      await click(opened.hotspot('harley'))
+      await wait(700)
+      await click(opened.button('Starta motorn'))
+      await wait(20)
+      return { ...opened, audio }
+    }
+
+    it('rides away when the panel is closed, but falls silent when you leave the page', async () => {
+      const { audio, page, unmount } = await running()
+      await send('keydown', page, { key: 'Escape' })
+      await wait(20)
+      expect(audio.sources().at(-1)).toMatchObject({ startedAt: [0, 5, 4] })
+      expect(audio.playing()).toBe(2)
+      await unmount()
+      expect(audio.playing()).toBe(0)
+    })
+
+    it('is just turned off with the button', async () => {
+      const { audio, button } = await running()
+      await click(button('Stäng av motorn'))
+      await wait(20)
+      expect(audio.sources()).toHaveLength(1)
+      expect(audio.playing()).toBe(0)
+    })
+
+    it('does not ride away when you leave the page with the engine running', async () => {
+      const { audio, unmount } = await running()
+      await unmount()
+      await wait(20)
+      expect(audio.sources()).toHaveLength(1)
+      expect(audio.playing()).toBe(0)
+    })
+  })
+
   describe('from the library', () => {
     const clip = (category: SoundClip['category'], placement: SoundClip['placement'], own: Partial<SoundClip> = {}): SoundClip => ({
-      id: placement ?? '', name: 'Ljudet', category, placement, audioUrl: `/${placement}.mp3`, start: 0, loopStart: 0, loopEnd: 5, volume: 1,
-      rev: null, credit: '', sourceUrl: '', version: 0, ...own,
+      id: placement ?? '', name: 'Ljudet', category, placement, audioUrl: `/${placement}.mp3`, start: 0, startEnd: null, loopStart: 0, loopEnd: 5, volume: 1,
+      rev: null, leave: null, credit: '', sourceUrl: '', version: 0, ...own,
     })
     async function openWith(clips: SoundClip[]) {
       const audio = fakeAudio()

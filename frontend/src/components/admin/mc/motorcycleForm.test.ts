@@ -9,7 +9,7 @@ const full = adminBike('gs-1000', {
   name: 'Suzuki GS 1000', modelYear: 1982, summary: 'Renoveras', summaryEn: 'Restoring', description: 'Ett\n\nTvå',
   descriptionEn: 'One', status: 'SOLD', acquiredYear: 2015, soldYear: 2019, garageSpot: 'LEFT_2', engineSound: 'FOUR', fuseBox: true, hidden: true,
   engineRecording: {
-    id: 'sound', name: 'GS', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, loopStart: 1, loopEnd: 5, volume: 1, rev: null, credit: '', sourceUrl: '', version: 0,
+    id: 'sound', name: 'GS', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0, startEnd: null, loopStart: 1, loopEnd: 5, volume: 1, rev: null, leave: null, credit: '', sourceUrl: '', version: 0,
   },
   fallbackShape: 'SPORT', specs: [{ label: 'Motor', labelEn: 'Engine', value: '998 cc', valueEn: '' }],
 })

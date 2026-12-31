@@ -2,9 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError } from '../../../../api/admin'
-import {
-  deleteSound, deleteRev, putRev, replaceAudio, updateSound,
-} from '../../../../api/sounds'
+import { deleteSound, putPart, replaceAudio, updateSound } from '../../../../api/sounds'
 import type { AdminMotorcycle, SoundCategory, SoundClip } from '../../../../api/types'
 import { ask } from '../../../../hooks/ask'
 import { isChanged, useReportChanges, useUnsavedChanges } from '../../../../hooks/useUnsavedChanges'
@@ -14,9 +12,12 @@ import { loadSound } from '../../../mc/room/sound/loadSound'
 import { firstSound, MAX_VOLUME } from './analyse'
 import Field from './Field'
 import FileButton from './FileButton'
+import { type PartName, type Parts, partsOf, withParts } from './parts'
+import PartsEditor from './PartsEditor'
 import PlacementField from './PlacementField'
+import PlayButton from './PlayButton'
 import { readSound, toUpload } from './readSound'
-import { beforeSeam, CATEGORIES, firstTimes, loopMarkers, revMarkers, type SoundForm, toForm, withCategory, withForm, withMarker } from './soundForm'
+import { beforeSeam, CATEGORIES, firstTimes, loopMarkers, type SoundForm, toForm, withCategory, withForm, withMarker } from './soundForm'
 import { useListen } from './useListen'
 import Waveform from './Waveform'
 
@@ -40,7 +41,9 @@ export default function SoundEditor({ clip, bikes, onChanged, onCut }: SoundEdit
   const [problem, setProblem] = useState<{ field: string | null; message: string } | null>(null)
   const [news, setNews] = useState('')
   const sound = useFile(clip.audioUrl)
+  // Från samma fil är de redan hämtade.
   const revSound = useFile(clip.rev?.audioUrl)
+  const leaveSound = useFile(clip.leave?.audioUrl)
   const listen = useListen()
 
   const saved = toForm(clip)
@@ -88,17 +91,17 @@ export default function SoundEditor({ clip, bikes, onChanged, onCut }: SoundEdit
     },
     ...options(t('sounds.replaced')),
   })
-  const addRev = useMutation({
-    mutationFn: async (file: File) => {
+  const addPart = useMutation({
+    mutationFn: async ({ part, file }: { part: 'REV' | 'LEAVE'; file: File }) => {
       const buffer = await readSound(file)
-      const end = Math.floor(buffer.duration * 100) / 100
-      await putRev(clip.id, await toUpload(file, buffer), firstSound(buffer.getChannelData(0), buffer.sampleRate), end)
+      await putPart(clip.id, part, await toUpload(file, buffer), {
+        start: firstSound(buffer.getChannelData(0), buffer.sampleRate), end: Math.floor(buffer.duration * 100) / 100,
+      })
     },
-    ...options(t('sounds.revSaved')),
+    ...options(t('sounds.partSaved')),
   })
-  const removeRev = useMutation({ mutationFn: () => deleteRev(clip.id), ...options(t('sounds.revRemoved')) })
   const remove = useMutation({ mutationFn: () => deleteSound(clip.id), ...options('') })
-  const busy = [save, replace, addRev, removeRev, remove].some(({ isPending }) => isPending)
+  const busy = [save, replace, addPart, remove].some(({ isPending }) => isPending)
 
   const askToRemove = async () => {
     const yes = await ask({
@@ -113,35 +116,51 @@ export default function SoundEditor({ clip, bikes, onChanged, onCut }: SoundEdit
   }
   const errorFor = (field: string) => problem?.field === field && <span className="af-error">{problem.message}</span>
   const heard = withForm(clip, form)
-  const hasRev = form.category === 'ENGINE'
+  const isEngine = form.category === 'ENGINE'
+  const toParts = (parts: Parts): Partial<SoundForm> => {
+    const { start, startEnd, loopStart, loopEnd, rev, leave } = withParts(heard, parts)
+    return { start, startEnd, loopStart, loopEnd, rev, leave }
+  }
+  const ownFiles: Partial<Record<PartName, AudioBuffer | undefined>> = {
+    ...(form.rev && form.rev.audioUrl !== clip.audioUrl && { REV: revSound.data }),
+    ...(form.leave && form.leave.audioUrl !== clip.audioUrl && { LEAVE: leaveSound.data }),
+  }
 
   return (
     <form className="af" onSubmit={onSubmit}>
       {sound.isPending && <p className="muted">{t('sounds.loadingFile')}</p>}
       {sound.error && <p className="error">{t('sounds.fileMissing', { message: sound.error.message })}</p>}
-      {sound.data && (
+      {sound.data && isEngine && (
+        <PartsEditor file={sound.data} parts={partsOf(form)} listen={listen} position={listen.position} ownFiles={ownFiles}
+          onChange={(parts) => change(toParts(parts))} prepare={(parts) => ({ clip: withParts(heard, parts) })}
+          extra={(part) => (part === 'REV' || part === 'LEAVE') && (
+            <FileButton label={t('sounds.partFromFile', { part: t(`sounds.part.${part}`) })} busy={addPart.isPending}
+              disabled={busy || changed} onFile={(file) => addPart.mutate({ part, file })} />
+          )} />
+      )}
+      {sound.data && !isEngine && (
         <Waveform file={sound.data} markers={loopMarkers(form, sound.data.duration)} position={listen.position}
           labels={form.category === 'EFFECT'
             ? { start: '', loopStart: t('sounds.marker.from'), loopEnd: t('sounds.marker.to') }
             : { start: t('sounds.marker.start'), loopStart: t('sounds.marker.loopStart'), loopEnd: t('sounds.marker.loopEnd') }}
           onMove={(key, seconds) => moveMarker(withMarker(form, key, seconds))} />
       )}
-      <span className="af-hint">{t(form.category === 'EFFECT' ? 'sounds.effectHint' : 'sounds.markerHint')}</span>
-      <div className="af-inline">
-        <button type="button" className="ap-btn primary" disabled={!sound.data}
-          onClick={() => (listen.playing ? listen.stop() : listen.play(heard))}>
-          {t(listen.playing ? 'edit.stop' : 'edit.listen')}
-        </button>
-        {form.category !== 'EFFECT' && (
-          <button type="button" className="ap-btn" disabled={!sound.data}
-            onClick={() => listen.play(heard, { from: beforeSeam(form) })}>
-            {t('sounds.listenSeam')}
-          </button>
-        )}
-        {hasRev && clip.rev && (
-          <button type="button" className="ap-btn" disabled={!listen.playing} onClick={listen.rev}>{t('sounds.rev')}</button>
-        )}
-      </div>
+      {!isEngine && (
+        <>
+          <span className="af-hint">{t(form.category === 'EFFECT' ? 'sounds.effectHint' : 'sounds.markerHint')}</span>
+          <div className="af-inline">
+            <PlayButton primary playing={listen.playing} disabled={!sound.data} onPlay={() => listen.play(heard)} onStop={listen.stop}>
+              {t('edit.listen')}
+            </PlayButton>
+            {form.category !== 'EFFECT' && (
+              <button type="button" className="ap-btn" disabled={!sound.data}
+                onClick={() => listen.play(heard, { from: beforeSeam(form) })}>
+                {t('sounds.listenSeam')}
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       <label className="af-field">
         <span className="af-label">{t('sounds.volume', { percent: Math.round(form.volume * 100) })}</span>
@@ -152,28 +171,6 @@ export default function SoundEditor({ clip, bikes, onChanged, onCut }: SoundEdit
         }} />
         <span className="af-hint">{t('sounds.volumeHint')}</span>
       </label>
-
-      {hasRev && (
-        <fieldset className="sound-rev">
-          <legend>{t('sounds.revTitle')}</legend>
-          {revSound.data && (
-            <Waveform file={revSound.data} markers={revMarkers(form, revSound.data.duration)}
-              labels={{ revStart: t('sounds.marker.revStart'), revEnd: t('sounds.marker.revEnd') }}
-              onMove={(key, seconds) => moveMarker({ [key]: seconds })} />
-          )}
-          {revSound.error && <p className="error">{t('sounds.fileMissing', { message: revSound.error.message })}</p>}
-          <span className="af-hint">{t('sounds.revHint')}</span>
-          <div className="af-inline">
-            <FileButton label={t(clip.rev ? 'sounds.replaceRev' : 'sounds.addRev')} busy={addRev.isPending}
-              disabled={busy || changed} onFile={addRev.mutate} />
-            {clip.rev && (
-              <button type="button" className="ap-btn danger" disabled={busy || changed} onClick={() => removeRev.mutate()}>
-                {t('sounds.removeRev')}
-              </button>
-            )}
-          </div>
-        </fieldset>
-      )}
 
       <Field label={t('sounds.name')} error={errorFor('name')}>
         <TextInput required maxLength={80} value={form.name} onChange={(e) => change({ name: e.target.value })} />

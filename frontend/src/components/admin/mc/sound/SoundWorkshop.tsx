@@ -1,7 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { addSound, putRev } from '../../../../api/sounds'
+import { addSound, putPart } from '../../../../api/sounds'
 import type { SoundCategory, SoundClip, SoundPlacement } from '../../../../api/types'
 import { ask } from '../../../../hooks/ask'
 import { useUnsavedChanges } from '../../../../hooks/useUnsavedChanges'
@@ -9,10 +9,13 @@ import { openAudio } from '../../../mc/room/sound/audio'
 import { TextInput } from '../../../form/TextInput'
 import { firstSound, MIN_REV_S, suggestVolume } from './analyse'
 import Field from './Field'
+import { moved, outerRange, type Parts, type Range, suggestParts, withParts } from './parts'
+import PartsEditor from './PartsEditor'
 import PlacementField from './PlacementField'
+import PlayButton from './PlayButton'
 import { cut, mono, NO_TOOLS, type Tools, wavBytes } from './process'
 import { canBeSentAsIs, channelsOf, MAX_BYTES, wavFile } from './readSound'
-import { beforeSeam, CATEGORIES, firstPlacement, firstTimes, minSeconds } from './soundForm'
+import { beforeSeam, CATEGORIES, firstPlacement, minSeconds, toForm } from './soundForm'
 import { useListen } from './useListen'
 import { useSeconds } from './useSeconds'
 import Waveform from './Waveform'
@@ -28,12 +31,14 @@ export interface OpenFile {
   sourceUrl: string
 }
 
-/** Det biten blir: ett eget ljud, eller gaspådraget till en motor som redan finns. */
-type Target = SoundCategory | 'REV'
+/** Det biten blir: ett eget ljud, eller en del som saknas i en motor som redan är sparad. */
+type Target = SoundCategory | 'PART'
 
 /** Det som avgör hur biten låter. */
 interface Cut {
-  part: { from: number; to: number }
+  part: Range
+  /** Delarna, när det är en motor. */
+  parts: Parts
   tools: Tools
   target: Target
   loop: boolean
@@ -41,15 +46,21 @@ interface Cut {
 
 /** Längre än så tar servern inte emot, se SoundClip i backend. */
 const MAX_SECONDS = 600
+/** En motor skickas som den är om det bara är så här mycket som inte används. En MP3 är mycket mindre än biten som WAV. */
+const SPARE_S = 3
 const FADES = [0, 0.1, 0.5, 1, 2, 4]
 
-const categoryOf = (target: Target): SoundCategory => (target === 'REV' ? 'ENGINE' : target)
-/** Effekter och gaspådrag hörs bara en gång i garaget. */
-const canLoop = (target: Target) => target !== 'REV' && target !== 'EFFECT'
+const categoryOf = (target: Target): SoundCategory => (target === 'PART' ? 'ENGINE' : target)
+/** Musik och miljö loopas i garaget. En motor har en egen vy där tomgången loopas. */
+const canLoop = (target: Target) => target === 'MUSIC' || target === 'AMBIENCE'
+/** Biten som klipps ut ur filen. */
+const rangeOf = ({ target, part, parts }: Cut): Range => (target === 'ENGINE' ? outerRange(parts) : part)
+/** Kanterna på en motor hörs inte för sig, så där finns inget att tona. */
+const toolsOf = ({ target, tools }: Cut): Tools => (target === 'ENGINE' ? { ...tools, fadeIn: 0, fadeOut: 0 } : tools)
 
 interface SoundWorkshopProps {
   open: OpenFile
-  /** Motorerna som kan få ett gaspådrag. */
+  /** Motorerna som kan få en del till. */
   engines: SoundClip[]
   onClose: () => void
 }
@@ -65,10 +76,12 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
   const { duration, sampleRate } = buffer
 
   const [part, setPart] = useState({ from: 0, to: duration })
+  const [parts, setParts] = useState(() => suggestParts(buffer.getChannelData(0), sampleRate))
   const [tools, setTools] = useState<Tools>(NO_TOOLS)
   const [target, setTarget] = useState<Target>(open.category)
   const [placement, setPlacement] = useState<SoundPlacement | null>(firstPlacement(open.category))
   const [engine, setEngine] = useState('')
+  const [enginePart, setEnginePart] = useState<'REV' | 'LEAVE'>('REV')
   const [name, setName] = useState(open.name)
   const [credit, setCredit] = useState(open.credit)
   const [sourceUrl, setSourceUrl] = useState(open.sourceUrl)
@@ -76,8 +89,8 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
   const [touched, setTouched] = useState(false)
   /** Biten upprepas tills man stoppar, som i garaget. */
   const [loop, setLoop] = useState(false)
-  /** Det som låter just nu: var i filen det är klippt, och stycket som upprepas. */
-  const [heard, setHeard] = useState<{ from: number; speed: number; loopStart: number; loopEnd: number } | null>(null)
+  /** Var i filen det som låter är klippt. */
+  const [heard, setHeard] = useState<{ from: number; speed: number } | null>(null)
   const [saved, setSaved] = useState<string[]>([])
   useUnsavedChanges(touched)
   // Verktyget öppnas ovanför listan, som kan vara lång.
@@ -86,34 +99,44 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
     title.current?.focus({ preventScroll: true })
   }, [])
 
-  const now: Cut = { part, tools, target, loop }
+  const now: Cut = { part, parts, tools, target, loop }
   const category = categoryOf(target)
   const loops = canLoop(target)
-  const seconds = (part.to - part.from) / tools.speed
-  const whole = part.from === 0 && part.to === duration && Object.entries(tools).every(([key, value]) => value === NO_TOOLS[key as keyof Tools])
+  const range = rangeOf(now)
+  const seconds = (range.to - range.from) / tools.speed
+  const unchanged = Object.entries(toolsOf(now)).every(([key, value]) => value === NO_TOOLS[key as keyof Tools])
+    && duration - (range.to - range.from) <= (target === 'ENGINE' ? SPARE_S : 0)
   const channels = category === 'MUSIC' ? buffer.numberOfChannels : 1
   const size = Math.min(wavBytes(seconds, sampleRate, channels), Math.max(MAX_BYTES, wavBytes(seconds, sampleRate, 1)))
-  const least = target === 'REV' ? MIN_REV_S : minSeconds(category)
+  const least = target === 'PART' ? MIN_REV_S : minSeconds(category)
   const chosenEngine = engine || engines[0]?.id
 
   const render = (of: Cut) => {
     const all = channelsOf(buffer)
-    return cut(of.target === 'MUSIC' ? all : mono(all), sampleRate, of.part.from, of.part.to, of.tools)
+    const { from, to } = rangeOf(of)
+    return cut(of.target === 'MUSIC' ? all : mono(all), sampleRate, from, to, toolsOf(of))
   }
-  const play = (of: Cut, atSeam = false) => {
+  /** Ljudet så som det sparas, men utan att det har fått någon adress. */
+  const describe = (of: Cut, length: number): SoundClip => {
+    const clip: SoundClip = {
+      id: '', name, category: categoryOf(of.target), placement: null, audioUrl: '', start: 0, startEnd: null, loopStart: 0, loopEnd: length,
+      volume: 1, rev: null, leave: null, credit, sourceUrl, version: 0,
+    }
+    return of.target === 'ENGINE' ? withParts(clip, moved(of.parts, rangeOf(of).from, of.tools.speed)) : clip
+  }
+  const prepare = (of: Cut): { clip: SoundClip; file: AudioBuffer } | null => {
     const audio = openAudio()
-    if (!audio) return
-    const result = render(of)
-    if (result[0].length === 0) return
+    const result = audio && render(of)
+    if (!result || result[0].length === 0) return null
     const sound = audio.createBuffer(result.length, result[0].length, sampleRate)
     result.forEach((samples, channel) => sound.copyToChannel(samples, channel))
-    const once = !of.loop || !canLoop(of.target)
-    const kind = categoryOf(of.target)
-    const times = once ? { start: 0, loopStart: 0, loopEnd: sound.duration } : firstTimes(kind, result[0], sampleRate)
-    setHeard({ from: of.part.from, speed: of.tools.speed, ...times })
-    listen.play({
-      id: '', name, category: kind, placement: null, audioUrl: '', ...times, volume: 1, rev: null, credit: '', sourceUrl: '', version: 0,
-    }, { file: sound, once, from: atSeam ? beforeSeam(times) : times.start })
+    setHeard({ from: rangeOf(of).from, speed: of.tools.speed })
+    return { clip: describe(of, result[0].length / sampleRate), file: sound }
+  }
+  const play = (of: Cut, atSeam = false) => {
+    const ready = prepare(of)
+    if (!ready) return
+    listen.play(ready.clip, { file: ready.file, once: !of.loop || !canLoop(of.target), from: atSeam ? beforeSeam(ready.clip) : 0 })
   }
   /** Loopas biten fortsätter den låta medan man ändrar, och börjar om strax före skarven. */
   const change = (values: Partial<Cut>) => {
@@ -121,8 +144,15 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
     if (next.loop && canLoop(next.target)) listen.refresh(() => play(next, true))
     else listen.stop()
     if (values.part) setPart(values.part)
+    if (values.parts) setParts(values.parts)
     if (values.tools) setTools(values.tools)
     if (values.target) setTarget(values.target)
+    setTouched(true)
+    save.reset()
+  }
+  /** PartsEditor sköter själv det som låter. */
+  const changeParts = (next: Parts) => {
+    setParts(next)
     setTouched(true)
     save.reset()
   }
@@ -139,17 +169,18 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
   const save = useMutation({
     mutationFn: async () => {
       const result = render(now)
-      const original = whole && file && await canBeSentAsIs(file) ? file : null
+      const original = unchanged && file && await canBeSentAsIs(file) ? file : null
       const sent = original ?? wavFile(result, sampleRate, name || 'ljud')
       const length = result[0].length / sampleRate
-      if (target === 'REV') {
-        await putRev(chosenEngine, sent, 0, length)
-        return t('sounds.savedRev', { name: engines.find(({ id }) => id === chosenEngine)?.name })
+      if (target === 'PART') {
+        await putPart(chosenEngine, enginePart, sent, { start: 0, end: length })
+        return t('sounds.savedPartOf', { part: t(`sounds.part.${enginePart}`), name: engines.find(({ id }) => id === chosenEngine)?.name })
       }
-      const times = firstTimes(category, result[0], sampleRate)
-      await addSound(sent, {
-        name, category, placement, ...times, volume: suggestVolume(result[0], sampleRate, times, category), credit, sourceUrl,
-      })
+      const clip = describe(now, length)
+      const volume = suggestVolume(result[0], sampleRate, clip, category)
+      // I originalet ligger delarna där de är markerade.
+      const times = original && target === 'ENGINE' ? withParts(clip, parts) : clip
+      await addSound(sent, { ...toForm(times), placement, volume })
       return name
     },
     onMutate: listen.stop,
@@ -173,7 +204,7 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
   }
 
   const problem = seconds < least ? t('sounds.tooShort', { seconds: text(least) })
-    : seconds > MAX_SECONDS || (size > MAX_BYTES && !(whole && file && file.size <= MAX_BYTES)) ? t('sounds.tooLong') : null
+    : seconds > MAX_SECONDS || (size > MAX_BYTES && !(unchanged && file && file.size <= MAX_BYTES)) ? t('sounds.tooLong') : null
   const canSkipSilence = part.from === 0 && part.to === duration
 
   return (
@@ -187,49 +218,64 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
       </div>
 
       <section className="sound-step" aria-labelledby="sound-step-1">
-        <h3 id="sound-step-1">{t('sounds.step1')}</h3>
-        <Waveform file={buffer} onSelect={select} position={readPosition}
-          markers={[{ key: 'from', value: part.from, min: 0, max: part.to - 0.05 }, { key: 'to', value: part.to, min: part.from + 0.05, max: duration }]}
-          labels={{ from: t('sounds.marker.from'), to: t('sounds.marker.to') }}
-          onMove={(key, value) => change({ part: { ...part, [key]: value } })} />
-        <div className="af-inline">
-          <button type="button" className="ap-btn primary" onClick={() => (listen.playing ? listen.stop() : play(now))}>
-            {t(listen.playing ? 'edit.stop' : 'sounds.listenPart')}
-          </button>
-          {loops && (
-            <>
-              <button type="button" className={loop ? 'ap-btn primary' : 'ap-btn'} aria-pressed={loop} onClick={() => {
-                setLoop(!loop)
-                // Låter det redan hörs skillnaden direkt.
-                if (listen.playing) play({ ...now, loop: !loop })
-              }}>{t('sounds.loop')}</button>
-              <button type="button" className="ap-btn" onClick={() => { setLoop(true); play({ ...now, loop: true }, true) }}>
-                {t('sounds.listenSeam')}
-              </button>
-            </>
-          )}
-          {canSkipSilence ? (
-            <button type="button" className="ap-btn" onClick={() => {
-              const samples = buffer.getChannelData(0)
-              select(firstSound(samples, sampleRate), duration - firstSound(samples.toReversed(), sampleRate))
-            }}>{t('sounds.skipSilence')}</button>
-          ) : <button type="button" className="ap-btn" onClick={() => select(0, duration)}>{t('sounds.selectAll')}</button>}
-          <span className="muted">{t('sounds.partLength', { length: text(seconds) })}</span>
-        </div>
-        {loops && (
-          <span className="af-hint">
-            {t('sounds.loopHint')}
-            {listen.playing && loop && heard && heard.loopStart > 0 && (
-              <> {t('sounds.loopedPart', { from: text(heard.from + heard.loopStart * heard.speed), to: text(heard.from + heard.loopEnd * heard.speed) })}</>
-            )}
-          </span>
+        <h3 id="sound-step-1">{t('sounds.stepKind')}</h3>
+        <fieldset className="sound-categories">
+          <legend className="sr-only">{t('sounds.category')}</legend>
+          {[...CATEGORIES, ...(engines.length ? ['PART' as const] : [])].map((choice) => (
+            <label key={choice} className={choice === target ? 'is-chosen' : undefined}>
+              <input type="radio" name="sound-target" value={choice} checked={choice === target} onChange={() => {
+                change({ target: choice })
+                setPlacement(choice === 'PART' ? null : firstPlacement(choice))
+              }} />
+              <strong>{t(`sounds.categories.${choice}`)}</strong>
+              <span>{t(`sounds.about.${choice}`)}</span>
+            </label>
+          ))}
+        </fieldset>
+      </section>
+
+      <section className="sound-step" aria-labelledby="sound-step-2">
+        <h3 id="sound-step-2">{t('sounds.stepSelect')}</h3>
+        {target === 'ENGINE' ? (
+          <PartsEditor file={buffer} parts={parts} onChange={changeParts} listen={listen} position={readPosition}
+            prepare={(next) => prepare({ ...now, parts: next })} />
+        ) : (
+          <>
+            <Waveform file={buffer} onSelect={select} position={readPosition}
+              markers={[{ key: 'from', value: part.from, min: 0, max: part.to - 0.05 }, { key: 'to', value: part.to, min: part.from + 0.05, max: duration }]}
+              labels={{ from: t('sounds.marker.from'), to: t('sounds.marker.to') }}
+              onMove={(key, value) => change({ part: { ...part, [key]: value } })} />
+            <div className="af-inline">
+              <PlayButton primary playing={listen.playing} onPlay={() => play(now)} onStop={listen.stop}>{t('sounds.listenPart')}</PlayButton>
+              {loops && (
+                <>
+                  <button type="button" className={loop ? 'ap-btn primary' : 'ap-btn'} aria-pressed={loop} onClick={() => {
+                    setLoop(!loop)
+                    // Låter det redan hörs skillnaden direkt.
+                    if (listen.playing) play({ ...now, loop: !loop })
+                  }}>{t('sounds.loop')}</button>
+                  <button type="button" className="ap-btn" onClick={() => { setLoop(true); play({ ...now, loop: true }, true) }}>
+                    {t('sounds.listenSeam')}
+                  </button>
+                </>
+              )}
+              {canSkipSilence ? (
+                <button type="button" className="ap-btn" onClick={() => {
+                  const samples = buffer.getChannelData(0)
+                  select(firstSound(samples, sampleRate), duration - firstSound(samples.toReversed(), sampleRate))
+                }}>{t('sounds.skipSilence')}</button>
+              ) : <button type="button" className="ap-btn" onClick={() => select(0, duration)}>{t('sounds.selectAll')}</button>}
+              <span className="muted">{t('sounds.partLength', { length: text(seconds) })}</span>
+            </div>
+            {loops && <span className="af-hint">{t('sounds.loopHint')}</span>}
+          </>
         )}
       </section>
 
       <details className="sound-step">
-        <summary>{t('sounds.step2')}</summary>
+        <summary>{t('sounds.stepAdjust')}</summary>
         <div className="sound-tools">
-          {(['fadeIn', 'fadeOut'] as const).map((tool) => (
+          {target !== 'ENGINE' && (['fadeIn', 'fadeOut'] as const).map((tool) => (
             <Field key={tool} label={t(`sounds.${tool}`)}>
               <select value={tools[tool]} onChange={(e) => changeTools({ [tool]: Number(e.target.value) })}>
                 {FADES.map((length) => <option key={length} value={length}>{length ? text(length) : t('sounds.noFade')}</option>)}
@@ -247,27 +293,21 @@ export default function SoundWorkshop({ open, engines, onClose }: SoundWorkshopP
         </div>
       </details>
 
-      <section className="sound-step" aria-labelledby="sound-step-3">
-        <h3 id="sound-step-3">{t('sounds.step3')}</h3>
-        <fieldset className="sound-categories">
-          <legend className="sr-only">{t('sounds.category')}</legend>
-          {[...CATEGORIES, ...(engines.length ? ['REV' as const] : [])].map((choice) => (
-            <label key={choice} className={choice === target ? 'is-chosen' : undefined}>
-              <input type="radio" name="sound-target" value={choice} checked={choice === target} onChange={() => {
-                change({ target: choice })
-                setPlacement(choice === 'REV' ? null : firstPlacement(choice))
-              }} />
-              <strong>{t(`sounds.categories.${choice}`)}</strong>
-              <span>{t(`sounds.about.${choice}`)}</span>
-            </label>
-          ))}
-        </fieldset>
-        {target === 'REV' ? (
-          <Field label={t('sounds.revFor')}>
-            <select value={chosenEngine} onChange={(e) => { setTouched(true); setEngine(e.target.value) }}>
-              {engines.map((clip) => <option key={clip.id} value={clip.id}>{clip.name}</option>)}
-            </select>
-          </Field>
+      <section className="sound-step" aria-labelledby="sound-step-4">
+        <h3 id="sound-step-4">{t('sounds.stepSave')}</h3>
+        {target === 'PART' ? (
+          <div className="sound-tools">
+            <Field label={t('sounds.partFor')}>
+              <select value={chosenEngine} onChange={(e) => { setTouched(true); setEngine(e.target.value) }}>
+                {engines.map((clip) => <option key={clip.id} value={clip.id}>{clip.name}</option>)}
+              </select>
+            </Field>
+            <Field label={t('sounds.whichPart')} hint={t('sounds.replacesPart')}>
+              <select value={enginePart} onChange={(e) => { setTouched(true); setEnginePart(e.target.value as 'REV' | 'LEAVE') }}>
+                {(['REV', 'LEAVE'] as const).map((choice) => <option key={choice} value={choice}>{t(`sounds.part.${choice}`)}</option>)}
+              </select>
+            </Field>
+          </div>
         ) : (
           <>
             <Field label={t('sounds.name')}>

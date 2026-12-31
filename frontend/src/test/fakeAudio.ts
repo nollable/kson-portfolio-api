@@ -5,6 +5,8 @@ interface FakeSource {
   loopStart?: number
   loopEnd?: number
   startedAt?: number[]
+  /** Sätts av den som vill veta när ljudet är slut. */
+  onended?: () => void
 }
 
 /** Webbläsarens ljud, som bara räknar det som startas och stoppas. Alla filer är 12 sekunder. */
@@ -20,6 +22,7 @@ export function fakeAudio() {
       connect: (next: unknown) => next, disconnect: () => {},
       gain: param(), frequency: param(), playbackRate: param(),
       startedAt: undefined as number[] | undefined,
+      onended: undefined as (() => void) | undefined,
       start: (...at: number[]) => { started++; self.startedAt = at },
       stop: () => { stopped++ },
     }

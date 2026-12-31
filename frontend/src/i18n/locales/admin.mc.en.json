@@ -237,23 +237,13 @@
       "start": "Start",
       "loopStart": "The loop begins",
       "loopEnd": "The loop ends",
-      "revStart": "The throttle begins",
-      "revEnd": "The throttle ends",
       "from": "From",
       "to": "To"
     },
     "markerHint": "Drag the markers, or pick one and use the arrow keys. The selected part is repeated until someone turns it off. The file is never changed.",
     "listenSeam": "Listen to the seam",
-    "rev": "Rev",
     "volume": "Volume: {{percent}}%",
     "volumeHint": "Suggested when the sound is saved, so that sounds of the same kind are about equally loud.",
-    "revTitle": "Throttle",
-    "revHint": "Optional. Cut it out of the same recording with the cutting tool, or choose a file of its own here. With a throttle sound the bike gets a rev button in the garage.",
-    "addRev": "Add throttle",
-    "replaceRev": "Replace throttle",
-    "removeRev": "Remove throttle",
-    "revSaved": "The throttle is saved",
-    "revRemoved": "The throttle is removed",
     "name": "Name",
     "credit": "Made by",
     "creditHint": "Shown in the garage. Required for sounds with the Attribution license, for example \"Name, CC BY 4.0\". Empty for CC0.",
@@ -273,8 +263,8 @@
     "guide": {
       "title": "How it works",
       "open": "Open a sound file. It stays on your computer until you save something from it.",
-      "cut": "Drag in the picture to select the part you want, and listen.",
-      "save": "Choose what it is, give it a name and save. You can save several parts from the same file.",
+      "cut": "Choose what kind of sound it is and drag in the picture to select. An engine has four parts, each in its own colour.",
+      "save": "Listen, give the sound a name and save. You can save several sounds from the same file.",
       "place": "Music and ambience are heard in the garage at once. You choose an engine on the bike, and an effect gets a place in the list below."
     },
     "categories": {
@@ -282,14 +272,14 @@
       "MUSIC": "Music",
       "EFFECT": "Effect",
       "AMBIENCE": "Ambience",
-      "REV": "Throttle"
+      "PART": "Part of an engine"
     },
     "about": {
-      "ENGINE": "Starts once and then idles. Chosen on the bike's page.",
+      "ENGINE": "Start, idle, rev and ride away. Chosen on the bike's page.",
       "MUSIC": "Played in the speakers. Several are played one after the other.",
       "EFFECT": "Heard once when something happens in the garage.",
       "AMBIENCE": "Faintly in the background, such as rain on the roof.",
-      "REV": "Belongs to an engine that is already saved."
+      "PART": "Rev or ride away, when it is missing in the clip of the engine."
     },
     "example": {
       "ENGINE": "Harley idle",
@@ -308,10 +298,7 @@
     "category": "Category",
     "categoryLocked": "Cannot be changed while a bike uses the sound.",
     "workshop": "Cut from {{name}}",
-    "workshopHint": "The file is {{length}}. Only what you save is uploaded.",
-    "step1": "1. Select the part",
-    "step2": "2. Adjust (optional)",
-    "step3": "3. Save as",
+    "workshopHint": "The file is {{length}}. Nothing is uploaded until you save.",
     "listenPart": "Listen to the part",
     "skipSilence": "Skip silence",
     "selectAll": "Select all",
@@ -322,10 +309,8 @@
     "speed": "Speed: {{percent}}%",
     "speedHint": "Lower is slower and darker.",
     "even": "Even out the volume",
-    "revFor": "For the engine",
     "sourceTitle": "Source and author",
     "savedPart": "\"{{name}}\" is saved. Select the next part or press Done.",
-    "savedRev": "Throttle for {{name}}",
     "done": "Done",
     "confirmClose": "The part is not saved. Close anyway?",
     "closeAnyway": "Close",
@@ -340,6 +325,36 @@
     "tooBigToRead": "The file is larger than 80 MB. Make it shorter on the computer first.",
     "loop": "Loop",
     "loopHint": "With Loop on, the part keeps playing while you drag the markers, so that you hear the transition.",
-    "loopedPart": "The start is heard once. Then {{from}} to {{to}} is looped."
+    "part": {
+      "START": "Start",
+      "IDLE": "Idle",
+      "REV": "Rev",
+      "LEAVE": "Ride away"
+    },
+    "aboutPart": {
+      "START": "Heard once when the engine starts.",
+      "IDLE": "Looped until something happens.",
+      "REV": "Heard when someone presses Rev.",
+      "LEAVE": "Heard when the bike is left with the engine running, and fades away."
+    },
+    "partsHint": "Click the parts that are in the sound. Only the idle is required. Choose a part and drag in the picture to select it.",
+    "addPart": "+ Add",
+    "ownFile": "In a file of its own.",
+    "removePart": "Remove {{part}}",
+    "nowSelecting": "You are selecting:",
+    "partFrom": "{{part}} from",
+    "partTo": "{{part}} to",
+    "drive": "Test ride",
+    "driveHint": "Plays all parts in turn, as in the garage.",
+    "partFromFile": "Get {{part}} from another file",
+    "partSaved": "The part is saved",
+    "stepKind": "1. What kind of sound is it?",
+    "stepSelect": "2. Select",
+    "stepAdjust": "3. Adjust (optional)",
+    "stepSave": "4. Save",
+    "partFor": "For the engine",
+    "whichPart": "Part",
+    "replacesPart": "If the engine already has the part, it is replaced.",
+    "savedPartOf": "{{part}} for {{name}}"
   }
 }

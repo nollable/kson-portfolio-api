@@ -6,12 +6,14 @@ import java.util.UUID;
 
 /**
  * A sound in the library. It is played from {@code start}, and when it reaches {@code loopEnd} it goes back
- * to {@code loopStart}, so that the starter of an engine is heard once and the idle until someone turns it off. An
- * effect has no loop, and ends at {@code loopEnd}. The file is never changed. The times are seconds into it.
+ * to {@code loopStart}. An effect has no loop, and ends at {@code loopEnd}. An engine has up to four parts, which can be
+ * anywhere in the file: the start is heard once, the idle is the loop, and the rev and leave are heard when asked for. The file is never changed. The times are seconds into it.
  *
  * @param placement null when it is only saved. Dropped when the category cannot be there
+ * @param startEnd  for engines, where the start ends. Null when it goes straight on into the loop
  * @param volume    1 is as loud as in the file
- * @param rev       for engines, or null when there is no sound for opening the throttle
+ * @param rev       for engines, opening the throttle. May be null
+ * @param leave     for engines, riding away. May be null
  * @param credit    shown in the garage, for recordings whose license asks for it. May be empty
  * @param sourceUrl where the recording was found. May be empty
  */
@@ -22,10 +24,12 @@ public record SoundClip(
         SoundPlacement placement,
         String audioUrl,
         double start,
+        Double startEnd,
         double loopStart,
         double loopEnd,
         double volume,
-        EngineRev rev,
+        SoundPart rev,
+        SoundPart leave,
         String credit,
         String sourceUrl,
         long version
@@ -38,11 +42,21 @@ public record SoundClip(
         audioUrl = MotorcycleText.imagePath("audioUrl", audioUrl);
         MotorcycleText.notNull("category", category);
         placement = category.canBeAt(placement) ? placement : null;
+        if (category != SoundCategory.ENGINE) {
+            startEnd = null;
+            rev = null;
+            leave = null;
+        }
         requireTime("start", start);
         loopStart = category == SoundCategory.EFFECT ? start : loopStart;
         requireTime("loopStart", loopStart);
         requireTime("loopEnd", loopEnd);
-        if (loopStart < start) {
+        if (startEnd != null) {
+            requireTime("startEnd", startEnd);
+            if (startEnd - start < SoundPart.MIN_SECONDS) {
+                throw new DomainValidationException("startEnd", "The start must be at least " + SoundPart.MIN_SECONDS + " seconds");
+            }
+        } else if (loopStart < start) {
             throw new DomainValidationException("loopStart", "The loop must not begin before the start");
         }
         if (loopEnd - loopStart < category.minSeconds()) {

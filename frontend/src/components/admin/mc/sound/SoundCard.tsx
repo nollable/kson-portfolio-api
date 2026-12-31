@@ -5,6 +5,7 @@ import { updateSound } from '../../../../api/sounds'
 import type { AdminMotorcycle, SoundClip, SoundPlacement } from '../../../../api/types'
 import { useCloseGuard } from '../../../../hooks/useUnsavedChanges'
 import { nameWithYear } from '../../../mc/garage/garageText'
+import PlayButton from './PlayButton'
 import PlacementField from './PlacementField'
 import SoundEditor from './SoundEditor'
 import { toForm } from './soundForm'
@@ -54,9 +55,7 @@ export default function SoundCard({ clip, bikes, open, onToggle, onCut }: SoundC
         </div>
         <div className="af-inline">
           {!open && (
-            <button type="button" className="ap-btn" onClick={() => (playing ? stop() : play(clip))}>
-              {t(playing ? 'edit.stop' : 'edit.listen')}
-            </button>
+            <PlayButton playing={playing} onPlay={() => play(clip)} onStop={stop}>{t('edit.listen')}</PlayButton>
           )}
           <button type="button" className="ap-btn" aria-expanded={open} onClick={() => void toggle()}>
             {t(open ? 'sounds.close' : 'sounds.edit')}

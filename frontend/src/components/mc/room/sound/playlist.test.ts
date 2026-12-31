@@ -3,8 +3,8 @@ import type { SoundClip } from '../../../../api/types'
 import { fakeAudio } from '../../../../test/fakeAudio'
 
 const clip = (name: string): SoundClip => ({
-  id: name, name, category: 'MUSIC', placement: 'SPEAKERS', audioUrl: `/${name}.mp3`, start: 0, loopStart: 0, loopEnd: 8, volume: 1,
-  rev: null, credit: '', sourceUrl: '', version: 0,
+  id: name, name, category: 'MUSIC', placement: 'SPEAKERS', audioUrl: `/${name}.mp3`, start: 0, startEnd: null, loopStart: 0, loopEnd: 8, volume: 1,
+  rev: null, leave: null, credit: '', sourceUrl: '', version: 0,
 })
 
 describe('the playlist', () => {

@@ -4,7 +4,7 @@ import { fakeAudio } from '../../../../test/fakeAudio'
 import { positionAfter, smoothLoop, withoutClipping, withSmoothSeam } from './clip'
 
 const RECORDING: SoundClip = {
-  id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0.5, loopStart: 3, loopEnd: 9, volume: 0.8, rev: null, credit: '', sourceUrl: '', version: 0,
+  id: '1', name: 'Harley', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 0.5, startEnd: null, loopStart: 3, loopEnd: 9, volume: 0.8, rev: null, leave: null, credit: '', sourceUrl: '', version: 0,
 }
 const settle = () => new Promise((done) => setTimeout(done, 5))
 
@@ -128,6 +128,54 @@ describe('a recorded engine', () => {
     engine.rev()
     await settle()
     expect(audio.started()).toBe(1)
+  })
+
+  it('plays a start that lies for itself first, and fades into the idle', async () => {
+    startClip({ ...RECORDING, start: 10, startEnd: 12 })
+    await settle()
+    const [idle, starter] = audio.sources()
+    expect(starter).toMatchObject({ startedAt: [0, 10, 2] })
+    expect(idle).toMatchObject({ loop: true, loopStart: 3 })
+    expect(idle.startedAt).toEqual([expect.closeTo(1.92), 3])
+  })
+
+  it('goes straight into the idle when the start ends there', async () => {
+    startClip({ ...RECORDING, startEnd: 3 })
+    await settle()
+    expect(audio.sources()).toMatchObject([{ startedAt: [0, 0.5] }])
+  })
+
+  it('has its parts in the same file, which is only fetched once', async () => {
+    const engine = startClip({ ...RECORDING, rev: { audioUrl: '/a.mp3', start: 9, end: 11 } })
+    await settle()
+    engine.rev()
+    await settle()
+    expect(fetched).toEqual(['/a.mp3'])
+    expect(audio.sources()[1]).toMatchObject({ startedAt: [0, 9, 2] })
+    expect(engine.position()).toBe(9)
+  })
+
+  it('rides away once, does not rev after that, and is silent when it is gone', async () => {
+    let ended = 0
+    const engine = startClip(
+      { ...RECORDING, rev: { audioUrl: '/a.mp3', start: 1, end: 2 }, leave: { audioUrl: '/a.mp3', start: 6, end: 11 } }, { onEnd: () => { ended++ } })
+    await settle()
+    engine.leave()
+    engine.leave()
+    engine.rev()
+    await settle()
+    expect(audio.sources()).toHaveLength(2)
+    expect(audio.sources()[1]).toMatchObject({ startedAt: [0, 6, 5] })
+    audio.sources()[1].onended?.()
+    expect(ended).toBe(1)
+    expect(engine.position()).toBeNull()
+  })
+
+  it('is just turned off when it has no sound for riding away', async () => {
+    const engine = startClip(RECORDING)
+    await settle()
+    engine.leave()
+    expect(audio.playing()).toBe(0)
   })
 
   it('has the simple sound when the file is missing, and tries again the next time', async () => {

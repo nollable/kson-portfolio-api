@@ -17,7 +17,7 @@ class SoundClipTest {
     private static final String URL = "/api/images/engine-sounds/a.mp3";
 
     private static SoundClip recording(double start, double loopStart, double loopEnd, double volume, String source) {
-        return new SoundClip(UUID.randomUUID(), " Harley ", SoundCategory.ENGINE, null, URL, start, loopStart, loopEnd, volume, null, null, source, 0);
+        return new SoundClip(UUID.randomUUID(), " Harley ", SoundCategory.ENGINE, null, URL, start, null, loopStart, loopEnd, volume, null, null, null, source, 0);
     }
 
     @Test
@@ -44,9 +44,9 @@ class SoundClipTest {
     }
 
     @Test
-    void rejectsAThrottleThatEndsBeforeItStarts() {
-        assertThatThrownBy(() -> new EngineRev(URL, 2, 1))
-                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("revEnd");
+    void rejectsAPartThatEndsBeforeItStarts() {
+        assertThatThrownBy(() -> new SoundPart(URL, 2, 1))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("partEnd");
     }
 
     @Test
@@ -65,7 +65,7 @@ class SoundClipTest {
     }
 
     private static SoundClip clip(SoundCategory category, SoundPlacement placement, double loopStart, double loopEnd) {
-        return new SoundClip(UUID.randomUUID(), "Ljud", category, placement, URL, 1, loopStart, loopEnd, 1, null, "", "", 0);
+        return new SoundClip(UUID.randomUUID(), "Ljud", category, placement, URL, 1, null, loopStart, loopEnd, 1, null, null, "", "", 0);
     }
 
     @Test
@@ -81,5 +81,25 @@ class SoundClipTest {
         assertThat(clip(SoundCategory.MUSIC, SoundPlacement.LAMP, 1, 9).placement()).isNull();
         assertThat(clip(SoundCategory.ENGINE, SoundPlacement.SPEAKERS, 1, 9).placement()).isNull();
         assertThat(clip(SoundCategory.EFFECT, null, 1, 9).placement()).isNull();
+    }
+
+    private static SoundClip engine(SoundCategory category, double start, Double startEnd) {
+        return new SoundClip(UUID.randomUUID(), "Harley", category, null, URL, start, startEnd, 5, 9, 1,
+                new SoundPart(URL, 0, 2), new SoundPart(URL, 0, 2), "", "", 0);
+    }
+
+    @Test
+    void theStartOfAnEngineCanBeAnywhereInTheFile() {
+        assertThat(engine(SoundCategory.ENGINE, 10, 12.0).startEnd()).isEqualTo(12);
+        assertThatThrownBy(() -> engine(SoundCategory.ENGINE, 10, 10.1))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("startEnd");
+        assertThatThrownBy(() -> engine(SoundCategory.ENGINE, 10, null))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("loopStart");
+    }
+
+    @Test
+    void onlyAnEngineHasParts() {
+        assertThat(engine(SoundCategory.ENGINE, 0, 2.0)).extracting("rev", "leave").doesNotContainNull();
+        assertThat(engine(SoundCategory.MUSIC, 0, 2.0)).extracting("startEnd", "rev", "leave").containsOnlyNulls();
     }
 }

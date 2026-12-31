@@ -17,22 +17,30 @@ public interface SoundAdminUseCase {
     /** Everything but the files. */
     SoundClip updateSound(UUID id, SoundDraft draft, long expectedVersion);
 
-    /** Every motorcycle that uses it gets the new sound. */
+    /** Every motorcycle that uses it gets the new sound. The parts that were in the old file are dropped. */
     SoundClip replaceAudio(UUID id, byte[] content, Loop loop);
 
-    /** Adds the sound of opening the throttle, or replaces the one that is there. */
-    SoundClip putRev(UUID id, byte[] content, double start, double end);
-
-    SoundClip removeRev(UUID id);
+    /** Gives a part a file of its own, for when it is missing in the file of the engine. */
+    SoundClip putPart(UUID id, EnginePart part, byte[] content, double start, double end);
 
     void deleteSound(UUID id);
 
-    /** Seconds into the file. */
-    record Loop(double start, double loopStart, double loopEnd) {
+    enum EnginePart { REV, LEAVE }
+
+    /**
+     * Seconds into the file.
+     *
+     * @param startEnd null when the start goes straight on into the loop
+     */
+    record Loop(double start, Double startEnd, double loopStart, double loopEnd) {
     }
 
-    /** @param revStart {@code revStart} and {@code revEnd} are ignored when the recording has no rev */
+    /** @param audioUrl the file of its own that the part already has, or null when it is in the file of the engine */
+    record PartDraft(String audioUrl, double start, double end) {
+    }
+
+    /** @param rev {@code rev} and {@code leave} are null when the engine does not have them */
     record SoundDraft(String name, SoundCategory category, SoundPlacement placement, Loop loop, double volume,
-                      Double revStart, Double revEnd, String credit, String sourceUrl) {
+                      PartDraft rev, PartDraft leave, String credit, String sourceUrl) {
     }
 }

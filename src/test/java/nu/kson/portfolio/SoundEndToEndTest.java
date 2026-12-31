@@ -103,7 +103,7 @@ class SoundEndToEndTest {
     }
 
     private ResultActions putRev(String id) throws Exception {
-        return send(HttpMethod.PUT, SOUNDS + "/" + id + "/rev", MP3, "start", "0", "end", "2.5");
+        return send(HttpMethod.PUT, SOUNDS + "/" + id + "/parts/REV", MP3, "start", "0", "end", "2.5");
     }
 
     private ResultActions putJson(String url, String json) throws Exception {
@@ -112,7 +112,7 @@ class SoundEndToEndTest {
 
     private ResultActions update(String id, String loopEnd, long version) throws Exception {
         return putJson(SOUNDS + "/" + id, """
-                {"name":"Night Train","category":"ENGINE","start":1,"loopStart":4,"loopEnd":%s,"volume":1.2,"revStart":0.5,"revEnd":2,
+                {"name":"Night Train","category":"ENGINE","start":1,"loopStart":4,"loopEnd":%s,"volume":1.2,"rev":{"start":0.5,"end":2},
                  "credit":"Someone, CC BY 4.0","sourceUrl":"https://freesound.org/s/1/","version":%d}""".formatted(loopEnd, version));
     }
 
@@ -202,16 +202,70 @@ class SoundEndToEndTest {
         mockMvc.perform(get(url)).andExpect(content().bytes(OTHER_MP3));
     }
 
+    /** The body of an update, with only what matters for the parts. */
+    private ResultActions updateParts(String id, String parts, long version) throws Exception {
+        return putJson(SOUNDS + "/" + id, """
+                {"name":"Harley","category":"ENGINE","start":0.5,"loopStart":3,"loopEnd":9,"volume":1,%s,"version":%d}"""
+                .formatted(parts, version));
+    }
+
     @Test
-    void theThrottleCanBeReplacedAndRemoved() throws Exception {
+    void aPartWithAFileOfItsOwnCanBeReplacedAndRemoved() throws Exception {
         String id = add("Harley");
         putRev(id);
-        putRev(id).andExpect(status().isOk());
+        String url = read(putRev(id).andExpect(status().isOk()), "$.rev.audioUrl");
         assertThat(files()).hasSize(2);
 
-        mockMvc.perform(delete(SOUNDS + "/" + id + "/rev")).andExpect(status().isOk()).andExpect(jsonPath("$.rev").value(nullValue()));
+        updateParts(id, "\"rev\":{\"audioUrl\":\"" + url + "\",\"start\":1,\"end\":2}", 2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.rev.audioUrl").value(url)).andExpect(jsonPath("$.rev.start").value(1.0));
+        assertThat(files()).hasSize(2);
+
+        updateParts(id, "\"rev\":null", 3).andExpect(status().isOk()).andExpect(jsonPath("$.rev").value(nullValue()));
         assertThat(files()).hasSize(1);
-        mockMvc.perform(delete(SOUNDS + "/" + id + "/rev")).andExpect(status().isOk());
+    }
+
+    @Test
+    void allPartsCanBeInOneFile() throws Exception {
+        ResultActions created = send(HttpMethod.POST, SOUNDS, MP3, "name", "Harley", "category", "ENGINE", "start", "8", "startEnd", "10",
+                "loopStart", "1", "loopEnd", "5", "volume", "1", "revStart", "6", "revEnd", "7", "leaveStart", "6", "leaveEnd", "9")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.startEnd").value(10.0));
+        String id = read(created, "$.id");
+        String url = read(created, "$.audioUrl");
+        assertThat(files()).hasSize(1);
+
+        choose("ktm-690-smc", id);
+        publicBike("ktm-690-smc").andExpect(jsonPath("$.engineRecording.rev.audioUrl").value(url))
+                .andExpect(jsonPath("$.engineRecording.leave.audioUrl").value(url))
+                .andExpect(jsonPath("$.engineRecording.leave.end").value(9.0));
+
+        updateParts(id, "\"rev\":null,\"leave\":null", 0).andExpect(status().isOk());
+        assertThat(files()).hasSize(1);
+    }
+
+    @Test
+    void aNewFileDropsThePartsThatWereInTheOldOne() throws Exception {
+        String id = add("Harley");
+        updateParts(id, "\"leave\":{\"start\":6,\"end\":9}", 0);
+        putRev(id);
+        send(HttpMethod.PUT, SOUNDS + "/" + id + "/audio", OTHER_MP3, "start", "0", "loopStart", "1", "loopEnd", "5")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.leave").value(nullValue())).andExpect(jsonPath("$.rev.end").value(2.5));
+        assertThat(files()).hasSize(2);
+    }
+
+    @Test
+    void aPartCannotUseTheFileOfAnotherSound() throws Exception {
+        String other = read(create("Bandit", MP3), "$.audioUrl");
+        updateParts(add("Harley"), "\"rev\":{\"audioUrl\":\"" + other + "\",\"start\":1,\"end\":2}", 0)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("audioUrl"));
+        assertThat(files()).hasSize(2);
+    }
+
+    @Test
+    void anUnknownPartOrAPartOnMusicIsRefused() throws Exception {
+        String music = read(createIn("MUSIC", "SPEAKERS", "Blues"), "$.id");
+        putRev(music).andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("category"));
+        send(HttpMethod.PUT, SOUNDS + "/" + music + "/parts/HORN", MP3, "start", "0", "end", "2").andExpect(status().isBadRequest());
+        assertThat(files()).hasSize(1);
     }
 
     @Test

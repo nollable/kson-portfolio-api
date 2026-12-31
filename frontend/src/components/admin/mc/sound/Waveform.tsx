@@ -4,6 +4,9 @@ import { peaks } from './analyse'
 import { type Marker, placed } from './soundForm'
 import { useSeconds } from './useSeconds'
 
+/** Ett stycke som redan är markerat, med sitt namn. */
+export interface Region { key: string; label: string; from: number; to: number }
+
 interface WaveformProps<Key extends string> {
   file: AudioBuffer
   /** I ordning. Det mellan de två sista är det som används. */
@@ -14,6 +17,12 @@ interface WaveformProps<Key extends string> {
   onSelect?: (from: number, to: number) => void
   /** Var i filen det låter just nu. */
   position?: () => number | null
+  /** Alla stycken i filen, även det som markeras nu. */
+  regions?: Region[]
+  /** När man klickar på namnet på ett stycke. */
+  onPick?: (key: string) => void
+  /** Färgen på det som markeras nu, samma som nyckeln på stycket. */
+  tone?: string
 }
 
 const HEIGHT = 96
@@ -24,7 +33,7 @@ const MIN_DRAG_PX = 4
 const STEPS: Partial<Record<string, number>> = { ArrowLeft: -0.01, ArrowRight: 0.01, PageDown: -0.5, PageUp: 0.5 }
 
 /** Ljudet som en bild, med markörer att dra i. Piltangenterna flyttar en hundradel, med skift en tiondel. */
-export default function Waveform<Key extends string>({ file, markers, onMove, labels, onSelect, position }: WaveformProps<Key>) {
+export default function Waveform<Key extends string>({ file, markers, onMove, labels, onSelect, position, regions = [], onPick, tone }: WaveformProps<Key>) {
   const { t } = useTranslation('adminMc')
   const text = useSeconds()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -125,10 +134,18 @@ export default function Waveform<Key extends string>({ file, markers, onMove, la
       <div className={onSelect ? 'sound-track can-select' : 'sound-track'} ref={track} onPointerDown={startSelecting}
         onPointerMove={select} onPointerUp={stopSelecting} onPointerCancel={stopSelecting}>
         <canvas ref={canvas} width={BARS} height={HEIGHT} aria-hidden="true" />
-        <div className="sound-region" style={{ left: `${inside(from.value)}%`, right: `${100 - inside(to.value)}%` }} />
+        {regions.filter(({ key }) => key !== tone).map(({ key, from, to }) => (
+          <div key={key} className={`sound-region is-${key}`} style={{ left: `${inside(from)}%`, right: `${100 - inside(to)}%` }} />
+        ))}
+        <div className={tone ? `sound-region is-${tone} is-active` : 'sound-region'} style={{ left: `${inside(from.value)}%`, right: `${100 - inside(to.value)}%` }} />
         {position && <div className="sound-head" ref={head} hidden />}
+        {regions.map(({ key, label, from, to }) => percent(to) > 0 && percent(from) < 100 && (
+          // Var och en på sin egen rad, så att namnen syns även när styckena ligger på varandra. Korten ovanför gör samma sak med tangentbord.
+          <button key={key} type="button" tabIndex={-1} aria-hidden="true" className={`sound-label is-${key}`} style={{ left: `${inside(from)}%` }}
+            onPointerDown={(e) => e.stopPropagation()} onClick={() => onPick?.(key)}>{label}</button>
+        ))}
         {markers.map((marker) => (
-          <div key={marker.key} className={`sound-marker is-${marker.key}`} style={{ left: `${inside(marker.value)}%` }}
+          <div key={marker.key} className={`sound-marker is-${marker.key}${tone ? ` is-${tone}` : ''}`} style={{ left: `${inside(marker.value)}%` }}
             // Utanför det som syns går den ändå att nå med tabb, och då flyttar sig bilden dit.
             data-outside={percent(marker.value) < -0.01 || percent(marker.value) > 100.01 || undefined}
             role="slider" tabIndex={0} aria-label={labels[marker.key]} aria-valuemin={marker.min} aria-valuemax={marker.max}

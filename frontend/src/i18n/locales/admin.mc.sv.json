@@ -237,23 +237,13 @@
       "start": "Start",
       "loopStart": "Loopen börjar",
       "loopEnd": "Loopen slutar",
-      "revStart": "Gasen börjar",
-      "revEnd": "Gasen slutar",
       "from": "Från",
       "to": "Till"
     },
     "markerHint": "Dra i markörerna, eller välj en och använd piltangenterna. Det markerade upprepas tills någon stänger av. Filen ändras aldrig.",
     "listenSeam": "Lyssna på skarven",
-    "rev": "Gasa",
     "volume": "Volym: {{percent}} %",
     "volumeHint": "Föreslås när ljudet sparas, så att ljud av samma slag är ungefär lika starka.",
-    "revTitle": "Gaspådrag",
-    "revHint": "Valfritt. Klipp ut det ur samma inspelning med klippverktyget, eller välj en egen fil här. Med ett gaspådrag får hojen en gasknapp i garaget.",
-    "addRev": "Lägg till gaspådrag",
-    "replaceRev": "Byt gaspådrag",
-    "removeRev": "Ta bort gaspådrag",
-    "revSaved": "Gaspådraget är sparat",
-    "revRemoved": "Gaspådraget är borttaget",
     "name": "Namn",
     "credit": "Upphovsperson",
     "creditHint": "Visas i garaget. Krävs för ljud med licensen Attribution, till exempel \"Namn, CC BY 4.0\". Tomt för CC0.",
@@ -273,8 +263,8 @@
     "guide": {
       "title": "Så funkar det",
       "open": "Öppna en ljudfil. Den stannar på din dator tills du sparar något ur den.",
-      "cut": "Dra i bilden för att markera biten du vill ha, och lyssna.",
-      "save": "Välj vad det är, ge det ett namn och spara. Du kan spara flera bitar ur samma fil.",
+      "cut": "Välj vad det är för ljud och dra i bilden för att markera. En motor har fyra delar, i var sin färg.",
+      "save": "Lyssna, ge ljudet ett namn och spara. Du kan spara flera ljud ur samma fil.",
       "place": "Musik och miljö hörs i garaget direkt. En motor väljer du på hojen, och en effekt får en plats i listan här under."
     },
     "categories": {
@@ -282,14 +272,14 @@
       "MUSIC": "Musik",
       "EFFECT": "Effekt",
       "AMBIENCE": "Miljö",
-      "REV": "Gaspådrag"
+      "PART": "Del till en motor"
     },
     "about": {
-      "ENGINE": "Startar en gång och går sedan på tomgång. Väljs på hojens sida.",
+      "ENGINE": "Start, tomgång, varva och åk iväg. Väljs på hojens sida.",
       "MUSIC": "Spelas i högtalarna. Är de flera spelas de i tur och ordning.",
       "EFFECT": "Hörs en gång när något händer i garaget.",
       "AMBIENCE": "Ligger svagt i bakgrunden, till exempel regn på taket.",
-      "REV": "Hör ihop med en motor som redan är sparad."
+      "PART": "Varva eller åk iväg, när det saknas i motorns eget klipp."
     },
     "example": {
       "ENGINE": "Harley tomgång",
@@ -308,10 +298,7 @@
     "category": "Kategori",
     "categoryLocked": "Kan inte ändras medan en hoj använder ljudet.",
     "workshop": "Klipp ur {{name}}",
-    "workshopHint": "Filen är {{length}}. Bara det du sparar laddas upp.",
-    "step1": "1. Markera biten",
-    "step2": "2. Justera (valfritt)",
-    "step3": "3. Spara som",
+    "workshopHint": "Filen är {{length}}. Inget laddas upp förrän du sparar.",
     "listenPart": "Lyssna på biten",
     "skipSilence": "Hoppa över tystnad",
     "selectAll": "Markera allt",
@@ -322,10 +309,8 @@
     "speed": "Hastighet: {{percent}} %",
     "speedHint": "Lägre blir långsammare och mörkare.",
     "even": "Jämna ut volymen",
-    "revFor": "Till motorn",
     "sourceTitle": "Källa och upphovsperson",
     "savedPart": "\"{{name}}\" är sparat. Markera nästa bit eller tryck på Klar.",
-    "savedRev": "Gaspådrag till {{name}}",
     "done": "Klar",
     "confirmClose": "Biten är inte sparad. Stäng ändå?",
     "closeAnyway": "Stäng",
@@ -340,6 +325,36 @@
     "tooBigToRead": "Filen är större än 80 MB. Klipp den kortare på datorn först.",
     "loop": "Loopa",
     "loopHint": "Med Loopa på fortsätter biten att spelas medan du drar i markörerna, så att du hör övergången.",
-    "loopedPart": "Starten hörs en gång. Sedan loopas {{from}} till {{to}}."
+    "part": {
+      "START": "Start",
+      "IDLE": "Tomgång",
+      "REV": "Varva",
+      "LEAVE": "Åk iväg"
+    },
+    "aboutPart": {
+      "START": "Hörs en gång när motorn startas.",
+      "IDLE": "Loopas tills något händer.",
+      "REV": "Hörs när någon trycker på Gasa.",
+      "LEAVE": "Hörs när hojen lämnas med motorn igång, och tonar bort."
+    },
+    "partsHint": "Klicka i delarna som finns i ljudet. Bara tomgången måste vara med. Välj en del och dra i bilden för att markera den.",
+    "addPart": "+ Lägg till",
+    "ownFile": "Ligger i en egen fil.",
+    "removePart": "Ta bort {{part}}",
+    "nowSelecting": "Du markerar nu:",
+    "partFrom": "{{part}} från",
+    "partTo": "{{part}} till",
+    "drive": "Provkör",
+    "driveHint": "Spelar alla delar efter varandra, som i garaget.",
+    "partFromFile": "Hämta {{part}} från en annan fil",
+    "partSaved": "Delen är sparad",
+    "stepKind": "1. Vad är det för ljud?",
+    "stepSelect": "2. Markera",
+    "stepAdjust": "3. Justera (valfritt)",
+    "stepSave": "4. Spara",
+    "partFor": "Till motorn",
+    "whichPart": "Del",
+    "replacesPart": "Har motorn redan delen byts den ut.",
+    "savedPartOf": "{{part}} till {{name}}"
   }
 }

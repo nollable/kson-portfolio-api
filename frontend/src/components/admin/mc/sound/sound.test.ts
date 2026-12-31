@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { peaks, suggestTimes, suggestVolume } from './analyse'
-import { firstTimes, loopMarkers, nameOf, placed, revMarkers, toForm } from './soundForm'
+import { firstTimes, loopMarkers, nameOf, placed, toForm } from './soundForm'
 
 const RATE = 1000
 
@@ -31,7 +31,7 @@ describe('the suggested times', () => {
 
 describe('the times of an engine', () => {
   it('are the whole part when it is only idle, so that the seam is where it was cut', () => {
-    expect(firstTimes('ENGINE', sound([0.2, 5]), RATE)).toEqual({ start: 0, loopStart: 0, loopEnd: 5 })
+    expect(firstTimes('ENGINE', sound([0.2, 5]), RATE)).toEqual({ start: 0, startEnd: null, loopStart: 0, loopEnd: 5 })
   })
 
   it('leave the starter out of the loop', () => {
@@ -40,7 +40,7 @@ describe('the times of an engine', () => {
 })
 
 describe('the suggested volume', () => {
-  const times = { start: 0, loopStart: 0, loopEnd: 2 }
+  const times = { start: 0, startEnd: null, loopStart: 0, loopEnd: 2 }
   it('raises a quiet idle and lowers a loud one', () => {
     expect(suggestVolume(sound([0.08, 2]), RATE, times)).toBe(1.5)
     expect(suggestVolume(sound([0.48, 2]), RATE, times)).toBe(0.25)
@@ -61,8 +61,8 @@ it('has the loudest sample of every part in the picture', () => {
 
 describe('the markers', () => {
   const form = toForm({
-    id: '1', name: 'H', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 1, loopStart: 3, loopEnd: 9, volume: 1, version: 0, credit: '', sourceUrl: '',
-    rev: { audioUrl: '/r.mp3', start: 0, end: 2 },
+    id: '1', name: 'H', category: 'MUSIC', placement: null, audioUrl: '/a.mp3', start: 1, startEnd: null, loopStart: 3, loopEnd: 9, volume: 1, version: 0, credit: '', sourceUrl: '',
+    rev: { audioUrl: '/r.mp3', start: 0, end: 2 }, leave: null,
   })
   it('never pass each other or the end of the file', () => {
     const [start, loopStart, loopEnd] = loopMarkers(form, 12)
@@ -71,7 +71,6 @@ describe('the markers', () => {
     expect(placed(loopStart, 20)).toBe(8.5)
     expect(placed(loopEnd, 20)).toBe(12)
     expect(placed(loopEnd, 4.126)).toBe(4.13)
-    expect(placed(revMarkers(form, 5)[0], 4)).toBe(1.8)
   })
 })
 

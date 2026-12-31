@@ -411,8 +411,8 @@ export type EngineSound = 'V_TWIN' | 'FOUR' | 'SINGLE' | 'NONE'
 export type LogCategory = 'ENGINE' | 'ELECTRICAL' | 'CHASSIS' | 'PAINT' | 'OTHER'
 export type LogImageRole = 'NORMAL' | 'BEFORE' | 'AFTER'
 
-/** Gaspådraget, i en egen fil. Tider i sekunder in i filen. */
-export interface EngineRev { audioUrl: string; start: number; end: number }
+/** En del av en motor som hörs en gång, i motorns fil eller en egen. Tider i sekunder in i filen. */
+export interface SoundPart { audioUrl: string; start: number; end: number }
 
 export type SoundCategory = 'ENGINE' | 'MUSIC' | 'EFFECT' | 'AMBIENCE'
 /** Var i garaget ett ljud hörs. */
@@ -427,11 +427,16 @@ export interface SoundClip {
   placement: SoundPlacement | null
   audioUrl: string
   start: number
+  /** Där en motors start slutar. null: den går rakt in i slingan. */
+  startEnd: number | null
   loopStart: number
   loopEnd: number
   /** 1 är som i filen. */
   volume: number
-  rev: EngineRev | null
+  /** Gaspådraget. */
+  rev: SoundPart | null
+  /** När hojen åker iväg. */
+  leave: SoundPart | null
   /** Visas i garaget, för licenser som kräver det. */
   credit: string
   sourceUrl: string

@@ -1,16 +1,12 @@
 import { adminRequest, json } from './admin'
-import type { SoundClip } from './types'
+import type { SoundClip, SoundPart } from './types'
 
 /** Tider i sekunder in i filen. */
-export type LoopTimes = Pick<SoundClip, 'start' | 'loopStart' | 'loopEnd'>
+export type LoopTimes = Pick<SoundClip, 'start' | 'startEnd' | 'loopStart' | 'loopEnd'>
 
-export type NewSound = LoopTimes & Pick<SoundClip, 'name' | 'category' | 'placement' | 'volume' | 'credit' | 'sourceUrl'>
+export type NewSound = LoopTimes & Pick<SoundClip, 'name' | 'category' | 'placement' | 'volume' | 'credit' | 'sourceUrl' | 'rev' | 'leave'>
 
-export type SoundInput = NewSound & Pick<SoundClip, 'version'> & {
-  /** null när ljudet inte har något gaspådrag. */
-  revStart: number | null
-  revEnd: number | null
-}
+export type SoundInput = NewSound & Pick<SoundClip, 'version'>
 
 const PATH = '/api/admin/sounds'
 
@@ -24,22 +20,25 @@ function form(file: File, values: Record<string, string | number | null>): FormD
 /** Alla ljud, i bokstavsordning. */
 export const listSounds = () => adminRequest<SoundClip[]>(PATH)
 
-export const addSound = (file: File, sound: NewSound) =>
-  adminRequest<SoundClip>(PATH, { method: 'POST', body: form(file, { ...sound }) })
+/** Delarna av en motor ligger i samma fil. */
+export const addSound = (file: File, { rev, leave, ...sound }: NewSound) => adminRequest<SoundClip>(PATH, {
+  method: 'POST',
+  body: form(file, {
+    ...sound, revStart: rev?.start ?? null, revEnd: rev?.end ?? null, leaveStart: leave?.start ?? null, leaveEnd: leave?.end ?? null,
+  }),
+})
 
 /** 409 om ljudet har ändrats sedan input.version. */
 export const updateSound = (id: string, input: SoundInput) =>
   adminRequest<SoundClip>(`${PATH}/${id}`, json('PUT', input))
 
-/** Alla hojar som har ljudet får det nya. */
+/** Alla hojar som har ljudet får det nya. Delarna som låg i den gamla filen försvinner. */
 export const replaceAudio = (id: string, file: File, times: LoopTimes) =>
   adminRequest<SoundClip>(`${PATH}/${id}/audio`, { method: 'PUT', body: form(file, { ...times }) })
 
-/** Lägger till gaspådraget, eller byter det som finns. */
-export const putRev = (id: string, file: File, start: number, end: number) =>
-  adminRequest<SoundClip>(`${PATH}/${id}/rev`, { method: 'PUT', body: form(file, { start, end }) })
-
-export const deleteRev = (id: string) => adminRequest<SoundClip>(`${PATH}/${id}/rev`, { method: 'DELETE' })
+/** Ger en del av en motor en egen fil, när den saknas i motorns. */
+export const putPart = (id: string, part: 'REV' | 'LEAVE', file: File, { start, end }: Omit<SoundPart, 'audioUrl'>) =>
+  adminRequest<SoundClip>(`${PATH}/${id}/parts/${part}`, { method: 'PUT', body: form(file, { start, end }) })
 
 /** Hojarna som hade ljudet får tillbaka sitt enkla ljud. */
 export const deleteSound = (id: string) => adminRequest<void>(`${PATH}/${id}`, { method: 'DELETE' })

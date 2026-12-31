@@ -235,7 +235,7 @@ Alla ändringar av utkastet tar versionen klienten läste som `?version=` och sv
 | `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}` |
 | `PUT` `DELETE` | `/api/admin/motorcycles/{slug}/sprite` | Pixelbilden och strålkastaren. `PUT` på `/sprite/lamp` flyttar bara strålkastaren, och på `/sprite/wheels` bara hjulen |
 | `GET` `POST` | `/api/admin/sounds` | Ljudbiblioteket, eller ett nytt ljud: motor, musik, effekt eller miljö. En hoj väljer motor med `engineRecordingId` |
-| `PUT` `DELETE` | `/api/admin/sounds/{id}` | Namn, kategori, plats i garaget, tider, volym och källa, eller ta bort. `PUT` på `/audio` byter filen, och på `/rev` gaspådraget |
+| `PUT` `DELETE` | `/api/admin/sounds/{id}` | Namn, kategori, plats i garaget, tider, volym och källa, eller ta bort. `PUT` på `/audio` byter filen, och på `/parts/REV` eller `/parts/LEAVE` får gasen eller åk iväg en egen fil |
 | `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen. `PUT` och `DELETE` på `/log/{id}` |
 
 **`HomelabController`**

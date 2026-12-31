@@ -7,7 +7,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import nu.kson.portfolio.application.motorcycle.SoundVersionConflictException;
 import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase;
+import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase.EnginePart;
 import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase.Loop;
+import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase.PartDraft;
 import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase.SoundDraft;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.SoundCategory;
@@ -60,13 +62,19 @@ public class AdminSoundController extends MotorcyclePartProblems {
                                           @RequestParam(value = "category", required = false) SoundCategory category,
                                           @RequestParam(value = "placement", required = false) SoundPlacement placement,
                                           @RequestParam(value = "start", required = false) Double start,
+                                          @RequestParam(value = "startEnd", required = false) Double startEnd,
                                           @RequestParam(value = "loopStart", required = false) Double loopStart,
                                           @RequestParam(value = "loopEnd", required = false) Double loopEnd,
                                           @RequestParam(value = "volume", required = false) Double volume,
+                                          @RequestParam(value = "revStart", required = false) Double revStart,
+                                          @RequestParam(value = "revEnd", required = false) Double revEnd,
+                                          @RequestParam(value = "leaveStart", required = false) Double leaveStart,
+                                          @RequestParam(value = "leaveEnd", required = false) Double leaveEnd,
                                           @RequestParam(value = "credit", required = false) String credit,
                                           @RequestParam(value = "sourceUrl", required = false) String sourceUrl) {
         return SoundClipResponse.of(sounds.addSound(new SoundDraft(name, category, placement,
-                loop(start, loopStart, loopEnd), required("volume", volume), null, null, credit, sourceUrl), bytes(file)));
+                loop(start, startEnd, loopStart, loopEnd), required("volume", volume),
+                part(null, revStart, revEnd), part(null, leaveStart, leaveEnd), credit, sourceUrl), bytes(file)));
     }
 
     @Operation(summary = "Change the name, times, volume and source. Send the version you read")
@@ -76,8 +84,8 @@ public class AdminSoundController extends MotorcyclePartProblems {
     @ApiResponse(responseCode = "409", description = "Version conflict: it was changed in the meantime", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
     public SoundClipResponse update(@PathVariable("id") UUID id, @RequestBody SoundClipRequest r) {
-        SoundDraft draft = new SoundDraft(r.name(), r.category(), r.placement(), loop(r.start(), r.loopStart(), r.loopEnd()),
-                required("volume", r.volume()), r.revStart(), r.revEnd(), r.credit(), r.sourceUrl());
+        SoundDraft draft = new SoundDraft(r.name(), r.category(), r.placement(), loop(r.start(), r.startEnd(), r.loopStart(), r.loopEnd()),
+                required("volume", r.volume()), part(r.rev()), part(r.leave()), r.credit(), r.sourceUrl());
         return SoundClipResponse.of(sounds.updateSound(id, draft, required("version", r.version())));
     }
 
@@ -89,29 +97,22 @@ public class AdminSoundController extends MotorcyclePartProblems {
     public SoundClipResponse replaceAudio(@PathVariable("id") UUID id,
                                                 @RequestParam(value = "file", required = false) MultipartFile file,
                                                 @RequestParam(value = "start", required = false) Double start,
-                                                @RequestParam(value = "loopStart", required = false) Double loopStart,
+                                                @RequestParam(value = "startEnd", required = false) Double startEnd,
+                                          @RequestParam(value = "loopStart", required = false) Double loopStart,
                                                 @RequestParam(value = "loopEnd", required = false) Double loopEnd) {
-        return SoundClipResponse.of(sounds.replaceAudio(id, bytes(file), loop(start, loopStart, loopEnd)));
+        return SoundClipResponse.of(sounds.replaceAudio(id, bytes(file), loop(start, startEnd, loopStart, loopEnd)));
     }
 
-    @Operation(summary = "Add the sound of opening the throttle, or replace the one that is there")
+    @Operation(summary = "Give the rev or leave of an engine a file of its own")
     @ApiResponse(responseCode = "200", description = "Saved, with the new version")
-    @ApiResponse(responseCode = "400", description = "Wrong format, too big, or times that do not add up", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "400", description = "Wrong format, too big, or not an engine", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Recording not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
-    @PutMapping(value = "/{id}/rev", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public SoundClipResponse putRev(@PathVariable("id") UUID id,
-                                          @RequestParam(value = "file", required = false) MultipartFile file,
-                                          @RequestParam(value = "start", required = false) Double start,
-                                          @RequestParam(value = "end", required = false) Double end) {
-        return SoundClipResponse.of(sounds.putRev(id, bytes(file), required("revStart", start), required("revEnd", end)));
-    }
-
-    @Operation(summary = "Remove the sound of opening the throttle")
-    @ApiResponse(responseCode = "200", description = "The recording without it")
-    @ApiResponse(responseCode = "404", description = "Recording not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
-    @DeleteMapping("/{id}/rev")
-    public SoundClipResponse removeRev(@PathVariable("id") UUID id) {
-        return SoundClipResponse.of(sounds.removeRev(id));
+    @PutMapping(value = "/{id}/parts/{part}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public SoundClipResponse putPart(@PathVariable("id") UUID id, @PathVariable("part") EnginePart part,
+                                     @RequestParam(value = "file", required = false) MultipartFile file,
+                                     @RequestParam(value = "start", required = false) Double start,
+                                     @RequestParam(value = "end", required = false) Double end) {
+        return SoundClipResponse.of(sounds.putPart(id, part, bytes(file), required("partStart", start), required("partEnd", end)));
     }
 
     @Operation(summary = "Delete a recording and its files. Motorcycles that use it go back to their simple sound")
@@ -130,8 +131,18 @@ public class AdminSoundController extends MotorcyclePartProblems {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
-    private static Loop loop(Double start, Double loopStart, Double loopEnd) {
-        return new Loop(required("start", start), required("loopStart", loopStart), required("loopEnd", loopEnd));
+    private static Loop loop(Double start, Double startEnd, Double loopStart, Double loopEnd) {
+        return new Loop(required("start", start), startEnd, required("loopStart", loopStart), required("loopEnd", loopEnd));
+    }
+
+    private static PartDraft part(SoundClipRequest.Part p) {
+        return p == null ? null : new PartDraft(p.audioUrl(), required("partStart", p.start()), required("partEnd", p.end()));
+    }
+
+    /** Both times, or none when the engine does not have the part. */
+    private static PartDraft part(String audioUrl, Double start, Double end) {
+        return start == null && end == null ? null
+                : new PartDraft(audioUrl, required("partStart", start), required("partEnd", end));
     }
 
     private static <T> T required(String field, T value) {
