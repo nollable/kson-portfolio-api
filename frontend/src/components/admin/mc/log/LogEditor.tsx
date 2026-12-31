@@ -6,21 +6,24 @@ import { getAdminMotorcycle } from '../../../../api/adminMotorcycles'
 import type { AdminMotorcycle, LogEntry } from '../../../../api/types'
 import { ask } from '../../../../hooks/ask'
 import { useCloseGuard } from '../../../../hooks/useUnsavedChanges'
-import { local, logDate } from '../../../mc/bike/bikeText'
+import { local } from '../../../mc/bike/bikeText'
+import LogDate from './LogDate'
 import LogEntryForm from './LogEntryForm'
 import './log.css'
 
 interface LogEditorProps {
   bike: AdminMotorcycle
+  /** Ett nytt inlägg är öppet från början. */
+  startNew?: boolean
 }
 
 /** Byggloggen. Ett inlägg i taget är öppet, och det sparas för sig. */
-export default function LogEditor({ bike }: LogEditorProps) {
+export default function LogEditor({ bike, startNew = false }: LogEditorProps) {
   const { t } = useTranslation(['adminMc', 'admin', 'mc'])
   const queryClient = useQueryClient()
   const id = useId()
   /** null när inget är öppet, 'new' för ett nytt, annars inlägget som det såg ut när det öppnades. */
-  const [open, setOpen] = useState<LogEntry | 'new' | null>(null)
+  const [open, setOpen] = useState<LogEntry | 'new' | null>(startNew ? 'new' : null)
   const openId = typeof open === 'object' ? open?.id : open
   const [reloads, setReloads] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -105,13 +108,22 @@ export default function LogEditor({ bike }: LogEditorProps) {
                 <>
                   <div className="ap-info">
                     <div className="ap-title">{local(entry.title, entry.titleEn)}</div>
-                    <div className="ap-meta">
-                      {[
-                        logDate(entry.date),
-                        t(`mc:bike.category.${entry.category}`),
-                        entry.images.length > 0 && t('log.imageCount', { count: entry.images.length }),
-                      ].filter(Boolean).join(' · ')}
+                    <div className="ap-meta log-meta">
+                      <LogDate bike={bike} entry={entry} onSaved={() => setNews(t('log.dateSaved'))} />
+                      <span>
+                        {[
+                          t(`mc:bike.category.${entry.category}`),
+                          entry.images.length > 0 && t('log.imageCount', { count: entry.images.length }),
+                        ].filter(Boolean).join(' · ')}
+                      </span>
                     </div>
+                    {entry.images.some((used) => used.thumbnail) && (
+                      <div className="log-thumbs">
+                        {entry.images.filter((used) => used.thumbnail).map(({ image }) => (
+                          <img key={image.id} src={image.imageUrl} alt="" width={image.width} height={image.height} loading="lazy" />
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="ap-actions">
                     <button type="button" id={buttonId(entry.id)} className="ap-btn" disabled={remove.isPending}

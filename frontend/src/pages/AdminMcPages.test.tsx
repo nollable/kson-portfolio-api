@@ -142,6 +142,8 @@ async function open(path: string, language = 'sv') {
   }
 }
 
+const openMenu = (row: FakeElement) => click(row.find((element) => element.getAttribute('aria-expanded') === 'false'))
+
 describe('the list', () => {
   beforeEach(() => {
     bikes = [
@@ -185,11 +187,17 @@ describe('the list', () => {
     expect(sent).toEqual([{ method: 'PUT', url: '/api/admin/motorcycle-order', body: { slugs: ['chopper', 'gs-550', 'ktm'] } }])
   })
 
-  it('marks as sold with one button and moves it to the sold ones', async () => {
+  it('marks as sold in the menu and moves it to the sold ones', async () => {
     const { press, row, group } = await open('/admin/mc')
+    await openMenu(row('gs-550'))
     await press('Markera som såld', row('gs-550'))
     expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/motorcycles/gs-550', body: { status: 'SOLD', soldYear: null, version: 3 } }])
     expect(group('Sålda')?.textContent).toContain('/mc/gs-550')
+  })
+
+  it('has a shortcut to a new log entry', async () => {
+    const { row } = await open('/admin/mc')
+    expect(row('gs-550').find(is('A', '+ Logg')).getAttribute('href')).toBe('/admin/mc/gs-550?tab=log')
   })
 
   it('asks before deleting and suggests marking as sold instead', async () => {
@@ -215,6 +223,7 @@ describe('the list', () => {
   it('says when something fails', async () => {
     refusal = problem(409, 'Changed in the meantime')
     const { press, row, has } = await open('/admin/mc')
+    await openMenu(row('gs-550'))
     await press('Markera som såld', row('gs-550'))
     expect(has('Kunde inte markera som såld: Changed in the meantime')).toBe(true)
   })
@@ -312,6 +321,7 @@ describe('the floor', () => {
 
   it('has a free place when the bike on it is marked as sold', async () => {
     const { press, row, button } = await openFloor()
+    await openMenu(row('gs'))
     await press('Markera som såld', row('gs'))
     expect(button('Ledig, Vänster, längst in')).toBeDefined()
     expect(() => button('gs, utan plats')).toThrow()
@@ -341,7 +351,7 @@ describe('the form', () => {
     await submit()
     expect(sent).toMatchObject([{ method: 'POST', url: '/api/admin/motorcycles', body: { slug: 'ktm-690-smc', summary: 'Orange' } }])
     expect(path()).toBe('/admin/mc/ktm-690-smc')
-    expect(places()).toEqual(['gallery', 'sprite', 'log'])
+    expect(places()).toEqual(['log', 'gallery', 'sprite'])
   })
 
   it('shows an error from the server at its field', async () => {
@@ -457,14 +467,16 @@ describe('the form', () => {
     expect(sent).toMatchObject([{ method: 'PUT', body: { status: 'SOLD', soldYear: null, version: 3 } }])
   })
 
-  it('warns about unsaved changes until they are saved', async () => {
-    const { fill, submit, hasUnsavedChanges, path } = await open('/admin/mc/gs-550')
+  it('warns about unsaved changes until they are saved, and stays on the page', async () => {
+    const { fill, submit, hasUnsavedChanges, path, has } = await open('/admin/mc/gs-550')
     expect(hasUnsavedChanges()).toBe(false)
     await fill('Namn', 'GS')
     expect(hasUnsavedChanges()).toBe(true)
+    expect(has('Du har ändringar som inte är sparade')).toBe(true)
     await submit()
     expect(hasUnsavedChanges()).toBe(false)
-    expect(path()).toBe('/admin/mc')
+    expect(has('Ändringarna är sparade')).toBe(true)
+    expect(path()).toBe('/admin/mc/gs-550')
   })
 
   it('keeps what is written when the motorcycle is changed somewhere else, until it is reloaded', async () => {

@@ -155,7 +155,9 @@
       "eyebrow": "Bygglogg",
       "title": "Moment för moment",
       "before": "Före",
-      "after": "Efter"
+      "after": "Efter",
+      "images_one": "{{count}} bild",
+      "images_other": "{{count}} bilder"
     },
     "fuse": {
       "title": "Så får hojen ström",

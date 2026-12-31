@@ -343,13 +343,15 @@
 }
 .bike-log > li {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  min-width: 0;
   padding: 18px 20px 20px;
+  scroll-margin-top: 88px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-2);
+}
+.bike-log > li:has(.bike-log-toggle:hover) {
+  border-color: var(--accent);
 }
 .bike-log > li::before {
   content: '';
@@ -380,18 +382,98 @@
   font-size: 13px;
   color: var(--muted);
 }
-.bike-log-photos,
-.bike-log-pair {
+.bike-log-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 16px 32px;
+  padding-right: 32px;
 }
-/* Före och efter står närmare varandra än de andra bilderna. */
+.bike-log-head > .bike-log-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.bike-log-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* Hela rutan ovanför texten går att klicka på. */
+.bike-log-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -18px -20px -20px;
+  border-radius: var(--radius);
+}
+.bike-log-toggle:focus-visible {
+  outline: none;
+}
+.bike-log-toggle:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Pilen till höger, som vänds när inlägget är utfällt. */
+.bike-log-toggle::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform var(--smooth);
+}
+.bike-log-toggle[aria-expanded='true']::before {
+  transform: translateY(4px) rotate(225deg);
+}
+.bike-log-count {
+  font-size: 14px;
+  color: var(--muted);
+}
+.bike-log-thumbs {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 88px));
+  gap: 8px;
+}
+.bike-log-thumbs img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--surface-3);
+}
+.bike-log-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-top: 16px;
+}
+.bike-log-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 20px 16px;
+}
+/* Före och efter står bredvid varandra, även på mobil. */
 .bike-log-pair {
-  gap: 4px;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 720px;
 }
 .bike-log-photos figure {
-  width: 120px;
+  min-width: 0;
   margin: 0;
 }
 .bike-log-photos button {
@@ -415,29 +497,30 @@
   object-fit: cover;
 }
 .bike-log-photos figcaption {
-  margin-top: 6px;
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--text-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.bike-log-photos figcaption strong {
   font-family: var(--font-pixel);
   font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
 }
-
-/* På dator ligger bilderna till höger om texten, två i bredd. */
-@media (min-width: 900px) {
-  .bike-log > li {
-    display: flex;
-    align-items: flex-start;
-    gap: 32px;
-  }
-  .bike-log-text {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .bike-log-photos {
-    flex: 0 0 252px;
-    margin-left: auto;
-  }
-  .bike-log-pair {
-    gap: 12px;
+.bike-viewer-caption {
+  max-width: 70ch;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bike-log-toggle::before {
+    transition: none;
   }
 }
 

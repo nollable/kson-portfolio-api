@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { AdminMotorcycle, MotorcycleStatus } from '../../../api/types'
 import '../../../i18n/adminMc'
+import { logDate } from '../../mc/bike/bikeText'
 import { nameWithYear, soldText, spriteUrl } from '../../mc/garage/garageText'
 import DragHandle from '../DragHandle'
 import RowMenu from '../RowMenu'
@@ -94,7 +95,14 @@ function MotorcycleRow({ bike, busy, dragged, style, handleId, handle, onSold, o
           <span className={BADGES[bike.status]}>{sold ? soldText(bike) : t(`mc:status.${bike.status}`)}</span>
           {bike.hidden && <span className="badge draft">{t('list.hidden')}</span>}
         </div>
-        <div className="ap-meta">/mc/{bike.slug}</div>
+        <div className="ap-meta">
+          {[
+            `/mc/${bike.slug}`,
+            bike.log.length > 0 && t('list.logCount', { count: bike.log.length }),
+            bike.images.length > 0 && t('list.photoCount', { count: bike.images.length }),
+            bike.log.length > 0 && t('list.lastLog', { date: logDate(bike.log[0].date) }),
+          ].filter(Boolean).join(' · ')}
+        </div>
       </div>
       {confirming ? (
         <div className="ap-actions mc-confirm" role="group" aria-label={t('list.confirmLabel', { name })}>
@@ -107,11 +115,16 @@ function MotorcycleRow({ bike, busy, dragged, style, handleId, handle, onSold, o
         </div>
       ) : (
         <div className="ap-actions">
-          {!sold && <button type="button" className="ap-btn ap-edit" disabled={busy} onClick={markSold}>{t('list.markSold')}</button>}
+          <Link viewTransition className="ap-btn primary" to={`${address}?tab=log`} state={{ newLog: true }}
+            aria-label={t('list.addLogTo', { name })}>
+            {t('list.addLog')}
+          </Link>
           <Link viewTransition className="ap-btn ap-edit" to={address}>{t('admin:common.edit')}</Link>
           <RowMenu label={t('admin:projects.more', { title: name })} disabled={busy}>
             <Link viewTransition className="ap-edit-item" to={address}>{t('admin:common.edit')}</Link>
-            {!sold && <button type="button" className="ap-edit-item" onClick={markSold}>{t('list.markSold')}</button>}
+            <Link viewTransition to={`${address}?tab=gallery`}>{t('list.photos')}</Link>
+            {!bike.hidden && <Link viewTransition to={`/mc/${bike.slug}`}>{t('edit.view')}</Link>}
+            {!sold && <button type="button" onClick={markSold}>{t('list.markSold')}</button>}
             <button type="button" className="danger" onClick={() => setConfirming(true)}>{t('admin:common.remove')}</button>
           </RowMenu>
         </div>

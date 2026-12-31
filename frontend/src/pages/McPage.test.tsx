@@ -201,7 +201,8 @@ describe('from the build log', () => {
     const { page, withClass } = await open(bikes(1))
     expect(asked).toContain('/api/motorcycle-log?limit=3')
     expect(withClass('latest-log')[0].textContent).toContain('Ur byggloggen')
-    const links = page.all().filter((element) => element.getAttribute('href') === '/mc/gs-550')
+    const links = page.all().filter((element) => element.getAttribute('href')?.startsWith('/mc/gs-550#'))
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['1', '2', '3'].map((id) => `/mc/gs-550#log-${id}`))
     expect(links.map(({ textContent }) => textContent)).toEqual(Array(3).fill('24 dec. 2026Ny kedjaSuzuki GS 550'))
   })
 

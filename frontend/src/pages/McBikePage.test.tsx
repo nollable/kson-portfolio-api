@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { LogEntry, MotorcycleDetail, MotorcycleImage } from '../api/types'
+import type { LogEntry, LogImage, MotorcycleDetail, MotorcycleImage } from '../api/types'
 import { click, FakeElement, installFakeDom, render, send } from '../test/fakeDom'
 
 const image = (id: string, more: Partial<MotorcycleImage> = {}): MotorcycleImage =>
@@ -11,6 +11,9 @@ const entry = (id: string, more: Partial<LogEntry> = {}): LogEntry => ({
   id, date: '2026-05-03', category: 'ENGINE', title: `rubrik ${id}`, titleEn: `title ${id}`,
   body: `text ${id}`, bodyEn: `body ${id}`, images: [], version: 0, ...more,
 })
+
+const logged = (photo: MotorcycleImage, role: LogImage['role'], more: Partial<LogImage> = {}): LogImage =>
+  ({ image: photo, role, thumbnail: false, caption: '', captionEn: '', ...more })
 
 const BIKE: MotorcycleDetail = {
   slug: 'gs', name: 'Suzuki GS 550', modelYear: 1978, summary: 'kort', summaryEn: 'short', status: 'IN_PROGRESS',
@@ -31,12 +34,12 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-async function open(response: Response, language = 'sv'): Promise<FakeElement> {
+async function open(response: Response, language = 'sv', address = '/mc/gs'): Promise<FakeElement> {
   vi.stubGlobal('fetch', async () => response)
   const i18n = (await import('../i18n')).default
   await i18n.changeLanguage(language)
   const McBikePage = (await import('./McBikePage')).default
-  const router = createMemoryRouter([{ path: '/mc/:slug', element: <McBikePage /> }], { initialEntries: ['/mc/gs'] })
+  const router = createMemoryRouter([{ path: '/mc/:slug', element: <McBikePage /> }], { initialEntries: [address] })
   const view = await render(
     <QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>,
   )
@@ -46,6 +49,12 @@ async function open(response: Response, language = 'sv'): Promise<FakeElement> {
 }
 
 const show = (more: Partial<MotorcycleDetail>, language?: string) => open(Response.json({ ...BIKE, ...more }), language)
+
+/** Fäller ut inläggen i loggen. */
+async function unfold(page: FakeElement) {
+  for (const toggle of byClass(page, 'bike-log-toggle')) await click(toggle)
+  return page
+}
 
 const byClass = (page: FakeElement, name: string) =>
   page.all().filter((element) => element.getAttribute('class')?.split(' ').includes(name))
@@ -159,14 +168,51 @@ describe('the build log', () => {
     expect(items[1]).toContain('24 december 2025 · Motor')
   })
 
+  it('is folded, with the chosen thumbnails, until it is clicked', async () => {
+    const page = await show({ log: [entry('a', { images: [
+      logged(image('chosen'), 'NORMAL', { thumbnail: true }), logged(image('extra'), 'NORMAL', { caption: 'Så såg det ut' }),
+    ] })] })
+    const [log] = byClass(page, 'bike-log')
+    expect(images(log)).toEqual(['/img/chosen.webp'])
+    expect(log.textContent).toContain('2 bilder')
+    expect(log.textContent).not.toContain('text a')
+    const [toggle] = byClass(page, 'bike-log-toggle')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    await click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(images(log)).toEqual(['/img/chosen.webp', '/img/extra.webp'])
+    expect(log.textContent).toContain('text a')
+    expect(log.textContent).toContain('Så såg det ut')
+  })
+
+  it('has nothing to unfold without text and photos', async () => {
+    const page = await show({ log: [entry('a', { body: '', bodyEn: '' })] })
+    expect(byClass(page, 'bike-log-toggle')).toEqual([])
+    expect(page.textContent).toContain('rubrik a')
+  })
+
+  it('unfolds the entry in the address', async () => {
+    const page = await open(Response.json({ ...BIKE, log: [entry('a'), entry('b')] }), 'sv', '/mc/gs#log-b')
+    expect(byClass(page, 'bike-log-toggle').map((toggle) => toggle.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
+  })
+
+  it('shows the text of a photo below it in the viewer', async () => {
+    const page = await show({ log: [entry('a', { images: [logged(image('x'), 'NORMAL', { caption: 'Nytt drev' })] })] })
+    await unfold(page)
+    await click(byClass(page, 'bike-log-photos')[0].find((e) => e.tagName === 'BUTTON'))
+    expect(byClass(page, 'bike-viewer-caption')[0].textContent).toBe('Nytt drev')
+  })
+
   it('writes the date in English', async () => {
     expect((await show({ log: [entry('a')] }, 'en')).textContent).toContain('3 May 2026 · Engine')
   })
 
   it('shows before and after next to each other with labels', async () => {
     const page = await show({ log: [entry('a', { images: [
-      { image: image('after'), role: 'AFTER' }, { image: image('plain'), role: 'NORMAL' }, { image: image('before'), role: 'BEFORE' },
+      logged(image('after'), 'AFTER'), logged(image('plain'), 'NORMAL'), logged(image('before'), 'BEFORE'),
     ] })] })
+    await unfold(page)
     const [pair] = byClass(page, 'bike-log-pair')
     expect(images(pair)).toEqual(['/img/before.webp', '/img/after.webp'])
     expect(pair.textContent).toBe('FöreEfter')
@@ -177,11 +223,12 @@ describe('the build log', () => {
       images: [image('cover', { cover: true })],
       log: [
         entry('a', { images: [
-          { image: image('after'), role: 'AFTER' }, { image: image('before'), role: 'BEFORE' }, { image: image('plain'), role: 'NORMAL' },
+          logged(image('after'), 'AFTER'), logged(image('before'), 'BEFORE'), logged(image('plain'), 'NORMAL'),
         ] }),
-        entry('b', { images: [{ image: image('other'), role: 'NORMAL' }] }),
+        entry('b', { images: [logged(image('other'), 'NORMAL')] }),
       ],
     })
+    await unfold(page)
     const viewer = page.find((e) => e.tagName === 'DIALOG')
     const thumb = byClass(page, 'bike-log-pair')[0].find((e) => e.tagName === 'BUTTON')
     const focus = vi.spyOn(thumb, 'focus')
@@ -257,7 +304,8 @@ describe('in English', () => {
   const alts = (page: FakeElement) => page.all().filter((e) => e.tagName === 'IMG').map((e) => e.getAttribute('alt'))
 
   it('shows the English texts', async () => {
-    const page = await show({ images: photos, log: [entry('x', { images: [{ image: image('c'), role: 'NORMAL' }] })] }, 'en')
+    const page = await show({ images: photos, log: [entry('x', { images: [logged(image('c'), 'NORMAL')] })] }, 'en')
+    await unfold(page)
     for (const text of ['long', 'Engine', 'four', 'title x', 'body x']) expect(page.textContent).toContain(text)
     expect(alts(page)).toEqual(['alt a en', 'alt b en', 'alt c en'])
   })
@@ -267,8 +315,9 @@ describe('in English', () => {
       descriptionEn: '',
       specs: [{ label: 'Färg', labelEn: '', value: 'brun', valueEn: '' }],
       images: photos.map((photo) => ({ ...photo, altEn: '' })),
-      log: [entry('x', { titleEn: '', bodyEn: '', images: [{ image: image('c', { altEn: '' }), role: 'NORMAL' }] })],
+      log: [entry('x', { titleEn: '', bodyEn: '', images: [logged(image('c', { altEn: '' }), 'NORMAL')] })],
     }, 'en')
+    await unfold(page)
     for (const text of ['lång', 'Färg', 'brun', 'rubrik x', 'text x']) expect(page.textContent).toContain(text)
     expect(alts(page)).toEqual(['alt a', 'alt b', 'alt c'])
   })
@@ -282,8 +331,9 @@ it('every image has a size and an alt text, even without one from admin', async 
   const page = await show({
     fuseBox: true,
     images: [image('a', { alt: '', altEn: '' }), image('b', { alt: '', altEn: '' })],
-    log: [entry('x', { images: [{ image: image('c', { alt: '', altEn: '' }), role: 'BEFORE' }] })],
+    log: [entry('x', { images: [logged(image('c', { alt: '', altEn: '' }), 'BEFORE')] })],
   })
+  await unfold(page)
   const all = page.all().filter((e) => e.tagName === 'IMG')
   expect(all).toHaveLength(4)
   for (const img of all) {

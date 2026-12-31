@@ -479,6 +479,17 @@ export interface MotorcycleImage {
   cover: boolean
 }
 
+/** Ett foto ur galleriet, i ett inlägg i loggen. */
+export interface LogImage {
+  image: MotorcycleImage
+  role: LogImageRole
+  /** Syns när inlägget är ihopfällt. Högst fyra per inlägg. */
+  thumbnail: boolean
+  /** Vad bilden visar just den gången. */
+  caption: string
+  captionEn: string
+}
+
 export interface LogEntry {
   id: string
   date: string // YYYY-MM-DD
@@ -487,7 +498,7 @@ export interface LogEntry {
   titleEn: string
   body: string
   bodyEn: string
-  images: { image: MotorcycleImage; role: LogImageRole }[]
+  images: LogImage[]
   version: number
 }
 

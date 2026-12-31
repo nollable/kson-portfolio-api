@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AdminMotorcycle, LogEntry, MotorcycleImage } from '../../../api/types'
+import type { AdminMotorcycle, LogEntry, LogImage, MotorcycleImage } from '../../../api/types'
 import { answerIn, askedIn, click, type FakeElement, installFakeDom, render, send } from '../../../test/fakeDom'
 import { adminBike } from './testBikes'
 
@@ -26,6 +26,8 @@ const image = (id: string, own: Partial<MotorcycleImage> = {}): MotorcycleImage 
 const entry = (id: string, own: Partial<LogEntry> = {}): LogEntry => ({
   id, date: '2026-05-03', category: 'ENGINE', title: id, titleEn: '', body: '', bodyEn: '', images: [], version: 2, ...own,
 })
+const logged = (photo: MotorcycleImage, role: LogImage['role'], own: Partial<LogImage> = {}): LogImage =>
+  ({ image: photo, role, thumbnail: false, caption: '', captionEn: '', ...own })
 const problem = (status: number, detail: string, field?: string) => Response.json({ detail, field }, { status })
 
 function answer(method: string, url: string, body: unknown): Response {
@@ -127,6 +129,11 @@ async function open() {
       await send('submit', part(id).find((element) => element.tagName === 'FORM'))
       await settle()
     },
+    /** Till listan, som med länken på sidan. */
+    leave: async () => {
+      await act(async () => { void router.navigate('/admin/mc') })
+      await settle()
+    },
     submitBike: async () => {
       await send('submit', page.find((element) => element.tagName === 'FORM'))
       await settle()
@@ -216,7 +223,7 @@ describe('the gallery', () => {
   })
 
   it('says when the photo is used in the log', async () => {
-    bike.log = [entry('1', { images: [{ image: bike.images[1], role: 'NORMAL' }] })]
+    bike.log = [entry('1', { images: [logged(bike.images[1], 'NORMAL')] })]
     const { press, asked, reply } = await open()
     await press('gallery', 'Ta bort bild 2')
     expect(asked()).toContain('används i 1 logginlägg')
@@ -366,7 +373,7 @@ describe('the sprite', () => {
 describe('the log', () => {
   beforeEach(() => {
     const images = [image('a'), image('b'), image('c')]
-    bike = adminBike('gs', { images, log: [entry('Kolvar', { images: [{ image: images[0], role: 'BEFORE' }] }), entry('Lack')] })
+    bike = adminBike('gs', { images, log: [entry('Kolvar', { images: [logged(images[0], 'BEFORE')] }), entry('Lack')] })
   })
   const checkbox = (part: FakeElement, i: number) => part.all().filter((element) => element.type === 'checkbox')[i]
   const toggle = async (box: FakeElement, checked: boolean) => {
@@ -383,15 +390,68 @@ describe('the log', () => {
     await fill('log', 'Text', 'Brun.')
     await toggle(checkbox(part('log'), 1), true)
     await toggle(checkbox(part('log'), 2), true)
-    await change(find('log', 'Bild 2 visas som'), 'BEFORE')
-    await change(find('log', 'Bild 3 visas som'), 'AFTER')
+    // Platsen i inlägget, inte i galleriet.
+    await change(find('log', 'Bild 1 visas som'), 'BEFORE')
+    await change(find('log', 'Bild 2 visas som'), 'AFTER')
+    await press('log', 'Bild 2 som miniatyr')
+    await change(part('log').find((element) => element.getAttribute('lang') === 'sv'), ' Före lacken ')
     await submit('log')
     expect(sent).toEqual([{ method: 'POST', part: '/log', body: {
       date: '2026-06-01', category: 'PAINT', title: 'Ny lack', titleEn: '', body: 'Brun.', bodyEn: '',
-      images: [{ imageId: 'b', role: 'BEFORE' }, { imageId: 'c', role: 'AFTER' }],
+      images: [
+        { imageId: 'b', role: 'BEFORE', thumbnail: true, caption: 'Före lacken', captionEn: '' },
+        { imageId: 'c', role: 'AFTER', thumbnail: false, caption: '', captionEn: '' },
+      ],
     } }])
     expect(part('log').textContent).toContain('Inlägget är sparat')
     expect(part('log').all().some((element) => element.tagName === 'FORM')).toBe(false)
+  })
+
+  it('uploads photos directly in the entry', async () => {
+    const { press, choose, fill, submit, part } = await open()
+    await press('log', '+ Nytt inlägg')
+    await choose('log', [jpeg('1.jpg'), jpeg('2.jpg')])
+    expect(sent.map(({ part }) => part)).toEqual(['/images', '/images'])
+    expect(fileIn(sent[0]).type).toBe('image/webp')
+    expect(part('log').textContent).toContain('2 foton är uppladdade')
+    await fill('log', 'Rubrik', 'Kedja')
+    await submit('log')
+    expect(sent[2]).toMatchObject({ part: '/log', body: { images: [
+      { imageId: 'new1', role: 'NORMAL', thumbnail: true }, { imageId: 'new2', role: 'NORMAL', thumbnail: true },
+    ] } })
+  })
+
+  it('has at most four thumbnails, and the first four by default', async () => {
+    bike = { ...bike, images: ['a', 'b', 'c', 'd', 'e'].map((id) => image(id)) }
+    const { press, part, find } = await open()
+    await press('log', '+ Nytt inlägg')
+    for (let i = 0; i < 5; i++) await toggle(checkbox(part('log'), i), true)
+    const pressed = () => [1, 2, 3, 4, 5].map((i) => find('log', `Bild ${i} som miniatyr`).getAttribute('aria-pressed'))
+    expect(pressed()).toEqual(['true', 'true', 'true', 'true', 'false'])
+    expect(find('log', 'Bild 5 som miniatyr').hasAttribute('disabled')).toBe(true)
+    await press('log', 'Bild 1 som miniatyr')
+    await press('log', 'Bild 5 som miniatyr')
+    expect(pressed()).toEqual(['false', 'true', 'true', 'true', 'true'])
+  })
+
+  it('takes a photo out of the entry but not out of the gallery', async () => {
+    const { press, submit } = await open()
+    await press('log', 'Redigera Kolvar')
+    await press('log', 'Ta bort bild 1 ur inlägget')
+    await submit('log')
+    expect(sent).toMatchObject([{ method: 'PUT', part: '/log/Kolvar', body: { images: [] } }])
+  })
+
+  it('corrects the date in the list and leaves the rest of the entry alone', async () => {
+    const { press, find, change, submit, part } = await open()
+    await press('log', 'Ändra datum för Kolvar, nu 3 maj 2026')
+    await change(find('log', 'Datum'), '2024-08-15')
+    await submit('log')
+    expect(sent).toEqual([{ method: 'PUT', part: '/log/Kolvar', body: {
+      date: '2024-08-15', category: 'ENGINE', title: 'Kolvar', titleEn: '', body: '', bodyEn: '', version: 2,
+      images: [{ imageId: 'a', role: 'BEFORE', thumbnail: false, caption: '', captionEn: '' }],
+    } }])
+    expect(part('log').textContent).toContain('Datumet är ändrat')
   })
 
   it('changes an entry with the version that was read', async () => {
@@ -445,7 +505,7 @@ describe('the log', () => {
   })
 
   it('warns about a started entry even when the motorcycle itself is saved', async () => {
-    const { press, fill, submitBike, asked, reply, path, page, hasUnsavedChanges } = await open()
+    const { press, fill, submitBike, leave, asked, reply, path, page, hasUnsavedChanges } = await open()
     await press('log', '+ Nytt inlägg')
     expect(hasUnsavedChanges()).toBe(false)
     await fill('log', 'Rubrik', 'Påbörjat')
@@ -453,12 +513,18 @@ describe('the log', () => {
 
     await submitBike()
     expect(sent).toMatchObject([{ method: 'PUT', part: '', body: { version: 3 } }])
+    // Man stannar på sidan, och inlägget är fortfarande inte sparat.
+    expect(path()).toBe('/admin/mc/gs')
+    expect(page.textContent).toContain('Ändringarna är sparade')
+    expect(hasUnsavedChanges()).toBe(true)
+    // Hojen går att spara en gång till utan att få 409.
+    await submitBike()
+    expect(sent[1]).toMatchObject({ body: { version: 4 } })
+    await leave()
     expect(asked()).toContain('Vill du lämna sidan ändå?')
     await reply('Stanna kvar')
     expect(path()).toBe('/admin/mc/gs')
-    // Den som stannar kan spara hojen en gång till utan att få 409.
-    await submitBike()
-    expect(sent[1]).toMatchObject({ body: { version: 4 } })
+    await leave()
     await reply('Lämna sidan')
     expect(path()).toBe('/admin/mc')
     expect(page.textContent).toContain('Listan')

@@ -22,7 +22,15 @@
     "confirm": "Deletes the page, the photos and the log for good. Is the bike sold? Mark it as sold instead, and everything is kept.",
     "confirmSold": "Deletes the page, the photos and the log for good. A sold bike can stay among the sold ones.",
     "nowDeleted": "{{name}} is deleted",
-    "deleteFailed": "Could not delete: {{message}}"
+    "deleteFailed": "Could not delete: {{message}}",
+    "addLog": "+ Log",
+    "addLogTo": "New log entry for {{name}}",
+    "photos": "Photos",
+    "logCount_one": "{{count}} log entry",
+    "logCount_other": "{{count}} log entries",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
+    "lastLog": "latest {{date}}"
   },
   "floor": {
     "title": "The floor",
@@ -60,8 +68,8 @@
     "all": "← All motorcycles",
     "loading": "Loading the motorcycle...",
     "fetchOne": "load the motorcycle",
-    "created": "The motorcycle is saved. The places for the gallery, pixel art and build log are at the bottom.",
-    "mediaLater": "The gallery, pixel art and build log are shown here once the motorcycle is saved.",
+    "created": "The motorcycle is saved. Continue with the build log, photos and pixel art in the tabs above.",
+    "mediaLater": "The build log, photos and pixel art can be added once the motorcycle is saved.",
     "name": "Name",
     "nameHint": "Without the model year.",
     "slugFixed": "The address /mc/... cannot be changed.",
@@ -100,7 +108,18 @@
     "recorded": "Recorded sound",
     "recordedSounds": "Recorded",
     "simpleSounds": "Simple",
-    "soundLibrary": "Upload and edit sounds"
+    "soundLibrary": "Upload and edit sounds",
+    "view": "View the page",
+    "tabs": "Parts of the motorcycle",
+    "tab": {
+      "about": "About the bike",
+      "log": "Build log",
+      "gallery": "Photos",
+      "sprite": "Pixel art"
+    },
+    "back": "To the list",
+    "saved": "The changes are saved",
+    "unsaved": "You have changes that are not saved"
   },
   "specs": {
     "title": "Specifications",
@@ -185,7 +204,7 @@
   },
   "log": {
     "title": "Build log",
-    "hint": "The newest is shown first on the bike's page.",
+    "hint": "The newest is shown first on the bike's page. Click a date to correct it.",
     "add": "+ New entry",
     "empty": "No entries yet.",
     "newTitle": "New entry",
@@ -200,8 +219,6 @@
     "bodyEn": "Text in English",
     "bodyHint": "An empty line starts a new paragraph.",
     "images": "Photos",
-    "imagesHint": "The images are shown under this very entry on the motorcycle page. Before and after are shown side by side.",
-    "noImages": "Upload photos to the gallery first, and they can be picked here.",
     "image": "Photo {{position}}",
     "role": "Photo {{position}} is shown as",
     "roles": {
@@ -217,7 +234,19 @@
     "confirm": "Delete \"{{title}}\"? The photos stay in the gallery. This cannot be undone.",
     "deleteFailed": "Could not delete the entry: {{message}}",
     "changedElsewhere": "The entry has been changed somewhere else since you opened it.",
-    "reloadFailed": "Could not load the entry: {{message}}"
+    "reloadFailed": "Could not load the entry: {{message}}",
+    "dateHint": "When it was done. It can always be changed later, and decides the order of the log.",
+    "fromGallery": "Choose from the bike's photos",
+    "thumbnail": "Thumbnail",
+    "thumbnailLabel": "Photo {{position}} as a thumbnail",
+    "thumbnailHint": "{{count}} of at most {{max}} thumbnails chosen. They are shown while the entry is folded, the rest when someone unfolds it.",
+    "caption": "Photo {{position}}: text below the photo",
+    "leaveOut": "Remove photo {{position}} from the entry",
+    "leaveOutShort": "Remove from the entry",
+    "changeDate": "Change the date",
+    "changeDateOf": "Change the date of {{title}}, now {{date}}",
+    "dateSaved": "The date is changed",
+    "dateFailed": "Could not change the date: {{message}}"
   },
   "sounds": {
     "title": "Sounds",
@@ -356,5 +385,39 @@
     "whichPart": "Part",
     "replacesPart": "If the engine already has the part, it is replaced.",
     "savedPartOf": "{{part}} for {{name}}"
+  },
+  "english": {
+    "title": "In English (optional)",
+    "filled": "filled in",
+    "empty": "empty, so the Swedish text is shown"
+  },
+  "photo": {
+    "drop": "or drop them here. The place where the photos were taken is left out.",
+    "edit": "Edit photo {{position}}",
+    "title": "Edit photo",
+    "hint": "Drag the corners to crop, or the box to move it. The arrow keys work too.",
+    "crop": "The crop",
+    "corner": {
+      "nw": "Top left corner",
+      "ne": "Top right corner",
+      "sw": "Bottom left corner",
+      "se": "Bottom right corner"
+    },
+    "turn": "Rotate",
+    "shapeLabel": "Shape of the crop",
+    "shape": {
+      "free": "Free",
+      "wide": "16:9",
+      "classic": "4:3",
+      "square": "1:1",
+      "tall": "3:4"
+    },
+    "brightness": "Brightness: {{percent}}%",
+    "contrast": "Contrast: {{percent}}%",
+    "permanent": "The photo is replaced everywhere it is used. The old one cannot be brought back.",
+    "save": "Save the photo",
+    "reset": "Reset",
+    "saved": "The photo is saved",
+    "failed": "Could not save the photo: {{message}}"
   }
 }

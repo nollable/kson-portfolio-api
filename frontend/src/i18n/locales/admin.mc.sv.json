@@ -22,7 +22,15 @@
     "confirm": "Tar bort sidan, bilderna och loggen för gott. Är hojen såld? Markera den som såld i stället, så finns allt kvar.",
     "confirmSold": "Tar bort sidan, bilderna och loggen för gott. En såld hoj kan hänga kvar på väggen.",
     "nowDeleted": "{{name}} är borttagen",
-    "deleteFailed": "Kunde inte ta bort: {{message}}"
+    "deleteFailed": "Kunde inte ta bort: {{message}}",
+    "addLog": "+ Logg",
+    "addLogTo": "Nytt logginlägg för {{name}}",
+    "photos": "Bilder",
+    "logCount_one": "{{count}} logginlägg",
+    "logCount_other": "{{count}} logginlägg",
+    "photoCount_one": "{{count}} bild",
+    "photoCount_other": "{{count}} bilder",
+    "lastLog": "senast {{date}}"
   },
   "floor": {
     "title": "Golvet",
@@ -60,8 +68,8 @@
     "all": "← Alla motorcyklar",
     "loading": "Hämtar motorcykeln...",
     "fetchOne": "hämta motorcykeln",
-    "created": "Motorcykeln är sparad. Längst ner finns platserna för galleri, pixelbild och bygglogg.",
-    "mediaLater": "Galleri, pixelbild och bygglogg visas här när motorcykeln är sparad.",
+    "created": "Motorcykeln är sparad. Fortsätt med bygglogg, bilder och pixelbild i flikarna här ovanför.",
+    "mediaLater": "Bygglogg, bilder och pixelbild går att lägga till när motorcykeln är sparad.",
     "name": "Namn",
     "nameHint": "Utan årsmodell.",
     "slugFixed": "Adressen /mc/... kan inte ändras.",
@@ -100,7 +108,18 @@
     "recorded": "Inspelat ljud",
     "recordedSounds": "Inspelade",
     "simpleSounds": "Enkla",
-    "soundLibrary": "Ladda upp och redigera ljud"
+    "soundLibrary": "Ladda upp och redigera ljud",
+    "view": "Visa sidan",
+    "tabs": "Delar av motorcykeln",
+    "tab": {
+      "about": "Om hojen",
+      "log": "Bygglogg",
+      "gallery": "Bilder",
+      "sprite": "Pixelbild"
+    },
+    "back": "Till listan",
+    "saved": "Ändringarna är sparade",
+    "unsaved": "Du har ändringar som inte är sparade"
   },
   "specs": {
     "title": "Specar",
@@ -185,7 +204,7 @@
   },
   "log": {
     "title": "Bygglogg",
-    "hint": "Nyast visas först på hojens sida.",
+    "hint": "Nyast visas först på hojens sida. Klicka på ett datum för att rätta det.",
     "add": "+ Nytt inlägg",
     "empty": "Inga inlägg än.",
     "newTitle": "Nytt inlägg",
@@ -200,8 +219,6 @@
     "bodyEn": "Text på engelska",
     "bodyHint": "Tom rad ger nytt stycke.",
     "images": "Bilder",
-    "imagesHint": "Bilderna visas under just det här inlägget på hojens sida. Före och efter visas bredvid varandra.",
-    "noImages": "Ladda upp foton i galleriet först, så går de att välja här.",
     "image": "Bild {{position}}",
     "role": "Bild {{position}} visas som",
     "roles": {
@@ -217,7 +234,19 @@
     "confirm": "Ta bort \"{{title}}\"? Bilderna finns kvar i galleriet. Det går inte att ångra.",
     "deleteFailed": "Kunde inte ta bort inlägget: {{message}}",
     "changedElsewhere": "Inlägget har ändrats någon annanstans sedan du öppnade det.",
-    "reloadFailed": "Kunde inte hämta inlägget: {{message}}"
+    "reloadFailed": "Kunde inte hämta inlägget: {{message}}",
+    "dateHint": "När det gjordes. Går alltid att ändra i efterhand, och bestämmer ordningen i loggen.",
+    "fromGallery": "Välj bland hojens bilder",
+    "thumbnail": "Miniatyr",
+    "thumbnailLabel": "Bild {{position}} som miniatyr",
+    "thumbnailHint": "{{count}} av högst {{max}} miniatyrer valda. De syns när inlägget är ihopfällt, resten när någon fäller ut det.",
+    "caption": "Bild {{position}}: text under bilden",
+    "leaveOut": "Ta bort bild {{position}} ur inlägget",
+    "leaveOutShort": "Ta bort ur inlägget",
+    "changeDate": "Ändra datum",
+    "changeDateOf": "Ändra datum för {{title}}, nu {{date}}",
+    "dateSaved": "Datumet är ändrat",
+    "dateFailed": "Kunde inte ändra datumet: {{message}}"
   },
   "sounds": {
     "title": "Ljud",
@@ -356,5 +385,39 @@
     "whichPart": "Del",
     "replacesPart": "Har motorn redan delen byts den ut.",
     "savedPartOf": "{{part}} till {{name}}"
+  },
+  "english": {
+    "title": "På engelska (valfritt)",
+    "filled": "ifyllt",
+    "empty": "tomt, så den svenska texten visas"
+  },
+  "photo": {
+    "drop": "eller släpp dem här. Platsen där fotona togs följer inte med.",
+    "edit": "Redigera bild {{position}}",
+    "title": "Redigera bild",
+    "hint": "Dra i hörnen för att beskära, eller i rutan för att flytta den. Piltangenterna fungerar också.",
+    "crop": "Utsnittet",
+    "corner": {
+      "nw": "Hörnet uppe till vänster",
+      "ne": "Hörnet uppe till höger",
+      "sw": "Hörnet nere till vänster",
+      "se": "Hörnet nere till höger"
+    },
+    "turn": "Rotera",
+    "shapeLabel": "Form på utsnittet",
+    "shape": {
+      "free": "Fri",
+      "wide": "16:9",
+      "classic": "4:3",
+      "square": "1:1",
+      "tall": "3:4"
+    },
+    "brightness": "Ljus: {{percent}} %",
+    "contrast": "Kontrast: {{percent}} %",
+    "permanent": "Bilden byts ut överallt där den används. Det går inte att få tillbaka den gamla.",
+    "save": "Spara bilden",
+    "reset": "Återställ",
+    "saved": "Bilden är sparad",
+    "failed": "Kunde inte spara bilden: {{message}}"
   }
 }

@@ -155,7 +155,9 @@
       "eyebrow": "Build log",
       "title": "Step by step",
       "before": "Before",
-      "after": "After"
+      "after": "After",
+      "images_one": "{{count}} photo",
+      "images_other": "{{count}} photos"
     },
     "fuse": {
       "title": "How the bike gets its power",

@@ -1,0 +1,92 @@
+/* Uppladdning och redigering av foton, i galleriet och i loggen. */
+.photo-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 16px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+.photo-drop.is-over {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+/* ---------- Redigeraren ---------- */
+.cf-dialog.photo-editor {
+  width: min(860px, calc(100vw - 32px));
+}
+.photo-editor-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.photo-stage {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--surface-3);
+  user-select: none;
+}
+.photo-stage > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+}
+.photo-crop {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  /* Skuggan mörkar det som skärs bort. */
+  box-shadow: 0 0 0 9999px #000a;
+  cursor: move;
+  touch-action: none;
+}
+.photo-crop:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.photo-corner {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0 solid var(--accent);
+  background: none;
+  touch-action: none;
+}
+.photo-corner.nw { top: -2px; left: -2px; border-width: 5px 0 0 5px; cursor: nwse-resize; }
+.photo-corner.ne { top: -2px; right: -2px; border-width: 5px 5px 0 0; cursor: nesw-resize; }
+.photo-corner.sw { bottom: -2px; left: -2px; border-width: 0 0 5px 5px; cursor: nesw-resize; }
+.photo-corner.se { right: -2px; bottom: -2px; border-width: 0 5px 5px 0; cursor: nwse-resize; }
+.photo-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.photo-tones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px 24px;
+}
+.photo-tones label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.photo-tones input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+@media (max-width: 480px) {
+  .cf-dialog.photo-editor {
+    width: 100vw;
+  }
+  .photo-editor .ap-btn {
+    min-height: 44px;
+  }
+}
