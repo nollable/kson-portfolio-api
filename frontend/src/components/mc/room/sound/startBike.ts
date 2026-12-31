@@ -1,6 +1,6 @@
 import type { MotorcycleCard } from '../../../../api/types'
 import { type RunningEngine, startEngine } from './engine'
-import { startRecording } from './recording'
+import { startClip } from './clip'
 
 type Engine = Pick<MotorcycleCard, 'engineSound' | 'engineRecording'>
 
@@ -8,4 +8,4 @@ export const canStart = ({ engineSound, engineRecording }: Engine) => Boolean(en
 
 /** Startar hojens inspelade motor om den har en, annars det enkla ljudet. */
 export const startBike = ({ engineSound, engineRecording }: Engine): RunningEngine =>
-  (engineRecording ? startRecording(engineRecording, { fallback: engineSound }) : startEngine(engineSound))
+  (engineRecording ? startClip(engineRecording, { fallback: engineSound }) : startEngine(engineSound))

@@ -14,8 +14,8 @@ public record EngineRev(String audioUrl, double start, double end) {
 
     public EngineRev {
         audioUrl = MotorcycleText.imagePath("audioUrl", audioUrl);
-        EngineRecording.requireTime("revStart", start);
-        EngineRecording.requireTime("revEnd", end);
+        SoundClip.requireTime("revStart", start);
+        SoundClip.requireTime("revEnd", end);
         if (end - start < MIN_SECONDS) {
             throw new DomainValidationException("revEnd", "The throttle must be at least " + MIN_SECONDS + " seconds");
         }

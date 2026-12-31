@@ -36,6 +36,10 @@ describe('the suggested volume', () => {
     expect(suggestVolume(sound([0.48, 2]), RATE, times)).toBe(0.25)
   })
 
+  it('keeps a short click from being much louder than the rest', () => {
+    expect(suggestVolume(sound([1, 0.01], [0, 1.99]), RATE, times, 'EFFECT')).toBe(0.4)
+  })
+
   it('does not make the loudest part crack', () => {
     expect(suggestVolume(sound([0.08, 2], [1, 1]), RATE, times)).toBe(1)
   })
@@ -47,7 +51,7 @@ it('has the loudest sample of every part in the picture', () => {
 
 describe('the markers', () => {
   const form = toForm({
-    id: '1', name: 'H', audioUrl: '/a.mp3', start: 1, loopStart: 3, loopEnd: 9, volume: 1, version: 0, credit: '', sourceUrl: '',
+    id: '1', name: 'H', category: 'ENGINE', placement: null, audioUrl: '/a.mp3', start: 1, loopStart: 3, loopEnd: 9, volume: 1, version: 0, credit: '', sourceUrl: '',
     rev: { audioUrl: '/r.mp3', start: 0, end: 2 },
   })
   it('never pass each other or the end of the file', () => {

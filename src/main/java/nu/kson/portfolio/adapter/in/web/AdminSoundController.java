@@ -5,11 +5,13 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import nu.kson.portfolio.application.motorcycle.EngineRecordingVersionConflictException;
-import nu.kson.portfolio.application.motorcycle.port.in.EngineRecordingAdminUseCase;
-import nu.kson.portfolio.application.motorcycle.port.in.EngineRecordingAdminUseCase.Loop;
-import nu.kson.portfolio.application.motorcycle.port.in.EngineRecordingAdminUseCase.RecordingDraft;
+import nu.kson.portfolio.application.motorcycle.SoundVersionConflictException;
+import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase;
+import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase.Loop;
+import nu.kson.portfolio.application.motorcycle.port.in.SoundAdminUseCase.SoundDraft;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.motorcycle.SoundCategory;
+import nu.kson.portfolio.domain.motorcycle.SoundPlacement;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -31,21 +33,21 @@ import java.util.List;
 import java.util.UUID;
 
 /** Behind Cloudflare Access in production, like the rest of /api/admin. */
-@Tag(name = "Admin: Engine recordings", description = "Real engine sounds. A motorcycle chooses one with engineRecordingId")
+@Tag(name = "Admin: Sounds", description = "The sound library. A motorcycle chooses an engine with engineRecordingId")
 @RestController
-@RequestMapping("/api/admin/engine-recordings")
-public class AdminEngineRecordingController extends MotorcyclePartProblems {
+@RequestMapping("/api/admin/sounds")
+public class AdminSoundController extends MotorcyclePartProblems {
 
-    private final EngineRecordingAdminUseCase recordings;
+    private final SoundAdminUseCase sounds;
 
-    public AdminEngineRecordingController(EngineRecordingAdminUseCase recordings) {
-        this.recordings = recordings;
+    public AdminSoundController(SoundAdminUseCase sounds) {
+        this.sounds = sounds;
     }
 
-    @Operation(summary = "List all recordings, by name")
+    @Operation(summary = "List all sounds, by name")
     @GetMapping
-    public List<EngineRecordingResponse> list() {
-        return recordings.listRecordings().stream().map(EngineRecordingResponse::of).toList();
+    public List<SoundClipResponse> list() {
+        return sounds.listSounds().stream().map(SoundClipResponse::of).toList();
     }
 
     @Operation(summary = "Upload a recording (MP3, WAV or OGG). The times are seconds into the file")
@@ -53,14 +55,18 @@ public class AdminEngineRecordingController extends MotorcyclePartProblems {
     @ApiResponse(responseCode = "400", description = "Wrong format, too big, or times that do not add up", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public EngineRecordingResponse create(@RequestParam(value = "file", required = false) MultipartFile file,
+    public SoundClipResponse create(@RequestParam(value = "file", required = false) MultipartFile file,
                                           @RequestParam(value = "name", required = false) String name,
+                                          @RequestParam(value = "category", required = false) SoundCategory category,
+                                          @RequestParam(value = "placement", required = false) SoundPlacement placement,
                                           @RequestParam(value = "start", required = false) Double start,
                                           @RequestParam(value = "loopStart", required = false) Double loopStart,
                                           @RequestParam(value = "loopEnd", required = false) Double loopEnd,
-                                          @RequestParam(value = "volume", required = false) Double volume) {
-        return EngineRecordingResponse.of(recordings.addRecording(name, bytes(file), loop(start, loopStart, loopEnd),
-                required("volume", volume)));
+                                          @RequestParam(value = "volume", required = false) Double volume,
+                                          @RequestParam(value = "credit", required = false) String credit,
+                                          @RequestParam(value = "sourceUrl", required = false) String sourceUrl) {
+        return SoundClipResponse.of(sounds.addSound(new SoundDraft(name, category, placement,
+                loop(start, loopStart, loopEnd), required("volume", volume), null, null, credit, sourceUrl), bytes(file)));
     }
 
     @Operation(summary = "Change the name, times, volume and source. Send the version you read")
@@ -69,10 +75,10 @@ public class AdminEngineRecordingController extends MotorcyclePartProblems {
     @ApiResponse(responseCode = "404", description = "Recording not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "409", description = "Version conflict: it was changed in the meantime", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping("/{id}")
-    public EngineRecordingResponse update(@PathVariable("id") UUID id, @RequestBody EngineRecordingRequest r) {
-        RecordingDraft draft = new RecordingDraft(r.name(), loop(r.start(), r.loopStart(), r.loopEnd()),
+    public SoundClipResponse update(@PathVariable("id") UUID id, @RequestBody SoundClipRequest r) {
+        SoundDraft draft = new SoundDraft(r.name(), r.category(), r.placement(), loop(r.start(), r.loopStart(), r.loopEnd()),
                 required("volume", r.volume()), r.revStart(), r.revEnd(), r.credit(), r.sourceUrl());
-        return EngineRecordingResponse.of(recordings.updateRecording(id, draft, required("version", r.version())));
+        return SoundClipResponse.of(sounds.updateSound(id, draft, required("version", r.version())));
     }
 
     @Operation(summary = "Replace the file. Every motorcycle that uses the recording gets the new sound")
@@ -80,12 +86,12 @@ public class AdminEngineRecordingController extends MotorcyclePartProblems {
     @ApiResponse(responseCode = "400", description = "Wrong format, too big, or times that do not add up", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Recording not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping(value = "/{id}/audio", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public EngineRecordingResponse replaceAudio(@PathVariable("id") UUID id,
+    public SoundClipResponse replaceAudio(@PathVariable("id") UUID id,
                                                 @RequestParam(value = "file", required = false) MultipartFile file,
                                                 @RequestParam(value = "start", required = false) Double start,
                                                 @RequestParam(value = "loopStart", required = false) Double loopStart,
                                                 @RequestParam(value = "loopEnd", required = false) Double loopEnd) {
-        return EngineRecordingResponse.of(recordings.replaceAudio(id, bytes(file), loop(start, loopStart, loopEnd)));
+        return SoundClipResponse.of(sounds.replaceAudio(id, bytes(file), loop(start, loopStart, loopEnd)));
     }
 
     @Operation(summary = "Add the sound of opening the throttle, or replace the one that is there")
@@ -93,19 +99,19 @@ public class AdminEngineRecordingController extends MotorcyclePartProblems {
     @ApiResponse(responseCode = "400", description = "Wrong format, too big, or times that do not add up", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Recording not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PutMapping(value = "/{id}/rev", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public EngineRecordingResponse putRev(@PathVariable("id") UUID id,
+    public SoundClipResponse putRev(@PathVariable("id") UUID id,
                                           @RequestParam(value = "file", required = false) MultipartFile file,
                                           @RequestParam(value = "start", required = false) Double start,
                                           @RequestParam(value = "end", required = false) Double end) {
-        return EngineRecordingResponse.of(recordings.putRev(id, bytes(file), required("revStart", start), required("revEnd", end)));
+        return SoundClipResponse.of(sounds.putRev(id, bytes(file), required("revStart", start), required("revEnd", end)));
     }
 
     @Operation(summary = "Remove the sound of opening the throttle")
     @ApiResponse(responseCode = "200", description = "The recording without it")
     @ApiResponse(responseCode = "404", description = "Recording not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @DeleteMapping("/{id}/rev")
-    public EngineRecordingResponse removeRev(@PathVariable("id") UUID id) {
-        return EngineRecordingResponse.of(recordings.removeRev(id));
+    public SoundClipResponse removeRev(@PathVariable("id") UUID id) {
+        return SoundClipResponse.of(sounds.removeRev(id));
     }
 
     @Operation(summary = "Delete a recording and its files. Motorcycles that use it go back to their simple sound")
@@ -114,11 +120,11 @@ public class AdminEngineRecordingController extends MotorcyclePartProblems {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("id") UUID id) {
-        recordings.deleteRecording(id);
+        sounds.deleteSound(id);
     }
 
     @ExceptionHandler
-    public ResponseEntity<ProblemDetail> handleVersionConflict(EngineRecordingVersionConflictException ex) {
+    public ResponseEntity<ProblemDetail> handleVersionConflict(SoundVersionConflictException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Version conflict");
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);

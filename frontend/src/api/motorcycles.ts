@@ -1,5 +1,5 @@
 import { get } from './client'
-import type { LatestLogEntry, MotorcycleCard, MotorcycleDetail } from './types'
+import type { LatestLogEntry, MotorcycleCard, MotorcycleDetail, SoundClip } from './types'
 
 /** Garaget i ordning, sedan de sålda. Dolda hojar är aldrig med. */
 export const getMotorcycles = () => get<MotorcycleCard[]>('/api/motorcycles')
@@ -10,3 +10,6 @@ export const getMotorcycle = (slug: string) =>
 
 /** Senaste ur byggloggen, nyast först. Högst 10. */
 export const getLatestLog = (limit = 3) => get<LatestLogEntry[]>(`/api/motorcycle-log?limit=${limit}`)
+
+/** Musiken, effekterna och miljöljuden i garaget. Motorerna kommer med hojarna. */
+export const getGarageSounds = () => get<SoundClip[]>('/api/garage-sounds')

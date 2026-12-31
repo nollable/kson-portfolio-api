@@ -38,7 +38,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The motorcycle tables from Flyway V19, V21 and V26. {@code specs} is stored as JSON with the names in {@link SpecRow}, so
+ * The motorcycle tables from Flyway V19, V21, V26 and V27. {@code specs} is stored as JSON with the names in {@link SpecRow}, so
  * renaming a component there needs a migration of the documents.
  */
 @Component
@@ -49,9 +49,9 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
     private static final String SELECT = """
             select m.*, s.image_url as sprite_url, s.lamp_x, s.lamp_y, s.lamp_w, s.lamp_h,
                 s.rear_x, s.rear_y, s.front_x, s.front_y, s.wheel_r,
-            """ + EngineRecordingJdbcAdapter.COLUMNS + """
+            """ + SoundJdbcAdapter.COLUMNS + """
             from motorcycle m left join motorcycle_sprite s on s.motorcycle_id = m.id and s.is_current
-            left join engine_recording r on r.id = m.engine_recording_id\s""";
+            left join sound_clip r on r.id = m.engine_recording_id\s""";
 
     private final JdbcClient jdbc;
 
@@ -150,7 +150,7 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
         return new GarageMotorcycle(motorcycle, spriteUrl == null ? null : new Sprite(spriteUrl,
                 Lamp.ofNullable(integer(rs, "lamp_x"), integer(rs, "lamp_y"), integer(rs, "lamp_w"), integer(rs, "lamp_h")),
                 Wheels.ofNullable(integer(rs, "rear_x"), integer(rs, "rear_y"), integer(rs, "front_x"), integer(rs, "front_y"),
-                        integer(rs, "wheel_r"))), EngineRecordingJdbcAdapter.recording(rs));
+                        integer(rs, "wheel_r"))), SoundJdbcAdapter.recording(rs));
     }
 
     private static Integer integer(ResultSet rs, String column) throws SQLException {

@@ -6,7 +6,7 @@ import java.util.List;
 /** AdminMotorcycle in frontend/src/api/types.ts: the fields of MotorcycleDetail first, then what only the admin sees. */
 public record AdminMotorcycleResponse(String slug, String name, Integer modelYear, String summary, String summaryEn,
                                       String status, Integer acquiredYear, Integer soldYear, String garageSpot,
-                                      String engineSound, EngineRecordingResponse engineRecording,
+                                      String engineSound, SoundClipResponse engineRecording,
                                       String fallbackShape, SpriteResponse sprite,
                                       String description, String descriptionEn, boolean fuseBox,
                                       List<SpecRowResponse> specs, List<MotorcycleImageResponse> images,

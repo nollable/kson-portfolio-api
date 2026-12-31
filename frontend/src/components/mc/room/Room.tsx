@@ -22,7 +22,8 @@ import { rideSeconds } from './ride/path'
 import { useZoom } from './ride/zoom'
 import './Room.css'
 import RoomCanvas from './RoomCanvas'
-import { useEngine, useMusic } from './sound/useSound'
+import { useGarageSounds } from './sound/useGarageSounds'
+import { useAmbience, useEngine, useMusic } from './sound/useSound'
 import { placeBikes } from './spots'
 import { useRoomContent } from './useRoomContent'
 
@@ -68,7 +69,9 @@ export default function Room({ bikes, heading }: RoomProps) {
     if (chosen) trackClick('fun:garage-bike')
   }, [chosen])
   const stage = useRef<HTMLDivElement>(null)
-  const music = useMusic()
+  const sounds = useGarageSounds()
+  const music = useMusic(sounds.music)
+  const ambience = useAmbience(sounds.ambience)
   const engine = useEngine(open && selection?.kind === 'bike' ? selection.bike : null)
   /** Så många gånger någon har klickat på biljardbordet. */
   const [shots, setShots] = useState(0)
@@ -96,7 +99,7 @@ export default function Room({ bikes, heading }: RoomProps) {
     engine.toggle()
   }
   const actions: Record<RoomAction, () => void> = {
-    music: toggleMusic, pool: () => setShots(shots + 1), terminal: openTerminal, cat: extras.touchCat, cone: extras.touchCone,
+    music: toggleMusic, pool: () => { sounds.playEffect('POOL'); setShots(shots + 1) }, terminal: openTerminal, cat: extras.touchCat, cone: extras.touchCone,
   }
   const wanted = {
     lampOn, highlighted: selection ? null : active, chosen, engineOn: engine.playing, musicOn: music.playing, shots,
@@ -112,10 +115,13 @@ export default function Room({ bikes, heading }: RoomProps) {
       <div className="room-bar">
         {heading}
         <div className="room-switches">
-          <button type="button" aria-pressed={lampOn} onClick={() => { trackClick('fun:garage-lamp'); setLampOn(!lampOn) }}>
+          <button type="button" aria-pressed={lampOn} onClick={() => { trackClick('fun:garage-lamp'); sounds.playEffect('LAMP'); setLampOn(!lampOn) }}>
             {t('room.lamp')}
           </button>
           <button type="button" aria-pressed={music.playing} onClick={toggleMusic}>{t('room.music')}</button>
+          {sounds.ambience.length > 0 && (
+            <button type="button" aria-pressed={ambience.playing} onClick={ambience.toggle}>{t('room.ambience')}</button>
+          )}
         </div>
       </div>
       <div className="room-stage" ref={stage}>
@@ -144,6 +150,14 @@ export default function Room({ bikes, heading }: RoomProps) {
         // Listan ligger under rummet, så på mobil syns inte hojen annars.
         stage.current?.scrollIntoView?.({ block: 'nearest', behavior: still ? 'instant' : 'smooth' })
       }} />
+      {sounds.credited.length > 0 && (
+        <p className="room-credits">
+          {t('room.credits')}{' '}
+          {sounds.credited.map(({ id, name, credit, sourceUrl }, i) => (
+            <span key={id}>{i > 0 && ', '}{name}: {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noreferrer">{credit}</a> : credit}</span>
+          ))}
+        </p>
+      )}
     </div>
   )
 }

@@ -64,7 +64,9 @@
     "speaker": "Speaker",
     "pool": "Pool table",
     "computer": "The computer, opens the terminal",
-    "rack": "The server rack, to the homelab"
+    "rack": "The server rack, to the homelab",
+    "ambience": "Ambience",
+    "credits": "Sounds in the garage:"
   },
   "panel": {
     "label": "What you have chosen",

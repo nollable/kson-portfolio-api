@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { MotorcycleCard } from '../../../../api/types'
+import type { MotorcycleCard, SoundClip } from '../../../../api/types'
+import { startClip } from './clip'
 import type { RunningEngine } from './engine'
-import { startMusic } from './music'
+import { startPlaylist } from './playlist'
 import { canStart, startBike } from './startBike'
 
 /** Kör stop när fliken göms, så att inget låter när man har gått därifrån. */
@@ -19,14 +20,25 @@ export interface Sound {
   toggle: () => void
 }
 
-/** Musiken i mancaven. Den tystnar när man lämnar sidan. */
-export function useMusic(): Sound {
+/** Något som går att sätta på och stänga av. Det tystnar när man lämnar sidan. start ger det som stänger av. */
+function useSwitch(clips: SoundClip[], start: (clips: SoundClip[]) => () => void): Sound {
   const [playing, setPlaying] = useState(false)
-  useEffect(() => (playing ? startMusic() : undefined), [playing])
+  useEffect(() => (playing ? start(clips) : undefined), [playing, clips, start])
   const [stop] = useState(() => () => setPlaying(false))
   useStopWhenHidden(playing, stop)
   return { playing, toggle: () => setPlaying(!playing) }
 }
+
+/** Musiken i mancaven. */
+export const useMusic = (clips: SoundClip[]): Sound => useSwitch(clips, startPlaylist)
+
+function startAll(clips: SoundClip[]): () => void {
+  const running = clips.map((clip) => startClip(clip, { onError: () => {} }))
+  return () => running.forEach(({ stop }) => stop())
+}
+
+/** Miljöljuden, alla på en gång. */
+export const useAmbience = (clips: SoundClip[]): Sound => useSwitch(clips, startAll)
 
 export interface Engine extends Sound {
   /** Ett gaspådrag. Är motorn av händer inget. */

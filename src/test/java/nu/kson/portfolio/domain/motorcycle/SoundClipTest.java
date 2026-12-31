@@ -12,17 +12,17 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class EngineRecordingTest {
+class SoundClipTest {
 
     private static final String URL = "/api/images/engine-sounds/a.mp3";
 
-    private static EngineRecording recording(double start, double loopStart, double loopEnd, double volume, String source) {
-        return new EngineRecording(UUID.randomUUID(), " Harley ", URL, start, loopStart, loopEnd, volume, null, null, source, 0);
+    private static SoundClip recording(double start, double loopStart, double loopEnd, double volume, String source) {
+        return new SoundClip(UUID.randomUUID(), " Harley ", SoundCategory.ENGINE, null, URL, start, loopStart, loopEnd, volume, null, null, source, 0);
     }
 
     @Test
     void acceptsALoopFromTheVeryStart() {
-        EngineRecording recording = recording(0, 0, 0.5, 2, null);
+        SoundClip recording = recording(0, 0, 0.5, 2, null);
         assertThat(recording.name()).isEqualTo("Harley");
         assertThat(recording.credit()).isEmpty();
         assertThat(recording.sourceUrl()).isEmpty();
@@ -62,5 +62,24 @@ class EngineRecordingTest {
         assertThat(AudioFormat.detect(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0})).isEmpty();
         assertThat(AudioFormat.detect("RIFF0000WEBP".getBytes(StandardCharsets.US_ASCII))).isEmpty();
         assertThat(AudioFormat.detect(null)).isEmpty();
+    }
+
+    private static SoundClip clip(SoundCategory category, SoundPlacement placement, double loopStart, double loopEnd) {
+        return new SoundClip(UUID.randomUUID(), "Ljud", category, placement, URL, 1, loopStart, loopEnd, 1, null, "", "", 0);
+    }
+
+    @Test
+    void anEffectCanBeAShortClickAndHasNoLoop() {
+        assertThat(clip(SoundCategory.EFFECT, SoundPlacement.LAMP, 5, 1.1).loopStart()).isEqualTo(1);
+        assertThatThrownBy(() -> clip(SoundCategory.MUSIC, SoundPlacement.SPEAKERS, 1, 1.1))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("loopEnd");
+    }
+
+    @Test
+    void leavesAPlaceThatTheCategoryCannotBeAt() {
+        assertThat(clip(SoundCategory.MUSIC, SoundPlacement.SPEAKERS, 1, 9).placement()).isEqualTo(SoundPlacement.SPEAKERS);
+        assertThat(clip(SoundCategory.MUSIC, SoundPlacement.LAMP, 1, 9).placement()).isNull();
+        assertThat(clip(SoundCategory.ENGINE, SoundPlacement.SPEAKERS, 1, 9).placement()).isNull();
+        assertThat(clip(SoundCategory.EFFECT, null, 1, 9).placement()).isNull();
     }
 }

@@ -47,9 +47,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
-class EngineRecordingEndToEndTest {
+class SoundEndToEndTest {
 
-    private static final String SOUNDS = "/api/admin/engine-recordings";
+    private static final String SOUNDS = "/api/admin/sounds";
     private static final byte[] MP3 = "ID3 a harley".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] OTHER_MP3 = "ID3 another harley".getBytes(StandardCharsets.US_ASCII);
 
@@ -64,7 +64,7 @@ class EngineRecordingEndToEndTest {
     private final MockMvc mockMvc;
 
     @Autowired
-    EngineRecordingEndToEndTest(WebApplicationContext context) {
+    SoundEndToEndTest(WebApplicationContext context) {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
@@ -95,7 +95,7 @@ class EngineRecordingEndToEndTest {
     }
 
     private ResultActions create(String name, byte[] file) throws Exception {
-        return send(HttpMethod.POST, SOUNDS, file, "name", name, "start", "0.5", "loopStart", "3", "loopEnd", "12.25", "volume", "0.8");
+        return send(HttpMethod.POST, SOUNDS, file, "name", name, "category", "ENGINE", "start", "0.5", "loopStart", "3", "loopEnd", "12.25", "volume", "0.8");
     }
 
     private String add(String name) throws Exception {
@@ -112,7 +112,7 @@ class EngineRecordingEndToEndTest {
 
     private ResultActions update(String id, String loopEnd, long version) throws Exception {
         return putJson(SOUNDS + "/" + id, """
-                {"name":"Night Train","start":1,"loopStart":4,"loopEnd":%s,"volume":1.2,"revStart":0.5,"revEnd":2,
+                {"name":"Night Train","category":"ENGINE","start":1,"loopStart":4,"loopEnd":%s,"volume":1.2,"revStart":0.5,"revEnd":2,
                  "credit":"Someone, CC BY 4.0","sourceUrl":"https://freesound.org/s/1/","version":%d}""".formatted(loopEnd, version));
     }
 
@@ -239,7 +239,7 @@ class EngineRecordingEndToEndTest {
 
     @Test
     void timesThatDoNotAddUpLeaveNoFileBehind() throws Exception {
-        send(HttpMethod.POST, SOUNDS, MP3, "name", "Harley", "start", "0", "loopStart", "3", "loopEnd", "2", "volume", "1")
+        send(HttpMethod.POST, SOUNDS, MP3, "name", "Harley", "category", "ENGINE", "start", "0", "loopStart", "3", "loopEnd", "2", "volume", "1")
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("loopEnd"));
         send(HttpMethod.POST, SOUNDS, MP3, "name", "Harley").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("start"));
@@ -250,5 +250,40 @@ class EngineRecordingEndToEndTest {
     void aMotorcycleCannotChooseASoundThatDoesNotExist() throws Exception {
         choose("ktm-690-smc", UUID.randomUUID().toString()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("engineRecordingId"));
+    }
+
+    private ResultActions createIn(String category, String placement, String name) throws Exception {
+        return send(HttpMethod.POST, SOUNDS, MP3, "name", name, "category", category, "placement", placement, "start", "0",
+                "loopStart", "0", "loopEnd", "8", "volume", "1", "credit", "Someone", "sourceUrl", "https://freesound.org/s/2/");
+    }
+
+    @Test
+    void onlyWhatIsPlacedInTheGarageIsPublic() throws Exception {
+        add("Harley");
+        createIn("MUSIC", "SPEAKERS", "Blues").andExpect(status().isCreated()).andExpect(jsonPath("$.placement").value("SPEAKERS"));
+        createIn("EFFECT", "LAMP", "Klick").andExpect(status().isCreated());
+        createIn("MUSIC", "", "Sparad").andExpect(status().isCreated()).andExpect(jsonPath("$.placement").value(nullValue()));
+
+        mockMvc.perform(get("/api/garage-sounds")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Blues", "Klick")))
+                .andExpect(jsonPath("$[0].category").value("MUSIC")).andExpect(jsonPath("$[0].credit").value("Someone"));
+    }
+
+    @Test
+    void aSoundCanChangeCategoryAndLeavesItsPlace() throws Exception {
+        String id = read(createIn("MUSIC", "SPEAKERS", "Regn"), "$.id");
+        putJson(SOUNDS + "/" + id, """
+                {"name":"Regn","category":"AMBIENCE","placement":"SPEAKERS","start":0,"loopStart":0,"loopEnd":8,"volume":1,
+                 "version":0}""").andExpect(status().isOk()).andExpect(jsonPath("$.category").value("AMBIENCE"))
+                .andExpect(jsonPath("$.placement").value(nullValue()));
+        mockMvc.perform(get("/api/garage-sounds")).andExpect(jsonPath("$", empty()));
+    }
+
+    @Test
+    void aSoundNeedsAKnownCategory() throws Exception {
+        send(HttpMethod.POST, SOUNDS, MP3, "name", "X", "start", "0", "loopStart", "0", "loopEnd", "8", "volume", "1")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("category"));
+        createIn("NOISE", "", "X").andExpect(status().isBadRequest());
+        assertThat(files()).isEmpty();
     }
 }

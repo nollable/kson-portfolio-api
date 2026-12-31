@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AdminMotorcycle, EngineRecording } from '../api/types'
+import type { AdminMotorcycle, SoundClip } from '../api/types'
 import { adminBike } from '../components/admin/mc/testBikes'
 import { fakeAudio } from '../test/fakeAudio'
 import { click, type FakeElement, installFakeDom, render, send } from '../test/fakeDom'
@@ -17,14 +17,14 @@ interface Sent {
 let bikes: AdminMotorcycle[]
 let sent: Sent[]
 /** Ljuden i biblioteket. */
-let recordings: EngineRecording[]
+let recordings: SoundClip[]
 /** Svaret på nästa ändring, när den ska misslyckas. */
 let refusal: Response | null
 
 const problem = (status: number, detail: string, field?: string) => Response.json({ detail, field }, { status })
 
-const recording = (id: string, own: Partial<EngineRecording> = {}): EngineRecording => ({
-  id, name: id, audioUrl: `/${id}.mp3`, start: 0, loopStart: 3, loopEnd: 9, volume: 1, rev: null, credit: '', sourceUrl: '', version: 2, ...own,
+const recording = (id: string, own: Partial<SoundClip> = {}): SoundClip => ({
+  id, name: id, category: 'ENGINE', placement: null, audioUrl: `/${id}.mp3`, start: 0, loopStart: 3, loopEnd: 9, volume: 1, rev: null, credit: '', sourceUrl: '', version: 2, ...own,
 })
 
 function answerRecordings(method: string, url: string, body: Sent['body']): Response {
@@ -32,6 +32,10 @@ function answerRecordings(method: string, url: string, body: Sent['body']): Resp
   sent.push({ method, url, body })
   if (refusal) return refusal
   const id = url.split('/')[4]
+  if (method === 'POST') {
+    recordings = [...recordings, recording('ny')]
+    return Response.json(recordings.at(-1), { status: 201 })
+  }
   if (method === 'DELETE') {
     recordings = recordings.filter((other) => other.id !== id)
     return new Response(null, { status: 204 })
@@ -43,7 +47,7 @@ function answerRecordings(method: string, url: string, body: Sent['body']): Resp
 function answer(method: string, url: string, body: Sent['body']): Response {
   if (url === '/api/admin/contact-messages') return Response.json([])
   if (url.endsWith('.mp3')) return new Response(new Uint8Array(4))
-  if (url.startsWith('/api/admin/engine-recordings')) return answerRecordings(method, url, body)
+  if (url.startsWith('/api/admin/sounds')) return answerRecordings(method, url, body)
   const slug = url.split('/')[4]
   if (method === 'GET') {
     if (!slug) return Response.json(bikes)
@@ -73,7 +77,8 @@ beforeEach(() => {
   recordings = []
   refusal = null
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) =>
-    answer(init.method ?? 'GET', url, typeof init.body === 'string' ? JSON.parse(init.body) : undefined))
+    answer(init.method ?? 'GET', url, typeof init.body === 'string' ? JSON.parse(init.body)
+      : init.body instanceof FormData ? Object.fromEntries(init.body) as Sent['body'] : undefined))
   // Fokus efter en flytt provas i en riktig webbläsare.
   Object.assign(globalThis.document, { getElementById: () => null })
 })
@@ -506,7 +511,7 @@ describe('the form', () => {
   })
 })
 
-describe('the engine sounds', () => {
+describe('the sounds', () => {
   beforeEach(() => {
     fakeAudio()
     vi.stubGlobal('requestAnimationFrame', () => 0)
@@ -531,7 +536,7 @@ describe('the engine sounds', () => {
     expect(hasUnsavedChanges()).toBe(true)
     await send('submit', page.find((element) => element.tagName === 'FORM'))
     await settle()
-    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/engine-recordings/harley', body: { loopStart: 3.1, loopEnd: 9, revEnd: 1.99, version: 2 } }])
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley', body: { loopStart: 3.1, loopEnd: 9, revEnd: 1.99, version: 2 } }])
     expect(has('Ljudet är sparat')).toBe(true)
     expect(hasUnsavedChanges()).toBe(false)
   })
@@ -544,5 +549,63 @@ describe('the engine sounds', () => {
     await send('submit', page.find((element) => element.tagName === 'FORM'))
     await settle()
     expect(has('Ljudet har ändrats någon annanstans')).toBe(true)
+  })
+  it('are put in the garage directly from the list', async () => {
+    recordings = [recording('blues', { category: 'MUSIC', placement: 'SPEAKERS' }), recording('klick', { category: 'EFFECT' })]
+    const { page, control } = await open('/admin/mc/sounds')
+    const music = control('Spelas i högtalarna')
+    Object.assign(music, { checked: false })
+    await click(music)
+    await settle()
+    const effect = page.find((element) => element.tagName === 'SELECT')
+    Object.assign(effect, { value: 'LAMP' })
+    await send('change', effect)
+    await settle()
+    expect(sent.map(({ url, body }) => [url, body?.placement, body?.version])).toEqual([
+      ['/api/admin/sounds/blues', null, 2], ['/api/admin/sounds/klick', 'LAMP', 2],
+    ])
+  })
+
+  async function openFile(name = 'Bandit_idle.m4a', content = 'ftypM4A') {
+    const opened = await open('/admin/mc/sounds')
+    const input = opened.page.find((element) => element.getAttribute('aria-label') === 'Öppna ljudfil')
+    Object.assign(input, { files: [new File([content], name)] })
+    await send('change', input)
+    await settle()
+    const save = async () => {
+      await send('submit', opened.page.find((element) => element.tagName === 'FORM'))
+      await settle()
+    }
+    return { ...opened, save }
+  }
+
+  it('are cut from a file, which is sent as WAV when the server does not take it', async () => {
+    const { page, control, fill, save, has } = await openFile()
+    await send('keydown', slider(page, 'Till'), { key: 'PageDown', shiftKey: true })
+    const effect = control('Effekt')
+    Object.assign(effect, { checked: true })
+    await click(effect)
+    await fill('Namn', 'Klick')
+    await save()
+    expect(sent).toMatchObject([{ method: 'POST', url: '/api/admin/sounds', body: { name: 'Klick', category: 'EFFECT', start: '0', loopEnd: '7' } }])
+    const file = sent[0].body?.file as File
+    expect([file.name, await file.slice(0, 4).text()]).toEqual(['Klick.wav', 'RIFF'])
+    expect(has('"Klick" är sparat')).toBe(true)
+  })
+
+  it('are sent unchanged when the whole file is saved', async () => {
+    const { save } = await openFile('Bandit_idle.mp3', 'ID3 content')
+    await save()
+    expect(sent).toMatchObject([{ body: { name: 'Bandit idle', category: 'ENGINE' } }])
+    expect((sent[0].body?.file as File).name).toBe('Bandit_idle.mp3')
+  })
+
+  it('can become the throttle of an engine that is already saved', async () => {
+    const { control, save } = await openFile()
+    const rev = control('Gaspådrag')
+    Object.assign(rev, { checked: true })
+    await click(rev)
+    await save()
+    expect(sent).toMatchObject([{ method: 'PUT', url: '/api/admin/sounds/harley/rev', body: { start: '0', end: '12' } }])
   })
 })

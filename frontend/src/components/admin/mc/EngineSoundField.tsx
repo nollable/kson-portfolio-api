@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { listEngineRecordings } from '../../../api/engineRecordings'
+import { listSounds } from '../../../api/sounds'
 import type { EngineSound } from '../../../api/types'
 import { canStart, startBike } from '../../mc/room/sound/startBike'
 
@@ -27,7 +27,8 @@ interface EngineSoundFieldProps {
 /** Hojens motorljud: ett inspelat ur biblioteket eller ett av de enkla, med en knapp för att lyssna. */
 export default function EngineSoundField({ value, onChange }: EngineSoundFieldProps) {
   const { t } = useTranslation('adminMc')
-  const { data: recordings = [] } = useQuery({ queryKey: ['admin-engine-recordings'], queryFn: listEngineRecordings, retry: false })
+  const { data: sounds = [] } = useQuery({ queryKey: ['admin-sounds'], queryFn: listSounds, retry: false })
+  const recordings = sounds.filter(({ category }) => category === 'ENGINE')
   const [playing, setPlaying] = useState(false)
   const turnOff = useRef<(() => void) | null>(null)
   const chosen = {

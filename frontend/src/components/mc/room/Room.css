@@ -181,3 +181,10 @@
     font-size: 13px;
   }
 }
+
+/* De som har gjort ljuden i garaget. */
+.room-credits {
+  margin: 16px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}

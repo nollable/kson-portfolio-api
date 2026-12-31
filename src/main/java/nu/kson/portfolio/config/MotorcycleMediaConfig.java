@@ -1,12 +1,12 @@
 package nu.kson.portfolio.config;
 
 import nu.kson.portfolio.adapter.out.filesystem.FileSystemImageStore;
-import nu.kson.portfolio.application.motorcycle.EngineRecordingService;
+import nu.kson.portfolio.application.motorcycle.SoundService;
 import nu.kson.portfolio.application.motorcycle.MotorcycleFiles;
 import nu.kson.portfolio.application.motorcycle.MotorcycleImageService;
 import nu.kson.portfolio.application.motorcycle.MotorcycleLogService;
 import nu.kson.portfolio.application.motorcycle.MotorcycleSpriteService;
-import nu.kson.portfolio.application.motorcycle.port.out.EngineRecordingStore;
+import nu.kson.portfolio.application.motorcycle.port.out.SoundStore;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleGalleryStore;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleLogStore;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleReader;
@@ -48,9 +48,9 @@ public class MotorcycleMediaConfig {
 
     /** In the image folder, so that the sounds are served and backed up like the photos. */
     @Bean
-    public EngineRecordingService engineRecordingService(EngineRecordingStore recordings, ImageProperties images, Clock clock) {
+    public SoundService soundService(SoundStore recordings, ImageProperties images, Clock clock) {
         MotorcycleFiles files = new MotorcycleFiles(new FileSystemImageStore(Path.of(images.dir()), "engine-sounds"),
                 UUID::randomUUID, images.maxUploadSize().toBytes(), "/api/images/engine-sounds/");
-        return new EngineRecordingService(recordings, files, clock, UUID::randomUUID);
+        return new SoundService(recordings, files, clock, UUID::randomUUID);
     }
 }

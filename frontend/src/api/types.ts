@@ -414,10 +414,17 @@ export type LogImageRole = 'NORMAL' | 'BEFORE' | 'AFTER'
 /** Gaspådraget, i en egen fil. Tider i sekunder in i filen. */
 export interface EngineRev { audioUrl: string; start: number; end: number }
 
-/** Ett inspelat motorljud. Det börjar på start, och går från loopEnd tillbaka till loopStart tills någon stänger av. */
-export interface EngineRecording {
+export type SoundCategory = 'ENGINE' | 'MUSIC' | 'EFFECT' | 'AMBIENCE'
+/** Var i garaget ett ljud hörs. */
+export type SoundPlacement = 'SPEAKERS' | 'BACKGROUND' | 'LAMP' | 'POOL'
+
+/** Ett ljud ur biblioteket. Det börjar på start, och går från loopEnd tillbaka till loopStart tills någon stänger av. */
+export interface SoundClip {
   id: string
   name: string
+  category: SoundCategory
+  /** null: bara sparat, eller en motor som väljs på hojen. */
+  placement: SoundPlacement | null
   audioUrl: string
   start: number
   loopStart: number
@@ -425,7 +432,7 @@ export interface EngineRecording {
   /** 1 är som i filen. */
   volume: number
   rev: EngineRev | null
-  /** Visas vid hojen, för licenser som kräver det. */
+  /** Visas i garaget, för licenser som kräver det. */
   credit: string
   sourceUrl: string
   version: number
@@ -451,7 +458,7 @@ export interface MotorcycleCard {
   garageSpot: GarageSpot | null
   engineSound: EngineSound
   /** null: hojen har det enkla ljudet i engineSound. */
-  engineRecording: EngineRecording | null
+  engineRecording: SoundClip | null
   fallbackShape: FallbackShape
   /** null: visa reservhojen för fallbackShape. */
   sprite: Sprite | null

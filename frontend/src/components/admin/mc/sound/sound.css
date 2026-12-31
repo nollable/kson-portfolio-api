@@ -110,3 +110,159 @@
   font: inherit;
   font-weight: 600;
 }
+.sound-row h3 {
+  margin: 0;
+}
+.sound-track.can-select {
+  cursor: crosshair;
+  touch-action: none;
+}
+.sound-marker[data-outside] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sound-below {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 8px 12px 0;
+}
+.sound-below .sound-times {
+  margin: 0;
+}
+.sound-zoom {
+  display: flex;
+  gap: 6px;
+}
+.sound-zoom .ap-btn {
+  min-width: 36px;
+}
+.sound-drop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  padding: 22px;
+  color: var(--text-3);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+.sound-drop.is-over {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.sound-drop button.btn,
+.sound-workshop button.btn {
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+}
+.sound-guide {
+  margin: 14px 0 0;
+  color: var(--text-3);
+}
+.sound-guide summary,
+.sound-step summary,
+.sound-source summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.sound-guide li {
+  margin: 4px 0;
+}
+.sound-group {
+  margin-top: 34px;
+}
+.sound-group > h2 {
+  margin: 0;
+}
+.sound-group > p {
+  margin: 4px 0 14px;
+}
+.sound-workshop h2:focus {
+  outline: none;
+}
+.sound-step {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.sound-step h3 {
+  margin: 0;
+}
+details.sound-step {
+  display: block;
+}
+.sound-step summary {
+  font-weight: 600;
+}
+.sound-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  align-items: start;
+  padding-top: 10px;
+}
+.sound-tools .af-field,
+.sound-source .af-field + .af-field {
+  margin-top: 0;
+}
+.sound-source .af-field {
+  margin: 8px 0 14px;
+}
+.sound-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sound-categories label {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  color: var(--text-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.sound-categories strong {
+  font-size: 1rem;
+  color: var(--text);
+}
+.sound-categories .is-chosen {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+/* Hela rutan är knappen, men den riktiga ligger kvar för tangentbord och skärmläsare. */
+.sound-categories input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sound-categories label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sound-place {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-3);
+}
+.sound-workshop input[type='range'] {
+  accent-color: var(--accent);
+}

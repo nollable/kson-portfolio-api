@@ -1,12 +1,12 @@
 package nu.kson.portfolio.adapter.in.web;
 
-import nu.kson.portfolio.domain.motorcycle.EngineRecording;
+import nu.kson.portfolio.domain.motorcycle.SoundClip;
 import nu.kson.portfolio.domain.motorcycle.EngineRev;
 
 import java.util.UUID;
 
-/** EngineRecording in frontend/src/api/types.ts. */
-public record EngineRecordingResponse(UUID id, String name, String audioUrl, double start, double loopStart,
+/** SoundClip in frontend/src/api/types.ts. */
+public record SoundClipResponse(UUID id, String name, String category, String placement, String audioUrl, double start, double loopStart,
                                       double loopEnd, double volume, Rev rev, String credit, String sourceUrl,
                                       long version) {
 
@@ -14,8 +14,9 @@ public record EngineRecordingResponse(UUID id, String name, String audioUrl, dou
     }
 
     /** Null means that the motorcycle has the simple sound. */
-    static EngineRecordingResponse of(EngineRecording r) {
-        return r == null ? null : new EngineRecordingResponse(r.id(), r.name(), r.audioUrl(), r.start(), r.loopStart(),
+    static SoundClipResponse of(SoundClip r) {
+        return r == null ? null : new SoundClipResponse(r.id(), r.name(), r.category().name(),
+                r.placement() == null ? null : r.placement().name(), r.audioUrl(), r.start(), r.loopStart(),
                 r.loopEnd(), r.volume(), toRev(r.rev()), r.credit(), r.sourceUrl(), r.version());
     }
 

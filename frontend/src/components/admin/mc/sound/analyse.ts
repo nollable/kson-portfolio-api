@@ -1,6 +1,7 @@
-import type { LoopTimes } from '../../../../api/engineRecordings'
+import type { LoopTimes } from '../../../../api/sounds'
+import type { SoundCategory } from '../../../../api/types'
 
-/** Kortare än så går inte att spara, se EngineRecording i backend. */
+/** Kortare än så går inte att spara, se SoundClip i backend. */
 export const MIN_LOOP_S = 0.5
 export const MIN_REV_S = 0.2
 export const MAX_VOLUME = 2
@@ -8,8 +9,11 @@ export const MAX_VOLUME = 2
 const WINDOW_S = 0.25
 /** Så mycket starkare eller svagare än det vanliga får tomgången vara. */
 const STEADY = 1.6
-/** Ungefär lika starkt för alla hojar. */
-const TARGET_LEVEL = 0.12
+/** Så starkt ska ljuden vara ungefär, så att hojarna låter lika mycket och miljön håller sig i bakgrunden. */
+const TARGET_LEVEL = { ENGINE: 0.12, MUSIC: 0.09, EFFECT: 0.2, AMBIENCE: 0.03 } as const satisfies Record<SoundCategory, number>
+
+/** En kort knäpp är nästan bara topp, så där är det toppen som avgör hur stark den låter. */
+const HIGHEST = { ENGINE: 1, MUSIC: 1, EFFECT: 0.4, AMBIENCE: 1 } as const satisfies Record<SoundCategory, number>
 
 const round = (seconds: number) => Math.floor(seconds * 100) / 100
 
@@ -60,10 +64,10 @@ export function suggestTimes(samples: Float32Array, rate: number): LoopTimes {
     : { start: 0, loopStart: 0, loopEnd: round(duration) }
 }
 
-/** Volymen som gör tomgången ungefär lika stark som de andra hojarnas, utan att det starkaste i filen spricker. */
-export function suggestVolume(samples: Float32Array, rate: number, { loopStart, loopEnd }: LoopTimes): number {
+/** Volymen som gör slingan ungefär lika stark som i de andra ljuden av samma slag, utan att det starkaste i filen spricker. */
+export function suggestVolume(samples: Float32Array, rate: number, { loopStart, loopEnd }: LoopTimes, category: SoundCategory = 'ENGINE'): number {
   const usual = level(samples, Math.floor(loopStart * rate), Math.min(samples.length, Math.floor(loopEnd * rate)))
   const loudest = peaks(samples, 1)[0]
   if (!usual || !loudest) return 1
-  return Math.max(0.05, Math.round(Math.min(TARGET_LEVEL / usual, 1 / loudest, MAX_VOLUME) * 100) / 100)
+  return Math.max(0.02, Math.round(Math.min(TARGET_LEVEL[category] / usual, HIGHEST[category] / loudest, MAX_VOLUME) * 100) / 100)
 }

@@ -4,15 +4,17 @@ import { SOUND_TYPES } from './readSound'
 
 interface FileButtonProps {
   label: string
-  /** Filen skickas just nu. */
+  /** Filen läses eller skickas just nu. */
   busy: boolean
+  /** Annars "Laddar upp...". */
+  busyLabel?: string
   disabled: boolean
   className?: string
   onFile: (file: File) => void
 }
 
 /** En knapp som väljer en ljudfil. */
-export default function FileButton({ label, busy, disabled, className = 'ap-btn', onFile }: FileButtonProps) {
+export default function FileButton({ label, busy, busyLabel, disabled, className = 'ap-btn', onFile }: FileButtonProps) {
   const { t } = useTranslation('admin')
   const input = useRef<HTMLInputElement>(null)
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -25,7 +27,7 @@ export default function FileButton({ label, busy, disabled, className = 'ap-btn'
     <>
       <input ref={input} type="file" accept={SOUND_TYPES} hidden aria-label={label} onChange={onChange} />
       <button type="button" className={className} disabled={disabled} onClick={() => input.current?.click()}>
-        {busy ? t('cv.uploading') : label}
+        {busy ? busyLabel ?? t('cv.uploading') : label}
       </button>
     </>
   )

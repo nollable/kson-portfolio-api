@@ -64,7 +64,9 @@
     "speaker": "Högtalare",
     "pool": "Biljard",
     "computer": "Datorn, öppnar terminalen",
-    "rack": "Serverracket, till homelab"
+    "rack": "Serverracket, till homelab",
+    "ambience": "Miljöljud",
+    "credits": "Ljud i garaget:"
   },
   "panel": {
     "label": "Det du har valt",

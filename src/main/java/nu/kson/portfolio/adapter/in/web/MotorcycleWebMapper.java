@@ -20,7 +20,7 @@ final class MotorcycleWebMapper {
         return new MotorcycleCardResponse(garage.motorcycle().slug().value(), d.name(), d.modelYear(), d.summary(),
                 d.summaryEn(), d.status().name(), d.acquiredYear(), d.soldYear(),
                 d.garageSpot() == null ? null : d.garageSpot().name(), d.engineSound().name(),
-                EngineRecordingResponse.of(garage.engineRecording()), d.fallbackShape().name(), toSprite(garage.sprite()));
+                SoundClipResponse.of(garage.engineRecording()), d.fallbackShape().name(), toSprite(garage.sprite()));
     }
 
     static MotorcycleDetailResponse toDetail(MotorcycleProfile profile) {

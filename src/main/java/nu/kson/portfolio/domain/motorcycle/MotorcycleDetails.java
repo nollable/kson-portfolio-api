@@ -12,7 +12,7 @@ import java.util.UUID;
  * @param soldYear    only for a sold motorcycle, and may be unknown
  * @param garageSpot  its place on the garage floor, or null without one. Dropped when it is sold, so that the place is free
  * @param engineSound the simple sound, or NONE
- * @param engineRecordingId the {@link EngineRecording} that is heard instead of {@code engineSound}, or null
+ * @param engineRecordingId the {@link SoundClip} that is heard instead of {@code engineSound}, or null
  * @param fuseBox     the fuse game is shown on its page
  */
 public record MotorcycleDetails(
