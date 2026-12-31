@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { nameWithYear } from '../garage/garageText'
 import type { Hotspot, RoomAction } from './hotspots'
 import { ROOM } from './measures'
+import { acrossRoom, downRoom, spotStyle } from './spotStyle'
 
 interface HotspotLinksProps {
   spots: Hotspot[]
@@ -16,11 +17,9 @@ interface HotspotLinksProps {
   inert: boolean
 }
 
-const acrossRoom = (x: number) => `${(x / ROOM.width) * 100}%`
-const downRoom = (y: number) => `${(y / ROOM.height) * 100}%`
-
-const area = ({ x, y, width, height }: Hotspot): CSSProperties =>
-  ({ left: acrossRoom(x), top: downRoom(y), width: acrossRoom(width), height: downRoom(height) })
+/** En yta som rör sig följer det som ritas på canvasen. */
+const moving = ({ seconds }: Hotspot): CSSProperties =>
+  (seconds ? { transition: `left ${seconds}s linear, top ${seconds}s linear` } : {})
 
 /** Namnet ovanför ytan, men aldrig utanför rummet. */
 const above = ({ x, y, width }: Hotspot): CSSProperties =>
@@ -39,15 +38,16 @@ export default function HotspotLinks({ spots, active, onActive, onAction, musicO
     <div className="room-hotspots" inert={inert}>
       {spots.map((spot) => {
         const shared = {
-          className: 'room-hotspot', style: area(spot), 'aria-label': label(spot),
+          className: 'room-hotspot', style: { ...spotStyle(spot), ...moving(spot) }, 'aria-label': label(spot),
           onPointerEnter: () => onActive(spot.key), onPointerLeave: () => onActive(null),
           onFocus: () => onActive(spot.key), onBlur: () => onActive(null),
         }
+        if ('to' in spot) return <Link key={spot.key} {...shared} viewTransition to={spot.to} />
         return 'target' in spot
           ? <Link key={spot.key} {...shared} preventScrollReset to={{ search, hash: spot.target }} data-target={spot.target} />
           : <button key={spot.key} {...shared} type="button" aria-pressed={spot.action === 'music' ? musicOn : undefined} onClick={() => onAction(spot.action)} />
       })}
-      {shown && !inert && <span className="room-tip" style={above(shown)} aria-hidden="true">{label(shown)}</span>}
+      {shown && !inert && <span key={shown.key} className="room-tip" style={{ ...above(shown), ...moving(shown) }} aria-hidden="true">{label(shown)}</span>}
     </div>
   )
 }

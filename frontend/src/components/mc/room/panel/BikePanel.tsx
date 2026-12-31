@@ -6,6 +6,7 @@ import { bikePhotos, local } from '../../bike/bikeText'
 import { nameWithYear, soldText } from '../../garage/garageText'
 import type { Sound } from '../sound/useSound'
 import { bikeQuery } from './bikeQuery'
+import EngineButton from './EngineButton'
 
 interface BikePanelProps {
   /** Hojen från garaget. Specarna och bilderna hämtas redan medan hojen rullar ut. */
@@ -48,9 +49,7 @@ export default function BikePanel({ bike, engine }: BikePanelProps) {
         </dl>
       )}
       <div className="panel-actions">
-        {bike.engineSound !== 'NONE' && (
-          <button type="button" onClick={engine.toggle}>{t(engine.playing ? 'panel.engineOff' : 'panel.engineOn')}</button>
-        )}
+        {bike.engineSound !== 'NONE' && <EngineButton engine={engine} />}
         <Link viewTransition to={`/mc/${bike.slug}`} className="panel-more">
           {t('panel.more')} <span aria-hidden="true">{'\u2192'}</span>
         </Link>

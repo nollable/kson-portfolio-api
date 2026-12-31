@@ -7,6 +7,9 @@ export const BENCH = 'mekbanken'
 export const CONES = 'kontrollforlust'
 export const SNAKE = 'luftslangen'
 
+/** Hojen som bara finns i besökarens webbläsare, se extras/. Den har ingen egen sida. */
+export const GOLD = 'guldhojen'
+
 const KINDS = { [BENCH]: 'bench', [CONES]: 'cones', [SNAKE]: 'snake' } as const
 
 export type Selection =

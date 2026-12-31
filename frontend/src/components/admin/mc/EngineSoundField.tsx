@@ -25,11 +25,11 @@ export default function EngineSoundField({ value, onChange }: EngineSoundFieldPr
     setPlaying(false)
   }
   const listen = () => {
-    const engineOff = startEngine(value)
+    const engine = startEngine(value)
     const timer = window.setTimeout(stop, LISTEN_MS)
     turnOff.current = () => {
       window.clearTimeout(timer)
-      engineOff()
+      engine.stop()
     }
     setPlaying(true)
   }

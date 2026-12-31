@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { trackClick } from '../../../../api/stats'
 import type { Pen } from '../pen'
 import './Game.css'
 import GameScreen from './GameScreen'
@@ -40,6 +41,7 @@ export default function SnakeGame({ open }: SnakeGameProps) {
   const change = useCallback((next: SnakeRun) => {
     const before = run.current
     run.current = next
+    if (next.phase === 'running' && before.phase !== 'running') trackClick('fun:garage-snake')
     if (next.phase === before.phase && next.score === before.score) return
     setShown(next)
     setBest((most) => Math.max(most, next.score))

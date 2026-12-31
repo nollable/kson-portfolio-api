@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 import type { MotorcycleCard } from '../../../../api/types'
 import { RIDE_SECONDS } from '../ride/ride'
 import { bikeQuery } from './bikeQuery'
-import { type Selection, selectionFrom } from './selection'
+import { GOLD, type Selection, selectionFrom } from './selection'
 
 /** Panelen börjar öppnas när hojen nästan är framme, så att allt är klart inom 1,2 sekunder. */
 const PANEL_DELAY_MS = RIDE_SECONDS * 700
@@ -38,7 +38,7 @@ export function useSelection(bikes: MotorcycleCard[], rolls: (slug: string) => b
   const queryClient = useQueryClient()
   const slug = selection?.kind === 'bike' ? selection.key : null
   useEffect(() => {
-    if (slug) void queryClient.prefetchQuery(bikeQuery(slug))
+    if (slug && slug !== GOLD) void queryClient.prefetchQuery(bikeQuery(slug))
   }, [queryClient, slug])
 
   const go = useCallback((key: string) => {
