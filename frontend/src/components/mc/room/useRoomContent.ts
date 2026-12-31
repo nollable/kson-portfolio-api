@@ -6,17 +6,21 @@ import { useTheme } from '../../../site/theme'
 import { useWeather } from '../../../site/weather'
 import { spriteUrl } from '../garage/garageText'
 import { decorFor } from './decor/decor'
+import { GOLD_DEPTH } from './extras/gold'
 import { skyAt } from './furniture/window'
 import { SPOTS } from './measures'
 import type { RoomContent } from './painter'
+import { GOLD } from './panel/selection'
 import { type Floor, placeBikes } from './spots'
 import { PALETTES, useStyleName } from './styles'
+import { depthUrl } from './thick'
 import { type SpriteSource, useSprites } from './useSprites'
 import { hangWall, type Wall } from './wall'
 
 const BICYCLE: SpriteSource = {
   url: '/sprites/mc/el-mtb.png',
   wheels: { rearX: 27, rearY: 46, frontX: 87, frontY: 46, radius: 14 },
+  depth: depthUrl('/sprites/mc/el-mtb.png'),
 }
 
 export interface Room {
@@ -36,7 +40,9 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
   const wall = useMemo(() => hangWall(sold, garage.items.bike), [sold, garage])
 
   const sprites = useSprites(useMemo(() => [
-    ...[...standing, ...sold].map((bike) => ({ url: spriteUrl(bike), wheels: bike.sprite?.wheels ?? null })),
+    ...[...standing, ...sold].map((bike) => ({
+      url: spriteUrl(bike), wheels: bike.sprite?.wheels ?? null, depth: bike.slug === GOLD ? GOLD_DEPTH : depthUrl(spriteUrl(bike)),
+    })),
     BICYCLE,
   ], [standing, sold]))
 

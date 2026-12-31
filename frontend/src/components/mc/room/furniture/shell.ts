@@ -20,17 +20,42 @@ function panelWall(pen: Pen, { wallShade, accent }: Palette) {
   pen.rect(0, 95, ROOM.width, 1, accent)
 }
 
+/** En oregelbunden fläck med några droppar bredvid. */
+function oilSpill(pen: Pen, x: number, y: number) {
+  const color = 'rgba(16,18,30,.3)'
+  for (let row = -4; row <= 4; row++) {
+    const half = Math.sqrt(1 - (row / 4.6) ** 2) * 15
+    const left = Math.round(half + Math.sin(row * 1.9) * 3)
+    pen.rect(x - left, y + row, left + Math.round(half + Math.cos(row * 1.3) * 4), 1, color)
+  }
+  for (const [dx, dy, size] of [[22, 3, 3], [27, -2, 2], [-23, -3, 2], [-19, 5, 1]]) pen.rect(x + dx, y + dy, size, Math.min(size, 2), color)
+  pen.rect(x - 7, y - 2, 6, 1, 'rgba(255,255,255,.12)')
+}
+
+/** Golvbrunnen. */
+function drain(pen: Pen, x: number, y: number) {
+  for (let i = 0; i < 9; i++) pen.rect(x + 8 - i, y + i, 22, 1, i % 8 ? '#2a3245' : '#8b98ae')
+  for (let i = 1; i < 8; i++) {
+    for (let k = 0; k < 22; k += 3) pen.rect(x + 8 - i + k, y + i, 1, 1, '#8b98ae')
+  }
+}
+
 function concreteFloor(pen: Pen, { floor, floorLine }: Palette) {
   const depth = ROOM.height - FLOOR_Y
   pen.rect(0, FLOOR_Y, ROOM.width, depth, floor)
-  for (let y = FLOOR_Y; y < ROOM.height; y += 32) pen.rect(0, y, ROOM.width, 1, floorLine)
-  for (let x = -320; x < ROOM.width; x += 64) {
+  // Korn i betongen.
+  const [light, dark] = [shade(floor, 1.06), shade(floor, 0.95)]
+  for (let i = 0; i < 1500; i++) {
+    pen.rect((i * 397) % ROOM.width, FLOOR_Y + ((i * 211 + Math.floor(i / 7) * 13) % depth), 1 + (i % 3), 1, i % 2 ? light : dark)
+  }
+  // Stora gjutna plattor.
+  for (const y of [FLOOR_Y + 40, FLOOR_Y + 120, FLOOR_Y + 220]) pen.rect(0, y, ROOM.width, 1, floorLine)
+  for (let x = -256; x < ROOM.width; x += 192) {
     for (let i = 0; i < depth; i++) pen.rect(x + i, ROOM.height - i, 1, 1, floorLine)
   }
-  // Oljefläckar.
-  for (const [x, y, radius] of [[250, 300, 26], [470, 250, 18], [215, 392, 14]]) {
-    pen.ellipse(x, y, radius, radius / 4, 'rgba(20,22,34,.22)')
-  }
+  oilSpill(pen, 262, 292)
+  oilSpill(pen, 498, 330)
+  drain(pen, 440, 276)
 }
 
 /** Mancavens golv. Möblerna där har egna grupper. */

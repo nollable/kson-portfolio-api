@@ -5,17 +5,24 @@ import { type BikeSprite, createBikeSprite } from './thick'
 export interface SpriteSource {
   url: string
   wheels: Wheels | null
+  /** Bilden med djupet för varje del. null: det gissas. */
+  depth: string | null
 }
 
 /** Bilderna på urlen. En som inte gick att hämta saknas. */
 export type Sprites = ReadonlyMap<string, BikeSprite>
 
-async function load({ url, wheels }: SpriteSource): Promise<[string, BikeSprite] | null> {
+async function fetchImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  return image
+}
+
+async function load({ url, wheels, depth }: SpriteSource): Promise<[string, BikeSprite] | null> {
   try {
-    const image = new Image()
-    image.src = url
-    await image.decode()
-    const sprite = createBikeSprite(image, wheels)
+    const [image, drawn] = await Promise.all([fetchImage(url), depth === null ? null : fetchImage(depth).catch(() => null)])
+    const sprite = createBikeSprite(image, wheels, drawn)
     return sprite && [url, sprite]
   } catch {
     // Hojen finns ändå kvar som länk i rummet och i listan.

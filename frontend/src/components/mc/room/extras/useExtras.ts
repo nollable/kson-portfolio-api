@@ -6,7 +6,7 @@ import { useGarage } from '../../../../site/garage'
 import { useTheme } from '../../../../site/theme'
 import type { ActionSpot } from '../hotspots'
 import { SPOTS } from '../measures'
-import { BED, nextWalk, type Walk } from './cat'
+import { BED, CAT, nextWalk, type Walk } from './cat'
 import { KNOCKS } from './cone'
 import type { Extras } from './extras'
 import { savedProgress, saveProgress, type Secret, totalOf, withFound } from './found'
@@ -68,7 +68,7 @@ export function useExtras(free: GarageSpot[], still: boolean): ExtrasState {
 
   const spots = useCallback((first: GarageSpot | undefined): ActionSpot[] => {
     const { x, y } = walk?.to ?? BED
-    const cat: ActionSpot = { key: 'cat', action: 'cat', name: 'extras.cat', x: x - 6, y: y - 14, width: 34, height: 18, seconds: walk?.seconds }
+    const cat: ActionSpot = { key: 'cat', action: 'cat', name: 'extras.cat', x: x - 3, y: y - CAT.height - 1, width: CAT.width + 6, height: CAT.height + 4, seconds: walk?.seconds }
     if (!first) return [cat]
     return [{ key: 'free', action: 'cone', name: 'garage.free.status', x: SPOTS[first].x + 50, y: SPOTS[first].y - 30, width: 34, height: 36 }, cat]
   }, [walk])

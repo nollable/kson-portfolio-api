@@ -21,22 +21,10 @@ function toolCabinet(pen: Pen, color: string) {
   }
 }
 
-function chest(pen: Pen) {
-  pen.box(452, 212, 30, 30, 10, '#3d72b8')
-  pen.rect(452, 190, 30, 2, '#2c558c')
-  pen.rect(452, 200, 30, 2, '#2c558c')
-  pen.rect(460, 196, 12, 8, '#f2c14a')
-}
-
-/** Hyllan, verktygsskåpet, lådan och kistan. */
+/** Hyllan och verktygsskåpet. */
 export const storage: FurnitureGroup = {
-  things: ({ colors: { wood, cabinet } }) => [
+  things: ({ colors: { cabinet } }) => [
     stillThing(150, { x: 16, y: 88, width: 118, height: 56 }, shelf),
     stillThing(151, { x: 144, y: 84, width: 64, height: 64 }, (pen) => toolCabinet(pen, cabinet)),
-    stillThing(190, { x: 494, y: 168, width: 60, height: 32 }, (pen) => {
-      pen.box(496, 196, 40, 14, 12, wood)
-      pen.rect(496, 188, 40, 1, shade(wood, 0.6))
-    }),
-    stillThing(204, { x: 450, y: 170, width: 48, height: 46 }, chest),
   ],
 }

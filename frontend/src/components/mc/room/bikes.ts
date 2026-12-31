@@ -59,6 +59,15 @@ function leanBack({ ctx }: Pen, wheels: Wheels | null, place: SpotPlace, lean: n
   ctx.translate(-x, -y)
 }
 
+/** Glaset från sidan. Det buktar framåt, så att det inte blir en fyrkant som lyser. */
+function drawLens(pen: Pen, { x, y, w, h }: Lamp, facing: 1 | -1) {
+  for (let i = 0; i < w; i++) {
+    const size = Math.max(1, Math.round((h / 2) * Math.sqrt(1 - (i / w) ** 2)))
+    const tall = h % 2 ? size * 2 - 1 : size * 2
+    pen.rect(facing === 1 ? x + i : x + w - 1 - i, y + (h - tall) / 2, 1, tall, '#fffbe0')
+  }
+}
+
 /**
  * Hojen på sin plats eller på väg. headlight är hur starkt strålkastaren lyser, 0 till 1, shake hur långt ner motorn
  * skakar den, och lean hur mycket den lutar bakåt, i radianer.
@@ -78,9 +87,12 @@ export function drawBike(pen: Pen, bike: RoomBike, headlight: number, shiny: boo
   }
   if (lamp && headlight > 0) {
     const shining = lampInRoom(lamp, body)
-    pen.faded(headlight, () => pen.rect(shining.x, shining.y, shining.w, shining.h, '#fffbe0'))
+    pen.faded(headlight, () => drawLens(pen, shining, facing))
   }
   pen.ctx.restore()
   // Spännbandet på lyften tas av innan hojen rullar.
-  if (lift > 0 && ride.progress < 0.05) pen.rect(x + 74, y - 52, 1, 50, '#e23a22')
+  if (lift > 0 && ride.progress < 0.05) {
+    // Från styret snett ner till lyftens framkant.
+    for (let i = 0; i < 44; i++) pen.rect(x + (facing === 1 ? 76 + i * 0.72 : 43 - i * 0.72), y - lift - 44 + i, 2, 1, i === 24 || i === 25 ? '#d8dee8' : '#e0862a')
+  }
 }

@@ -19,8 +19,8 @@ export interface Extras {
 
 /** Sakerna som står på golvet tillsammans med möblerna och hojarna. */
 export function extraThings({ walk, knocks, hat }: Extras, free: GarageSpot | undefined, now: number): Thing[] {
-  // Trälådan står på 190.
-  const cat: Thing = { y: walk ? catAt(walk, now).y + 1 : 191, draw: (pen: Pen, { time }) => drawCat(pen, walk, hat, time, now) }
+  // Den sover mellan däckets bakre och främre kant, se furniture/catBed.ts.
+  const cat: Thing = { y: walk ? catAt(walk, now).y + 1 : 195.5, draw: (pen: Pen, { time }) => drawCat(pen, walk, hat, time, now) }
   return free ? [cat, { y: SPOTS[free].y, draw: (pen) => drawCone(pen, free, knocks) }] : [cat]
 }
 
