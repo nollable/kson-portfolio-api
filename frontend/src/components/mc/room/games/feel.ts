@@ -1,6 +1,6 @@
 import { GOLD } from '../panel/selection'
 
-export type FeelText = 'chopper' | 'gs1000' | 'gs550Old' | 'gs550' | 'bandit' | 'crescent' | 'nightTrain' | 'banditSilver' | 'ktm' | 'gold'
+export type FeelText = 'chopper' | 'gs1000' | 'gs550Old' | 'gs550' | 'bandit' | 'crescent' | 'nightTrain' | 'banditSilver' | 'ktm' | 'gsxr' | 'gold'
 
 /** Hur en hoj känns i KONtrollförlust. */
 export interface Feel {
@@ -32,6 +32,7 @@ export const FEELS: Readonly<Record<string, Feel>> = {
   'harley-night-train-1999': { speed: 1.08, jump: 0.95, half: FULL_SIZE, text: 'nightTrain' },
   'suzuki-bandit-1200s-silver': { speed: 1.3, jump: 1.02, half: FULL_SIZE, text: 'banditSilver' },
   'ktm-690-smc': { speed: 1.12, jump: 1.22, half: FULL_SIZE, text: 'ktm' },
+  'suzuki-gsx-r-1000-2003': { speed: 1.4, jump: 1, half: FULL_SIZE, text: 'gsxr' },
   [GOLD]: { speed: 1.15, jump: 1.3, half: FULL_SIZE, text: 'gold' },
 }
 

@@ -306,26 +306,27 @@ class MotorcycleJdbcAdapterTest {
                 .andExpect(jsonPath("$[?(@.title == 'Hemligt')]").doesNotExist());
     }
 
-    /** V20 and V22 fill the garage, so it is not empty when the page goes live. */
+    /** V20, V22 and V23 fill the garage, so it is not empty when the page goes live. */
     @Test
-    void theGarageOpensWithNineMotorcycles() throws Exception {
+    void theGarageOpensWithTenMotorcycles() throws Exception {
         jdbc.sql("delete from motorcycle where id = :id").param("id", id).update();
         mockMvc.perform(get("/api/motorcycles"))
                 .andExpect(jsonPath("$[*].slug", contains("harley-chopper", "suzuki-gs-1000-1982",
                         "suzuki-gs-550-1978", "suzuki-gs-550-1980", "suzuki-bandit-1200s-2002", "crescent-1260",
-                        "harley-night-train-1999", "suzuki-bandit-1200s-silver", "ktm-690-smc")))
+                        "harley-night-train-1999", "suzuki-bandit-1200s-silver", "ktm-690-smc",
+                        "suzuki-gsx-r-1000-2003")))
                 .andExpect(jsonPath("$[*].status", contains("DONE", "RENOVATING", "IN_PROGRESS", "RIDING", "RIDING",
-                        "PLANNED", "SOLD", "SOLD", "SOLD")))
+                        "PLANNED", "SOLD", "SOLD", "SOLD", "SOLD")))
                 .andExpect(jsonPath("$[*].garageSpot", contains("LEFT_1", "LIFT", "LEFT_2", "RIGHT_1", "RIGHT_2", "LEFT_3",
-                        null, null, null)))
+                        null, null, null, null)))
                 .andExpect(jsonPath("$[*].engineSound", contains("V_TWIN", "FOUR", "FOUR", "FOUR", "FOUR", "SINGLE",
-                        "NONE", "NONE", "NONE")))
+                        "NONE", "NONE", "NONE", "NONE")))
                 .andExpect(jsonPath("$[?(@.summaryEn == '')]").doesNotExist())
                 .andExpect(jsonPath("$[8].sprite.imageUrl").value("/sprites/mc/ktm-690-smc.png"))
-                .andExpect(jsonPath("$[*].sprite.lamp.x", contains(77, 83, 82, 84, 86, 88, 85, 86, 88)))
-                .andExpect(jsonPath("$[*].sprite.lamp.y", contains(17, 15, 16, 15, 20, 24, 13, 20, 19)))
-                .andExpect(jsonPath("$[*].sprite.lamp.w", contains(3, 4, 3, 3, 5, 3, 3, 5, 3)))
-                .andExpect(jsonPath("$[*].sprite.lamp.h", contains(4, 7, 6, 7, 5, 5, 6, 5, 4)));
+                .andExpect(jsonPath("$[*].sprite.lamp.x", contains(77, 83, 82, 84, 86, 88, 94, 86, 88, 93)))
+                .andExpect(jsonPath("$[*].sprite.lamp.y", contains(17, 15, 16, 15, 20, 24, 17, 20, 19, 22)))
+                .andExpect(jsonPath("$[*].sprite.lamp.w", contains(3, 4, 3, 3, 5, 3, 3, 5, 3, 5)))
+                .andExpect(jsonPath("$[*].sprite.lamp.h", contains(4, 7, 6, 7, 5, 5, 7, 5, 4, 6)));
         mockMvc.perform(get("/api/motorcycles/suzuki-gs-550-1978")).andExpect(jsonPath("$.fuseBox").value(true));
     }
 }

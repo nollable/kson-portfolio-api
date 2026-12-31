@@ -177,4 +177,43 @@ class GarageMigrationTest {
                 .containsEntry("garage_spot", null).containsEntry("engine_sound", "NONE");
         assertThat(wheels("crescent-1260")).isEmpty();
     }
+
+    private List<String> lamps(String slug) {
+        return jdbc.sql("select concat_ws(',', lamp_x, lamp_y, lamp_w, lamp_h) from " + SCHEMA + ".motorcycle_sprite s join "
+                        + SCHEMA + ".motorcycle m on m.id = s.motorcycle_id where m.slug = :slug")
+                .param("slug", slug).query(String.class).list();
+    }
+
+    @Test
+    void theGsxrIsAddedLastAsSold() {
+        add("sist-hoj", "RIDING", false, false, 30);
+
+        migrateTo("23");
+
+        assertThat(row("suzuki-gsx-r-1000-2003")).containsEntry("status", "SOLD").containsEntry("sort_order", 31)
+                .containsEntry("garage_spot", null);
+        assertThat(wheels("suzuki-gsx-r-1000-2003")).containsExactly("24,50,92,50,9");
+    }
+
+    @Test
+    void anOwnGsxrIsLeftAlone() {
+        add("suzuki-gsx-r-1000-2003", "SOLD", false, false, 2);
+
+        migrateTo("23");
+
+        assertThat(row("suzuki-gsx-r-1000-2003")).containsEntry("name", "Egen");
+        assertThat(wheels("suzuki-gsx-r-1000-2003")).isEmpty();
+    }
+
+    @Test
+    void onlyTheBundledNightTrainGetsANewLamp() {
+        migrateTo("22");
+        jdbc.sql("insert into " + SCHEMA + ".motorcycle_sprite (id, motorcycle_id, image_url, lamp_x, lamp_y, lamp_w, lamp_h, is_current, created_at) "
+                + "select gen_random_uuid(), id, '/api/images/motorcycles/a.png', 85, 13, 3, 6, false, now() from " + SCHEMA
+                + ".motorcycle where slug = 'harley-night-train-1999'").update();
+
+        migrateTo("23");
+
+        assertThat(lamps("harley-night-train-1999")).containsExactlyInAnyOrder("94,17,3,7", "85,13,3,6");
+    }
 }
