@@ -1,5 +1,5 @@
 import { adminRequest, json } from './admin'
-import type { AdminMotorcycle } from './types'
+import type { AdminMotorcycle, GarageSpot } from './types'
 
 /** Det formuläret sparar. Ordningen, bilderna, pixelbilden och loggen har egna adresser. */
 export type MotorcycleInput = Pick<AdminMotorcycle,
@@ -31,3 +31,7 @@ export const deleteMotorcycle = (slug: string) => adminRequest<void>(motorcycleP
 /** Alla hojar exakt en gång. */
 export const saveMotorcycleOrder = (slugs: string[]) =>
   adminRequest<void>('/api/admin/motorcycle-order', json('PUT', { slugs }))
+
+/** Hela golvet på en gång: slugen på hojen på varje plats. En plats som saknas blir tom. */
+export const saveMotorcycleSpots = (spots: Partial<Record<GarageSpot, string>>) =>
+  adminRequest<void>('/api/admin/motorcycle-spots', json('PUT', { spots }))

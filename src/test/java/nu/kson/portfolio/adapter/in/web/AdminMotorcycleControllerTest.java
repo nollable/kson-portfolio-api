@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.in.web;
 
 import nu.kson.portfolio.application.motorcycle.MotorcycleAdminService;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.LogCategory;
 import nu.kson.portfolio.domain.motorcycle.LogEntry;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
@@ -24,6 +25,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static nu.kson.portfolio.support.InMemoryMotorcycleStore.withVersion;
@@ -200,5 +202,24 @@ class AdminMotorcycleControllerTest {
                 {"slugs":["gs-550","unknown"]}""").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("slugs"));
         assertThat(store.savedOrder).isNull();
+    }
+
+    @Test
+    void theFloorIsSaved() throws Exception {
+        givenHiddenMotorcycle();
+        send(put("/api/admin/motorcycle-spots"), """
+                {"spots":{"LEFT_2":"gs-550"}}""").andExpect(status().isNoContent());
+        assertThat(store.savedSpots).containsExactly(Map.entry(GarageSpot.LEFT_2, Slug.of("gs-550")));
+    }
+
+    /** An unknown motorcycle, an unknown spot, and no floor at all. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"{\"spots\":{\"LEFT_2\":\"unknown\"}} | spots",
+            "{\"spots\":{\"ROOF\":\"gs-550\"}} | spots", "{} | spots"})
+    void aFloorThatIsNotValidIs400(String body, String field) throws Exception {
+        givenHiddenMotorcycle();
+        send(put("/api/admin/motorcycle-spots"), body).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value(field));
+        assertThat(store.savedSpots).isNull();
     }
 }

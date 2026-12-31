@@ -90,6 +90,15 @@ public class AdminMotorcycleController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Change who stands where. Send the whole floor: a spot that is left out becomes empty")
+    @ApiResponse(responseCode = "204", description = "Saved")
+    @ApiResponse(responseCode = "400", description = "A spot or slug is unknown, or the motorcycle is sold or listed twice. Nothing was changed", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @PutMapping("/motorcycle-spots")
+    public ResponseEntity<Void> changeSpots(@RequestBody MotorcycleSpotsRequest request) {
+        motorcycles.changeSpots(request.spots());
+        return ResponseEntity.noContent().build();
+    }
+
     @ExceptionHandler(MotorcycleVersionConflictException.class)
     ResponseEntity<ProblemDetail> handleVersionConflict(MotorcycleVersionConflictException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());

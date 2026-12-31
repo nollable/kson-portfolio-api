@@ -69,16 +69,12 @@ public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, Motor
     @Transactional
     public void addCurrent(UUID id, UUID motorcycleId, Sprite sprite, Instant at) {
         clearCurrent(motorcycleId);
-        Wheels wheels = sprite.wheels();
-        withLamp(jdbc.sql("""
+        withWheels(withLamp(jdbc.sql("""
                 insert into motorcycle_sprite (id, motorcycle_id, image_url, lamp_x, lamp_y, lamp_w, lamp_h,
                                                rear_x, rear_y, front_x, front_y, wheel_r, is_current, created_at)
                 values (:id, :motorcycleId, :url, :x, :y, :w, :h, :rearX, :rearY, :frontX, :frontY, :radius, true, :at)"""),
-                sprite.lamp())
+                sprite.lamp()), sprite.wheels())
                 .param("id", id).param("motorcycleId", motorcycleId).param("url", sprite.imageUrl())
-                .param("rearX", wheels == null ? null : wheels.rearX()).param("rearY", wheels == null ? null : wheels.rearY())
-                .param("frontX", wheels == null ? null : wheels.frontX()).param("frontY", wheels == null ? null : wheels.frontY())
-                .param("radius", wheels == null ? null : wheels.radius())
                 .param("at", Timestamp.from(at)).update();
     }
 
@@ -93,9 +89,26 @@ public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, Motor
 
     @Override
     @Transactional
+    public boolean updateWheels(UUID motorcycleId, Wheels wheels) {
+        return withWheels(jdbc.sql("""
+                update motorcycle_sprite set rear_x = :rearX, rear_y = :rearY, front_x = :frontX, front_y = :frontY,
+                                             wheel_r = :radius
+                where motorcycle_id = :motorcycleId and is_current"""), wheels)
+                .param("motorcycleId", motorcycleId).update() > 0;
+    }
+
+    @Override
+    @Transactional
     public void clearCurrent(UUID motorcycleId) {
         jdbc.sql("update motorcycle_sprite set is_current = false where motorcycle_id = :motorcycleId and is_current")
                 .param("motorcycleId", motorcycleId).update();
+    }
+
+    private static JdbcClient.StatementSpec withWheels(JdbcClient.StatementSpec spec, Wheels wheels) {
+        return spec
+                .param("rearX", wheels == null ? null : wheels.rearX()).param("rearY", wheels == null ? null : wheels.rearY())
+                .param("frontX", wheels == null ? null : wheels.frontX()).param("frontY", wheels == null ? null : wheels.frontY())
+                .param("radius", wheels == null ? null : wheels.radius());
     }
 
     private static JdbcClient.StatementSpec withLamp(JdbcClient.StatementSpec spec, Lamp lamp) {

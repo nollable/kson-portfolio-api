@@ -97,7 +97,7 @@
       "texts": "Texter",
       "textsHint": "Det som står på sidan, uppifrån och ner.",
       "mc": "MC-sidorna",
-      "mcHint": "Texterna i garaget och på hojarnas sidor. Hojarna själva ändras under MC.",
+      "mcHint": "Hur garaget ser ut, och texterna där och på hojarnas sidor. Hojarna själva ändras under MC.",
       "layout": "Upplägg",
       "layoutHint": "Vad som syns och i vilken ordning."
     },
@@ -124,7 +124,10 @@
       "allOn": "Allt är på",
       "someOn": "{{on}} av {{all}} är på",
       "latest": "Senast version {{id}}, {{when}}",
-      "ownHeading": "Räknar hojarna själv"
+      "ownHeading": "Räknar hojarna själv",
+      "decorOn": "pyntet på",
+      "decorOff": "pyntet av",
+      "things": "prylar: {{things}}"
     },
     "figure": {
       "title": "Figuren och vädret",
@@ -214,7 +217,7 @@
       "hero": "Överst på sidan",
       "about": "Om mig",
       "contact": "Kontaktkortet",
-      "garage": "Garaget",
+      "garage": "Garagets texter",
       "bike": "Hojarnas sidor"
     },
     "texts": {
@@ -418,7 +421,38 @@
     "versionName": "Namn (valfritt)",
     "versionComment": "Kommentar (valfri)",
     "saveVersion": "Spara",
-    "cancelEdit": "Avbryt"
+    "cancelEdit": "Avbryt",
+    "room": {
+      "title": "Garaget",
+      "view": "Vy",
+      "views": {
+        "CLASSIC": "Klassiska garaget",
+        "ROOM": "Rummet snett uppifrån"
+      },
+      "style": "Stil",
+      "styles": {
+        "AUTO": "Efter solen",
+        "KSON": "Kson",
+        "BRICK": "Tegel",
+        "NEON": "Neon"
+      },
+      "classicHint": "Stilen, pyntet och prylarna syns bara i rummet snett uppifrån.",
+      "styleHint": "Efter solen är Kson på dagen och Neon på kvällen.",
+      "decor": "Pynt efter sidans tema",
+      "items": "Prylar",
+      "item": {
+        "engine": "Motorn på ställ",
+        "air": "Kompressorn och luftslangen",
+        "sofa": "Soffan",
+        "speakers": "Högtalarna",
+        "arcade": "Arkadspelet",
+        "pool": "Biljardbordet",
+        "desk": "Datorhörnan",
+        "bike": "El-mountainbiken",
+        "printer": "3D-skrivaren",
+        "rack": "Serverracket"
+      }
+    }
   },
   "inbox": {
     "title": "Inkorg",

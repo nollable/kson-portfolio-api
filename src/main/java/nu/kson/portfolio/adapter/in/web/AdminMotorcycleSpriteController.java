@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import nu.kson.portfolio.application.motorcycle.port.in.MotorcycleSpriteAdminUseCase;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.Lamp;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 import nu.kson.portfolio.domain.project.Slug;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,7 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Optional;
 
 /** Behind Cloudflare Access in production, like the rest of /api/admin. */
-@Tag(name = "Admin: Motorcycle sprite", description = "The pixel picture in the garage, and where its headlight is")
+@Tag(name = "Admin: Motorcycle sprite", description = "The pixel picture in the garage, and where its headlight and wheels are")
 @RestController
 @RequestMapping("/api/admin/motorcycles/{slug}/sprite")
 public class AdminMotorcycleSpriteController extends MotorcyclePartProblems {
@@ -65,6 +66,19 @@ public class AdminMotorcycleSpriteController extends MotorcyclePartProblems {
         return Optional.ofNullable(MotorcycleWebMapper.toLamp(lamp));
     }
 
+    /** Optional for the same reason as the lamp. */
+    @Operation(summary = "Move the wheels, or remove them by sending null. Answers with the wheels as they were saved")
+    @ApiResponse(responseCode = "200", description = "The wheels, or null")
+    @ApiResponse(responseCode = "400", description = "The wheels are outside the sprite", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Motorcycle not found, or it has no sprite", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @PutMapping("/wheels")
+    public Optional<WheelsResponse> moveWheels(@PathVariable("slug") String slug,
+                                               @RequestBody(required = false) WheelsRequest request) {
+        Wheels wheels = toWheels(request);
+        sprites.moveWheels(Slug.of(slug), wheels);
+        return Optional.ofNullable(MotorcycleWebMapper.toWheels(wheels));
+    }
+
     @Operation(summary = "Remove the sprite, so that the drawing for the fallback shape is shown")
     @ApiResponse(responseCode = "204", description = "Removed")
     @ApiResponse(responseCode = "404", description = "Motorcycle not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
@@ -84,5 +98,17 @@ public class AdminMotorcycleSpriteController extends MotorcyclePartProblems {
             throw new DomainValidationException("lampX", "The lamp needs x, y, w and h. Send null to remove it");
         }
         return lamp;
+    }
+
+    /** Only null removes the wheels. An object without values is a mistake. */
+    private static Wheels toWheels(WheelsRequest request) {
+        if (request == null) {
+            return null;
+        }
+        Wheels wheels = Wheels.ofNullable(request.rearX(), request.rearY(), request.frontX(), request.frontY(), request.radius());
+        if (wheels == null) {
+            throw new DomainValidationException("rearX", "The wheels need both hubs and the radius. Send null to remove them");
+        }
+        return wheels;
     }
 }

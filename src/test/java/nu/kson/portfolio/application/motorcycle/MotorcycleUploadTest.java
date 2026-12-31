@@ -7,6 +7,7 @@ import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.Lamp;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 import nu.kson.portfolio.domain.project.Slug;
 import nu.kson.portfolio.support.InMemoryMotorcycleReader;
 import nu.kson.portfolio.support.TestImages;
@@ -151,6 +152,11 @@ class MotorcycleUploadTest {
 
         @Override
         public boolean updateLamp(UUID motorcycleId, Lamp lamp) {
+            return true;
+        }
+
+        @Override
+        public boolean updateWheels(UUID motorcycleId, Wheels wheels) {
             return true;
         }
 

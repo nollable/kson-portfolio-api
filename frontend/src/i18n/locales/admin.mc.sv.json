@@ -16,13 +16,43 @@
     "moved": "{{name}} flyttad till plats {{position}}",
     "orderFailed": "Kunde inte spara ordningen: {{message}}",
     "markSold": "Markera som såld",
-    "nowSold": "{{name}} är markerad som såld",
+    "nowSold": "{{name}} är markerad som såld och får en tavla på väggen",
     "soldFailed": "Kunde inte markera som såld: {{message}}",
     "confirmLabel": "Ta bort {{name}}",
     "confirm": "Tar bort sidan, bilderna och loggen för gott. Är hojen såld? Markera den som såld i stället, så finns allt kvar.",
     "confirmSold": "Tar bort sidan, bilderna och loggen för gott. En såld hoj kan hänga kvar på väggen.",
     "nowDeleted": "{{name}} är borttagen",
     "deleteFailed": "Kunde inte ta bort: {{message}}"
+  },
+  "floor": {
+    "title": "Golvet",
+    "hint": "Dra en hoj till en annan plats, eller tryck på hojen och sedan på platsen. Står det redan en hoj där byter de plats. Sparas direkt.",
+    "pick": "{{name}} är vald. Välj var den ska stå, eller tryck Ångra.",
+    "saving": "Sparar golvet...",
+    "free": "Ledig",
+    "cancel": "Ångra",
+    "outside": "Utan plats",
+    "outsideHint": "Visas i listan under garaget.",
+    "allPlaced": "Alla hojar har en plats.",
+    "remove": "Ta bort från golvet",
+    "bikeAt": "{{name}}, {{place}}",
+    "bikeOutside": "{{name}}, utan plats",
+    "putAt": "Ställ {{name}} här: {{place}}",
+    "swapAt": "Byt plats med {{other}}: {{place}}",
+    "stands": "{{name}} står nu på platsen {{place}}",
+    "swapped": "{{name}} och {{other}} har bytt plats",
+    "replaced": "{{name}} står nu på platsen {{place}}, och {{other}} är utan plats",
+    "removed": "{{name}} är utan plats",
+    "failed": "Kunde inte spara golvet: {{message}}",
+    "place": {
+      "LEFT_1": "Vänster, längst in",
+      "LEFT_2": "Vänster, mitten",
+      "LEFT_3": "Vänster, närmast",
+      "RIGHT_1": "Höger, längst in",
+      "RIGHT_2": "Höger, mitten",
+      "RIGHT_3": "Höger, närmast",
+      "LIFT": "Lyften"
+    }
   },
   "edit": {
     "newTitle": "Ny motorcykel",
@@ -56,7 +86,17 @@
     },
     "changedElsewhere": "Motorcykeln har ändrats någon annanstans sedan du öppnade den.",
     "slugTaken": "Det finns redan en motorcykel med den slugen.",
-    "create": "Spara motorcykel"
+    "create": "Spara motorcykel",
+    "engineSound": "Motorljud",
+    "engineSounds": {
+      "V_TWIN": "V-twin",
+      "FOUR": "Fyrcylindrig",
+      "SINGLE": "Encylindrig",
+      "NONE": "Inget"
+    },
+    "engineHint": "Hörs när någon startar motorn i garaget.",
+    "listen": "Lyssna",
+    "stop": "Stoppa"
   },
   "specs": {
     "title": "Specar",
@@ -108,7 +148,7 @@
     "failed": "Det gick inte: {{message}}",
     "notPng": "Pixelbilden måste vara en PNG på exakt 120x64 pixlar.",
     "wrongSize": "Pixelbilden måste vara exakt 120x64 pixlar. Den här är {{width}}x{{height}}.",
-    "fallback": "Det här är reservhojen. Strålkastaren går att placera när hojen har en egen pixelbild.",
+    "fallback": "Det här är reservhojen. Strålkastaren och hjulen går att placera när hojen har en egen pixelbild.",
     "lamp": "Strålkastaren",
     "lampHint": "Dra en ruta på bilden, eller dra i rutan som finns. Det går också att skriva måtten i pixlar.",
     "side": {
@@ -120,7 +160,24 @@
     "outside": "Fyll i alla fyra. Rutan måste ligga inom 120x64 pixlar.",
     "saveLamp": "Spara strålkastaren",
     "undo": "Ångra",
-    "noLamp": "Ingen strålkastare"
+    "noLamp": "Ingen strålkastare",
+    "tool": "Placera på bilden",
+    "wheels": "Hjulen",
+    "wheelsHint": "Dra i ett hjul för att flytta det, eller i ringen för att ändra storleken. Ringen ska ligga längs fälgen. En ny pixelbild börjar utan hjul.",
+    "wheel": {
+      "rearX": "Bakhjul, vänster",
+      "rearY": "Bakhjul, uppifrån",
+      "frontX": "Framhjul, vänster",
+      "frontY": "Framhjul, uppifrån",
+      "radius": "Radie"
+    },
+    "wheelsOutside": "Fyll i alla fem. Hela hjulen måste ligga inom 120x64 pixlar.",
+    "saveWheels": "Spara hjulen",
+    "wheelsSaved": "Hjulen är sparade",
+    "addWheels": "Sätt dit hjul",
+    "noWheels": "Inga hjul",
+    "roll": "Provrulla",
+    "rolling": "Rullar..."
   },
   "log": {
     "title": "Bygglogg",

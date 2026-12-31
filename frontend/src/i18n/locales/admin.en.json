@@ -97,7 +97,7 @@
       "texts": "Texts",
       "textsHint": "What the page says, from top to bottom.",
       "mc": "The motorcycle pages",
-      "mcHint": "The texts in the garage and on each motorcycle's page. The motorcycles themselves are changed under MC.",
+      "mcHint": "What the garage looks like, and the texts there and on each motorcycle's page. The motorcycles themselves are changed under MC.",
       "layout": "Layout",
       "layoutHint": "What is shown, and in which order."
     },
@@ -124,7 +124,10 @@
       "allOn": "Everything is on",
       "someOn": "{{on}} of {{all}} are on",
       "latest": "Latest is version {{id}}, {{when}}",
-      "ownHeading": "Counts the motorcycles itself"
+      "ownHeading": "Counts the motorcycles itself",
+      "decorOn": "decorations on",
+      "decorOff": "decorations off",
+      "things": "things: {{things}}"
     },
     "figure": {
       "title": "The figure and the weather",
@@ -214,7 +217,7 @@
       "hero": "Top of the page",
       "about": "About me",
       "contact": "The contact card",
-      "garage": "The garage",
+      "garage": "The garage's texts",
       "bike": "The motorcycles' pages"
     },
     "texts": {
@@ -418,7 +421,38 @@
     "versionName": "Name (optional)",
     "versionComment": "Comment (optional)",
     "saveVersion": "Save",
-    "cancelEdit": "Cancel"
+    "cancelEdit": "Cancel",
+    "room": {
+      "title": "The garage",
+      "view": "View",
+      "views": {
+        "CLASSIC": "The classic garage",
+        "ROOM": "The room from above"
+      },
+      "style": "Style",
+      "styles": {
+        "AUTO": "By the sun",
+        "KSON": "Kson",
+        "BRICK": "Brick",
+        "NEON": "Neon"
+      },
+      "classicHint": "The style, the decorations and the things are only shown in the room from above.",
+      "styleHint": "By the sun is Kson in the daytime and Neon in the evening.",
+      "decor": "Decorations that follow the page's theme",
+      "items": "Things",
+      "item": {
+        "engine": "The engine on its stand",
+        "air": "The compressor and the air hose",
+        "sofa": "The sofa",
+        "speakers": "The speakers",
+        "arcade": "The arcade game",
+        "pool": "The pool table",
+        "desk": "The computer corner",
+        "bike": "The electric mountain bike",
+        "printer": "The 3D printer",
+        "rack": "The server rack"
+      }
+    }
   },
   "inbox": {
     "title": "Inbox",
