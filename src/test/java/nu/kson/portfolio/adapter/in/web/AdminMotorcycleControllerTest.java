@@ -78,7 +78,7 @@ class AdminMotorcycleControllerTest {
         givenHiddenMotorcycle();
         mockMvc.perform(get("/api/admin/motorcycles")).andExpect(status().isOk()).andExpect(content().json("""
                 [{"slug":"gs-550","name":"Suzuki GS 550","modelYear":1978,"summary":"Café racer","summaryEn":"",
-                  "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":null,"engineSound":"NONE","fallbackShape":"NAKED",
+                  "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":null,"engineSound":"NONE","engineRecording":null,"fallbackShape":"NAKED",
                   "sprite":{"imageUrl":"/sprites/mc/gs-550.png","lamp":null,"wheels":null},
                   "description":"","descriptionEn":"","fuseBox":false,"specs":[],"images":[],
                   "log":[{"id":"%s","date":"2026-01-02","category":"ENGINE","title":"Kolvar","titleEn":"","body":"",

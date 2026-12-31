@@ -143,8 +143,9 @@ export default function MotorcycleFields({ bike, onReload }: MotorcycleFieldsPro
                 onChange={(onLift) => setForm((f) => withLift(f, onLift, initial.form.garageSpot))} />
             )}
             {errorFor('garageSpot')}
-            <EngineSoundField value={form.engineSound} onChange={(sound) => set('engineSound', sound)} />
+            <EngineSoundField value={form} onChange={(sound) => setForm((f) => ({ ...f, ...sound }))} />
             {errorFor('engineSound')}
+            {errorFor('engineRecordingId')}
             <Check label={t('edit.fuseBox')} checked={form.fuseBox} onChange={(fuseBox) => set('fuseBox', fuseBox)} />
             <Field label={t('edit.fallbackShape')} hint={t('edit.fallbackHint')} error={errorFor('fallbackShape')}>
               <select value={form.fallbackShape} onChange={(e) => set('fallbackShape', e.target.value as FallbackShape)}>

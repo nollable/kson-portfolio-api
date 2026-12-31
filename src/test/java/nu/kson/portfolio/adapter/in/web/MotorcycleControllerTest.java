@@ -65,7 +65,7 @@ class MotorcycleControllerTest {
         givenOneOfEverything();
         mockMvc.perform(get("/api/motorcycles")).andExpect(status().isOk()).andExpect(content().json("""
                 [{"slug":"gs-550","name":"Suzuki GS 550","modelYear":1978,"summary":"Café racer","summaryEn":"",
-                  "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":"LEFT_2","engineSound":"FOUR","fallbackShape":"NAKED",
+                  "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":"LEFT_2","engineSound":"FOUR","engineRecording":null,"fallbackShape":"NAKED",
                   "sprite":{"imageUrl":"/sprites/mc/gs-550.png","lamp":{"x":82,"y":16,"w":3,"h":6},
                   "wheels":{"rearX":22,"rearY":50,"frontX":90,"frontY":51,"radius":9}}}]
                 """, JsonCompareMode.STRICT));
@@ -79,7 +79,7 @@ class MotorcycleControllerTest {
                  "alt":"Hojen","altEn":"The bike","cover":true}""".formatted(IMAGE);
         mockMvc.perform(get("/api/motorcycles/gs-550")).andExpect(status().isOk()).andExpect(content().json("""
                 {"slug":"gs-550","name":"Suzuki GS 550","modelYear":1978,"summary":"Café racer","summaryEn":"",
-                 "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":"LEFT_2","engineSound":"FOUR","fallbackShape":"NAKED",
+                 "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":"LEFT_2","engineSound":"FOUR","engineRecording":null,"fallbackShape":"NAKED",
                  "sprite":{"imageUrl":"/sprites/mc/gs-550.png","lamp":{"x":82,"y":16,"w":3,"h":6},
                   "wheels":{"rearX":22,"rearY":50,"frontX":90,"frontY":51,"radius":9}},
                  "description":"","descriptionEn":"","fuseBox":false,

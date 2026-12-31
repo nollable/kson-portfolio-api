@@ -75,7 +75,9 @@
     "benchEmpty": "Nothing written yet.",
     "benchError": "Could not load the build log: {{message}}",
     "engineOn": "Start the engine",
-    "engineOff": "Stop the engine"
+    "engineOff": "Stop the engine",
+    "rev": "Rev",
+    "sound": "Engine sound:"
   },
   "game": {
     "cones": {

@@ -233,6 +233,8 @@ Alla ändringar av utkastet tar versionen klienten läste som `?version=` och sv
 | `PUT` | `/api/admin/motorcycle-spots` | Vilken hoj som står var. Hela golvet på en gång, så att två hojar kan byta plats |
 | `POST` `PUT` | `/api/admin/motorcycles/{slug}/images` | Ladda upp ett foto, eller spara ordning, alt-texter och visningsbild. `DELETE` på `/images/{id}` |
 | `PUT` `DELETE` | `/api/admin/motorcycles/{slug}/sprite` | Pixelbilden och strålkastaren. `PUT` på `/sprite/lamp` flyttar bara strålkastaren, och på `/sprite/wheels` bara hjulen |
+| `GET` `POST` | `/api/admin/engine-recordings` | Biblioteket med inspelade motorljud, eller ett nytt. En hoj väljer ljud med `engineRecordingId` |
+| `PUT` `DELETE` | `/api/admin/engine-recordings/{id}` | Namn, tider, volym och källa, eller ta bort. `PUT` på `/audio` byter filen, och på `/rev` gaspådraget |
 | `POST` | `/api/admin/motorcycles/{slug}/log` | Nytt inlägg i byggloggen. `PUT` och `DELETE` på `/log/{id}` |
 
 **`HomelabController`**
@@ -586,7 +588,7 @@ T15 fastnade ändå, eftersom testerna bara stubbade en av fyra Prometheus-fråg
 
 ## Backup
 
-Containern `backup` i `deploy/docker-compose.yml` sparar varje natt databasen (`portfolio-<datum>.dump`) och bilderna och CV:t (`portfolio-filer-<datum>.tar.gz`) i `deploy/backups`. Kopian skickas också till en Samba-mapp på en annan maskin, så att den överlever en trasig disk. Båda ställena behåller 14 dagar. Misslyckas det tre gånger i rad kommer en push via Home Assistant.
+Containern `backup` i `deploy/docker-compose.yml` sparar varje natt databasen (`portfolio-<datum>.dump`) och bilderna, motorljuden och CV:t (`portfolio-filer-<datum>.tar.gz`) i `deploy/backups`. Kopian skickas också till en Samba-mapp på en annan maskin, så att den överlever en trasig disk. Båda ställena behåller 14 dagar. Misslyckas det tre gånger i rad kommer en push via Home Assistant.
 
 Samba-mappen ställs in med `BACKUP_SMB_USER` och `BACKUP_SMB_PASSWORD` i `deploy/.env`. Utan lösenord sparas kopian bara lokalt.
 

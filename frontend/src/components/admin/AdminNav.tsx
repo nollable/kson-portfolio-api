@@ -24,6 +24,7 @@ export default function AdminNav() {
       import('../../pages/AdminHomePage'), import('../../pages/AdminStatsPage'), import('../../pages/AdminProjectsPage'),
       import('../../pages/AdminJobsPage'), import('../../pages/AdminJobPage'), import('../../pages/AdminInboxPage'),
       import('../../pages/AdminSitePage'), import('../../pages/AdminMcPage'), import('../../pages/AdminMcEditPage'),
+      import('../../pages/AdminMcSoundsPage'),
     ])
   }, [])
 

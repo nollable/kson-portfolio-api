@@ -264,6 +264,29 @@ describe('the sound', () => {
     expect(audio.playing()).toBe(0)
   })
 
+  it('plays a recorded engine, with a throttle and the name of the one who recorded it', async () => {
+    const audio = fakeAudio()
+    const recorded = testBike('harley', {
+      garageSpot: 'LEFT_1', engineRecording: {
+        id: '1', name: 'Harley', audioUrl: '/a.mp3', start: 0, loopStart: 3, loopEnd: 9, volume: 1, version: 0,
+        rev: { audioUrl: '/rev.mp3', start: 0, end: 2 }, credit: 'Someone, CC BY 4.0', sourceUrl: 'https://freesound.org/s/1/',
+      },
+    })
+    const { page, hotspot, button, panel } = await open([recorded], room)
+    await click(hotspot('harley'))
+    await wait(700)
+    expect(panel().textContent).toContain('Motorljud: Someone, CC BY 4.0')
+    expect(panel().textContent).not.toContain('Gasa')
+    vi.stubGlobal('fetch', async () => new Response(new Uint8Array(4)))
+    await click(button('Starta motorn'))
+    await wait(20)
+    await click(button('Gasa'))
+    await wait(20)
+    expect(audio.sources()).toMatchObject([{ loop: true, loopStart: 3 }, { startedAt: [0, 0, 2] }])
+    await send('keydown', page, { key: 'Escape' })
+    expect(audio.playing()).toBe(0)
+  })
+
   it('has no engine button for a bike without a sound', async () => {
     const { panel, isOpen } = await open([parked], room, 'sv', '/mc#gs')
     await wait(700)

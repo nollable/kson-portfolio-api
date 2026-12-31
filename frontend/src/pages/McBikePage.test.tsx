@@ -14,7 +14,7 @@ const entry = (id: string, more: Partial<LogEntry> = {}): LogEntry => ({
 
 const BIKE: MotorcycleDetail = {
   slug: 'gs', name: 'Suzuki GS 550', modelYear: 1978, summary: 'kort', summaryEn: 'short', status: 'IN_PROGRESS',
-  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', fallbackShape: 'NAKED',
+  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', engineRecording: null, fallbackShape: 'NAKED',
   sprite: { imageUrl: '/sprites/mc/gs.png', lamp: { x: 82, y: 16, w: 3, h: 6 }, wheels: null },
   description: 'lång', descriptionEn: 'long', fuseBox: false,
   specs: [{ label: 'Motor', labelEn: 'Engine', value: 'fyra', valueEn: 'four' }], images: [], log: [],

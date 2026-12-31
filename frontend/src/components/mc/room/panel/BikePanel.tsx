@@ -4,14 +4,15 @@ import { Link } from 'react-router'
 import type { MotorcycleCard, MotorcycleStatus } from '../../../../api/types'
 import { bikePhotos, local } from '../../bike/bikeText'
 import { nameWithYear, soldText } from '../../garage/garageText'
-import type { Sound } from '../sound/useSound'
+import { canStart } from '../sound/startBike'
+import type { Engine } from '../sound/useSound'
 import { bikeQuery } from './bikeQuery'
 import EngineButton from './EngineButton'
 
 interface BikePanelProps {
   /** Hojen från garaget. Specarna och bilderna hämtas redan medan hojen rullar ut. */
   bike: MotorcycleCard
-  engine: Sound
+  engine: Engine
 }
 
 const PHOTOS = 3
@@ -49,11 +50,20 @@ export default function BikePanel({ bike, engine }: BikePanelProps) {
         </dl>
       )}
       <div className="panel-actions">
-        {bike.engineSound !== 'NONE' && <EngineButton engine={engine} />}
+        {canStart(bike) && <EngineButton engine={engine} />}
+        {engine.playing && bike.engineRecording?.rev && <button type="button" onClick={engine.rev}>{t('panel.rev')}</button>}
         <Link viewTransition to={`/mc/${bike.slug}`} className="panel-more">
           {t('panel.more')} <span aria-hidden="true">{'\u2192'}</span>
         </Link>
       </div>
+      {bike.engineRecording?.credit && (
+        <p className="panel-credit">
+          {t('panel.sound')}{' '}
+          {bike.engineRecording.sourceUrl
+            ? <a href={bike.engineRecording.sourceUrl} target="_blank" rel="noreferrer">{bike.engineRecording.credit}</a>
+            : bike.engineRecording.credit}
+        </p>
+      )}
       {photos.length > 0 && (
         <ul className="panel-photos">
           {photos.map((photo) => (

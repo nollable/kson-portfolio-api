@@ -54,7 +54,7 @@ class MotorcycleWriterJdbcAdapterTest {
     /** The motorcycles from the migrations are created when the container starts, and nothing can change before that. */
     private static final Instant LATER = Instant.parse("2100-01-01T10:00:00Z");
     private static final MotorcycleDetails EVERYTHING = new MotorcycleDetails("KTM", 2010, "S", "S en", "D", "D en",
-            MotorcycleStatus.SOLD, true, 2015, 2019, null, EngineSound.SINGLE, true,
+            MotorcycleStatus.SOLD, true, 2015, 2019, null, EngineSound.SINGLE, null, true,
             List.of(new SpecRow("Växlar", "Gears", "6", ""), new SpecRow("Motor", "", "654 cc", "")),
             FallbackShape.SPORT, 99);
 

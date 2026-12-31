@@ -42,7 +42,7 @@ export interface RunningEngine {
   rev: () => void
 }
 
-const SILENT: RunningEngine = { stop: () => {}, rev: () => {} }
+export const SILENT: RunningEngine = { stop: () => {}, rev: () => {} }
 
 /** Startar motorn med ett gaspådrag. */
 export function startEngine(sound: EngineSound): RunningEngine {

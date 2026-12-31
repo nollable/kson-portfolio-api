@@ -411,6 +411,26 @@ export type EngineSound = 'V_TWIN' | 'FOUR' | 'SINGLE' | 'NONE'
 export type LogCategory = 'ENGINE' | 'ELECTRICAL' | 'CHASSIS' | 'PAINT' | 'OTHER'
 export type LogImageRole = 'NORMAL' | 'BEFORE' | 'AFTER'
 
+/** Gaspådraget, i en egen fil. Tider i sekunder in i filen. */
+export interface EngineRev { audioUrl: string; start: number; end: number }
+
+/** Ett inspelat motorljud. Det börjar på start, och går från loopEnd tillbaka till loopStart tills någon stänger av. */
+export interface EngineRecording {
+  id: string
+  name: string
+  audioUrl: string
+  start: number
+  loopStart: number
+  loopEnd: number
+  /** 1 är som i filen. */
+  volume: number
+  rev: EngineRev | null
+  /** Visas vid hojen, för licenser som kräver det. */
+  credit: string
+  sourceUrl: string
+  version: number
+}
+
 export interface Lamp { x: number; y: number; w: number; h: number }
 /** Navens mitt och fälgarnas radie, i pixelbildens egna pixlar. */
 export interface Wheels { rearX: number; rearY: number; frontX: number; frontY: number; radius: number }
@@ -430,6 +450,8 @@ export interface MotorcycleCard {
   /** Platsen på golvet. null: hojen har ingen, eller är såld. */
   garageSpot: GarageSpot | null
   engineSound: EngineSound
+  /** null: hojen har det enkla ljudet i engineSound. */
+  engineRecording: EngineRecording | null
   fallbackShape: FallbackShape
   /** null: visa reservhojen för fallbackShape. */
   sprite: Sprite | null

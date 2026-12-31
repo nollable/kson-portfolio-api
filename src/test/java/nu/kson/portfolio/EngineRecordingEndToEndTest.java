@@ -1,0 +1,254 @@
+package nu.kson.portfolio;
+
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * The engine sounds in admin, from request to Postgres and the disk, read back through the public API. Every test is
+ * rolled back, so the motorcycles from the migration stay as they were.
+ */
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+@Transactional
+class EngineRecordingEndToEndTest {
+
+    private static final String SOUNDS = "/api/admin/engine-recordings";
+    private static final byte[] MP3 = "ID3 a harley".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] OTHER_MP3 = "ID3 another harley".getBytes(StandardCharsets.US_ASCII);
+
+    @TempDir
+    static Path imagesDir;
+
+    @DynamicPropertySource
+    static void images(DynamicPropertyRegistry registry) {
+        registry.add("app.images.dir", () -> imagesDir.toString());
+    }
+
+    private final MockMvc mockMvc;
+
+    @Autowired
+    EngineRecordingEndToEndTest(WebApplicationContext context) {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    @BeforeEach
+    void emptyFolder() throws IOException {
+        for (Path file : files()) {
+            Files.delete(file);
+        }
+    }
+
+    private static List<Path> files() throws IOException {
+        Path folder = imagesDir.resolve("engine-sounds");
+        if (!Files.exists(folder)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.toList();
+        }
+    }
+
+    private ResultActions send(HttpMethod method, String url, byte[] file, String... params) throws Exception {
+        MockMultipartHttpServletRequestBuilder request = multipart(method, url)
+                .file(new MockMultipartFile("file", "x.mp3", "audio/mpeg", file));
+        for (int i = 0; i < params.length; i += 2) {
+            request.param(params[i], params[i + 1]);
+        }
+        return mockMvc.perform(request);
+    }
+
+    private ResultActions create(String name, byte[] file) throws Exception {
+        return send(HttpMethod.POST, SOUNDS, file, "name", name, "start", "0.5", "loopStart", "3", "loopEnd", "12.25", "volume", "0.8");
+    }
+
+    private String add(String name) throws Exception {
+        return read(create(name, MP3).andExpect(status().isCreated()), "$.id");
+    }
+
+    private ResultActions putRev(String id) throws Exception {
+        return send(HttpMethod.PUT, SOUNDS + "/" + id + "/rev", MP3, "start", "0", "end", "2.5");
+    }
+
+    private ResultActions putJson(String url, String json) throws Exception {
+        return mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions update(String id, String loopEnd, long version) throws Exception {
+        return putJson(SOUNDS + "/" + id, """
+                {"name":"Night Train","start":1,"loopStart":4,"loopEnd":%s,"volume":1.2,"revStart":0.5,"revEnd":2,
+                 "credit":"Someone, CC BY 4.0","sourceUrl":"https://freesound.org/s/1/","version":%d}""".formatted(loopEnd, version));
+    }
+
+    private ResultActions choose(String slug, String recordingId) throws Exception {
+        int version = JsonPath.read(mockMvc.perform(get("/api/admin/motorcycles/" + slug)).andReturn().getResponse()
+                .getContentAsString(), "$.version");
+        return putJson("/api/admin/motorcycles/" + slug, """
+                {"name":"Bike","summary":"Text","status":"SOLD","hidden":false,"engineSound":"SINGLE","fuseBox":false,
+                 "fallbackShape":"NAKED","engineRecordingId":%s,"version":%d}""".formatted(recordingId == null ? null : "\"" + recordingId + "\"", version));
+    }
+
+    private ResultActions publicBike(String slug) throws Exception {
+        return mockMvc.perform(get("/api/motorcycles/" + slug)).andExpect(status().isOk());
+    }
+
+    private static String read(ResultActions result, String path) throws Exception {
+        return JsonPath.read(result.andReturn().getResponse().getContentAsString(), path);
+    }
+
+    @Test
+    void anUploadedSoundIsSavedUnchangedAndServed() throws Exception {
+        ResultActions created = create("Harley", MP3).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.start").value(0.5)).andExpect(jsonPath("$.loopStart").value(3.0))
+                .andExpect(jsonPath("$.loopEnd").value(12.25)).andExpect(jsonPath("$.volume").value(0.8))
+                .andExpect(jsonPath("$.rev").value(nullValue())).andExpect(jsonPath("$.version").value(0));
+
+        mockMvc.perform(get(read(created, "$.audioUrl"))).andExpect(status().isOk())
+                .andExpect(content().contentType("audio/mpeg")).andExpect(content().bytes(MP3));
+    }
+
+    @Test
+    void theListIsInAlphabeticalOrder() throws Exception {
+        add("KTM 690");
+        add("bandit");
+        add("Harley");
+        mockMvc.perform(get(SOUNDS)).andExpect(jsonPath("$[*].name", contains("bandit", "Harley", "KTM 690")));
+    }
+
+    @Test
+    void oneSoundCanBeUsedByManyMotorcycles() throws Exception {
+        String id = add("Singel");
+        choose("ktm-450-exc", id).andExpect(status().isOk()).andExpect(jsonPath("$.engineRecording.id").value(id));
+        choose("honda-crf450r-2009", id).andExpect(status().isOk());
+
+        publicBike("ktm-450-exc").andExpect(jsonPath("$.engineRecording.name").value("Singel"))
+                .andExpect(jsonPath("$.engineSound").value("SINGLE"));
+        publicBike("honda-crf450r-2009").andExpect(jsonPath("$.engineRecording.id").value(id));
+        publicBike("ktm-690-smc").andExpect(jsonPath("$.engineRecording").value(nullValue()));
+    }
+
+    @Test
+    void aChangedSoundIsChangedOnTheMotorcycle() throws Exception {
+        String id = add("Harley");
+        putRev(id).andExpect(status().isOk()).andExpect(jsonPath("$.rev.end").value(2.5));
+        choose("ktm-690-smc", id);
+
+        update(id, "9", 1).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+
+        publicBike("ktm-690-smc").andExpect(jsonPath("$.engineRecording.loopEnd").value(9.0))
+                .andExpect(jsonPath("$.engineRecording.rev.start").value(0.5))
+                .andExpect(jsonPath("$.engineRecording.credit").value("Someone, CC BY 4.0"))
+                .andExpect(jsonPath("$.engineRecording.sourceUrl").value("https://freesound.org/s/1/"));
+    }
+
+    @Test
+    void aSoundCanBeTakenAwayFromAMotorcycle() throws Exception {
+        choose("ktm-690-smc", add("Harley"));
+        choose("ktm-690-smc", null).andExpect(jsonPath("$.engineRecording").value(nullValue()));
+    }
+
+    @Test
+    void anOldVersionIs409AndChangesNothing() throws Exception {
+        String id = add("Harley");
+        update(id, "9", 0).andExpect(status().isOk());
+        update(id, "11", 0).andExpect(status().isConflict());
+        mockMvc.perform(get(SOUNDS)).andExpect(jsonPath("$[0].loopEnd").value(9.0));
+    }
+
+    @Test
+    void aReplacedFileGetsNewTimesAndTheOldOneIsRemoved() throws Exception {
+        String id = add("Harley");
+        String url = read(send(HttpMethod.PUT, SOUNDS + "/" + id + "/audio", OTHER_MP3, "start", "0", "loopStart", "1", "loopEnd", "5")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.loopEnd").value(5.0))
+                .andExpect(jsonPath("$.name").value("Harley")).andExpect(jsonPath("$.volume").value(0.8)), "$.audioUrl");
+
+        assertThat(files()).hasSize(1);
+        mockMvc.perform(get(url)).andExpect(content().bytes(OTHER_MP3));
+    }
+
+    @Test
+    void theThrottleCanBeReplacedAndRemoved() throws Exception {
+        String id = add("Harley");
+        putRev(id);
+        putRev(id).andExpect(status().isOk());
+        assertThat(files()).hasSize(2);
+
+        mockMvc.perform(delete(SOUNDS + "/" + id + "/rev")).andExpect(status().isOk()).andExpect(jsonPath("$.rev").value(nullValue()));
+        assertThat(files()).hasSize(1);
+        mockMvc.perform(delete(SOUNDS + "/" + id + "/rev")).andExpect(status().isOk());
+    }
+
+    @Test
+    void aDeletedSoundGivesTheMotorcycleItsSimpleSoundBack() throws Exception {
+        String id = add("Harley");
+        putRev(id);
+        choose("ktm-690-smc", id);
+
+        mockMvc.perform(delete(SOUNDS + "/" + id)).andExpect(status().isNoContent());
+
+        assertThat(files()).isEmpty();
+        mockMvc.perform(get(SOUNDS)).andExpect(jsonPath("$", empty()));
+        publicBike("ktm-690-smc").andExpect(jsonPath("$.engineRecording").value(nullValue()))
+                .andExpect(jsonPath("$.engineSound").value("SINGLE"));
+        mockMvc.perform(delete(SOUNDS + "/" + id)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aFileThatIsNotASoundIsRefusedAndNeverSaved() throws Exception {
+        create("Harley", "GIF89a".getBytes(StandardCharsets.US_ASCII)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("file")).andExpect(jsonPath("$.detail", containsString("MP3")));
+        create("Harley", new byte[0]).andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("file"));
+        assertThat(files()).isEmpty();
+    }
+
+    @Test
+    void timesThatDoNotAddUpLeaveNoFileBehind() throws Exception {
+        send(HttpMethod.POST, SOUNDS, MP3, "name", "Harley", "start", "0", "loopStart", "3", "loopEnd", "2", "volume", "1")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("loopEnd"));
+        send(HttpMethod.POST, SOUNDS, MP3, "name", "Harley").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("start"));
+        assertThat(files()).isEmpty();
+    }
+
+    @Test
+    void aMotorcycleCannotChooseASoundThatDoesNotExist() throws Exception {
+        choose("ktm-690-smc", UUID.randomUUID().toString()).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("engineRecordingId"));
+    }
+}

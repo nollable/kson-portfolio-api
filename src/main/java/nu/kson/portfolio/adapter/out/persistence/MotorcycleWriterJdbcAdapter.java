@@ -8,6 +8,7 @@ import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
 import nu.kson.portfolio.domain.project.Slug;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -32,6 +33,9 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
     /** The unique index from Flyway V21. */
     private static final String ONE_PER_SPOT = "motorcycle_one_per_garage_spot";
 
+    /** The foreign key from Flyway V26. */
+    private static final String RECORDING_EXISTS = "motorcycle_engine_recording_exists";
+
     private final JdbcClient jdbc;
 
     public MotorcycleWriterJdbcAdapter(DataSource dataSource) {
@@ -45,11 +49,11 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
         try {
             withDetails("""
                     insert into motorcycle (id, slug, name, model_year, summary, summary_en, description, description_en,
-                        status, hidden, acquired_year, sold_year, garage_spot, engine_sound, fuse_box, specs,
+                        status, hidden, acquired_year, sold_year, garage_spot, engine_sound, engine_recording_id, fuse_box, specs,
                         fallback_shape, sort_order, created_at, updated_at)
                     values (:id, :slug, :name, :modelYear, :summary, :summaryEn, :description, :descriptionEn,
-                        :status, :hidden, :acquiredYear, :soldYear, :garageSpot, :engineSound, :fuseBox, cast(:specs as jsonb),
-                        :fallbackShape, :sortOrder, :createdAt, :updatedAt)""", motorcycle)
+                        :status, :hidden, :acquiredYear, :soldYear, :garageSpot, :engineSound, :engineRecordingId, :fuseBox,
+                        cast(:specs as jsonb), :fallbackShape, :sortOrder, :createdAt, :updatedAt)""", motorcycle)
                     .param("slug", motorcycle.slug().value())
                     .param("sortOrder", motorcycle.details().sortOrder())
                     .param("createdAt", Timestamp.from(motorcycle.createdAt()))
@@ -57,6 +61,9 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
         } catch (DuplicateKeyException e) {
             requireFreeSpot(e, motorcycle);
             throw new SlugAlreadyExistsException(motorcycle.slug());
+        } catch (DataIntegrityViolationException e) {
+            requireRecording(e);
+            throw e;
         }
     }
 
@@ -69,7 +76,7 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
                     update motorcycle set name = :name, model_year = :modelYear, summary = :summary, summary_en = :summaryEn,
                         description = :description, description_en = :descriptionEn, status = :status, hidden = :hidden,
                         acquired_year = :acquiredYear, sold_year = :soldYear, garage_spot = :garageSpot,
-                        engine_sound = :engineSound, fuse_box = :fuseBox,
+                        engine_sound = :engineSound, engine_recording_id = :engineRecordingId, fuse_box = :fuseBox,
                         specs = cast(:specs as jsonb), fallback_shape = :fallbackShape, updated_at = :updatedAt,
                         version = version + 1
                     where id = :id and version = :version""", motorcycle)
@@ -77,6 +84,9 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
                     .update();
         } catch (DuplicateKeyException e) {
             requireFreeSpot(e, motorcycle);
+            throw e;
+        } catch (DataIntegrityViolationException e) {
+            requireRecording(e);
             throw e;
         }
         if (updated == 0) {
@@ -156,6 +166,13 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
         }
     }
 
+    /** Names the field when the recording was deleted while the form was open. */
+    private static void requireRecording(DataIntegrityViolationException e) {
+        if (e.getMostSpecificCause().getMessage().contains(RECORDING_EXISTS)) {
+            throw new DomainValidationException("engineRecordingId", "The engine sound no longer exists. Choose another one");
+        }
+    }
+
     private JdbcClient.StatementSpec withDetails(String sql, Motorcycle motorcycle) {
         MotorcycleDetails d = motorcycle.details();
         return jdbc.sql(sql)
@@ -172,6 +189,7 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
                 .param("soldYear", d.soldYear(), Types.INTEGER)
                 .param("garageSpot", d.garageSpot() == null ? null : d.garageSpot().name(), Types.VARCHAR)
                 .param("engineSound", d.engineSound().name())
+                .param("engineRecordingId", d.engineRecordingId(), Types.OTHER)
                 .param("fuseBox", d.fuseBox())
                 .param("specs", JSON.writeValueAsString(d.specs()))
                 .param("fallbackShape", d.fallbackShape().name())

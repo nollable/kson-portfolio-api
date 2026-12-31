@@ -1,0 +1,112 @@
+/* Motorljuden i admin. */
+.sound-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.sound-row h2,
+.sound-row p {
+  margin: 0;
+}
+.sound-track {
+  position: relative;
+  /* Plats för halva greppet på markörerna längst ut. */
+  margin: 0 12px;
+  background: var(--surface-2);
+}
+.sound-track canvas {
+  display: block;
+  width: 100%;
+  height: 96px;
+  color: var(--text-3);
+}
+.sound-region {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  pointer-events: none;
+}
+.sound-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  pointer-events: none;
+}
+.sound-marker {
+  --marker: var(--accent);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  margin-left: -12px;
+  cursor: ew-resize;
+  /* Annars rullar sidan när man drar med fingret. */
+  touch-action: none;
+}
+.sound-marker::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: var(--marker);
+}
+.sound-marker::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 5px;
+  width: 14px;
+  height: 14px;
+  background: var(--marker);
+}
+/* Starten har greppet högst upp, så att den går att nå när den ligger på samma plats som slingan. */
+.sound-marker.is-start {
+  --marker: var(--warn);
+  bottom: 50%;
+}
+.sound-marker.is-start::after {
+  top: 0;
+  bottom: auto;
+}
+.sound-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 12px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.sound-times .is-start {
+  color: var(--warn);
+}
+.sound-rev {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+.sound-list input[type='range'] {
+  accent-color: var(--accent);
+}
+/* .btn är annars alltid en länk, och en knapp har en egen kant. */
+.mc-head-actions button.btn {
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+}

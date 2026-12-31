@@ -56,6 +56,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.room-panel .panel-credit {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+}
 .panel-more {
   display: inline-flex;
   gap: 8px;

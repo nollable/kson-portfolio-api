@@ -6,6 +6,8 @@ export type MotorcycleInput = Pick<AdminMotorcycle,
   | 'slug' | 'name' | 'modelYear' | 'summary' | 'summaryEn' | 'description' | 'descriptionEn' | 'status' | 'hidden'
   | 'acquiredYear' | 'soldYear' | 'garageSpot' | 'engineSound' | 'fuseBox' | 'specs' | 'fallbackShape'
 > & {
+  /** Ett inspelat ljud ur biblioteket, eller null för det enkla. */
+  engineRecordingId: string | null
   /** Krävs när en hoj ändras: versionen du läste. */
   version?: number
 }

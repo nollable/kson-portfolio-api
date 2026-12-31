@@ -75,7 +75,9 @@
     "benchEmpty": "Inget är skrivet än.",
     "benchError": "Kunde inte hämta byggloggen: {{message}}",
     "engineOn": "Starta motorn",
-    "engineOff": "Stäng av motorn"
+    "engineOff": "Stäng av motorn",
+    "rev": "Gasa",
+    "sound": "Motorljud:"
   },
   "game": {
     "cones": {

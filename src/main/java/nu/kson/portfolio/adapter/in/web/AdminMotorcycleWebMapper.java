@@ -17,7 +17,7 @@ final class AdminMotorcycleWebMapper {
         MotorcycleDetailResponse d = MotorcycleWebMapper.toDetail(profile);
         Motorcycle m = profile.motorcycle();
         return new AdminMotorcycleResponse(d.slug(), d.name(), d.modelYear(), d.summary(), d.summaryEn(), d.status(),
-                d.acquiredYear(), d.soldYear(), d.garageSpot(), d.engineSound(), d.fallbackShape(), d.sprite(),
+                d.acquiredYear(), d.soldYear(), d.garageSpot(), d.engineSound(), d.engineRecording(), d.fallbackShape(), d.sprite(),
                 d.description(), d.descriptionEn(), d.fuseBox(), d.specs(), d.images(), d.log(),
                 m.details().hidden(), m.details().sortOrder(), m.version(), m.createdAt(), m.updatedAt());
     }
@@ -26,7 +26,8 @@ final class AdminMotorcycleWebMapper {
     static MotorcycleDetails toDetails(AdminMotorcycleRequest r) {
         return new MotorcycleDetails(r.name(), r.modelYear(), r.summary(), r.summaryEn(), r.description(),
                 r.descriptionEn(), r.status(), required("hidden", r.hidden()), r.acquiredYear(), r.soldYear(),
-                r.garageSpot(), r.engineSound(), required("fuseBox", r.fuseBox()), toSpecs(r.specs()), r.fallbackShape(), 0);
+                r.garageSpot(), r.engineSound(), r.engineRecordingId(), required("fuseBox", r.fuseBox()), toSpecs(r.specs()),
+                r.fallbackShape(), 0);
     }
 
     static long toExpectedVersion(AdminMotorcycleRequest request) {

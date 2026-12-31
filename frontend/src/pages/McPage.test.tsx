@@ -9,7 +9,7 @@ import { click, type FakeElement, installFakeDom, render } from '../test/fakeDom
 
 const bike = (slug: string, own: Partial<MotorcycleCard> = {}): MotorcycleCard => ({
   slug, name: slug, modelYear: null, summary: 'Svensk text', summaryEn: '', status: 'RIDING',
-  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', fallbackShape: 'NAKED',
+  acquiredYear: null, soldYear: null, garageSpot: null, engineSound: 'NONE', engineRecording: null, fallbackShape: 'NAKED',
   sprite: { imageUrl: `/sprites/mc/${slug}.png`, lamp: { x: 77, y: 17, w: 3, h: 4 }, wheels: null }, ...own,
 })
 const bikes = (count: number) => Array.from({ length: count }, (_, i) => bike(`bike-${i}`))

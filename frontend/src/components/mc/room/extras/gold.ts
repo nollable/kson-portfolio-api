@@ -52,6 +52,6 @@ export function useGoldenBike(won: boolean, spot: GarageSpot | null, name: strin
   }, [won])
   return useMemo(() => (won && imageUrl ? {
     slug: GOLD, name, modelYear: null, summary: '', summaryEn: '', status: 'DONE', acquiredYear: null, soldYear: null,
-    garageSpot: spot, engineSound: 'FOUR', fallbackShape: 'NAKED', sprite: { ...SOURCE, imageUrl },
+    garageSpot: spot, engineSound: 'FOUR', engineRecording: null, fallbackShape: 'NAKED', sprite: { ...SOURCE, imageUrl },
   } : null), [won, imageUrl, spot, name])
 }

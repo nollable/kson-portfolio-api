@@ -1,10 +1,12 @@
 package nu.kson.portfolio.config;
 
 import nu.kson.portfolio.adapter.out.filesystem.FileSystemImageStore;
+import nu.kson.portfolio.application.motorcycle.EngineRecordingService;
 import nu.kson.portfolio.application.motorcycle.MotorcycleFiles;
 import nu.kson.portfolio.application.motorcycle.MotorcycleImageService;
 import nu.kson.portfolio.application.motorcycle.MotorcycleLogService;
 import nu.kson.portfolio.application.motorcycle.MotorcycleSpriteService;
+import nu.kson.portfolio.application.motorcycle.port.out.EngineRecordingStore;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleGalleryStore;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleLogStore;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleReader;
@@ -16,7 +18,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.UUID;
 
-/** The gallery, sprite and log of the motorcycles in admin. */
+/** The gallery, sprite, log and engine sounds of the motorcycles in admin. */
 @Configuration
 public class MotorcycleMediaConfig {
 
@@ -42,5 +44,13 @@ public class MotorcycleMediaConfig {
     @Bean
     public MotorcycleLogService motorcycleLogService(MotorcycleReader reader, MotorcycleLogStore log, Clock clock) {
         return new MotorcycleLogService(reader, log, clock, UUID::randomUUID);
+    }
+
+    /** In the image folder, so that the sounds are served and backed up like the photos. */
+    @Bean
+    public EngineRecordingService engineRecordingService(EngineRecordingStore recordings, ImageProperties images, Clock clock) {
+        MotorcycleFiles files = new MotorcycleFiles(new FileSystemImageStore(Path.of(images.dir()), "engine-sounds"),
+                UUID::randomUUID, images.maxUploadSize().toBytes(), "/api/images/engine-sounds/");
+        return new EngineRecordingService(recordings, files, clock, UUID::randomUUID);
     }
 }
