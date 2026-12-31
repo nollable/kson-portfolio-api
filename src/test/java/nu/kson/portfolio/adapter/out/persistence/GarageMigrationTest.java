@@ -190,7 +190,8 @@ class GarageMigrationTest {
 
         migrateTo("23");
 
-        assertThat(row("suzuki-gsx-r-1000-2003")).containsEntry("status", "SOLD").containsEntry("sort_order", 31)
+        // V22 has already added the Crescent as number 31.
+        assertThat(row("suzuki-gsx-r-1000-2003")).containsEntry("status", "SOLD").containsEntry("sort_order", 32)
                 .containsEntry("garage_spot", null);
         assertThat(wheels("suzuki-gsx-r-1000-2003")).containsExactly("24,50,92,50,9");
     }
