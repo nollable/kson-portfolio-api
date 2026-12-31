@@ -4,6 +4,7 @@ import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleImageStore;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
@@ -20,7 +21,9 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static nu.kson.portfolio.support.InMemoryMotorcycleStore.withVersion;
@@ -178,5 +181,51 @@ class MotorcycleAdminServiceTest {
         assertThatThrownBy(() -> service.changeOrder(order)).isInstanceOfSatisfying(DomainValidationException.class,
                 e -> assertThat(e.getField()).isEqualTo("slugs"));
         assertThat(store.savedOrder).isNull();
+    }
+
+    @Test
+    void savesTheWholeFloor() {
+        givenThree();
+        service.changeSpots(Map.of(GarageSpot.LEFT_1, "bike-b", GarageSpot.LIFT, "bike-a"));
+        assertThat(store.savedSpots).containsOnly(Map.entry(GarageSpot.LEFT_1, Slug.of("bike-b")),
+                Map.entry(GarageSpot.LIFT, Slug.of("bike-a")));
+    }
+
+    @Test
+    void anEmptyFloorIsAllowed() {
+        givenThree();
+        service.changeSpots(Map.of());
+        assertThat(store.savedSpots).isEmpty();
+    }
+
+    @Test
+    void rejectsAFloorWithAnUnknownMotorcycle() {
+        givenThree();
+        assertFloorIsRejected(Map.of(GarageSpot.LEFT_1, "bike-a", GarageSpot.LEFT_2, "bike-d"));
+    }
+
+    @Test
+    void rejectsAFloorWithTheSameMotorcycleTwice() {
+        givenThree();
+        assertFloorIsRejected(Map.of(GarageSpot.LEFT_1, "bike-a", GarageSpot.LEFT_2, "bike-a"));
+    }
+
+    @Test
+    void rejectsAFloorWithASoldMotorcycle() {
+        givenThree();
+        store.insert(motorcycle().sold(2020).withSlug("sold-bike"));
+        assertFloorIsRejected(Map.of(GarageSpot.LEFT_1, "sold-bike"));
+    }
+
+    @Test
+    void rejectsASpotWithNothingOnIt() {
+        givenThree();
+        assertFloorIsRejected(Collections.singletonMap(GarageSpot.LEFT_1, null));
+    }
+
+    private void assertFloorIsRejected(Map<GarageSpot, String> spots) {
+        assertThatThrownBy(() -> service.changeSpots(spots)).isInstanceOfSatisfying(DomainValidationException.class,
+                e -> assertThat(e.getField()).isEqualTo("spots"));
+        assertThat(store.savedSpots).isNull();
     }
 }

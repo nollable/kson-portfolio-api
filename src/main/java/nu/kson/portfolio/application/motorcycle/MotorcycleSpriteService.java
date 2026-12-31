@@ -6,6 +6,7 @@ import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleSpriteStore;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.Lamp;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 import nu.kson.portfolio.domain.project.ImageFormat;
 import nu.kson.portfolio.domain.project.Slug;
 
@@ -55,6 +56,13 @@ public class MotorcycleSpriteService implements MotorcycleSpriteAdminUseCase {
     @Override
     public void moveLamp(Slug slug, Lamp lamp) {
         if (!sprites.updateLamp(motorcycleId(slug), lamp)) {
+            throw MotorcyclePartNotFoundException.sprite(slug);
+        }
+    }
+
+    @Override
+    public void moveWheels(Slug slug, Wheels wheels) {
+        if (!sprites.updateWheels(motorcycleId(slug), wheels)) {
             throw MotorcyclePartNotFoundException.sprite(slug);
         }
     }

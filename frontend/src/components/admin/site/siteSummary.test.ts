@@ -58,6 +58,12 @@ describe('what is chosen in a card', () => {
     expect(summary('features', { features: { game: false } })).toMatch(/^\d+ av \d+ är på$/)
   })
 
+  it('says which garage it is, and what the room looks like', () => {
+    expect(summary('room')).toBe('Klassiska garaget')
+    expect(summary('room', { garage: { view: 'ROOM', style: 'NEON', decor: false, items: { sofa: false } } }))
+      .toBe('Rummet snett uppifrån · Neon · pyntet av · prylar: 9 av 10 är på')
+  })
+
   it('shows the text itself for the texts', () => {
     expect(summary('hero', { texts: { 'hero.title': { sv: 'Hej', en: 'Hi' } } }, 'en')).toBe('Hi')
   })

@@ -198,6 +198,7 @@ class MotorcycleMediaEndToEndTest {
         upload(missing, TestImages.webp("lossy")).andExpect(status().isNotFound());
         putJson(missing + "/images", "[]").andExpect(status().isNotFound());
         putJson(missing + "/sprite/lamp", "null").andExpect(status().isNotFound());
+        putJson(missing + "/sprite/wheels", "null").andExpect(status().isNotFound());
         mockMvc.perform(delete(missing + "/sprite")).andExpect(status().isNotFound());
         mockMvc.perform(delete(missing + "/log/" + UUID.randomUUID())).andExpect(status().isNotFound());
         assertThat(files()).isEmpty();
@@ -336,6 +337,34 @@ class MotorcycleMediaEndToEndTest {
     }
 
     @Test
+    void theWheelsAreMovedWithoutANewFile() throws Exception {
+        putJson(BIKE + "/sprite/wheels", """
+                {"rearX":26,"rearY":48,"frontX":94,"frontY":47,"radius":14}""").andExpect(status().isOk())
+                .andExpect(jsonPath("$.rearX").value(26));
+        mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.sprite.wheels.frontY").value(47))
+                .andExpect(jsonPath("$.sprite.wheels.radius").value(14))
+                .andExpect(jsonPath("$.sprite.imageUrl").value(BUNDLED_SPRITE));
+    }
+
+    @Test
+    void nullRemovesTheWheels() throws Exception {
+        putJson(BIKE + "/sprite/wheels", "null").andExpect(status().isOk()).andExpect(content().string("null"));
+        mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.sprite.wheels").value(nullValue()));
+    }
+
+    @Test
+    void wheelsOutsideTheSpriteAreRefused() throws Exception {
+        putJson(BIKE + "/sprite/wheels", """
+                {"rearX":10,"rearY":48,"frontX":94,"frontY":48,"radius":14}""").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("radius"));
+    }
+
+    @Test
+    void emptyWheelsAreAMistake() throws Exception {
+        putJson(BIKE + "/sprite/wheels", "{}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("rearX"));
+    }
+
+    @Test
     void withoutASpriteTheFallbackIsShownAndThereIsNoLampToMove() throws Exception {
         String url = read(putSprite(TestImages.png(120, 64)), "$.imageUrl");
 
@@ -344,6 +373,7 @@ class MotorcycleMediaEndToEndTest {
         mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.sprite").value(nullValue()));
         assertThat(file(url)).exists();
         putJson(BIKE + "/sprite/lamp", "null").andExpect(status().isNotFound());
+        putJson(BIKE + "/sprite/wheels", "null").andExpect(status().isNotFound());
     }
 
     // Log

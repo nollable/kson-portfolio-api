@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteMotorcycle, listAdminMotorcycles, saveMotorcycleOrder, updateMotorcycle } from '../api/adminMotorcycles'
+import { deleteMotorcycle, listAdminMotorcycles, saveMotorcycleOrder, saveMotorcycleSpots, updateMotorcycle } from '../api/adminMotorcycles'
 import type { AdminMotorcycle } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import AdminNav from '../components/admin/AdminNav'
 import { asSold } from '../components/admin/mc/motorcycleForm'
 import MotorcycleGroup from '../components/admin/mc/MotorcycleGroup'
 import { type GroupName, groupOf, GROUPS, reorder } from '../components/admin/mc/motorcycleOrder'
+import { type Spots, withSpots } from '../components/admin/mc/spots/floor'
+import GarageFloor from '../components/admin/mc/spots/GarageFloor'
 import { nameWithYear } from '../components/mc/garage/garageText'
 import '../i18n/admin'
 import '../i18n/adminMc'
@@ -60,7 +62,20 @@ export default function AdminMcPage() {
     onSettled: refresh,
   })
 
-  const busy = sell.isPending || remove.isPending || saveOrder.isPending
+  // Som ordningen: hojen står på sin nya plats direkt.
+  const saveSpots = useMutation({
+    mutationFn: ({ spots }: { spots: Spots; news: string }) => saveMotorcycleSpots(spots),
+    onMutate: async ({ spots }) => {
+      setActionError(null)
+      await queryClient.cancelQueries({ queryKey: KEY })
+      queryClient.setQueryData<AdminMotorcycle[]>(KEY, (bikes) => bikes && withSpots(bikes, spots))
+    },
+    onSuccess: (_, { news }) => setNews(news),
+    onError: (e: Error) => setActionError(t('floor.failed', { message: e.message })),
+    onSettled: refresh,
+  })
+
+  const busy = sell.isPending || remove.isPending || saveOrder.isPending || saveSpots.isPending
 
   const move = (group: GroupName, from: number, to: number) => {
     if (!data || busy) return
@@ -97,6 +112,7 @@ export default function AdminMcPage() {
       {data?.length === 0 && <p className="muted">{t('list.empty')}</p>}
       {data && data.length > 0 && (
         <>
+          <GarageFloor bikes={data} busy={busy} saving={saveSpots.isPending} onChange={(spots, news) => saveSpots.mutate({ spots, news })} />
           <p className="ap-order-note muted" role="status">
             {t(saveOrder.isPending ? 'admin:projects.savingOrder' : 'admin:projects.orderHint')}
           </p>

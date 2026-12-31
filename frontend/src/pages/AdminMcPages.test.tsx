@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AdminMotorcycle } from '../api/types'
 import { adminBike } from '../components/admin/mc/testBikes'
+import { fakeAudio } from '../test/fakeAudio'
 import { click, type FakeElement, installFakeDom, render, send } from '../test/fakeDom'
 
 interface Sent {
@@ -31,8 +32,15 @@ function answer(method: string, url: string, body: Sent['body']): Response {
   sent.push({ method, url, body })
   if (refusal) return refusal
   if (method === 'DELETE') bikes = bikes.filter((bike) => bike.slug !== slug)
+  if (url.endsWith('spots')) {
+    const spots = Object.entries(body?.spots as Record<string, string>)
+    bikes = bikes.map((bike) => ({ ...bike, garageSpot: (spots.find(([, slug]) => slug === bike.slug)?.[0] ?? null) as AdminMotorcycle['garageSpot'] }))
+    return new Response(null, { status: 204 })
+  }
   if (method === 'DELETE' || url.endsWith('order')) return new Response(null, { status: 204 })
   const saved = { ...adminBike(String(body?.slug)), ...body, version: 4 } as AdminMotorcycle
+  // En såld hoj har ingen plats, som i MotorcycleDetails.
+  if (saved.status === 'SOLD') saved.garageSpot = null
   bikes = slug ? bikes.map((bike) => (bike.slug === slug ? saved : bike)) : [...bikes, saved]
   return Response.json(saved, { status: slug ? 200 : 201 })
 }
@@ -183,6 +191,104 @@ describe('the list', () => {
   })
 })
 
+describe('the floor', () => {
+  beforeEach(() => {
+    bikes = [
+      adminBike('gs', { garageSpot: 'LEFT_1' }), adminBike('ktm', { garageSpot: 'LIFT' }), adminBike('chopper'),
+      adminBike('bandit', { status: 'SOLD', soldYear: 2019 }),
+    ]
+  })
+  async function openFloor() {
+    const opened = await open('/admin/mc')
+    const button = (name: string) => opened.page.find((element) => element.getAttribute('aria-label') === name)
+    return {
+      ...opened,
+      button,
+      tap: async (name: string) => {
+        await click(button(name))
+        await settleMove()
+      },
+      floor: () => opened.page.find((element) => element.getAttribute('class') === 'floor-plan'),
+    }
+  }
+  const spotsSent = () => sent.map(({ url, body }) => [url, body?.spots])
+
+  it('shows every bike on its place, and the ones without a place below', async () => {
+    const { floor, button } = await openFloor()
+    expect(floor().textContent).toContain('Vänster, längst ings')
+    expect(floor().textContent).toContain('Lyftenktm')
+    expect(floor().textContent).not.toContain('chopper')
+    expect(button('chopper, utan plats')).toBeDefined()
+    expect(() => button('bandit, utan plats')).toThrow()
+  })
+
+  it('lets two bikes trade places by choosing one and then the other', async () => {
+    const { tap, page, button } = await openFloor()
+    await tap('gs, Vänster, längst in')
+    expect(sent).toEqual([])
+    await tap('Byt plats med ktm: Lyften')
+    expect(spotsSent()).toEqual([['/api/admin/motorcycle-spots', { LEFT_1: 'ktm', LIFT: 'gs' }]])
+    expect(page.textContent).toContain('gs och ktm har bytt plats')
+    expect(button('gs, Lyften')).toBeDefined()
+  })
+
+  it('puts a bike without a place on a free one', async () => {
+    const { tap } = await openFloor()
+    await tap('chopper, utan plats')
+    await tap('Ställ chopper här: Höger, närmast')
+    expect(spotsSent()).toEqual([['/api/admin/motorcycle-spots', { LEFT_1: 'gs', LIFT: 'ktm', RIGHT_3: 'chopper' }]])
+  })
+
+  it('takes a bike off the floor', async () => {
+    const { tap, press, button } = await openFloor()
+    await tap('ktm, Lyften')
+    await press('Ta bort från golvet')
+    expect(spotsSent()).toEqual([['/api/admin/motorcycle-spots', { LEFT_1: 'gs' }]])
+    expect(button('ktm, utan plats')).toBeDefined()
+  })
+
+  it('forgets the chosen bike with Escape', async () => {
+    const { tap, button } = await openFloor()
+    await tap('gs, Vänster, längst in')
+    await send('keydown', button('gs, Vänster, längst in'), { key: 'Escape' })
+    await tap('ktm, Lyften')
+    expect(sent).toEqual([])
+    expect(button('ktm, Lyften').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('drags a bike to another place, and the click that ends the drag does nothing', async () => {
+    const { button, floor } = await openFloor()
+    const places = floor().all().filter((element) => element.tagName === 'BUTTON')
+    places.forEach((place, i) => Object.assign(place, {
+      getBoundingClientRect: () => ({ left: i * 100, right: i * 100 + 90, top: 0, bottom: 90 }), setPointerCapture: () => {},
+    }))
+    const gs = button('gs, Vänster, längst in')
+    const at = (x: number) => ({ pointerId: 1, currentTarget: gs, clientX: x, clientY: 20, pageX: x, pageY: 20 })
+    await send('pointerdown', gs, at(10))
+    await send('pointermove', gs, at(110))
+    await send('pointerup', gs, at(110))
+    await send('click', gs, { detail: 1 })
+    await settleMove()
+    expect(spotsSent()).toEqual([['/api/admin/motorcycle-spots', { LEFT_1: 'ktm', LIFT: 'gs' }]])
+  })
+
+  it('puts the bike back and says why when it cannot be saved', async () => {
+    refusal = problem(400, 'The motorcycles have changed', 'spots')
+    const { tap, button, has } = await openFloor()
+    await tap('gs, Vänster, längst in')
+    await tap('Byt plats med ktm: Lyften')
+    expect(has('Kunde inte spara golvet: The motorcycles have changed')).toBe(true)
+    expect(button('gs, Vänster, längst in')).toBeDefined()
+  })
+
+  it('has a free place when the bike on it is marked as sold', async () => {
+    const { press, row, button } = await openFloor()
+    await press('Markera som såld', row('gs'))
+    expect(button('Ledig, Vänster, längst in')).toBeDefined()
+    expect(() => button('gs, utan plats')).toThrow()
+  })
+})
+
 describe('the form', () => {
   beforeEach(() => {
     bikes = [adminBike('gs-550', { name: 'Suzuki GS 550', acquiredYear: 2015 })]
@@ -228,6 +334,32 @@ describe('the form', () => {
     await click(lift)
     await submit()
     expect(sent).toMatchObject([{ body: { status: 'PLANNED', garageSpot: 'LIFT', engineSound: 'FOUR' } }])
+  })
+
+  it('saves the engine sound', async () => {
+    const { page, submit } = await open('/admin/mc/gs-550')
+    const select = page.find((element) => element.getAttribute('id') === 'engine-sound')
+    Object.assign(select, { value: 'V_TWIN' })
+    await send('change', select)
+    await submit()
+    expect(sent).toMatchObject([{ body: { engineSound: 'V_TWIN' } }])
+  })
+
+  it('plays the engine sound only when asked, and stops when it is changed', async () => {
+    const audio = fakeAudio()
+    bikes = [adminBike('gs-550', { engineSound: 'FOUR' })]
+    const { page, press } = await open('/admin/mc/gs-550')
+    expect(audio.started()).toBe(0)
+    await press('Lyssna')
+    expect(audio.playing()).toBe(1)
+    await press('Stoppa')
+    expect(audio.playing()).toBe(0)
+    await press('Lyssna')
+    const select = page.find((element) => element.getAttribute('id') === 'engine-sound')
+    Object.assign(select, { value: 'NONE' })
+    await send('change', select)
+    expect(audio.playing()).toBe(0)
+    expect(page.find(is('BUTTON', 'Lyssna')).hasAttribute('disabled')).toBe(true)
   })
 
   it('has no lift for a sold one', async () => {

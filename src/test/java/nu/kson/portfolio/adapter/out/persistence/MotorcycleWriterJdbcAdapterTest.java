@@ -10,6 +10,7 @@ import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.EngineSound;
 import nu.kson.portfolio.domain.motorcycle.FallbackShape;
+import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
 import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
@@ -28,9 +29,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static nu.kson.portfolio.support.TestMotorcycles.NOW;
@@ -47,6 +51,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class MotorcycleWriterJdbcAdapterTest {
 
     private static final Slug SLUG = Slug.of("writer-test-bike");
+    /** The motorcycles from the migrations are created when the container starts, and nothing can change before that. */
+    private static final Instant LATER = Instant.parse("2100-01-01T10:00:00Z");
     private static final MotorcycleDetails EVERYTHING = new MotorcycleDetails("KTM", 2010, "S", "S en", "D", "D en",
             MotorcycleStatus.SOLD, true, 2015, 2019, null, EngineSound.SINGLE, true,
             List.of(new SpecRow("Växlar", "Gears", "6", ""), new SpecRow("Motor", "", "654 cc", "")),
@@ -206,5 +212,63 @@ class MotorcycleWriterJdbcAdapterTest {
 
         assertThatThrownBy(() -> writer.saveOrder(order)).isInstanceOf(DomainValidationException.class);
         assertThat(slugsInOrder()).isEqualTo(before);
+    }
+
+    private Map<GarageSpot, Slug> floor() {
+        Map<GarageSpot, Slug> floor = new EnumMap<>(GarageSpot.class);
+        reader.findAll().stream().map(GarageMotorcycle::motorcycle).filter(m -> m.details().garageSpot() != null)
+                .forEach(m -> floor.put(m.details().garageSpot(), m.slug()));
+        return floor;
+    }
+
+    private long version(Slug slug) {
+        return reader.findBySlug(slug).orElseThrow().motorcycle().version();
+    }
+
+    @Test
+    void twoMotorcyclesTradePlaces() {
+        Map<GarageSpot, Slug> before = floor();
+        Slug onTheLift = before.get(GarageSpot.LIFT);
+        insert(motorcycle().details());
+        Map<GarageSpot, Slug> first = new EnumMap<>(before);
+        first.put(GarageSpot.RIGHT_3, SLUG);
+        Map<GarageSpot, Slug> traded = new EnumMap<>(before);
+        traded.put(GarageSpot.RIGHT_3, onTheLift);
+        traded.put(GarageSpot.LIFT, SLUG);
+        try {
+            writer.saveSpots(first, LATER);
+            writer.saveSpots(traded, LATER.plusSeconds(60));
+
+            assertThat(floor()).isEqualTo(traded);
+            assertThat(stored().version()).isEqualTo(2);
+            assertThat(stored().updatedAt()).isEqualTo(LATER.plusSeconds(60));
+        } finally {
+            writer.saveSpots(before, LATER);
+        }
+    }
+
+    @Test
+    void aMotorcycleThatStaysKeepsItsVersion() {
+        Map<GarageSpot, Slug> before = floor();
+        Slug onTheLift = before.get(GarageSpot.LIFT);
+        long version = version(onTheLift);
+        insert(motorcycle().spot(GarageSpot.RIGHT_3).details());
+
+        writer.saveSpots(before, LATER);
+
+        assertThat(version(onTheLift)).isEqualTo(version);
+        assertThat(stored().details().garageSpot()).isNull();
+        assertThat(stored().version()).isEqualTo(1);
+    }
+
+    /** As when it is sold between the check in the service and the save. */
+    @Test
+    void aFloorWithASoldMotorcycleIsRolledBack() {
+        Map<GarageSpot, Slug> before = floor();
+        insert(EVERYTHING);
+
+        assertThatThrownBy(() -> writer.saveSpots(Map.of(GarageSpot.LIFT, SLUG), LATER))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("spots");
+        assertThat(floor()).isEqualTo(before);
     }
 }

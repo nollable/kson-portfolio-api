@@ -13,6 +13,7 @@ import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
 import CardGroup from '../components/admin/site/CardGroup'
 import FigurePreview from '../components/admin/site/FigurePreview'
 import FigureFields from '../components/admin/site/FigureFields'
+import GarageFields from '../components/admin/site/GarageFields'
 import ListEditor from '../components/admin/site/ListEditor'
 import SectionList from '../components/admin/site/SectionList'
 import SituationFields from '../components/admin/site/SituationFields'
@@ -262,6 +263,9 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
 
         <CardGroup name="mc">
           <div className="site-cards">
+            <FoldCard title={t('site.room.title')} {...card('room')}>
+              <GarageFields value={form.garage} onChange={(garage) => set({ garage })} />
+            </FoldCard>
             <FoldCard title={t('site.groups.garage')} {...card('garage')}>
               <span className="af-hint">{t('site.ownHeadingHint')}</span>
               {TEXT_GROUPS.garage.map(text)}

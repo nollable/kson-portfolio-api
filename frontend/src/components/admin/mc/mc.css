@@ -23,6 +23,13 @@
 .af-side .mc-years .af-field {
   margin-top: 0;
 }
+.mc-engine select {
+  flex: 1;
+  min-width: 0;
+}
+.mc-engine .ap-btn {
+  min-height: 44px;
+}
 @media (max-width: 720px) {
   .ap-row.mc-row {
     grid-template-columns: 28px 60px 1fr auto;

@@ -302,6 +302,51 @@ describe('the sprite', () => {
     expect(beams()).toBe(0)
   })
 
+  it('adds wheels, moves one on the enlarged picture and saves them', async () => {
+    const { part, press, submit, hasUnsavedChanges } = await open()
+    await press('sprite', 'Hjulen')
+    await press('sprite', 'Sätt dit hjul')
+    const stage = part('sprite').find((element) => (element.getAttribute('class') ?? '').includes('can-place'))
+    Object.assign(stage, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 720, height: 444 }), setPointerCapture: () => {} })
+    const at = (x: number, y: number) => ({ pointerId: 1, currentTarget: stage, clientX: x * 6 + 3, clientY: (y + 10) * 6 + 3 })
+    await send('pointerdown', stage, at(22, 50))
+    await send('pointermove', stage, at(25, 49))
+    await send('pointerup', stage, at(25, 49))
+    expect(hasUnsavedChanges()).toBe(true)
+    await submit('sprite')
+    expect(sent).toEqual([{ method: 'PUT', part: '/sprite/wheels', body: { rearX: 25, rearY: 49, frontX: 90, frontY: 50, radius: 9 } }])
+  })
+
+  it('keeps wheels that are not saved when the lamp is', async () => {
+    const { fill, press, submit, part } = await open()
+    await press('sprite', 'Hjulen')
+    await press('sprite', 'Sätt dit hjul')
+    await press('sprite', 'Strålkastaren')
+    await fill('sprite', 'Vänster', '90')
+    await submit('sprite')
+    await press('sprite', 'Hjulen')
+    expect(part('sprite').textContent).toContain('Radie')
+  })
+
+  it('never saves wheels outside the picture', async () => {
+    bike.sprite!.wheels = { rearX: 25, rearY: 48, frontX: 94, frontY: 48, radius: 13 }
+    const { fill, press, submit, part } = await open()
+    await press('sprite', 'Hjulen')
+    await fill('sprite', 'Radie', '30')
+    await submit('sprite')
+    expect(sent).toEqual([])
+    expect(part('sprite').textContent).toContain('Hela hjulen måste ligga inom 120x64')
+  })
+
+  it('can be without wheels', async () => {
+    bike.sprite!.wheels = { rearX: 25, rearY: 48, frontX: 94, frontY: 48, radius: 13 }
+    const { press, submit } = await open()
+    await press('sprite', 'Hjulen')
+    await press('sprite', 'Inga hjul')
+    await submit('sprite')
+    expect(sent).toEqual([{ method: 'PUT', part: '/sprite/wheels', body: null }])
+  })
+
   it('has no lamp to place on the stand-in bike', async () => {
     bike.sprite = null
     const { part } = await open()

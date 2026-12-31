@@ -16,13 +16,43 @@
     "moved": "{{name}} moved to position {{position}}",
     "orderFailed": "Could not save the order: {{message}}",
     "markSold": "Mark as sold",
-    "nowSold": "{{name}} is marked as sold",
+    "nowSold": "{{name}} is marked as sold and gets a picture on the wall",
     "soldFailed": "Could not mark as sold: {{message}}",
     "confirmLabel": "Delete {{name}}",
     "confirm": "Deletes the page, the photos and the log for good. Is the bike sold? Mark it as sold instead, and everything is kept.",
     "confirmSold": "Deletes the page, the photos and the log for good. A sold bike can stay on the wall.",
     "nowDeleted": "{{name}} is deleted",
     "deleteFailed": "Could not delete: {{message}}"
+  },
+  "floor": {
+    "title": "The floor",
+    "hint": "Drag a bike to another place, or press the bike and then the place. If there is a bike there already, they trade places. Saved at once.",
+    "pick": "{{name}} is chosen. Choose where to put it, or press Undo.",
+    "saving": "Saving the floor...",
+    "free": "Free",
+    "cancel": "Undo",
+    "outside": "Without a place",
+    "outsideHint": "Shown in the list below the garage.",
+    "allPlaced": "Every bike has a place.",
+    "remove": "Take off the floor",
+    "bikeAt": "{{name}}, {{place}}",
+    "bikeOutside": "{{name}}, without a place",
+    "putAt": "Put {{name}} here: {{place}}",
+    "swapAt": "Trade places with {{other}}: {{place}}",
+    "stands": "{{name}} now stands at {{place}}",
+    "swapped": "{{name}} and {{other}} have traded places",
+    "replaced": "{{name}} now stands at {{place}}, and {{other}} has no place",
+    "removed": "{{name}} has no place",
+    "failed": "Could not save the floor: {{message}}",
+    "place": {
+      "LEFT_1": "Left, far end",
+      "LEFT_2": "Left, middle",
+      "LEFT_3": "Left, nearest",
+      "RIGHT_1": "Right, far end",
+      "RIGHT_2": "Right, middle",
+      "RIGHT_3": "Right, nearest",
+      "LIFT": "The lift"
+    }
   },
   "edit": {
     "newTitle": "New motorcycle",
@@ -56,7 +86,17 @@
     },
     "changedElsewhere": "The motorcycle has been changed somewhere else since you opened it.",
     "slugTaken": "There is already a motorcycle with that slug.",
-    "create": "Save motorcycle"
+    "create": "Save motorcycle",
+    "engineSound": "Engine sound",
+    "engineSounds": {
+      "V_TWIN": "V-twin",
+      "FOUR": "Four cylinders",
+      "SINGLE": "Single cylinder",
+      "NONE": "None"
+    },
+    "engineHint": "Heard when someone starts the engine in the garage.",
+    "listen": "Listen",
+    "stop": "Stop"
   },
   "specs": {
     "title": "Specifications",
@@ -108,7 +148,7 @@
     "failed": "That did not work: {{message}}",
     "notPng": "The pixel art must be a PNG of exactly 120x64 pixels.",
     "wrongSize": "The pixel art must be exactly 120x64 pixels. This one is {{width}}x{{height}}.",
-    "fallback": "This is the stand-in bike. The headlight can be placed once the bike has pixel art of its own.",
+    "fallback": "This is the stand-in bike. The headlight and the wheels can be placed once the bike has pixel art of its own.",
     "lamp": "The headlight",
     "lampHint": "Draw a box on the picture, or drag the one that is there. You can also type the measures in pixels.",
     "side": {
@@ -120,7 +160,24 @@
     "outside": "Fill in all four. The box must be inside 120x64 pixels.",
     "saveLamp": "Save the headlight",
     "undo": "Undo",
-    "noLamp": "No headlight"
+    "noLamp": "No headlight",
+    "tool": "Place on the picture",
+    "wheels": "The wheels",
+    "wheelsHint": "Drag a wheel to move it, or its ring to change the size. The ring should follow the rim. New pixel art starts without wheels.",
+    "wheel": {
+      "rearX": "Rear wheel, left",
+      "rearY": "Rear wheel, top",
+      "frontX": "Front wheel, left",
+      "frontY": "Front wheel, top",
+      "radius": "Radius"
+    },
+    "wheelsOutside": "Fill in all five. The whole wheels must be inside 120x64 pixels.",
+    "saveWheels": "Save the wheels",
+    "wheelsSaved": "The wheels are saved",
+    "addWheels": "Add wheels",
+    "noWheels": "No wheels",
+    "roll": "Test roll",
+    "rolling": "Rolling..."
   },
   "log": {
     "title": "Build log",

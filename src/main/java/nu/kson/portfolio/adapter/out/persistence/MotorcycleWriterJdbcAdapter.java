@@ -4,6 +4,7 @@ import nu.kson.portfolio.application.motorcycle.MotorcycleVersionConflictExcepti
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleWriter;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
 import nu.kson.portfolio.domain.project.Slug;
@@ -16,7 +17,9 @@ import tools.jackson.databind.json.JsonMapper;
 import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -111,6 +114,38 @@ public class MotorcycleWriterJdbcAdapter implements MotorcycleWriter {
         if (updated != slugs.size()) {
             throw new DomainValidationException("slugs", "The motorcycles have changed. Load the list again");
         }
+    }
+
+    /**
+     * Everyone who moves steps off the floor first, since the index is checked for every row: two motorcycles could not
+     * trade places otherwise. A motorcycle that was sold or deleted in the meantime undoes the whole change.
+     */
+    @Override
+    @Transactional
+    public void saveSpots(Map<GarageSpot, Slug> spots, Instant at) {
+        withFloor("""
+                update motorcycle m set garage_spot = null, updated_at = :at,
+                    version = version + case when m.slug = any(cast(:slugs as text[])) then 0 else 1 end
+                where m.garage_spot is not null and not exists (
+                    select 1 from unnest(cast(:spots as text[]), cast(:slugs as text[])) as f(spot, slug)
+                    where f.slug = m.slug and f.spot = m.garage_spot)""", spots)
+                .param("at", Timestamp.from(at)).update();
+        withFloor("""
+                update motorcycle m set garage_spot = f.spot, updated_at = :at, version = version + 1
+                from unnest(cast(:spots as text[]), cast(:slugs as text[])) as f(spot, slug)
+                where m.slug = f.slug and m.garage_spot is null and m.status <> 'SOLD'""", spots)
+                .param("at", Timestamp.from(at)).update();
+        long standing = jdbc.sql("select count(*) from motorcycle where garage_spot is not null").query(Long.class).single();
+        if (standing != spots.size()) {
+            throw new DomainValidationException("spots", "The motorcycles have changed. Load the list again");
+        }
+    }
+
+    private JdbcClient.StatementSpec withFloor(String sql, Map<GarageSpot, Slug> spots) {
+        List<Map.Entry<GarageSpot, Slug>> floor = List.copyOf(spots.entrySet());
+        return jdbc.sql(sql)
+                .param("spots", floor.stream().map(e -> e.getKey().name()).toArray(String[]::new))
+                .param("slugs", floor.stream().map(e -> e.getValue().value()).toArray(String[]::new));
     }
 
     /** Names the field when it was the place on the floor that was taken, and not something else that must be unique. */

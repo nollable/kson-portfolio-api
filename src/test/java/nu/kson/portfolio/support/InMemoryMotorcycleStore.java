@@ -4,12 +4,14 @@ import nu.kson.portfolio.application.motorcycle.MotorcycleVersionConflictExcepti
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleReader;
 import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleWriter;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.LatestLogEntry;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
 import nu.kson.portfolio.domain.project.Slug;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +26,8 @@ public class InMemoryMotorcycleStore implements MotorcycleReader, MotorcycleWrit
     private final Map<Slug, MotorcycleProfile> profiles = new LinkedHashMap<>();
     /** The order given to {@link #saveOrder}, or null when nothing was saved. */
     public List<Slug> savedOrder;
+    /** The floor given to {@link #saveSpots}, or null when nothing was saved. */
+    public Map<GarageSpot, Slug> savedSpots;
     /** Thrown by {@link #delete} when set. */
     public RuntimeException deleteFailure;
 
@@ -74,6 +78,11 @@ public class InMemoryMotorcycleStore implements MotorcycleReader, MotorcycleWrit
     @Override
     public void saveOrder(List<Slug> slugs) {
         savedOrder = slugs;
+    }
+
+    @Override
+    public void saveSpots(Map<GarageSpot, Slug> spots, Instant at) {
+        savedSpots = spots;
     }
 
     public static Motorcycle withVersion(Motorcycle m, long version) {

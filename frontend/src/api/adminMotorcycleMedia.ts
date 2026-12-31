@@ -1,5 +1,5 @@
 import { adminRequest, json } from './admin'
-import type { Lamp, LogEntry, LogImageRole, MotorcycleImage, Sprite } from './types'
+import type { Lamp, LogEntry, LogImageRole, MotorcycleImage, Sprite, Wheels } from './types'
 
 /** Det galleriet sparar om en bild. Bilderna skickas alltid allihop, i ordning. */
 export type GalleryImageInput = Pick<MotorcycleImage, 'id' | 'alt' | 'altEn' | 'cover'>
@@ -43,6 +43,10 @@ export function replaceSprite(slug: string, file: File, lamp: Lamp | null): Prom
 /** null tar bort strålkastaren. */
 export const saveLamp = (slug: string, lamp: Lamp | null) =>
   adminRequest<Lamp | null>(path(slug, 'sprite/lamp'), json('PUT', lamp))
+
+/** null tar bort hjulen, och då rullar hojen utan att de snurrar. */
+export const saveWheels = (slug: string, wheels: Wheels | null) =>
+  adminRequest<Wheels | null>(path(slug, 'sprite/wheels'), json('PUT', wheels))
 
 /** Reservhojen visas igen. */
 export const deleteSprite = (slug: string) => adminRequest<void>(path(slug, 'sprite'), { method: 'DELETE' })

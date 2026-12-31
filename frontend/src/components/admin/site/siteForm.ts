@@ -4,6 +4,7 @@ import { type Features, readFeatures } from '../../../site/features'
 import { readClothes, readMoves } from '../../../site/figure'
 import { type Lists, readLists, STANDARD_LISTS } from '../../../site/lists'
 import type { FigureMoves } from '../../../site/moves'
+import { type Garage, readGarage } from '../../../site/garage'
 import { readSections } from '../../../site/sections'
 import { SITUATIONS, STANDARD_SITUATION } from '../../../site/situation'
 import { STANDARD_THEME } from '../../../site/theme'
@@ -54,6 +55,7 @@ export interface SiteForm {
   moves: FigureMoves
   weather: boolean
   features: Features
+  garage: Garage
 }
 
 const EMPTY: Translated = { sv: '', en: '' }
@@ -78,6 +80,7 @@ export function toForm(settings: SiteSettings): SiteForm {
     moves: readMoves(settings.figure),
     weather: settings.weather?.enabled ?? true,
     features: readFeatures(settings.features),
+    garage: readGarage(settings.garage),
   }
 }
 
@@ -125,6 +128,8 @@ export function toSettings(base: SiteSettings, form: SiteForm): SiteSettings {
     figure: { ...settings.figure, ...form.clothes, ...form.moves },
     weather: { enabled: form.weather },
     features: form.features,
+    // Ett orört garage sparas inte, så att det följer med om standardvärdena ändras.
+    garage: same(form.garage, readGarage(base.garage)) ? base.garage : form.garage,
   }
 }
 
@@ -163,8 +168,8 @@ export const chosenSituations = ({ type, until, then }: Situation) =>
 export const situationLines = (situation: Situation) =>
   TEXT_GROUPS.situation.filter((key) => chosenSituations(situation).some((name) => key === `situation.${name}.line`))
 
-/** Korten på adminsidan som går att ändra i. */
-export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'garage', 'bike', 'features'] as const
+/** Korten på adminsidan som går att ändra i. room är hur garaget ser ut, och garage är texterna i det. */
+export const CARDS = ['situation', 'theme', 'sections', 'hero', 'about', 'timeline', 'offline', 'figure', 'lines', 'contact', 'room', 'garage', 'bike', 'features'] as const
 
 export type Card = (typeof CARDS)[number]
 
@@ -207,6 +212,7 @@ function cardSettings(card: Card, settings: SiteSettings): unknown {
     case 'figure': return [settings.figure, settings.weather]
     case 'sections': return settings.sections
     case 'features': return settings.features
+    case 'room': return settings.garage
     case 'hero':
     case 'about':
     case 'contact':
@@ -227,6 +233,7 @@ export function changedCards(saved: SiteSettings, form: SiteForm): Card[] {
 export function cardOf(field: string | null): Card | undefined {
   const path = (field ?? '').replace(/^texts\.mc\./, 'texts.').split(/[.[]/)
   const name = path[0] === 'texts' || path[0] === 'lists' ? path[1] : path[0]
+  if (path[0] === 'garage') return 'room'
   return name === 'weather' ? 'figure' : CARDS.find((card) => card === name)
 }
 

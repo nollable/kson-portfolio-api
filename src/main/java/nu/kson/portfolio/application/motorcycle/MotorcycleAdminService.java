@@ -7,16 +7,20 @@ import nu.kson.portfolio.application.motorcycle.port.out.MotorcycleWriter;
 import nu.kson.portfolio.application.project.SlugAlreadyExistsException;
 import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
+import nu.kson.portfolio.domain.motorcycle.GarageSpot;
 import nu.kson.portfolio.domain.motorcycle.Motorcycle;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleDetails;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleProfile;
+import nu.kson.portfolio.domain.motorcycle.MotorcycleStatus;
 import nu.kson.portfolio.domain.project.Slug;
 
 import java.lang.System.Logger.Level;
 import java.time.Clock;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -116,6 +120,25 @@ public class MotorcycleAdminService implements MotorcycleAdminUseCase {
             throw new DomainValidationException("slugs", "Missing from the order: " + String.join(", ", missing));
         }
         writer.saveOrder(slugs.stream().map(Slug::of).toList());
+    }
+
+    @Override
+    public void changeSpots(Map<GarageSpot, String> spots) {
+        if (spots == null) {
+            throw new DomainValidationException("spots", "spots is required");
+        }
+        Set<String> available = reader.findAll().stream().map(GarageMotorcycle::motorcycle)
+                .filter(m -> m.details().status() != MotorcycleStatus.SOLD)
+                .map(m -> m.slug().value())
+                .collect(Collectors.toCollection(HashSet::new));
+        Map<GarageSpot, Slug> floor = new EnumMap<>(GarageSpot.class);
+        spots.forEach((spot, slug) -> {
+            if (!available.remove(slug)) {
+                throw new DomainValidationException("spots", "Unknown or sold motorcycle, or listed twice: " + slug);
+            }
+            floor.put(spot, Slug.of(slug));
+        });
+        writer.saveSpots(floor, clock.instant());
     }
 
     private static MotorcycleDetails withSortOrder(MotorcycleDetails d, int sortOrder) {

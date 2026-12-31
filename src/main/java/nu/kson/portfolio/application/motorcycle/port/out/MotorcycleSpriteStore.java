@@ -2,6 +2,7 @@ package nu.kson.portfolio.application.motorcycle.port.out;
 
 import nu.kson.portfolio.domain.motorcycle.Lamp;
 import nu.kson.portfolio.domain.motorcycle.Sprite;
+import nu.kson.portfolio.domain.motorcycle.Wheels;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,6 +14,9 @@ public interface MotorcycleSpriteStore {
 
     /** False when there is no current sprite. */
     boolean updateLamp(UUID motorcycleId, Lamp lamp);
+
+    /** False when there is no current sprite. */
+    boolean updateWheels(UUID motorcycleId, Wheels wheels);
 
     /** The row is kept, like when it is replaced. */
     void clearCurrent(UUID motorcycleId);
