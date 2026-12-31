@@ -20,6 +20,7 @@ import { hangWall, type Wall } from './wall'
 const BICYCLE: SpriteSource = {
   url: '/sprites/mc/el-mtb.png',
   wheels: { rearX: 27, rearY: 46, frontX: 87, frontY: 46, radius: 14 },
+  lamp: null,
   depth: depthUrl('/sprites/mc/el-mtb.png'),
 }
 
@@ -41,7 +42,8 @@ export function useRoomContent(standing: MotorcycleCard[], sold: MotorcycleCard[
 
   const sprites = useSprites(useMemo(() => [
     ...[...standing, ...sold].map((bike) => ({
-      url: spriteUrl(bike), wheels: bike.sprite?.wheels ?? null, depth: bike.slug === GOLD ? GOLD_DEPTH : depthUrl(spriteUrl(bike)),
+      url: spriteUrl(bike), wheels: bike.sprite?.wheels ?? null, lamp: bike.sprite?.lamp ?? null,
+      depth: bike.slug === GOLD ? GOLD_DEPTH : depthUrl(spriteUrl(bike)),
     })),
     BICYCLE,
   ], [standing, sold]))

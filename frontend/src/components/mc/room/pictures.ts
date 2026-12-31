@@ -37,8 +37,8 @@ function hangingBicycle(pen: Pen, x: number, sprite: BikeSprite) {
     pen.rect(hook - 3, 34, 9, 3, STEEL)
   }
   // Skuggan på väggen.
-  pen.faded(0.25, () => pen.ctx.drawImage(sprite.right, x + 10, 24))
-  pen.ctx.drawImage(sprite.right, x + 4, 18)
+  pen.faded(0.25, () => pen.ctx.drawImage(sprite.right, x + 6, 21))
+  pen.ctx.drawImage(sprite.right, x, 15)
 }
 
 /** Ramarna, de tomma platserna och cykeln. Ritas en gång. bicycle är null tills bilden har laddats. */

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { Wheels } from '../../../api/types'
+import type { Lamp, Wheels } from '../../../api/types'
 import { type BikeSprite, createBikeSprite } from './thick'
 
 export interface SpriteSource {
   url: string
   wheels: Wheels | null
+  lamp: Lamp | null
   /** Bilden med djupet för varje del. null: det gissas. */
   depth: string | null
 }
@@ -19,10 +20,10 @@ async function fetchImage(url: string): Promise<HTMLImageElement> {
   return image
 }
 
-async function load({ url, wheels, depth }: SpriteSource): Promise<[string, BikeSprite] | null> {
+async function load({ url, wheels, lamp, depth }: SpriteSource): Promise<[string, BikeSprite] | null> {
   try {
     const [image, drawn] = await Promise.all([fetchImage(url), depth === null ? null : fetchImage(depth).catch(() => null)])
-    const sprite = createBikeSprite(image, wheels, drawn)
+    const sprite = createBikeSprite(image, { wheels, lamp, depth: drawn })
     return sprite && [url, sprite]
   } catch {
     // Hojen finns ändå kvar som länk i rummet och i listan.

@@ -1,9 +1,15 @@
-import type { Wheels } from '../../../api/types'
+import type { Lamp, Wheels } from '../../../api/types'
 import { SPRITE } from '../garage/stage'
 import { createLayer } from './pen'
 
-/** Så mycket större bilden blir när hojen får djup: 10 åt höger och 8 uppåt. */
-export const THICK = { width: SPRITE.width + 10, height: SPRITE.height + 8, top: 8 }
+/** Hojens mittplan ligger så här många steg in från den platta bilden, så att däckets närmaste sida hamnar på samma ställe som där. */
+export const CENTER = 2
+/** Så långt från mittplanet når det bredaste, alltså styret. */
+const REACH = 9
+/** Hur mycket som läggs till runt den platta bilden när hojen får djup. left och top är var den platta bilden börjar. */
+export const THICK = {
+  left: REACH - CENTER, top: REACH + CENTER, width: SPRITE.width + REACH * 2, height: SPRITE.height + REACH * 2,
+}
 
 /** De medföljande hojarna har en djupbild var, men inte de som laddats upp i admin. */
 export const depthUrl = (url: string): string | null =>
@@ -14,6 +20,9 @@ export interface BikeSprite {
   flat: HTMLCanvasElement
   right: HTMLCanvasElement
   left: HTMLCanvasElement
+  /** Bara lyktans glas, tänt. Läggs ovanpå right och left. null: hojen har ingen lykta. */
+  glowRight: HTMLCanvasElement | null
+  glowLeft: HTMLCanvasElement | null
   /** Första och sista kolumnen som inte är genomskinlig, när hojen tittar åt höger. */
   from: number
   to: number
@@ -59,16 +68,54 @@ export function depthAt(pixels: Pixels, wheels: Wheels | null, slim: boolean, x:
   return slim ? 4 : 5
 }
 
-/** Över det här i djupbilden: ett rör som finns på båda sidor om hojen. Resten är hur långt in det bortre sitter. */
-const BOTH_SIDES = 100
+/** Djupet för varje pixel, i tiondels steg från mittplanet. Ritas av docs/mc2/hojar/rita.py. */
+export interface Depths {
+  /** Till ytterkanten. */
+  outer: ArrayLike<number>
+  /** Till innerkanten. 0: delen är solid. Annars finns den på båda sidor om hojen, som ett gaffelben. */
+  inner: ArrayLike<number>
+}
 
-/** Hur mycket kanten vid pixeln vetter uppåt, 0 till 1. Räknas på ett område, så att sneda kanter inte blir randiga. */
-function facesUp(pixels: Pixels, x: number, y: number): number {
+/** Var en pixel finns på djupet: det närmaste steget först. En del som finns på båda sidor har två. */
+type Range = [near: number, far: number]
+
+function rangesOf({ outer, inner }: Depths, i: number): Range[] {
+  const out = outer[i] / 10
+  const from = inner[i] / 10
+  const near = Math.round(CENTER - out)
+  const far = Math.round(CENTER + out)
+  return from === 0 ? [[near, far]] : [[near, Math.round(CENTER - from)], [Math.round(CENTER + from), far]]
+}
+
+const LIGHT_UP = 1.16
+const SIDE = 0.78
+const FAR_COPY = 0.68
+
+/** Alla pixlars avstånd. En hoj utan djupbild gissas, från den platta bilden och inåt. */
+function allRanges(pixels: Pixels, wheels: Wheels | null, drawn: Depths | null): Range[][] {
+  const { from, to } = solidColumns(pixels)
+  const slim = to - from < 90
+  return Array.from({ length: SPRITE.width * SPRITE.height }, (_, i) => {
+    const x = i % SPRITE.width
+    const y = Math.floor(i / SPRITE.width)
+    if (!isSolid(pixels, x, y)) return []
+    return drawn ? rangesOf(drawn, i) : [[0, depthAt(pixels, wheels, slim, x, y)]]
+  })
+}
+
+/** Hur mycket ytan vetter uppåt, 0 till 1. Räknas på ett område, så att sneda kanter inte blir randiga. */
+function facesUp(ranges: Range[][], index: number): number {
+  const x = index % SPRITE.width
+  const y = Math.floor(index / SPRITE.width)
+  const near = ranges[index][0][0]
   let right = 0
   let up = 0
   for (let dy = -3; dy <= 3; dy++) {
     for (let dx = -3; dx <= 3; dx++) {
-      if (isSolid(pixels, x + dx, y + dy)) continue
+      const inside = x + dx >= 0 && x + dx < SPRITE.width && y + dy >= 0 && y + dy < SPRITE.height
+      const other = inside ? ranges[(y + dy) * SPRITE.width + x + dx][0] : undefined
+      // Det som ligger längre in räknas som tomt: där buktar ytan bort.
+      if (other && other[0] <= near) continue
       right += dx
       up -= dy
     }
@@ -76,60 +123,93 @@ function facesUp(pixels: Pixels, x: number, y: number): number {
   return up <= 0 ? 0 : up / Math.hypot(right, up)
 }
 
+/** Medelvärdet runt om, så att ljuset inte hoppar mellan trappstegen på en sned kant. */
+function smoothUp(ranges: Range[][], up: number[], index: number): number {
+  let sum = 0
+  let count = 0
+  for (const row of [-SPRITE.width, 0, SPRITE.width]) {
+    for (let i = index + row - 1; i <= index + row + 1; i++) {
+      if (!ranges[i]?.length || Math.abs(ranges[i][0][0] - ranges[index][0][0]) > 1) continue
+      sum += up[i]
+      count++
+    }
+  }
+  return sum / count
+}
+
 /** Färgen på sidan bakom pixeln: medelvärdet av samma del runt om, så att ljusa och mörka kantpixlar inte blir ränder. */
-function sideColor(pixels: Pixels, depths: Uint8Array, index: number): number[] {
+function sideColor(pixels: Pixels, ranges: Range[][], index: number): number[] {
   const sum = [0, 0, 0]
   let count = 0
+  const x = index % SPRITE.width
+  const y = Math.floor(index / SPRITE.width)
+  const own = [pixels[index * 4], pixels[index * 4 + 1], pixels[index * 4 + 2]]
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
-      const x = (index % SPRITE.width) + dx
-      const y = Math.floor(index / SPRITE.width) + dy
-      const near = y * SPRITE.width + x
-      if (!isSolid(pixels, x, y) || depths[near] !== depths[index]) continue
+      if (!isSolid(pixels, x + dx, y + dy)) continue
+      const near = (y + dy) * SPRITE.width + x + dx
+      const difference = Math.max(...own.map((value, i) => Math.abs(value - pixels[near * 4 + i])))
+      if (difference > 160 || Math.abs(ranges[near][0][0] - ranges[index][0][0]) > 1) continue
       for (let i = 0; i < 3; i++) sum[i] += pixels[near * 4 + i]
       count++
     }
   }
-  return sum.map((value) => value / Math.max(1, count))
+  return sum.map((value) => value / count)
 }
 
+const GLOW = [255, 251, 224]
+/** Glaset är gulvitt. Kupan runt det är grå eller svart. */
+const isGlass = (pixels: Pixels, i: number, x: number, y: number, lamp: Lamp): boolean =>
+  x >= lamp.x - 1 && x <= lamp.x + lamp.w && y >= lamp.y - 3 && y < lamp.y + lamp.h + 3
+  && pixels[i * 4] > 200 && pixels[i * 4] - pixels[i * 4 + 2] > 20
+
 /**
- * Lägger djupet bakom den platta bilden. drawn är djupbilden, ett tal per pixel som i docs/mc2/hojar/rita.py.
- * Utan den gissas djupet, så att en uppladdad hoj också fungerar.
+ * Ger den platta bilden djup, snett uppåt höger. Utan drawn gissas det, så att en uppladdad hoj också fungerar.
+ * Med lamp blir det bara lyktans glas, tänt, med det som skymmer det bortskuret.
  */
-export function thicken(pixels: Pixels, wheels: Wheels | null, drawn: Uint8Array | null = null): Pixels {
+export function thicken(pixels: Pixels, wheels: Wheels | null, drawn: Depths | null = null, lamp: Lamp | null = null): Pixels {
   const result = new Uint8ClampedArray(THICK.width * THICK.height * 4)
-  const { from, to } = solidColumns(pixels)
-  const slim = to - from < 90
-  const put = (x: number, y: number, [red, green, blue]: Iterable<number>, factor: number) => {
+  const ranges = allRanges(pixels, wheels, drawn)
+  const up = ranges.map((own, i) => (own.length === 0 ? 0 : facesUp(ranges, i)))
+  const looks = ranges.map((own, i) => {
+    if (own.length === 0) return null
+    const x = i % SPRITE.width
+    const y = Math.floor(i / SPRITE.width)
+    const side = !drawn && isNearWheel(wheels, x, y) ? 0.7 : SIDE
+    return {
+      own, x, y,
+      front: [pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]],
+      side: sideColor(pixels, ranges, i),
+      light: side + (LIGHT_UP - side) * smoothUp(ranges, up, i),
+      glass: lamp !== null && isGlass(pixels, i, x, y, lamp),
+    }
+  })
+  const put = (x: number, y: number, [red, green, blue]: number[], factor: number, alpha: number) => {
     const target = (y * THICK.width + x) * 4
     result[target] = Math.floor(red * factor)
     result[target + 1] = Math.floor(green * factor)
     result[target + 2] = Math.floor(blue * factor)
-    result[target + 3] = 255
+    result[target + 3] = alpha
   }
-  const depths = drawn?.map((depth, i) => (pixels[i * 4 + 3] > 90 ? depth : 0)) ?? new Uint8Array(SPRITE.width * SPRITE.height).map(
-    (_, i) => depthAt(pixels, wheels, slim, i % SPRITE.width, Math.floor(i / SPRITE.width)))
-  const colors = Array.from(depths, (depth, i) => (depth === 0 ? [] : sideColor(pixels, depths, i)))
   // Bakifrån och fram, så att det närmaste hamnar överst.
-  for (let z = THICK.top; z > 0; z--) {
-    depths.forEach((depth, i) => {
-      const x = i % SPRITE.width
-      const y = Math.floor(i / SPRITE.width)
-      if (depth > BOTH_SIDES) {
-        if (z === depth - BOTH_SIDES) put(x + z, y + THICK.top - z, pixels.subarray(i * 4), 0.66)
-      } else if (z <= depth) {
-        const side = isNearWheel(wheels, x, y) ? 0.7 : 0.8
-        // Den bortre kanten är lite mörkare, så att formen ser rundad ut.
-        const end = z === depth && z > 1 ? 0.85 : 1
-        put(x + z, y + THICK.top - z, colors[i], (side + (1.18 - side) * facesUp(pixels, x, y)) * end)
+  for (let z = CENTER + REACH; z >= CENTER - REACH; z--) {
+    for (const look of looks) {
+      if (!look) continue
+      const at = look.own.findIndex(([near, far]) => z >= near && z <= far)
+      if (at < 0) continue
+      const x = look.x + THICK.left + z
+      const y = look.y + THICK.top - z
+      const isFront = z === look.own[at][0]
+      if (lamp) {
+        put(x, y, GLOW, 1, look.glass ? 255 : 0)
+        if (!isFront) put(x, y + 1, GLOW, 1, look.glass ? 255 : 0)
+        continue
       }
-    })
-  }
-  for (let i = 0; i < depths.length; i++) {
-    const x = i % SPRITE.width
-    const y = Math.floor(i / SPRITE.width)
-    if (isSolid(pixels, x, y)) put(x, y + THICK.top, pixels.subarray(i * 4), 1)
+      const factor = (isFront ? 1 : look.light) * (at > 0 ? FAR_COPY : 1)
+      put(x, y, isFront ? look.front : look.side, factor, 255)
+      // Steget snett uppåt lämnar annars hål i ytor som lutar åt andra hållet.
+      if (!isFront) put(x, y + 1, look.side, factor, 255)
+    }
   }
   return result
 }
@@ -138,13 +218,26 @@ export function mirrorWheels(wheels: Wheels): Wheels {
   return { ...wheels, rearX: SPRITE.width - 1 - wheels.rearX, frontX: SPRITE.width - 1 - wheels.frontX }
 }
 
-/** depth är djupbilden, om hojen har en. null när webbläsaren inte kan rita. */
-export function createBikeSprite(image: CanvasImageSource, wheels: Wheels | null, depth: CanvasImageSource | null = null): BikeSprite | null {
+export const mirrorLamp = (lamp: Lamp): Lamp => ({ ...lamp, x: SPRITE.width - lamp.x - lamp.w })
+
+/** Djupbilden: rött är ytterkanten och grönt innerkanten. */
+const readDepths = (picture: Pixels): Depths => ({
+  outer: picture.filter((_, i) => i % 4 === 0),
+  inner: picture.filter((_, i) => i % 4 === 1),
+})
+
+export interface SpriteParts {
+  wheels: Wheels | null
+  lamp: Lamp | null
+  /** Bilden med djupet. null: det gissas. */
+  depth: CanvasImageSource | null
+}
+
+/** null när webbläsaren inte kan rita. */
+export function createBikeSprite(image: CanvasImageSource, { wheels, lamp, depth }: SpriteParts): BikeSprite | null {
   const flat = createLayer(SPRITE.width, SPRITE.height)
   const mirrored = createLayer(SPRITE.width, SPRITE.height)
-  const right = createLayer(THICK.width, THICK.height)
-  const left = createLayer(THICK.width, THICK.height)
-  if (!flat || !mirrored || !right || !left) return null
+  if (!flat || !mirrored) return null
   const pixelsOf = (picture: CanvasImageSource, facing: 1 | -1): Pixels => {
     const layer = facing === 1 ? flat : mirrored
     layer.clearRect(0, 0, SPRITE.width, SPRITE.height)
@@ -157,17 +250,27 @@ export function createBikeSprite(image: CanvasImageSource, wheels: Wheels | null
     layer.restore()
     return layer.getImageData(0, 0, SPRITE.width, SPRITE.height).data
   }
-  const build = (facing: 1 | -1, to: CanvasRenderingContext2D, points: Wheels | null) => {
-    const drawn = depth && pixelsOf(depth, facing).filter((_, i) => i % 4 === 0)
+  const canvasOf = (pixels: Pixels): HTMLCanvasElement | null => {
+    const layer = createLayer(THICK.width, THICK.height)
+    if (!layer) return null
+    const thick = layer.createImageData(THICK.width, THICK.height)
+    thick.data.set(pixels)
+    layer.putImageData(thick, 0, 0)
+    return layer.canvas
+  }
+  // Speglas före djupet, så att djupet alltid går åt samma håll som i resten av rummet.
+  const build = (facing: 1 | -1) => {
+    const drawn = depth && readDepths(pixelsOf(depth, facing))
     // Sist, så att det är hojen som ligger kvar i flat.
     const pixels = pixelsOf(image, facing)
-    const thick = to.createImageData(THICK.width, THICK.height)
-    thick.data.set(thicken(pixels, points, drawn && Uint8Array.from(drawn)))
-    to.putImageData(thick, 0, 0)
-    return pixels
+    const points = facing === 1 ? wheels : wheels && mirrorWheels(wheels)
+    const light = facing === 1 ? lamp : lamp && mirrorLamp(lamp)
+    return { pixels, body: canvasOf(thicken(pixels, points, drawn)), glow: light && canvasOf(thicken(pixels, points, drawn, light)) }
   }
-  const pixels = build(1, right, wheels)
-  // Speglas före djupet, så att djupet alltid går åt samma håll som i resten av rummet.
-  build(-1, left, wheels && mirrorWheels(wheels))
-  return { flat: flat.canvas, right: right.canvas, left: left.canvas, ...solidColumns(pixels) }
+  const right = build(1)
+  const left = build(-1)
+  if (!right.body || !left.body) return null
+  return {
+    flat: flat.canvas, right: right.body, left: left.body, glowRight: right.glow, glowLeft: left.glow, ...solidColumns(right.pixels),
+  }
 }

@@ -1,11 +1,13 @@
 """Verktyg för pixelhojarna: ritar mjuka former i åtta gångers storlek och gör hela pixlar av dem.
 
-Varje del får också ett djup, som blir en egen bild. Rummet snett uppifrån läser den (room/thick.ts):
-  1-8     delen är solid och går så många pixlar in i bilden
-  101-108 delen är ett rör som finns på båda sidor, med det bortre så många pixlar in
-  0       bara det som syns från sidan, till exempel ekrar
+Varje del får också ett djup, som blir en egen bild. Rummet snett uppifrån läser den (room/thick.ts).
+Djupet räknas i pixlar, och delen ligger alltid mitt på hojen:
+  6            delen är solid och sex pixlar bred
+  both(6)      ett rör på var sida om hojen, sex pixlar från mitten
+round() gör en del rund, så att den är tunnare upptill än på mitten.
 """
 import math
+import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -26,8 +28,8 @@ def shade(color, factor):
 
 
 def both(depth):
-    """Ett rör på var sida om hojen."""
-    return 100 + depth
+    """Ett rör på var sida om hojen, så här långt från mitten."""
+    return (depth, depth - 1)
 
 
 def smooth(points, closed=True, steps=10):
@@ -53,6 +55,16 @@ class Bike:
         draw(ImageDraw.Draw(big))
         small = big.resize((W, H), Image.BOX)
         return {(x, y) for y in range(H) for x in range(W) if small.getpixel((x, y)) >= 255 * share}
+
+    def round(self, mask, half, top=0.35, bottom=0.75):
+        """Buktar delen. half är halva bredden på mitten, top och bottom hur stor del av den som är kvar vid kanterna."""
+        for x in {x for x, _ in mask}:
+            rows = [y for i, y in mask if i == x]
+            low, high = min(rows), max(rows)
+            for y in rows:
+                t = (y - low + 0.5) / (high - low + 1) * 2 - 1
+                edge = top if t < 0 else bottom
+                self.depths[x, y] = 2 * max(0.5, half * (edge + (1 - edge) * math.sqrt(1 - t * t)))
 
     def fill(self, mask, color, depth, light=1.28, dark=0.72):
         """Ljus överkant och mörk underkant, så att formen blir rund."""
@@ -84,6 +96,14 @@ class Bike:
         for point in points:
             if point in self.pixels:
                 self.pixels[point] = rgb(color)
+
+    def patch(self, points, color, light=1.2, dark=0.85):
+        """Ett lackerat fält. Det följer formen under och får samma djup."""
+        outline = [(x * SCALE, y * SCALE) for x, y in points]
+        mask = {p for p in self._mask(lambda d: d.polygon(outline, fill=255)) if p in self.pixels}
+        for x, y in mask:
+            self.pixels[x, y] = shade(color, light if (x, y - 1) not in mask else dark if (x, y + 1) not in mask else 1)
+        return mask
 
     def line(self, points, color, depth=0, curved=False):
         """En pixel bred, utan trappsteg som är dubbla."""
@@ -125,55 +145,77 @@ class Bike:
             elif (x - 1, y) not in mask:
                 self.pixels[x, y] = shade(color, 1.4)
 
-    def wheel(self, x, y, outer, rim, color, depth=4, spokes=0, cast=0, arm=None, disc=0, disc_color=STEEL):
-        """x och y är pixeln i navets mitt. Mellan ekrarna är det tomt."""
+    def arc(self, x, y, radius, start, end, width, color, depth, **shading):
+        """En båge runt navet, till exempel en skärm. Vinklarna är grader, 0 framåt och 90 uppåt."""
+        points = [(x + 0.5 + math.cos(math.radians(a)) * radius, y + 0.5 - math.sin(math.radians(a)) * radius)
+                  for a in range(start, end + 1, 3)]
+        return self.tube(points, width, color, depth, **shading)
+
+    def wheel(self, x, y, outer, rim, color, depth=4, band=1, spokes=0, spoke='#6f7c94', cast=0, arm=None, disc=0, disc_color=STEEL):
+        """x och y är pixeln i navets mitt. rim är fälgens insida och band dess bredd. Mellan ekrarna är det tomt."""
         x, y = x + 0.5, y + 0.5
+        if disc:
+            ring = self.disc(x, y, disc, disc_color, 1, light=1.1, dark=0.85)
+            self.paint([p for p in ring if (p[0] * 2 + p[1] * 3) % 7 == 0], '#59657a')
+        for k in range(spokes):
+            a = 2 * math.pi * k / spokes + 0.13
+            self.line([(x + math.cos(a) * 1.5, y + math.sin(a) * 1.5), (x + math.cos(a) * (rim - 0.4), y + math.sin(a) * (rim - 0.4))], spoke, 1)
+        for k in range(cast):
+            a = 2 * math.pi * k / cast - math.pi / 2
+            self.tube([(x, y), (x + math.cos(a) * rim, y + math.sin(a) * rim)], 1.9, arm or color, 2, light=1.15, dark=0.85)
         for j in range(H):
             for i in range(W):
                 far = math.hypot(i + 0.5 - x, j + 0.5 - y)
-                if far > outer:
+                if not rim + 0.02 < far <= outer:
                     continue
-                angle = math.atan2(j + 0.5 - y, i + 0.5 - x)
-                if far > rim + 1:
-                    up = -math.sin(angle + 0.5)
-                    tone = 1.45 if far > outer - 1.1 and up > 0.35 else 1.18 if far < rim + 2 and up < -0.3 else 1
-                    self.pixels[i, j], self.depths[i, j] = shade(TYRE, tone), depth
-                elif far > rim + 0.02:
-                    self.pixels[i, j], self.depths[i, j] = shade(color, 1.25 if math.sin(angle - 0.6) < -0.2 else 0.9), 0
-        for k in range(spokes):
-            a = 2 * math.pi * k / spokes + 0.13
-            self.line([(x + math.cos(a) * 2, y + math.sin(a) * 2), (x + math.cos(a) * (rim - 0.6), y + math.sin(a) * (rim - 0.6))], '#6f7c94')
-        for k in range(cast):
-            a = 2 * math.pi * k / cast - math.pi / 2
-            self.tube([(x, y), (x + math.cos(a) * rim, y + math.sin(a) * rim)], 1.9, arm or color, 0, light=1.15, dark=0.85)
-        if disc:
-            ring = self.disc(x, y, disc, disc_color, 0, light=1.15, dark=0.8)
-            self.paint([p for p in ring if (p[0] * 2 + p[1]) % 5 == 0], '#59657a')
-        self.disc(x, y, 1.9, CHROME, 0)
+                up = (y - j - 0.5) / far
+                if far <= rim + band + 0.02:
+                    inner = band > 1 and far < rim + 1
+                    self.pixels[i, j] = shade(color, 0.72 if inner else 1.22 if up > 0.3 else 1)
+                    self.depths[i, j] = max(0.5, depth * 0.6)
+                    continue
+                # Däcksidan är ljusast ute vid kanten, så att cirkeln syns mot mönstret.
+                t = (far - rim - band) / (outer - rim - band)
+                self.pixels[i, j] = shade(TYRE, 1.5 if t > 0.72 else 1.12 if t < 0.35 else 0.95)
+                self.depths[i, j] = depth * (0.72 if t > 0.72 else 1)
+        self.disc(x, y, 1.9, CHROME, depth + 1)
 
-    def lamp(self, x, y, width, height, shell, depth=4, length=5):
-        """Strålkastaren från sidan: en kupa som smalnar av bakåt, en blank ring och ett buktigt glas."""
-        middle = y + height / 2
-        half = height / 2 + 0.4
-        self.shape([(x, middle - half), (x, middle + half), (x - length * 0.6, middle + half * 0.75), (x - length, middle + half * 0.2),
-                    (x - length, middle - half * 0.2), (x - length * 0.6, middle - half * 0.8)], shell, depth, curved=False)
-        self.rect(x - 1, y, 1, height, CHROME, depth)
-        self.paint([(x - 1, y)], SHINE)
+    def lamp(self, x, y, width, height, shell, length=5, ring=0, metal=CHROME):
+        """Rund strålkastare från sidan: en kupa som smalnar av bakåt, en blank ring och ett buktigt glas.
+
+        ring är ringens radie. Allt får det djup en rund sak har, så i rummet blir lyktan rund på riktigt.
+        """
+        middle, ring = y + height / 2, ring or height / 2 + 0.5
+
+        def slab(i, radius, color, light=1.3, dark=0.7):
+            rows = [j for j in range(H) if abs(j + 0.5 - middle) < radius]
+            for j in rows:
+                self.pixels[i, j] = shade(color, light if j == rows[0] else dark if j == rows[-1] else 1)
+                self.depths[i, j] = 2 * max(0.5, math.sqrt(max(0, radius ** 2 - (j + 0.5 - middle) ** 2)))
+        for k in range(length, 0, -1):
+            slab(x - 1 - k, ring * math.sqrt(1 - (k / (length + 0.7)) ** 2), shell)
+        slab(x - 1, ring + 0.3, metal, 1.4)
         for i in range(width):
-            size = max(1, math.floor(height / 2 * math.sqrt(1 - (i / width) ** 2) + 0.5))
-            top = y + height // 2 - size if height % 2 == 0 else y + (height - 2 * size + 1) // 2
-            tall = 2 * size if height % 2 == 0 else 2 * size - 1
-            self.rect(x + i, top, 1, tall, LENS, depth)
-            self.paint([(x + i, top)], '#fff8e0')
-            if tall > 2:
-                self.paint([(x + i, top + tall - 1)], '#dcbf78')
+            slab(x + i, (ring - 0.6) * math.sqrt(1 - (i / width) ** 2), LENS, 1.08, 0.86)
+
+    def stickers(self, mask, colors, seed, size=5):
+        """Klistermärken huller om buller: fläckar i olika färger med ljusa kanter."""
+        dice = random.Random(seed)
+        points = sorted(mask)
+        spots = [(*dice.choice(points), dice.choice(colors)) for _ in range(max(1, len(points) // size))]
+        for x, y in points:
+            near = sorted(((x - i) ** 2 + ((y - j) * 1.2) ** 2, color) for i, j, color in spots)
+            edge = len(near) > 1 and near[1][0] - near[0][0] < 0.9 and near[0][1] != near[1][1]
+            self.pixels[x, y] = rgb('#eef2f8') if edge and dice.random() < 0.5 else rgb(near[0][1])
 
     def save(self, name, recolor=None):
-        picture, depth = Image.new('RGBA', (W, H)), Image.new('L', (W, H))
+        picture, depth = Image.new('RGBA', (W, H)), Image.new('RGB', (W, H))
         for (x, y), color in self.pixels.items():
             if 0 <= x < W and 0 <= y < H:
                 picture.putpixel((x, y), (*(recolor(color) if recolor else color), 255))
-                depth.putpixel((x, y), self.depths[x, y])
+                own = self.depths[x, y]
+                outer, inner = own if isinstance(own, tuple) else (own / 2, 0)
+                depth.putpixel((x, y), (round(outer * 10), round(inner * 10), 0))
         picture.save(OUT / f'{name}.png', optimize=True)
         (OUT / 'djup').mkdir(exist_ok=True)
         depth.save(OUT / 'djup' / f'{name}.png', optimize=True)
