@@ -1,0 +1,46 @@
+.game-screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  cursor: pointer;
+  /* Två snabba tryck är två hopp, inte en förstoring. */
+  touch-action: manipulation;
+}
+.room-panel button + h2 {
+  margin-top: 16px;
+}
+.room-panel .game-score {
+  margin: 12px 0;
+  font: 400 14px/1.4 var(--font-pixel);
+  color: var(--text);
+}
+.room-panel h3 {
+  margin: 0 0 8px;
+  font: 400 14px/1.2 var(--font-pixel);
+  color: var(--muted);
+}
+.game-riders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.room .game-riders button {
+  padding: 4px;
+}
+.game-riders img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.game-directions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.room .game-directions button {
+  padding: 0 4px;
+  touch-action: manipulation;
+}

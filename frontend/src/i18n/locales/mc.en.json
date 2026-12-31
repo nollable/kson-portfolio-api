@@ -58,7 +58,10 @@
     "list": "All bikes",
     "floor": "In the garage",
     "sold": "Sold",
-    "soldName": "{{name}}, sold"
+    "soldName": "{{name}}, sold",
+    "music": "Music",
+    "speaker": "Speaker",
+    "pool": "Pool table"
   },
   "panel": {
     "label": "What you have chosen",
@@ -67,7 +70,50 @@
     "bench": "The workbench",
     "benchText": "The latest from all the bikes.",
     "benchEmpty": "Nothing written yet.",
-    "benchError": "Could not load the build log: {{message}}"
+    "benchError": "Could not load the build log: {{message}}",
+    "engineOn": "Start the engine",
+    "engineOff": "Stop the engine"
+  },
+  "game": {
+    "cones": {
+      "title": "Out of CONEtrol",
+      "tv": "Out of CONEtrol on the TV",
+      "text": "The cones have escaped from the roadworks. Jump with space or tap the screen.",
+      "screen": "Game: jump over the cones",
+      "start": "Tap the game to start",
+      "score_one": "{{count}} cone",
+      "score_other": "{{count}} cones",
+      "over": "CONEtact! {{cones}}. Tap to ride again",
+      "record": "CONEtact! {{cones}}, a new record. Tap to ride again",
+      "choose": "Choose a bike",
+      "best": "Record: {{cones}}.",
+      "feel": {
+        "chopper": "Heavy. Jump in good time.",
+        "gs1000": "Strong, even though it is on the lift.",
+        "gs550Old": "Light and kind. Good to start with.",
+        "gs550": "Just right.",
+        "bandit": "The fastest. You have been warned.",
+        "crescent": "Pedal! Slow but hard to hit.",
+        "nightTrain": "The flames do not make it faster. Sadly.",
+        "banditSilver": "As fast as the blue one.",
+        "ktm": "Jumps the highest."
+      }
+    },
+    "snake": {
+      "title": "The air hose",
+      "text": "Pick up nuts with the arrow keys or the buttons. Do not run into yourself.",
+      "screen": "Game: steer the hose to the nuts",
+      "start": "Choose a direction to start",
+      "score_one": "{{count}} nut",
+      "score_other": "{{count}} nuts",
+      "over": "{{nuts}}. Best: {{best}}. Choose a direction to play again",
+      "direction": {
+        "left": "Left",
+        "up": "Up",
+        "down": "Down",
+        "right": "Right"
+      }
+    }
   },
   "bike": {
     "loading": "Loading the motorcycle...",

@@ -51,6 +51,11 @@
 .room-panel dd {
   margin: 0;
 }
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .panel-more {
   display: inline-flex;
   gap: 8px;

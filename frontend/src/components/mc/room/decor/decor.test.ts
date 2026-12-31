@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { THEMES } from '../../../../site/theme'
 import { recordingPen } from '../../../../test/recordingPen'
-import { testLook } from '../../../../test/testLook'
+import { testLook, testMoment } from '../../../../test/testLook'
 import { decorFor } from './decor'
 import { decorations } from './decorations'
 
-const NOW = { time: 1, power: 1 }
+const NOW = testMoment(1)
 const WARM = '#ffd98a'
 
 /** Färgerna i slingan, för ett tema eller utan pynt. */

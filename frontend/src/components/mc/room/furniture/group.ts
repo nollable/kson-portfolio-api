@@ -1,7 +1,9 @@
 import type { GarageItem, GarageSpot, WeatherType } from '../../../../api/types'
 import type { Decor } from '../decor/decor'
+import type { Ball } from '../games/pool'
 import type { Pool } from '../light'
 import { createLayer, Pen } from '../pen'
+import type { Period } from '../sound/particles'
 import type { Palette, StyleName } from '../styles'
 import type { BikeSprite } from '../thick'
 import type { Sky } from './window'
@@ -28,6 +30,9 @@ export interface Moment {
   time: number
   /** Taklampan: 0 är släckt och 1 är tänd. */
   power: number
+  music: Period | null
+  /** Bollarna på biljardbordet. */
+  balls: Ball[]
 }
 
 /** En sak på golvet. Saker med större y står närmare och ritas senare. */

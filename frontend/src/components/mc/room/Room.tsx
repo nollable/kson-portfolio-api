@@ -6,14 +6,17 @@ import type { MotorcycleCard } from '../../../api/types'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import BikeList from './BikeList'
 import { useCamera, usePhone } from './camera'
-import { BENCH_HOTSPOT, bikeHotspots, pictureHotspots, TURNING_PICTURE } from './hotspots'
+import { useRider } from './games/useRider'
+import { BENCH_HOTSPOT, bikeHotspots, mancaveHotspots, pictureHotspots, TURNING_PICTURE } from './hotspots'
 import HotspotLinks from './HotspotLinks'
 import type { Zone } from './measures'
 import Panel from './panel/Panel'
+import { isGame } from './panel/selection'
 import { useSelection } from './panel/useSelection'
 import { useZoom } from './ride/zoom'
 import './Room.css'
 import RoomCanvas from './RoomCanvas'
+import { useEngine, useMusic } from './sound/useSound'
 import { useRoomContent } from './useRoomContent'
 
 interface RoomProps {
@@ -55,20 +58,32 @@ export default function Room({ bikes, heading }: RoomProps) {
   const { t } = useTranslation('mc')
   const standing = useMemo(() => bikes.filter(({ status }) => status !== 'SOLD'), [bikes])
   const sold = useMemo(() => bikes.filter(({ status }) => status === 'SOLD'), [bikes])
-  const { floor, wall, content } = useRoomContent(standing, sold)
+  const [rider, setRider] = useRider(bikes)
+  const { floor, wall, content } = useRoomContent(standing, sold, rider)
   const still = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [lampOn, setLampOn] = useState(true)
   const { selection, shown, open, choose, close } = useSelection(
     bikes, (slug) => floor.placed.some(({ bike }) => bike.slug === slug), still)
   const chosen = floor.placed.find(({ bike }) => bike.slug === selection?.key)?.bike.slug ?? null
   const stage = useRef<HTMLDivElement>(null)
+  const music = useMusic()
+  const engine = useEngine(open && selection?.kind === 'bike' ? selection.bike : null)
+  /** Så många gånger någon har klickat på biljardbordet. */
+  const [shots, setShots] = useState(0)
   const [active, setActive] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const lookAt = useCamera(scroller, still)
   const turn = useTurn(!still && active !== TURNING_PICTURE && wall.places.some((place) => place.length > 1))
   const zoom = useZoom(scroller, chosen !== null, usePhone())
   useFocusReturn(stage, selection?.key ?? null)
-  const spots = [...pictureHotspots(wall, turn), BENCH_HOTSPOT, ...bikeHotspots(floor.placed)]
+  const inGame = isGame(selection)
+  useEffect(() => {
+    if (inGame) lookAt('mancave')
+  }, [inGame, lookAt])
+  const spots = [...pictureHotspots(wall, turn), BENCH_HOTSPOT, ...mancaveHotspots(content.look.has), ...bikeHotspots(floor.placed)]
+  const wanted = {
+    lampOn, highlighted: selection ? null : active, chosen, engineOn: engine.playing, musicOn: music.playing, shots,
+  }
   const accent: CSSProperties & Record<'--room-accent', string> = { '--room-accent': content.look.colors.accent }
 
   const zoneButton = (zone: Zone, className?: string) => (
@@ -79,19 +94,23 @@ export default function Room({ bikes, heading }: RoomProps) {
     <div className="room" style={accent}>
       <div className="room-bar">
         {heading}
-        <button type="button" aria-pressed={lampOn} onClick={() => { trackClick('fun:garage-lamp'); setLampOn(!lampOn) }}>
-          {t('room.lamp')}
-        </button>
+        <div className="room-switches">
+          <button type="button" aria-pressed={lampOn} onClick={() => { trackClick('fun:garage-lamp'); setLampOn(!lampOn) }}>
+            {t('room.lamp')}
+          </button>
+          <button type="button" aria-pressed={music.playing} onClick={music.toggle}>{t('room.music')}</button>
+        </div>
       </div>
       <div className="room-stage" ref={stage}>
         <div className={chosen ? 'room-view is-locked' : 'room-view'} ref={scroller}>
           <div className="room-inner" style={zoom}>
-            <RoomCanvas content={content} lampOn={lampOn} highlighted={selection ? null : active} chosen={chosen} turn={turn} still={still}
+            <RoomCanvas content={content} wanted={wanted} turn={turn} still={still}
               label={t('room.canvas')} />
-            <HotspotLinks spots={spots} active={active} onActive={setActive} inert={selection !== null} />
+            <HotspotLinks spots={spots} active={active} onActive={setActive} inert={selection !== null}
+              musicOn={music.playing} onAction={(action) => (action === 'music' ? music.toggle() : setShots(shots + 1))} />
           </div>
         </div>
-        <Panel shown={shown} open={open} onClose={close} />
+        <Panel shown={shown} open={open} onClose={close} bikes={bikes} rider={rider} onRider={setRider} engine={engine} />
       </div>
       <div className="room-zones" role="group" aria-label={t('room.camera')}>
         {zoneButton('left', 'phone-only')}

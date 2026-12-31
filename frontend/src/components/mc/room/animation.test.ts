@@ -9,8 +9,8 @@ const sprite = { from: 0, to: 0 } as RoomBike['sprite']
 const withLamp: RoomBike = { slug: 'with', sprite, lamp, wheels: null, place: SPOTS.LEFT_1 }
 const withoutLamp: RoomBike = { slug: 'without', sprite, lamp: null, wheels: null, place: SPOTS.RIGHT_1 }
 const bikes = [withLamp, withoutLamp]
-const LIT: Wanted = { lampOn: true, highlighted: null, chosen: null }
-const DARK: Wanted = { lampOn: false, highlighted: null, chosen: null }
+const LIT: Wanted = { lampOn: true, highlighted: null, chosen: null, engineOn: false, musicOn: false, shots: 0 }
+const DARK: Wanted = { ...LIT, lampOn: false }
 
 /** Så som det är efter en sekund, i vanliga bildrutor. */
 function afterASecond(wanted: Wanted, still = false) {
