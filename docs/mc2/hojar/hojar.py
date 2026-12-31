@@ -300,10 +300,10 @@ def suzuki_motor(b, silver='#aab4c3'):
 
 
 def cafe():
-    """Café racer: vinröd tank, svart sadel med rullar och uppvikt bakkant, guldfälg och guldstötdämpare bak. Efter foto."""
+    """Café racer: vinröd tank, svart sadel med rullar och uppvikt bakkant, silverfälgar och guldstötdämpare bak. Efter foto."""
     b = Bike()
     wine, black, gold = '#631d2a', '#262d3e', '#d0a04a'
-    b.wheel(22, 50, 13.6, 9.6, gold, depth=7, band=1.1, spokes=16, spoke='#4a556c', disc=0)
+    b.wheel(22, 50, 13.6, 9.6, CHROME, depth=7, band=1.1, spokes=16, spoke='#4a556c', disc=0)
     b.wheel(90, 50, 13.6, 9.6, CHROME, depth=4, band=1.1, spokes=16, spoke='#8b98ae', disc=5)
     b.disc(22.5, 50.5, 5.4, '#a3afc1', 5, light=1.25, dark=0.75)  # Trumbromsen.
     b.disc(22.5, 50.5, 3.4, '#8b98ae', 6, light=1.15)
