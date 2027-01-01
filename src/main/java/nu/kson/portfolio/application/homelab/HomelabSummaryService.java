@@ -8,6 +8,7 @@ import nu.kson.portfolio.application.homelab.port.out.SourceUnavailableException
 import nu.kson.portfolio.domain.homelab.ClusterStatus;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.SensorReading;
 
@@ -127,22 +128,26 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
 
     private HomelabSummary fetch(Instant now) {
         long deadline = System.nanoTime() + fetchTimeout.toNanos();
+        boolean nodesEnabled = nodeReader.enabled();
         Future<List<SensorReading>> sensorsFuture = submitIf(sensorReader.enabled(), sensorReader::readSensors);
         Future<ClusterStatus> clusterFuture = submitIf(clusterReader.enabled(), clusterReader::readClusterStatus);
-        Future<List<NodeStatus>> nodesFuture = submitIf(nodeReader.enabled(), nodeReader::readNodes);
+        Future<List<NodeStatus>> nodesFuture = submitIf(nodesEnabled, nodeReader::readNodes);
 
         Optional<List<SensorReading>> sensors = await(sensorsFuture, deadline, "Home Assistant");
         Optional<ClusterStatus> cluster = await(clusterFuture, deadline, "Prometheus");
-        List<NodeStatus> nodes = await(nodesFuture, deadline, "Glances").map(this::keepLastKnown).orElse(List.of());
-        boolean nodesOk = nodes.stream().anyMatch(NodeStatus::online);
+        Optional<List<NodeStatus>> nodesRead = await(nodesFuture, deadline, "Glances");
+        List<NodeStatus> nodes = nodesRead.map(this::keepLastKnown).orElse(List.of());
+        // A machine that is resting is not a failure. When others are down too, the network may be what failed.
+        boolean allResting = !nodes.isEmpty() && nodes.stream().allMatch(n -> n.state() == NodeState.RESTING);
+        boolean nodesOk = allResting || nodes.stream().anyMatch(NodeStatus::online);
 
-        int enabled = count(sensorReader.enabled(), clusterReader.enabled(), nodeReader.enabled());
+        int enabled = count(sensorReader.enabled(), clusterReader.enabled(), nodesEnabled);
         int succeeded = count(sensors.isPresent(), cluster.isPresent(), nodesOk);
         if (succeeded == 0) {
-            return lastSuccessful != null ? lastSuccessful.asStale() : HomelabSummary.offline(now);
+            return lastSuccessful != null ? lastKnown(nodesEnabled, nodesRead) : HomelabSummary.offline(now);
         }
-        boolean allNodesOnline = nodes.stream().allMatch(NodeStatus::online);
-        HomelabStatus status = succeeded == enabled && allNodesOnline
+        boolean noOutage = nodes.stream().noneMatch(n -> n.state() == NodeState.OFFLINE);
+        HomelabStatus status = succeeded == enabled && noOutage
                 ? HomelabStatus.ONLINE
                 : HomelabStatus.DEGRADED;
         HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), nodes, now, false);
@@ -162,12 +167,31 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
         return count;
     }
 
+    /**
+     * The last successful summary, with the machines as they are set up now: one that has been removed in admin is gone
+     * even though nothing answers. When the machines could not be read either, they are as they were.
+     */
+    private HomelabSummary lastKnown(boolean nodesEnabled, Optional<List<NodeStatus>> nodesRead) {
+        if (nodesEnabled && nodesRead.isEmpty()) {
+            return lastSuccessful.asStale();
+        }
+        Map<String, NodeStatus> previous = previousNodes();
+        List<NodeStatus> nodes = nodesRead.orElse(List.of()).stream()
+                .map(node -> previous.containsKey(node.id()) ? node.asMeasuredIn(previous.get(node.id())) : node)
+                .toList();
+        return lastSuccessful.withNodes(nodes).asStale();
+    }
+
+    private Map<String, NodeStatus> previousNodes() {
+        return lastSuccessful.nodes().stream()
+                .collect(Collectors.toMap(NodeStatus::id, Function.identity(), (first, second) -> first));
+    }
+
     private List<NodeStatus> keepLastKnown(List<NodeStatus> nodes) {
         if (lastSuccessful == null) {
             return nodes;
         }
-        Map<String, NodeStatus> previous = lastSuccessful.nodes().stream()
-                .collect(Collectors.toMap(NodeStatus::id, Function.identity(), (first, second) -> first));
+        Map<String, NodeStatus> previous = previousNodes();
         return nodes.stream().map(node -> node.keepingLastKnown(previous.get(node.id()))).toList();
     }
 

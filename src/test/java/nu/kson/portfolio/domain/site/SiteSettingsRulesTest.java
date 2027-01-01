@@ -33,15 +33,15 @@ class SiteSettingsRulesTest {
     }
 
     private static SiteSettings withSections(SectionSetting... sections) {
-        return new SiteSettings(null, null, List.of(sections), null, null, null, null, null, null);
+        return new SiteSettings(null, null, List.of(sections), null, null, null, null, null, null, null);
     }
 
     private static SiteSettings withLists(SiteLists lists) {
-        return new SiteSettings(null, lists, null, null, null, null, null, null, null);
+        return new SiteSettings(null, lists, null, null, null, null, null, null, null, null);
     }
 
     private static SiteSettings withSituation(Situation situation) {
-        return new SiteSettings(null, null, null, null, situation, null, null, null, null);
+        return new SiteSettings(null, null, null, null, situation, null, null, null, null, null);
     }
 
     @Test
@@ -84,13 +84,13 @@ class SiteSettingsRulesTest {
     @Test
     void acceptsEveryFeatureTurnedOff() {
         Map<String, Boolean> off = SiteSettings.FEATURES.stream().collect(Collectors.toMap(name -> name, name -> false));
-        assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, off, null, null, null, null, null)))
+        assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, off, null, null, null, null, null, null)))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void rejectsAnUnknownFeature() {
-        assertRejected(new SiteSettings(null, null, null, Map.of("nope", true), null, null, null, null, null), "features.nope");
+        assertRejected(new SiteSettings(null, null, null, Map.of("nope", true), null, null, null, null, null, null), "features.nope");
     }
 
     @Test
@@ -105,7 +105,7 @@ class SiteSettingsRulesTest {
     }
 
     private static SiteSettings withGarageItems(Map<String, Boolean> items) {
-        return new SiteSettings(null, null, null, null, null, null, null, null, new GarageSettings(null, null, null, items));
+        return new SiteSettings(null, null, null, null, null, null, null, null, new GarageSettings(null, null, null, items), null);
     }
 
     @Test
@@ -147,7 +147,7 @@ class SiteSettingsRulesTest {
     @Test
     void rejectsAnUnknownGarment() {
         Figure figure = new Figure("crown", null, null, null, null, null, null);
-        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null, null), "figure.head");
+        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null, null, null), "figure.head");
     }
 
     /** The images are named place-garment, and have the pose last where it matters. */
@@ -168,21 +168,21 @@ class SiteSettingsRulesTest {
                 case "body" -> new Figure(null, null, null, garment, null, null, null);
                 default -> new Figure(null, null, null, null, garment, null, null);
             };
-            SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null, null));
+            SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null, null, null));
         }
     }
 
     @Test
     void rejectsAGarmentInTheWrongPlace() {
         Figure figure = new Figure(null, "beanie", null, null, null, null, null);
-        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null, null), "figure.eyes");
+        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null, null, null), "figure.eyes");
     }
 
     @ParameterizedTest
     @CsvSource({"bob,pop", "breathe,jump", "nod,shake", "still,spin", "bob,wink"})
     void everyMovementCanBeChosen(String idle, String click) {
         Figure figure = new Figure(null, null, null, null, null, idle, click);
-        assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null, null)))
+        assertThatCode(() -> SiteSettingsRules.check(new SiteSettings(null, null, null, null, null, null, figure, null, null, null)))
                 .doesNotThrowAnyException();
     }
 
@@ -190,7 +190,7 @@ class SiteSettingsRulesTest {
     @CsvSource({"jump,,figure.idle", ",breathe,figure.click"})
     void rejectsAMovementInTheWrongPlace(String idle, String click, String field) {
         Figure figure = new Figure(null, null, null, null, null, idle, click);
-        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null, null), field);
+        assertRejected(new SiteSettings(null, null, null, null, null, null, figure, null, null, null), field);
     }
 
     @Test
@@ -218,7 +218,7 @@ class SiteSettingsRulesTest {
     }
 
     private static SiteSettings withTheme(String name) {
-        return new SiteSettings(null, null, null, null, null, new Theme(ThemeMode.FIXED, name), null, null, null);
+        return new SiteSettings(null, null, null, null, null, new Theme(ThemeMode.FIXED, name), null, null, null, null);
     }
 
     /** The keys are the frontend's. A text that is renamed there must be renamed here too. */

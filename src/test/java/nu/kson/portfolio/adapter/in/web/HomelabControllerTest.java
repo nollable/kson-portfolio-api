@@ -3,9 +3,12 @@ package nu.kson.portfolio.adapter.in.web;
 import nu.kson.portfolio.domain.homelab.ClusterStatus;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.MachineKind;
 import nu.kson.portfolio.domain.homelab.NodeMetrics;
+import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.SensorReading;
+import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -31,9 +34,9 @@ class HomelabControllerTest {
         return new HomelabSummary(HomelabStatus.ONLINE,
                 List.of(new SensorReading("sensor.office_temperature", "Kontor", "21.5", "C")),
                 new ClusterStatus(2, 2, 17, 23.4),
-                List.of(NodeStatus.online("homelab-pi5", "Homelab Pi5", "Docker host / apps",
+                List.of(TestMachines.online("homelab-pi5", "Homelab Pi5", "Docker host / apps",
                                 new NodeMetrics(3.5, 40.8, 13.2, 50.0, 0.09, Duration.ofDays(7).plusHours(17), 5), NOW),
-                        NodeStatus.offline("ha-pi4", "HA Pi4", "Home Assistant")),
+                        TestMachines.offline("ha-pi4", "HA Pi4", "Home Assistant")),
                 NOW, false);
     }
 
@@ -92,6 +95,21 @@ class HomelabControllerTest {
                 .andExpect(jsonPath("$.nodes[0].uptime").value("7d 17h"))
                 .andExpect(jsonPath("$.nodes[0].containersRunning").value(5))
                 .andExpect(jsonPath("$.nodes[0].lastSeen").value("2026-01-01T10:00:00Z"));
+    }
+
+    @Test
+    void returnsHowTheMachineIsSetUp() throws Exception {
+        NodeStatus laptop = new NodeStatus("laptop", "Laptop", "Utveckling", "Development", MachineKind.LAPTOP,
+                NodeState.RESTING, 80, false, null, null);
+
+        mockMvcReturning(online().withNodes(List.of(laptop))).perform(get("/api/homelab/summary"))
+                .andExpect(jsonPath("$.nodes[0].role").value("Utveckling"))
+                .andExpect(jsonPath("$.nodes[0].roleEn").value("Development"))
+                .andExpect(jsonPath("$.nodes[0].kind").value("LAPTOP"))
+                .andExpect(jsonPath("$.nodes[0].state").value("RESTING"))
+                .andExpect(jsonPath("$.nodes[0].online").value(false))
+                .andExpect(jsonPath("$.nodes[0].tempWarn").value(80))
+                .andExpect(jsonPath("$.nodes[0].onMap").value(false));
     }
 
     @Test

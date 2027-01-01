@@ -17,6 +17,10 @@ public record HomelabSummary(HomelabStatus status, List<SensorReading> sensors, 
         return new HomelabSummary(HomelabStatus.OFFLINE, List.of(), null, List.of(), now, false);
     }
     
+    public HomelabSummary withNodes(List<NodeStatus> nodes) {
+        return new HomelabSummary(status, sensors, cluster, nodes, fetchedAt, stale);
+    }
+
     public HomelabSummary asStale() {
         return new HomelabSummary(HomelabStatus.OFFLINE, this.sensors, this.cluster, this.nodes, this.fetchedAt, true);
     }

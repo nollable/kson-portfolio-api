@@ -19,7 +19,7 @@ class DeployHistoryServiceTest {
     private static final Instant NOW = Instant.parse("2026-12-10T10:00:00Z");
     private static final Duration TTL = Duration.ofMinutes(5);
     private static final Deploy DEPLOY = new Deploy("0c9d4a8f1e2b", "feat: frontend", NOW.minusSeconds(600),
-            Duration.ofSeconds(242), DeployOutcome.SUCCEEDED, null, null);
+            Duration.ofSeconds(242), DeployOutcome.SUCCEEDED, null, null, "kson-portfolio-api");
 
     /** Answers with DEPLOY, or throws when failing is set. Counts the reads. */
     private static final class FakeReader implements DeployReader {

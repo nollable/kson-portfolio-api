@@ -12,6 +12,7 @@ import nu.kson.portfolio.support.FakeClusterReader;
 import nu.kson.portfolio.support.FakeNodeReader;
 import nu.kson.portfolio.support.FakeSensorReader;
 import nu.kson.portfolio.support.MutableClock;
+import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -231,5 +232,83 @@ class HomelabSummaryServiceNodesTest {
         service = new HomelabSummaryService(noSensors, noCluster, nodes, clock, TTL);
 
         assertThat(service.getSummary()).isEqualTo(HomelabSummary.offline(START));
+    }
+
+    private static NodeStatus resting(String id) {
+        return NodeStatus.silent(TestMachines.sleeper(id));
+    }
+
+    private void noOtherSourceAnswers() {
+        sensors.failure = new SourceUnavailableException("down", null);
+        cluster.failure = new SourceUnavailableException("down", null);
+    }
+
+    @Test
+    void aRestingMachineIsNotAnOutage() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), resting("laptop"));
+
+        assertThat(service.getSummary().status()).isEqualTo(HomelabStatus.ONLINE);
+    }
+
+    @Test
+    void onlyRestingMachinesAreNotAFailedSource() {
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(resting("laptop"));
+
+        HomelabSummary result = service.getSummary();
+
+        assertThat(result.stale()).isFalse();
+        assertThat(result.nodes()).extracting(NodeStatus::id).containsExactly("laptop");
+    }
+
+    /** As before: it may be the network, so the machines are not said to be down. */
+    @Test
+    void aRestingMachineDoesNotHideThatTheOthersFailed() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), resting("laptop"));
+        service.getSummary();
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(offlineNode("homelab-pi5"), resting("laptop"));
+
+        assertThat(readAgain().stale()).isTrue();
+    }
+
+    @Test
+    void aRemovedMachineIsGoneEvenWhenNothingAnswers() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), onlineNode("ha-pi4", START));
+        service.getSummary();
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(offlineNode("ha-pi4"));
+
+        assertThat(readAgain().nodes()).extracting(NodeStatus::id).containsExactly("ha-pi4");
+    }
+
+    @Test
+    void theLastMachineIsGoneWhenItIsRemoved() {
+        service.getSummary();
+        noOtherSourceAnswers();
+        nodes.enabled = false;
+
+        assertThat(readAgain().nodes()).isEmpty();
+    }
+
+    @Test
+    void aNewNameShowsEvenWhenNothingAnswers() {
+        service.getSummary();
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(TestMachines.offline("homelab-pi5", "New name", ""));
+
+        NodeStatus node = readAgain().nodes().getFirst();
+
+        assertThat(node.displayName()).isEqualTo("New name");
+        assertThat(node.metrics()).isEqualTo(FakeNodeReader.METRICS);
+    }
+
+    @Test
+    void theMachinesAreKeptWhenTheyCannotBeRead() {
+        HomelabSummary first = service.getSummary();
+        noOtherSourceAnswers();
+        nodes.failure = new SourceUnavailableException("down", null);
+
+        assertThat(readAgain().nodes()).isEqualTo(first.nodes());
     }
 }

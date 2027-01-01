@@ -12,9 +12,10 @@ import java.util.Objects;
  * @param duration   how long the run took, never negative
  * @param failedStep name of the step that failed, only for {@link DeployOutcome#FAILED}, otherwise null
  * @param url        link to the run on GitHub, or null
+ * @param repo       name of the repository, without the owner
  */
 public record Deploy(String sha, String message, Instant startedAt, Duration duration,
-                     DeployOutcome outcome, String failedStep, String url) {
+                     DeployOutcome outcome, String failedStep, String url, String repo) {
 
     static final int MAX_MESSAGE = 100;
 

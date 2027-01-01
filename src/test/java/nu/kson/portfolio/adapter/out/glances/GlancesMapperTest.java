@@ -1,18 +1,18 @@
 package nu.kson.portfolio.adapter.out.glances;
 
+import nu.kson.portfolio.domain.homelab.Machine;
+import nu.kson.portfolio.domain.homelab.MachineKind;
 import nu.kson.portfolio.domain.homelab.NodeMetrics;
+import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.Test;
 
-import java.net.URI;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GlancesMapperTest {
 
-    private static final GlancesProperties.Node NODE = new GlancesProperties.Node(
-            "homelab-pi5", "Homelab Pi5", "Docker host / apps", URI.create("http://localhost:61208"),
-            "/etc/hostname", "cpu_thermal 0");
+    private static final Machine NODE = TestMachines.machine("homelab-pi5");
 
     private static final GlancesQuicklook QUICKLOOK = new GlancesQuicklook(3.5, 40.8);
     private static final GlancesLoad LOAD = new GlancesLoad(0.09);
@@ -114,8 +114,8 @@ class GlancesMapperTest {
 
     @Test
     void nodeWithoutMountPointAndSensorLabelGivesNullDiskAndTemperature() {
-        GlancesProperties.Node node = new GlancesProperties.Node(
-                "rpi-extra", "RPi extra", "", URI.create("http://localhost:61208"), null, null);
+        Machine node = new Machine("rpi-extra", "RPi extra", "", null, MachineKind.PI, NODE.address(), null, null,
+                false, true, true, 65, 0, 0);
 
         NodeMetrics m = GlancesMapper.toMetrics(node, QUICKLOOK, LOAD, FS, null, SENSORS, CONTAINERS);
 

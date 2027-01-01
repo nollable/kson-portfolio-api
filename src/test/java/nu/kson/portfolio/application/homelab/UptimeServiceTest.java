@@ -9,6 +9,7 @@ import nu.kson.portfolio.domain.homelab.NodeUptime;
 import nu.kson.portfolio.domain.homelab.UptimeDay;
 import nu.kson.portfolio.domain.homelab.UptimeSample;
 import nu.kson.portfolio.support.MutableClock;
+import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +53,7 @@ class UptimeServiceTest {
     private UptimeService service;
 
     private static NodeStatus online(String id) {
-        return NodeStatus.online(id, id.toUpperCase(), "", new NodeMetrics(10.0, 20.0, 30.0, 40.0, 0.1, Duration.ofDays(1), 3), Instant.EPOCH);
+        return TestMachines.online(id, id.toUpperCase(), "", new NodeMetrics(10.0, 20.0, 30.0, 40.0, 0.1, Duration.ofDays(1), 3), Instant.EPOCH);
     }
 
     @BeforeEach
@@ -60,7 +61,7 @@ class UptimeServiceTest {
         store = new InMemoryUptimeStore();
         clock = new MutableClock(Instant.parse("2026-12-12T10:00:00Z"));
         summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null,
-                List.of(online("pi5"), NodeStatus.offline("pi4", "PI4", "")), clock.instant(), false);
+                List.of(online("pi5"), TestMachines.offline("pi4", "PI4", "")), clock.instant(), false);
         service = new UptimeService(() -> summary, store, clock, ZONE, Duration.ofDays(90), 90);
     }
 
@@ -111,5 +112,43 @@ class UptimeServiceTest {
     void daysAreClampedToTheMax() {
         assertThat(service.uptime(500).getFirst().days()).hasSize(90);
         assertThat(service.uptime(0).getFirst().days()).hasSize(1);
+    }
+
+    private static NodeStatus resting() {
+        return NodeStatus.silent(TestMachines.sleeper("laptop"));
+    }
+
+    private void only(NodeStatus node) {
+        summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null, List.of(node), clock.instant(), false);
+    }
+
+    @Test
+    void aRestingMachineGetsNoSample() {
+        only(resting());
+        service.recordSample();
+
+        assertThat(store.samples).isEmpty();
+    }
+
+    @Test
+    void restDoesNotLowerTheUptime() {
+        only(online("laptop"));
+        service.recordSample();
+        clock.advance(Duration.ofDays(1));
+        only(resting());
+        service.recordSample();
+
+        NodeUptime laptop = service.uptime(2).getFirst();
+
+        assertThat(laptop.percent()).isEqualTo(100.0);
+        assertThat(laptop.days()).extracting(UptimeDay::percent).containsExactly(100.0, null);
+    }
+
+    @Test
+    void aMachineWithoutAnySamplesHasNoPercent() {
+        only(resting());
+        service.recordSample();
+
+        assertThat(service.uptime(30).getFirst().percent()).isNull();
     }
 }

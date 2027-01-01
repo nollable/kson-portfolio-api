@@ -5,6 +5,7 @@ import nu.kson.portfolio.application.homelab.port.in.GetUptimeUseCase;
 import nu.kson.portfolio.application.homelab.port.in.RecordUptimeUseCase;
 import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.NodeUptime;
 import nu.kson.portfolio.domain.homelab.UptimeDay;
@@ -23,7 +24,8 @@ import java.util.stream.Collectors;
 
 /**
  * Uptime history for the machines. A scheduler calls {@link #recordSample()} every few minutes; the
- * machines are the same as in the homelab summary, so a new machine in application.yaml shows up by itself.
+ * machines are the same as in the homelab summary, so a new machine in admin shows up by itself.
+ * A machine that is resting gets no sample: it may be turned off, so that is neither uptime nor an outage.
  * A stale summary (the sources could not be read at all) is not recorded: then we do not know, rather than down.
  */
 public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
@@ -49,8 +51,11 @@ public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
     public void recordSample() {
         HomelabSummary summary = summaries.getSummary();
         Instant now = clock.instant();
-        if (!summary.stale() && !summary.nodes().isEmpty()) {
-            store.record(summary.nodes().stream().map(n -> new UptimeSample(n.id(), now, n.online())).toList());
+        if (!summary.stale()) {
+            store.record(summary.nodes().stream()
+                    .filter(n -> n.state() != NodeState.RESTING)
+                    .map(n -> new UptimeSample(n.id(), now, n.online()))
+                    .toList());
         }
         store.deleteBefore(now.minus(retention));
     }
