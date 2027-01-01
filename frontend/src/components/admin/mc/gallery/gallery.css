@@ -22,17 +22,155 @@
   border-radius: 6px;
   background: var(--surface-3);
 }
-.photo-star {
-  min-width: 44px;
-  justify-content: center;
-  font-size: 1.2rem;
-  line-height: 1;
+
+/* ---------- Galleriet ---------- */
+.gal-group {
+  display: grid;
+  gap: 10px;
 }
-.photo-star.is-cover {
-  border-color: var(--warn);
+.gal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.gal-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.gal-head p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gal-tile {
+  position: relative;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-3);
+}
+.gal-tile:hover {
+  border-color: var(--border-strong);
+}
+.gal-tile.is-selected {
+  border-color: var(--accent);
+}
+.gal-tile.is-dragged {
+  z-index: 2;
+  opacity: 0.85;
+  box-shadow: 0 12px 32px #000a;
+}
+/* Strecket visar var bilden hamnar. */
+.gal-tile.is-before::before,
+.gal-tile.is-after::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -9px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.gal-tile.is-after::before {
+  left: auto;
+  right: -9px;
+}
+.gal-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.gal-open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.gal-cover {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #05080dd9;
   color: var(--warn);
+  font: 500 12px var(--font-body);
+}
+.gal-check {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.gal-check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.gal-tile .ap-handle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  min-height: 36px;
+  background: #05080dd9;
+  color: #fff;
+}
+.gal-bar {
+  position: sticky;
+  bottom: calc(var(--adm-bottom, 0px) + 8px);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 8px 24px #0009;
+}
+.gal-bar-actions,
+.gal-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gal-preview {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 45dvh;
+  margin: 0 auto;
+  border-radius: 8px;
 }
 @media (max-width: 720px) {
+  .gal-grid {
+    grid-template-columns: 1fr 1fr;
+  }
   .ap-row.photo-row {
     grid-template-columns: 28px minmax(0, 1fr);
   }

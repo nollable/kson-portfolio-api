@@ -307,6 +307,68 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
+/* Den sista rutan, när det finns fler bilder. */
+.bike-photos .bike-photos-more {
+  position: relative;
+  cursor: pointer;
+}
+.bike-photos-more span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  background: #05080db3;
+  color: #fff;
+  font: 500 15px var(--font-body);
+}
+.bike-photos-more:hover span {
+  background: #05080d8c;
+}
+.bike-photos-more strong {
+  font: 600 1.9rem var(--font-head);
+}
+.cf-dialog.bike-all {
+  width: min(1120px, calc(100vw - 32px));
+  /* Rutan ska inte hoppa i storlek när man filtrerar. */
+  height: calc(100dvh - 32px);
+}
+.bike-all-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+.bike-all .bike-photos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+}
+.bike-all-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bike-all-filters button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font: 500 15px var(--font-body);
+  cursor: pointer;
+}
+.bike-all-filters button:hover {
+  border-color: var(--accent);
+}
+.bike-all-filters button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.bike-all-filters span {
+  color: var(--muted);
+}
 .cf-dialog.bike-viewer {
   box-sizing: border-box;
   width: fit-content;
@@ -546,8 +608,15 @@
 }
 /* Samma gräns som .cf-dialog, som fyller hela skärmen på mobil. */
 @media (max-width: 480px) {
-  .cf-dialog.bike-viewer {
+  .cf-dialog.bike-viewer,
+  .cf-dialog.bike-all {
     width: 100vw;
     max-width: 100vw;
+  }
+  .cf-dialog.bike-all {
+    height: 100dvh;
+  }
+  .bike-all .bike-photos {
+    grid-template-columns: 1fr 1fr;
   }
 }

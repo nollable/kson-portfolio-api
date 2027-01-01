@@ -18,4 +18,10 @@ public record MotorcycleProfile(GarageMotorcycle garage, List<MotorcycleImage> i
     public Motorcycle motorcycle() {
         return garage.motorcycle();
     }
+
+    /** What visitors may see. Hidden images are gone from the log as well. */
+    public MotorcycleProfile withoutHiddenImages() {
+        return new MotorcycleProfile(garage, images.stream().filter(i -> !i.isHidden()).toList(),
+                log.stream().map(LogEntry::withoutHiddenImages).toList());
+    }
 }

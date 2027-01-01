@@ -22,7 +22,7 @@ let refusal: Response | null
 let canvasType: string
 
 const image = (id: string, own: Partial<MotorcycleImage> = {}): MotorcycleImage =>
-  ({ id, imageUrl: `/api/images/motorcycles/${id}.webp`, width: 800, height: 600, alt: '', altEn: '', cover: false, ...own })
+  ({ id, imageUrl: `/api/images/motorcycles/${id}.webp`, width: 800, height: 600, alt: '', altEn: '', cover: false, visibility: 'NORMAL', ...own })
 const entry = (id: string, own: Partial<LogEntry> = {}): LogEntry => ({
   id, date: '2026-05-03', category: 'ENGINE', title: id, titleEn: '', body: '', bodyEn: '', images: [], version: 2, ...own,
 })
@@ -180,41 +180,82 @@ describe('the gallery', () => {
     const handle = find('gallery', 'Flytta bild 1')
     // Listan i den låtsade sidan har inga children.
     Object.assign(handle.closest('ul')!, { children: [1, 2] })
-    await send('keydown', handle, { key: 'ArrowDown' })
+    await send('keydown', handle, { key: 'ArrowRight' })
     await settle()
     expect(sent).toEqual([{ method: 'PUT', part: '/images', body: [
-      { id: 'b', alt: '', altEn: '', cover: false }, { id: 'a', alt: 'Från sidan', altEn: '', cover: true },
+      { id: 'b', alt: '', altEn: '', cover: false, visibility: 'NORMAL' },
+      { id: 'a', alt: 'Från sidan', altEn: '', cover: true, visibility: 'NORMAL' },
     ] }])
   })
 
   it('moves the star, so that only one photo is the main one', async () => {
-    const { press, find } = await open()
-    await press('gallery', 'Bild 2 som visningsbild')
+    const { press } = await open()
+    await press('gallery', 'Öppna bild 2')
+    await press('gallery', 'Gör till visningsbild')
     expect(sent).toMatchObject([{ body: [{ id: 'a', cover: false }, { id: 'b', cover: true }] }])
-    expect(find('gallery', 'Bild 2 som visningsbild').getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('saves the descriptions in both languages and warns until then', async () => {
-    const { part, change, press, hasUnsavedChanges } = await open()
-    const [, english] = part('gallery').all().filter((element) => element.tagName === 'INPUT' && element.getAttribute('lang'))
-    await change(english, 'From the side')
+  it('changes several photos at once', async () => {
+    bike = adminBike('gs', { images: ['a', 'b', 'c'].map((id) => image(id)) })
+    const { find, press, part } = await open()
+    for (const position of [1, 3]) {
+      const box = find('gallery', `Markera bild ${position}`)
+      Object.assign(box, { checked: true })
+      await click(box)
+    }
+    expect(part('gallery').textContent).toContain('2 markerade')
+    await press('gallery', 'Utvald')
+    expect(sent).toMatchObject([{ body: [
+      { id: 'a', visibility: 'FEATURED' }, { id: 'c', visibility: 'FEATURED' }, { id: 'b', visibility: 'NORMAL' },
+    ] }])
+    expect(part('gallery').textContent).toContain('2 bilder flyttade till Utvalda')
+    expect(part('gallery').textContent).toContain('2 av 8 rutor')
+    expect(part('gallery').textContent).not.toContain('markerade')
+  })
+
+  it('does not count the main photo as a tile, and says what happens when none is chosen', async () => {
+    bike = adminBike('gs', { images: [image('a', { cover: true, visibility: 'FEATURED' }), image('b')] })
+    expect((await open()).part('gallery').textContent).toContain('Du har inte valt några.')
+  })
+
+  it('takes the star from a main photo that is hidden', async () => {
+    const { press } = await open()
+    await press('gallery', 'Öppna bild 1')
+    await press('gallery', 'Dold')
+    expect(sent).toMatchObject([{ body: [{ id: 'b' }, { id: 'a', cover: false, visibility: 'HIDDEN' }] }])
+  })
+
+  it('saves the description in both languages and warns until then', async () => {
+    const { part, change, press, submit, hasUnsavedChanges } = await open()
+    await press('gallery', 'Öppna bild 1')
+    await change(part('gallery').find((element) => element.getAttribute('lang') === 'en'), 'From the side')
     expect(hasUnsavedChanges()).toBe(true)
-    await press('gallery', 'Spara beskrivningarna')
+    await submit('gallery')
     expect(sent).toMatchObject([{ body: [{ id: 'a', alt: 'Från sidan', altEn: 'From the side' }, { id: 'b' }] }])
     expect(hasUnsavedChanges()).toBe(false)
   })
 
   it('keeps the written description when saving fails', async () => {
     refusal = problem(500, 'Down')
-    const { part, change, press, hasUnsavedChanges } = await open()
+    const { part, change, press, submit, hasUnsavedChanges } = await open()
+    await press('gallery', 'Öppna bild 1')
     await change(part('gallery').find((element) => element.getAttribute('lang') === 'en'), 'From the side')
-    await press('gallery', 'Spara beskrivningarna')
+    await submit('gallery')
     expect(part('gallery').textContent).toContain('Kunde inte spara galleriet: Down')
     expect(hasUnsavedChanges()).toBe(true)
   })
 
+  it('asks before a description that is not saved is closed', async () => {
+    const { part, change, press, asked } = await open()
+    await press('gallery', 'Öppna bild 1')
+    await change(part('gallery').find((element) => element.getAttribute('lang') === 'en'), 'From the side')
+    await press('gallery', 'Stäng')
+    expect(asked()).not.toBeNull()
+  })
+
   it('asks before a photo is deleted', async () => {
     const { press, asked, reply } = await open()
+    await press('gallery', 'Öppna bild 2')
     await press('gallery', 'Ta bort bild 2')
     expect(asked()).toBe('Ta bort bilden? Det går inte att ångra.')
     expect(sent).toEqual([])
@@ -225,6 +266,7 @@ describe('the gallery', () => {
   it('says when the photo is used in the log', async () => {
     bike.log = [entry('1', { images: [logged(bike.images[1], 'NORMAL')] })]
     const { press, asked, reply } = await open()
+    await press('gallery', 'Öppna bild 2')
     await press('gallery', 'Ta bort bild 2')
     expect(asked()).toContain('används i 1 logginlägg')
     await reply('Avbryt')

@@ -11,7 +11,7 @@ public interface MotorcycleGalleryStore {
     /** Last in the gallery. */
     void add(UUID motorcycleId, MotorcycleImage image, Instant at);
 
-    /** Texts, cover and order. The order is the one in the list. */
+    /** Texts, cover, visibility and order. The order is the one in the list. */
     void update(UUID motorcycleId, List<MotorcycleImage> images);
 
     /** The address and size of the file. False when the motorcycle has no such image. */

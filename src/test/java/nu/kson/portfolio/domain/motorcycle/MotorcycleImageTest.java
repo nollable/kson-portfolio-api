@@ -23,6 +23,12 @@ class MotorcycleImageTest {
     }
 
     @Test
+    void aHiddenImageCannotBeTheCover() {
+        assertThatThrownBy(() -> new MotorcycleImage(ID, "/a.webp", 1, 1, "", "", true, ImageVisibility.HIDDEN))
+                .isInstanceOf(DomainValidationException.class).extracting("field").isEqualTo("cover");
+    }
+
+    @Test
     void rejectsZeroWidth() {
         assertRejected("width", 0, 1, "", "");
     }

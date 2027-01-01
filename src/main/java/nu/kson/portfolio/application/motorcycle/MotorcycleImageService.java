@@ -59,7 +59,7 @@ public class MotorcycleImageService implements MotorcycleImageAdminUseCase {
         AtomicReference<MotorcycleImage> replaced = new AtomicReference<>();
         files.save(content, "webp", imageUrl -> {
             replaced.set(new MotorcycleImage(imageId, imageUrl, photo.width(), photo.height(), old.alt(), old.altEn(),
-                    old.cover()));
+                    old.cover(), old.visibility()));
             if (!gallery.replaceFile(profile.motorcycle().id(), replaced.get())) {
                 throw MotorcyclePartNotFoundException.image(slug, imageId);
             }
@@ -80,7 +80,7 @@ public class MotorcycleImageService implements MotorcycleImageAdminUseCase {
                 throw new DomainValidationException(FIELD, "Unknown image, or the same one twice: " + texts.id());
             }
             updated.add(new MotorcycleImage(image.id(), image.imageUrl(), image.width(), image.height(), texts.alt(),
-                    texts.altEn(), texts.cover()));
+                    texts.altEn(), texts.cover(), texts.visibility() == null ? image.visibility() : texts.visibility()));
         }
         if (!left.isEmpty()) {
             throw new DomainValidationException(FIELD, "Every image must be in the list. Missing: " + left.keySet());

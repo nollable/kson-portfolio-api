@@ -737,7 +737,8 @@
     "bikeLog": "Bygglogg: {{name}}",
     "secret": "Hittade hemlighet {{number}}",
     "command": "Terminalen: {{name}}",
-    "nav": "Menyn: {{name}}"
+    "nav": "Menyn: {{name}}",
+    "bikeAll": "Alla bilder: {{name}}"
   },
   "names": {
     "home": "Startsidan",

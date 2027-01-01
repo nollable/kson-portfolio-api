@@ -34,6 +34,7 @@ public class MotorcycleService implements MotorcycleQueryUseCase {
     public MotorcycleProfile getPublicMotorcycle(Slug slug) {
         return reader.findBySlug(slug)
                 .filter(p -> p.motorcycle().isPubliclyVisible())
+                .map(MotorcycleProfile::withoutHiddenImages)
                 .orElseThrow(() -> new MotorcycleNotFoundException(slug));
     }
 

@@ -5,7 +5,7 @@ import type { LogEntry, LogImage, MotorcycleDetail, MotorcycleImage } from '../a
 import { click, FakeElement, installFakeDom, render, send } from '../test/fakeDom'
 
 const image = (id: string, more: Partial<MotorcycleImage> = {}): MotorcycleImage =>
-  ({ id, imageUrl: `/img/${id}.webp`, width: 800, height: 600, alt: `alt ${id}`, altEn: `alt ${id} en`, cover: false, ...more })
+  ({ id, imageUrl: `/img/${id}.webp`, width: 800, height: 600, alt: `alt ${id}`, altEn: `alt ${id} en`, cover: false, visibility: 'NORMAL', ...more })
 
 const entry = (id: string, more: Partial<LogEntry> = {}): LogEntry => ({
   id, date: '2026-05-03', category: 'ENGINE', title: `rubrik ${id}`, titleEn: `title ${id}`,
@@ -95,7 +95,7 @@ describe('the cover image', () => {
 describe('the cover image as a button', () => {
   it('opens the image, moves on to the gallery and gives the focus back', async () => {
     const page = await show({ images: [image('a'), image('b', { cover: true })] })
-    const viewer = page.find((e) => e.tagName === 'DIALOG')
+    const viewer = byClass(page, 'bike-viewer')[0]
     const cover = byClass(page, 'bike-cover')[0].find((e) => e.tagName === 'BUTTON')
     const focus = vi.spyOn(cover, 'focus')
     await click(cover)
@@ -112,7 +112,7 @@ describe('the cover image as a button', () => {
   it('opens when it is the only image', async () => {
     const page = await show({ images: [image('a')] })
     await click(byClass(page, 'bike-cover')[0].find((e) => e.tagName === 'BUTTON'))
-    expect(images(page.find((e) => e.tagName === 'DIALOG'))).toEqual(['/img/a.webp'])
+    expect(images(byClass(page, 'bike-viewer')[0])).toEqual(['/img/a.webp'])
   })
 
   it('is not there for the pixel drawing', async () => {
@@ -135,7 +135,7 @@ describe('the gallery', () => {
 
   it('opens an image, moves with the arrow keys and gives the focus back', async () => {
     const page = await show({ images: [image('a'), image('cover', { cover: true }), image('b')] })
-    const viewer = page.find((e) => e.tagName === 'DIALOG')
+    const viewer = byClass(page, 'bike-viewer')[0]
     const second = byClass(page, 'bike-photos')[0].all().filter((e) => e.tagName === 'BUTTON')[1]
     const focus = vi.spyOn(second, 'focus')
     await click(second)
@@ -153,6 +153,60 @@ describe('the gallery', () => {
     await send('close', viewer)
     expect(images(viewer)).toEqual([])
     expect(focus).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a gallery with many images', () => {
+  const many = (count: number, more: (i: number) => Partial<MotorcycleImage> = () => ({})) =>
+    Array.from({ length: count }, (_, i) => image(String(i), { cover: i === 0, ...more(i) }))
+  const grid = (page: FakeElement) => byClass(page, 'bike-photos')[0]
+  const last = (page: FakeElement) => grid(page).all().filter((e) => e.tagName === 'BUTTON').at(-1)!
+  const allPhotos = (page: FakeElement) => byClass(page, 'bike-all')[0]
+
+  it('shows eight, and says on the last one how many more there are', async () => {
+    const page = await show({ images: many(101) })
+    expect(images(grid(page))).toHaveLength(8)
+    expect(last(page).textContent).toBe('+92Visa alla')
+    expect(last(page).getAttribute('aria-label')).toBe('Visa alla 101 bilder')
+  })
+
+  it('has no such tile when every image fits', async () => {
+    const page = await show({ images: many(9) })
+    expect(images(grid(page))).toHaveLength(8)
+    expect(byClass(page, 'bike-photos-more')).toEqual([])
+  })
+
+  it('shows only the featured ones when there are any', async () => {
+    const page = await show({ images: many(20, (i) => ({ visibility: i === 7 || i === 12 ? 'FEATURED' : 'NORMAL' })) })
+    expect(images(grid(page))).toEqual(['/img/7.webp', '/img/12.webp'])
+    expect(last(page).textContent).toBe('+17Visa alla')
+  })
+
+  it('opens all of them, and filters by the parts in the build log', async () => {
+    const photos = many(12)
+    const page = await show({ images: photos, log: [
+      entry('1', { images: [logged(photos[3], 'NORMAL'), logged(photos[4], 'NORMAL')] }),
+      entry('2', { category: 'PAINT', images: [logged(photos[4], 'NORMAL')] }),
+    ] })
+    await click(last(page))
+    const all = allPhotos(page)
+    expect(all.open).toBe(true)
+    expect(images(all)).toHaveLength(12)
+    const filters = byClass(all, 'bike-all-filters')[0].childNodes.map((filter) => filter.textContent)
+    expect(filters).toEqual(['Alla 12', 'Motor 2', 'Lack 1'])
+    await click(button(all, 'Motor'))
+    expect(images(all)).toEqual(['/img/3.webp', '/img/4.webp'])
+    // Man bläddrar bland det som är filtrerat.
+    await click(byClass(all, 'bike-photos')[0].find((e) => e.tagName === 'BUTTON'))
+    const viewer = byClass(page, 'bike-viewer')[0]
+    expect(viewer.open).toBe(true)
+    expect(viewer.textContent).toContain('Bild 1 av 2')
+  })
+
+  it('has no filters without a build log', async () => {
+    const page = await show({ images: many(12) })
+    await click(last(page))
+    expect(byClass(page, 'bike-all-filters')).toEqual([])
   })
 })
 
@@ -229,7 +283,7 @@ describe('the build log', () => {
       ],
     })
     await unfold(page)
-    const viewer = page.find((e) => e.tagName === 'DIALOG')
+    const viewer = byClass(page, 'bike-viewer')[0]
     const thumb = byClass(page, 'bike-log-pair')[0].find((e) => e.tagName === 'BUTTON')
     const focus = vi.spyOn(thumb, 'focus')
     await click(thumb)

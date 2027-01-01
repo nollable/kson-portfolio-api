@@ -94,6 +94,8 @@ function nameWithEnding(target: string, bikeOf: TitleOf): string | null {
   if (bike) return bikeOf(bike)
   const photo = after(target, 'fun:bike-photo:')
   if (photo) return ta('click.bikePhoto', { name: bikeOf(photo) })
+  const all = after(target, 'fun:bike-all:')
+  if (all) return ta('click.bikeAll', { name: bikeOf(all) })
   const log = after(target, 'fun:bike-log:')
   if (log) return ta('click.bikeLog', { name: bikeOf(log) })
   const secret = after(target, 'fun:secret-')

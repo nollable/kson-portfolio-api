@@ -2,7 +2,7 @@ import { adminRequest, json } from './admin'
 import type { Lamp, LogEntry, LogImage, MotorcycleImage, Sprite, Wheels } from './types'
 
 /** Det galleriet sparar om en bild. Bilderna skickas alltid allihop, i ordning. */
-export type GalleryImageInput = Pick<MotorcycleImage, 'id' | 'alt' | 'altEn' | 'cover'>
+export type GalleryImageInput = Pick<MotorcycleImage, 'id' | 'alt' | 'altEn' | 'cover' | 'visibility'>
 
 export type LogImageInput = Omit<LogImage, 'image'> & { imageId: string }
 

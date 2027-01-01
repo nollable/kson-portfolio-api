@@ -31,13 +31,14 @@ public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, Motor
     public void add(UUID motorcycleId, MotorcycleImage image, Instant at) {
         jdbc.sql("""
                         insert into motorcycle_image (id, motorcycle_id, image_url, width, height, alt, alt_en, cover,
-                                                      sort_order, created_at)
-                        values (:id, :motorcycleId, :url, :width, :height, :alt, :altEn, :cover,
+                                                      visibility, sort_order, created_at)
+                        values (:id, :motorcycleId, :url, :width, :height, :alt, :altEn, :cover, :visibility,
                                 (select coalesce(max(sort_order) + 1, 0) from motorcycle_image
                                  where motorcycle_id = :motorcycleId), :at)""")
                 .param("id", image.id()).param("motorcycleId", motorcycleId).param("url", image.imageUrl())
                 .param("width", image.width()).param("height", image.height())
                 .param("alt", image.alt()).param("altEn", image.altEn()).param("cover", image.cover())
+                .param("visibility", image.visibility().name())
                 .param("at", Timestamp.from(at)).update();
     }
 
@@ -50,9 +51,11 @@ public class MotorcycleMediaJdbcAdapter implements MotorcycleGalleryStore, Motor
         for (int i = 0; i < images.size(); i++) {
             MotorcycleImage image = images.get(i);
             jdbc.sql("""
-                            update motorcycle_image set alt = :alt, alt_en = :altEn, cover = :cover, sort_order = :sortOrder
+                            update motorcycle_image set alt = :alt, alt_en = :altEn, cover = :cover, visibility = :visibility,
+                                                        sort_order = :sortOrder
                             where id = :id and motorcycle_id = :motorcycleId""")
                     .param("alt", image.alt()).param("altEn", image.altEn()).param("cover", image.cover())
+                    .param("visibility", image.visibility().name())
                     .param("sortOrder", i).param("id", image.id()).param("motorcycleId", motorcycleId).update();
         }
     }
