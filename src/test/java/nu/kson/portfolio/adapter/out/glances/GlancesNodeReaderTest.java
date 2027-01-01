@@ -1,12 +1,17 @@
 package nu.kson.portfolio.adapter.out.glances;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.port.out.MachineStore;
 import nu.kson.portfolio.domain.homelab.AllowedNetworks;
+import nu.kson.portfolio.domain.homelab.HomelabStatus;
+import nu.kson.portfolio.domain.homelab.HomelabSummary;
 import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.MachineKind;
 import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
+import nu.kson.portfolio.support.FakeClusterReader;
+import nu.kson.portfolio.support.FakeSensorReader;
 import nu.kson.portfolio.support.InMemoryMachineStore;
 import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.AfterEach;
@@ -18,6 +23,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
@@ -318,5 +324,72 @@ class GlancesNodeReaderTest {
                 .willReturn(okJson(QUICKLOOK).withChunkedDribbleDelay(10, 5_000)));
 
         assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
+    }
+
+    /** Every answer comes within its own time limit, but all of them together take longer than the summary waits. */
+    private static WireMockServer slowGlances() {
+        WireMockServer slow = new WireMockServer(options().dynamicPort());
+        slow.start();
+        Map.of("quicklook", QUICKLOOK, "load", LOAD, "fs", FS, "uptime", UPTIME, "sensors", SENSORS, "containers", CONTAINERS)
+                .forEach((path, json) -> slow.stubFor(get(urlPathEqualTo("/api/4/" + path)).willReturn(okJson(json).withFixedDelay(500))));
+        return slow;
+    }
+
+    private static HomelabSummaryService summaries(Machine... machines) {
+        GlancesNodeReader reader = new GlancesNodeReader(new InMemoryMachineStore(machines), LOCAL,
+                new GlancesProperties(Duration.ofSeconds(1), null), CLOCK);
+        return new HomelabSummaryService(new FakeSensorReader(), new FakeClusterReader(), reader, CLOCK,
+                Duration.ofSeconds(30), Duration.ofMillis(2_500));
+    }
+
+    /** It got past the first answers, so it was slow and not just silent. */
+    private static void assertAnsweredSlowly(WireMockServer slow) {
+        slow.verify(getRequestedFor(urlPathEqualTo("/api/4/fs")));
+    }
+
+    @Test
+    void aSlowMachineOnlyAffectsItself() {
+        stubAll();
+        WireMockServer slow = slowGlances();
+        try (HomelabSummaryService service = summaries(TestMachines.at("slow", "127.0.0.1", slow.port()), node("homelab-pi5"))) {
+            HomelabSummary summary = service.getSummary();
+
+            assertThat(summary.nodes()).extracting(NodeStatus::id).containsExactly("slow", "homelab-pi5");
+            assertThat(summary.nodes()).extracting(NodeStatus::online).containsExactly(false, true);
+            assertThat(service.getNodeReadings().stale()).isFalse();
+            assertAnsweredSlowly(slow);
+        } finally {
+            slow.stop();
+        }
+    }
+
+    @Test
+    void aSlowHiddenMachineIsNotNoticedByVisitors() {
+        stubAll();
+        WireMockServer slow = slowGlances();
+        Machine hidden = TestMachines.create("hidden", "Hidden", "", MachineKind.PI, "127.0.0.1", slow.port(), false, false, 0);
+        try (HomelabSummaryService service = summaries(hidden, node("homelab-pi5"))) {
+            HomelabSummary summary = service.getSummary();
+
+            assertThat(summary.status()).isEqualTo(HomelabStatus.ONLINE);
+            assertThat(summary.nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5");
+            assertThat(summary.nodes().getFirst().online()).isTrue();
+            assertThat(service.getNodeReadings().stale()).isFalse();
+            assertAnsweredSlowly(slow);
+        } finally {
+            slow.stop();
+        }
+    }
+
+    @Test
+    void anEmptyPlaceInTheAnswersDoesNotStopTheReading() {
+        stubAll();
+        stub("/api/4/fs", "[null," + FS.strip().substring(1));
+        stub("/api/4/sensors", "[null," + SENSORS.strip().substring(1));
+
+        NodeStatus node = reader(node("homelab-pi5")).readNodes().getFirst();
+
+        assertThat(node.metrics().diskPercent()).isEqualTo(13.2);
+        assertThat(node.metrics().tempC()).isEqualTo(50.0);
     }
 }

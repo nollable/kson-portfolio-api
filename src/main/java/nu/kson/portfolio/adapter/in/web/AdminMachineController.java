@@ -105,8 +105,10 @@ public class AdminMachineController {
                 machines.testAddress(AdminMachineWebMapper.toAddress(request.address(), request.port())));
     }
 
+    /** Null until this very machine has been read: a cached reading can be from a removed one with the same id. */
     private static MachineResponse withStatus(Machine machine, List<NodeStatus> read) {
-        NodeStatus status = read.stream().filter(node -> node.id().equals(machine.id())).findFirst().orElse(null);
+        NodeStatus status = read.stream().filter(node -> node.id().equals(machine.id()) && node.machineUid() == machine.uid())
+                .findFirst().orElse(null);
         return AdminMachineWebMapper.toResponse(machine, status);
     }
 

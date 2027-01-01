@@ -202,6 +202,7 @@ homelab:
       - 192.168.0.0/24
       - 100.64.0.0/10
   glances:
+    # Per anrop. En maskin får dubbla tiden för alla sina svar, och det måste vara mindre än fetch-timeout.
     timeout: 2s
     # Flyttas till databasen vid första starten och läses aldrig mer. Maskinerna sköts sedan i admin.
     nodes:

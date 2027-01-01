@@ -122,4 +122,14 @@ class GlancesMapperTest {
         assertThat(m.diskPercent()).isNull();
         assertThat(m.tempC()).isNull();
     }
+
+    @Test
+    void anEmptyPlaceAmongTheDisksIsSkipped() {
+        assertThat(map(QUICKLOOK, new GlancesFs[]{null, FS[1]}, null, SENSORS, CONTAINERS).diskPercent()).isEqualTo(13.2);
+    }
+
+    @Test
+    void anEmptyPlaceAmongTheSensorsIsSkipped() {
+        assertThat(map(QUICKLOOK, FS, null, new GlancesSensor[]{null, SENSORS[1]}, CONTAINERS).tempC()).isEqualTo(50.0);
+    }
 }

@@ -103,7 +103,18 @@ class MachineJdbcAdapterTest {
 
         store.importAll(List.of(laptop, bare), NOW);
 
-        assertThat(store.all()).containsExactly(laptop, bare);
+        assertThat(store.all()).usingRecursiveFieldByFieldElementComparatorIgnoringFields("uid").containsExactly(laptop, bare);
+    }
+
+    @Test
+    void aNewMachineNeverGetsTheUidOfARemovedOneWithTheSameId() {
+        store.insert(existing -> machine("again"));
+        long removed = store.all().getFirst().uid();
+        store.delete("again");
+        store.insert(existing -> machine("again"));
+
+        assertThat(removed).isPositive();
+        assertThat(store.all().getFirst().uid()).isGreaterThan(removed);
     }
 
     @Test

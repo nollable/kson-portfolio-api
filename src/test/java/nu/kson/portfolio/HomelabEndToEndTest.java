@@ -1,8 +1,14 @@
 package nu.kson.portfolio;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import nu.kson.portfolio.application.homelab.UptimeService;
 import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
 import nu.kson.portfolio.application.homelab.port.in.RecordUptimeUseCase;
+import nu.kson.portfolio.application.homelab.port.out.MachineWriter;
+import nu.kson.portfolio.application.homelab.port.out.MetricStore;
+import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
+import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeReadings;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +26,11 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
@@ -43,6 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfiguration.class)
 class HomelabEndToEndTest {
 
+    private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
     private static final String MOUNT = "/hemlig-disk";
     private static final String SENSOR = "hemlig-givare";
 
@@ -51,14 +63,21 @@ class HomelabEndToEndTest {
     private final RequestMappingHandlerMapping endpoints;
     private final GetNodeReadingsUseCase readings;
     private final RecordUptimeUseCase uptime;
+    private final MachineWriter machines;
+    private final UptimeStore uptimes;
+    private final MetricStore metrics;
     private WireMockServer glances;
 
     @Autowired
-    HomelabEndToEndTest(WebApplicationContext context, JdbcClient jdbc, GetNodeReadingsUseCase readings, RecordUptimeUseCase uptime) {
+    HomelabEndToEndTest(WebApplicationContext context, JdbcClient jdbc, GetNodeReadingsUseCase readings, RecordUptimeUseCase uptime,
+                         MachineWriter machines, UptimeStore uptimes, MetricStore metrics) {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         this.jdbc = jdbc;
         this.readings = readings;
         this.uptime = uptime;
+        this.machines = machines;
+        this.uptimes = uptimes;
+        this.metrics = metrics;
         this.endpoints = context.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
     }
 
@@ -73,6 +92,9 @@ class HomelabEndToEndTest {
         stub("sensors", "[{\"label\": \"" + SENSOR + "\", \"value\": 50}]");
         stub("containers", "[]");
         jdbc.sql("truncate machine").update();
+        for (String table : List.of("uptime_sample", "node_metric_sample")) {
+            jdbc.sql("delete from " + table + " where sampled_at = :at").param("at", Timestamp.from(NOW)).update();
+        }
         add("homelab-pi5", glances.port(), false, 0);
     }
 
@@ -168,6 +190,38 @@ class HomelabEndToEndTest {
         summary().andExpect(jsonPath("$.nodes.length()").value(1));
         hide("homelab-pi5");
         summary().andExpect(jsonPath("$.nodes").isEmpty());
+    }
+
+    /** The reading is cached, so it can be older than a machine that has been given the id of a removed one. */
+    private void sampleAReadingFromAHiddenMachineAfterItsIdWasReused() {
+        add("reused", glances.port(), false, 1);
+        hide("reused");
+        NodeReadings before = readings.getNodeReadings();
+        assertThat(before.nodes().getLast().online()).isTrue();
+        machines.delete("reused");
+        add("reused", 1024, false, 1);
+
+        new UptimeService(() -> HomelabSummary.offline(NOW), () -> before, uptimes, Clock.fixed(NOW, ZoneOffset.UTC), ZoneOffset.UTC,
+                Duration.ofDays(90), 90, metrics, Duration.ofDays(7)).recordSample();
+    }
+
+    private List<String> sampledAtNow(String table) {
+        return jdbc.sql("select node_id from " + table + " where sampled_at = :at and node_id in ('reused', 'homelab-pi5')")
+                .param("at", Timestamp.from(NOW)).query(String.class).list();
+    }
+
+    @Test
+    void theUptimeOfAHiddenMachineIsNeverSavedOnAVisibleOneWithTheSameId() {
+        sampleAReadingFromAHiddenMachineAfterItsIdWasReused();
+
+        assertThat(sampledAtNow("uptime_sample")).containsExactly("homelab-pi5");
+    }
+
+    @Test
+    void theMetricsOfAHiddenMachineAreNeverSavedOnAVisibleOneWithTheSameId() {
+        sampleAReadingFromAHiddenMachineAfterItsIdWasReused();
+
+        assertThat(sampledAtNow("node_metric_sample")).containsExactly("homelab-pi5");
     }
 
     private List<String> publicPaths() {

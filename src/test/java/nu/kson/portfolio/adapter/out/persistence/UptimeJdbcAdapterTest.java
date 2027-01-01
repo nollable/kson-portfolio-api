@@ -45,13 +45,17 @@ class UptimeJdbcAdapterTest {
         }
     }
 
+    private long uid(String id) {
+        return jdbc.sql("select uid from machine where id = :id").param("id", id).query(Long.class).single();
+    }
+
     @Test
     void groupsSamplesPerLocalDay() {
-        adapter.record(List.of(
+        List.of(
                 // 23:30 UTC on the 1st is 00:30 on the 2nd in Stockholm.
                 new UptimeSample("test-days", Instant.parse("2003-03-01T12:00:00Z"), true),
                 new UptimeSample("test-days", Instant.parse("2003-03-01T23:30:00Z"), false),
-                new UptimeSample("test-days", Instant.parse("2003-03-02T12:00:00Z"), true)));
+                new UptimeSample("test-days", Instant.parse("2003-03-02T12:00:00Z"), true)).forEach(sample -> adapter.record(uid(sample.nodeId()), sample));
 
         Map<String, List<UptimeDay>> daily = adapter.daily(LocalDate.of(2003, 3, 1), LocalDate.of(2003, 3, 2), ZONE);
 
@@ -62,9 +66,9 @@ class UptimeJdbcAdapterTest {
 
     @Test
     void deletesOldSamples() {
-        adapter.record(List.of(
+        List.of(
                 new UptimeSample("test-delete", Instant.parse("2003-04-01T12:00:00Z"), true),
-                new UptimeSample("test-delete", Instant.parse("2003-04-03T12:00:00Z"), true)));
+                new UptimeSample("test-delete", Instant.parse("2003-04-03T12:00:00Z"), true)).forEach(sample -> adapter.record(uid(sample.nodeId()), sample));
 
         adapter.deleteBefore(Instant.parse("2003-04-02T00:00:00Z"));
 

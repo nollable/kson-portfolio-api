@@ -15,10 +15,11 @@ import java.util.regex.Pattern;
  * @param tempSensor the sensor to show, as Glances names it, or null
  * @param maySleep   it may be turned off without that being an outage
  * @param tempWarn   the temperature is a warning from here, in degrees Celsius
+ * @param uid        given by the database and never used again, unlike the id. 0 until the machine is saved
  */
 public record Machine(String id, String displayName, String role, String roleEn, MachineKind kind,
                       MachineAddress address, String diskMount, String tempSensor, boolean maySleep, boolean visible,
-                      boolean onMap, int tempWarn, int position, long version) {
+                      boolean onMap, int tempWarn, int position, long version, long uid) {
 
     public static final int DEFAULT_TEMP_WARN = 65;
     public static final int MIN_TEMP_WARN = 40;
@@ -51,6 +52,14 @@ public record Machine(String id, String displayName, String role, String roleEn,
         if (position < 0) {
             throw new DomainValidationException("position", "Must not be negative");
         }
+    }
+
+    /** A machine that is not saved yet. */
+    public Machine(String id, String displayName, String role, String roleEn, MachineKind kind, MachineAddress address,
+                   String diskMount, String tempSensor, boolean maySleep, boolean visible, boolean onMap, int tempWarn,
+                   int position, long version) {
+        this(id, displayName, role, roleEn, kind, address, diskMount, tempSensor, maySleep, visible, onMap, tempWarn,
+                position, version, 0);
     }
 
     /** Stripped, and null when there is nothing left. Postgres cannot store a NUL character. */

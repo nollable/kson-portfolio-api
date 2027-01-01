@@ -52,7 +52,7 @@ public final class InMemoryMachineStore implements MachineStore, MachineWriter {
             if (old.id().equals(machine.id()) && old.version() == machine.version()) {
                 machines.set(i, new Machine(old.id(), machine.displayName(), machine.role(), machine.roleEn(), machine.kind(),
                         machine.address(), machine.diskMount(), machine.tempSensor(), machine.maySleep(), machine.visible(),
-                        machine.onMap(), machine.tempWarn(), old.position(), old.version() + 1));
+                        machine.onMap(), machine.tempWarn(), old.position(), old.version() + 1, old.uid()));
                 return;
             }
         }

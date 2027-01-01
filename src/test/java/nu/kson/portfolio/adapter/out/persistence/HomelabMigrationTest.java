@@ -17,7 +17,7 @@ import java.util.TreeMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** V31 on a database that has been used. It is a schema of its own in Postgres. */
+/** V31 and V32 on a database that has been used. It is a schema of its own in Postgres. */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class HomelabMigrationTest {
@@ -99,5 +99,21 @@ class HomelabMigrationTest {
 
         assertThat(content()).containsEntry("machine", List.of()).containsEntry("machine_import", List.of())
                 .containsEntry("node_metric_sample", List.of()).containsEntry("deploy_run", List.of());
+    }
+
+    @Test
+    void theMachinesThatExistGetAUidEachAndKeepTheRest() {
+        migrateTo("31");
+        jdbc.sql("insert into " + SCHEMA + ".machine (id, display_name, kind, address, version) values "
+                + "('homelab-pi5', 'Pi 5', 'PI', '192.0.2.10', 3), ('ha-pi4', 'Pi 4', 'PI', '192.0.2.11', 0)").update();
+        Map<String, List<String>> content = content();
+        Map<String, String> columns = columns();
+
+        migrateTo("32");
+
+        assertThat(jdbc.sql("select uid from " + SCHEMA + ".machine order by uid").query(Long.class).list()).containsExactly(1L, 2L);
+        assertThat(columns()).containsAllEntriesOf(columns).hasSize(columns.size() + 1);
+        jdbc.sql("alter table " + SCHEMA + ".machine drop column uid").update();
+        assertThat(content()).isEqualTo(content);
     }
 }

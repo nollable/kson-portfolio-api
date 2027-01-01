@@ -404,4 +404,18 @@ class HomelabSummaryServiceNodesTest {
 
         assertThat(service.getNodeReadings().stale()).isTrue();
     }
+
+    /** The hidden one has been removed, and another machine has been given the same id. */
+    @Test
+    void whatAHiddenMachineMeasuredIsNotShownForAVisibleOneWithTheSameId() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), hiddenOnline("nas"));
+        service.getSummary();
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), offlineNode("nas"));
+
+        NodeStatus nas = readAgain().nodes().getLast();
+
+        assertThat(nas.id()).isEqualTo("nas");
+        assertThat(nas.metrics()).isNull();
+        assertThat(nas.lastSeen()).isNull();
+    }
 }

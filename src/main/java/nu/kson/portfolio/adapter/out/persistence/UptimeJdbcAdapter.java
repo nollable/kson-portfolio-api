@@ -26,18 +26,17 @@ public class UptimeJdbcAdapter implements UptimeStore {
         this.jdbc = JdbcClient.create(dataSource);
     }
 
-    /** Only for a machine that still exists, as in {@link MetricJdbcAdapter#record}. */
+    /** Only for the very machine that was read, as in {@link MetricJdbcAdapter#record}. */
     @Override
-    public void record(List<UptimeSample> samples) {
-        for (UptimeSample sample : samples) {
-            jdbc.sql("""
-                            insert into uptime_sample (node_id, sampled_at, online)
-                            select id, :at, :online from machine where id = :node for key share""")
-                    .param("node", sample.nodeId())
-                    .param("at", Timestamp.from(sample.at()))
-                    .param("online", sample.online())
-                    .update();
-        }
+    public void record(long machineUid, UptimeSample sample) {
+        jdbc.sql("""
+                        insert into uptime_sample (node_id, sampled_at, online)
+                        select id, :at, :online from machine where id = :node and uid = :uid for key share""")
+                .param("node", sample.nodeId())
+                .param("uid", machineUid)
+                .param("at", Timestamp.from(sample.at()))
+                .param("online", sample.online())
+                .update();
     }
 
     @Override

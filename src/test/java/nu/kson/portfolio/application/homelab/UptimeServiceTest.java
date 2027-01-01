@@ -36,7 +36,7 @@ class UptimeServiceTest {
     private static final class InMemoryUptimeStore implements UptimeStore {
         final List<UptimeSample> samples = new ArrayList<>();
 
-        public void record(List<UptimeSample> s) { samples.addAll(s); }
+        public void record(long machineUid, UptimeSample s) { samples.add(s); }
 
         public Map<String, List<UptimeDay>> daily(LocalDate from, LocalDate to, ZoneId zone) {
             return samples.stream()
@@ -96,7 +96,7 @@ class UptimeServiceTest {
 
     @Test
     void oldSamplesAreDropped() {
-        store.record(List.of(new UptimeSample("pi5", clock.instant().minus(Duration.ofDays(91)), true)));
+        store.record(0, new UptimeSample("pi5", clock.instant().minus(Duration.ofDays(91)), true));
         service.recordSample();
 
         assertThat(store.samples).hasSize(2);
@@ -195,9 +195,9 @@ class UptimeServiceTest {
 
     @Test
     void metricsOlderThanSevenDaysAreDropped() {
-        metrics.record(List.of(
+        List.of(
                 new MetricSample("pi5", clock.instant().minus(Duration.ofDays(7)).minusSeconds(1), 1, 1, null),
-                new MetricSample("pi5", clock.instant().minus(Duration.ofDays(6)), 2, 2, null)));
+                new MetricSample("pi5", clock.instant().minus(Duration.ofDays(6)), 2, 2, null)).forEach(sample -> metrics.record(0, sample));
         service.recordSample();
 
         assertThat(metrics.samples).extracting(MetricSample::cpuPercent).containsExactly(2.0, 10.0);
