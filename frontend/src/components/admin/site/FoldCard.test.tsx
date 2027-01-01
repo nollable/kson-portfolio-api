@@ -200,3 +200,17 @@ describe('the cards in admin', () => {
     expect(dom.location.assign).not.toHaveBeenCalled()
   })
 })
+
+describe('the bar with the buttons', () => {
+  const has = (page: FakeElement, text: string) => page.all().some((element) => element.tagName === 'BUTTON' && element.textContent === text)
+
+  it('only offers to save and publish while there is something to save or publish', async () => {
+    const { page } = await open({ texts: {} })
+    expect(has(page, admin.site.save)).toBe(true)
+    await click(page.find((element) => element.textContent === admin.site.publish))
+    await vi.waitFor(() => expect(has(page, admin.site.publish)).toBe(false))
+    expect(has(page, admin.site.save)).toBe(false)
+    expect(has(page, admin.site.discard)).toBe(false)
+    expect(has(page, admin.site.previewButton)).toBe(true)
+  })
+})

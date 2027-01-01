@@ -8,6 +8,7 @@ import { getPublishedSite } from '../api/client'
 import type { SiteDraft } from '../api/types'
 import AdminError from '../components/admin/AdminError'
 import { clock } from '../components/admin/statsView'
+import RowMenu from '../components/admin/RowMenu'
 import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
 import CardGroup from '../components/admin/site/CardGroup'
 import FigurePreview from '../components/admin/site/FigurePreview'
@@ -97,14 +98,13 @@ export default function AdminSitePage() {
       {draft.error && <AdminError error={draft.error} what={t('errors.what.site')} />}
       {draft.isPending && <p className="muted">{t('site.loading')}</p>}
       {draft.data && (
-        <DraftForm key={draft.data.form} draft={draft.data.draft} busy={change.isPending} error={change.error} onChange={change.mutate}>
+        <DraftForm key={draft.data.form} draft={draft.data.draft} busy={change.isPending} error={change.error} done={change.isSuccess ? change.variables.done : null} onChange={change.mutate}>
           {change.error && (
             <div className="af-inline" role="alert">
               <span className="error">{conflict ? t('site.conflict') : t('site.failed', { message: change.error.message })}</span>
               {conflict && <button type="button" className="inbox-btn" onClick={reload}>{t('edit.reload')}</button>}
             </div>
           )}
-          {change.isSuccess && <p className="muted" role="status">{t(`site.${change.variables.done}`)}</p>}
         </DraftForm>
       )}
     </div>
@@ -115,12 +115,14 @@ interface DraftFormProps {
   draft: SiteDraft
   busy: boolean
   error: Error | null
+  /** Det som senast gick bra. Står i raden längst ner tills något ändras. */
+  done: Done | null
   onChange: (change: Change) => void
-  /** Hur det gick, bredvid knapparna. */
+  /** Felet när något inte gick, ovanför knapparna. */
   children: ReactNode
 }
 
-function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
+function DraftForm({ draft, busy, error, done, onChange, children }: DraftFormProps) {
   const { t } = useTranslation('admin')
   const { t: site, i18n } = useTranslation()
   const now = useNow(60_000)
@@ -190,6 +192,24 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
     >
       {(value, change, label) => <TextPair label={label} value={value} onChange={change} gap={listGap(value, STANDARD_LISTS[name])} />}
     </ListEditor>
+  )
+
+  const canDiscard = hasDraft || dirty
+  const savedState = hasDraft ? t('site.draft', { when: draft.updatedAt ? clock(draft.updatedAt) : '' }) : t('site.published')
+  const state = dirty ? t('site.unsaved') : done ? t(`site.${done}`) : savedState
+
+  const preview = (path: string, label: string) => (
+    <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open(`${path}?preview=1`, '_blank', 'noopener')}>{label}</button>
+  )
+  // På datorn står de här i raden, på mobilen i menyn.
+  const previews = (
+    <>
+      {preview('/', t('site.previewButton'))}
+      {form.features.mc && preview('/mc', t('site.previewMc'))}
+    </>
+  )
+  const discardButton = (className: string) => (
+    <button type="button" className={className} disabled={busy} onClick={discard}>{t('site.discard')}</button>
   )
 
   return (
@@ -299,29 +319,36 @@ function DraftForm({ draft, busy, error, onChange, children }: DraftFormProps) {
         </section>
 
         <div className="site-bar" role="group" aria-label={t('site.actions')}>
-          <p className="muted">
-            {dirty ? t('site.unsaved') : hasDraft ? t('site.draft', { when: draft.updatedAt ? clock(draft.updatedAt) : '' }) : t('site.published')}
-          </p>
           {children}
-          <div className="af-submit">
-            <button type="submit" className="btn primary" disabled={!dirty || busy}>{t('site.save')}</button>
-            <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open('/?preview=1', '_blank', 'noopener')}>
-              {t('site.previewButton')}
-            </button>
-            {form.features.mc && (
-              <button type="button" className="btn ghost" disabled={dirty} onClick={() => window.open('/mc?preview=1', '_blank', 'noopener')}>
-                {t('site.previewMc')}
-              </button>
+          <div className="site-bar-row">
+            <p className="site-bar-status" role="status">
+              {state}
+              {dirty && <span className="site-bar-wide"> {t('site.unsavedHint')}</span>}
+            </p>
+            <div className="site-bar-wide">
+              {previews}
+              {canDiscard && discardButton('btn ghost')}
+            </div>
+            <div className="site-bar-narrow">
+              <RowMenu label={t('site.more')}>
+                {previews}
+                {canDiscard && discardButton('danger')}
+              </RowMenu>
+            </div>
+            {/* Båda knapparna står kvar på sin plats, så att ett dubbelklick på Spara inte råkar publicera. */}
+            {canDiscard && (
+              <>
+                <button type="submit" className={dirty ? 'btn primary' : 'btn ghost'} disabled={!dirty || busy}>{t('site.save')}</button>
+                <button
+                  type="button"
+                  className={dirty ? 'btn ghost' : 'btn primary'}
+                  disabled={!canPublish}
+                  onClick={() => onChange({ run: () => publishSite(version, comment), done: 'publishedNow' })}
+                >
+                  {t('site.publish')}
+                </button>
+              </>
             )}
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={!canPublish}
-              onClick={() => onChange({ run: () => publishSite(version, comment), done: 'publishedNow' })}
-            >
-              {t('site.publish')}
-            </button>
-            <button type="button" className="btn ghost" disabled={busy || (!hasDraft && !dirty)} onClick={discard}>{t('site.discard')}</button>
           </div>
         </div>
       </form>
