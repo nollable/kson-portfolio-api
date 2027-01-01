@@ -4,6 +4,8 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.port.out.MachineStore;
 import nu.kson.portfolio.domain.homelab.AllowedNetworks;
+import nu.kson.portfolio.domain.homelab.HomelabStatus;
+import nu.kson.portfolio.domain.homelab.HomelabSummary;
 import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.MachineKind;
 import nu.kson.portfolio.domain.homelab.NodeState;
@@ -21,6 +23,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
@@ -324,23 +327,55 @@ class GlancesNodeReaderTest {
     }
 
     /** Every answer comes within its own time limit, but all of them together take longer than the summary waits. */
+    private static WireMockServer slowGlances() {
+        WireMockServer slow = new WireMockServer(options().dynamicPort());
+        slow.start();
+        Map.of("quicklook", QUICKLOOK, "load", LOAD, "fs", FS, "uptime", UPTIME, "sensors", SENSORS, "containers", CONTAINERS)
+                .forEach((path, json) -> slow.stubFor(get(urlPathEqualTo("/api/4/" + path)).willReturn(okJson(json).withFixedDelay(500))));
+        return slow;
+    }
+
+    private static HomelabSummaryService summaries(Machine... machines) {
+        GlancesNodeReader reader = new GlancesNodeReader(new InMemoryMachineStore(machines), LOCAL,
+                new GlancesProperties(Duration.ofSeconds(1), null), CLOCK);
+        return new HomelabSummaryService(new FakeSensorReader(), new FakeClusterReader(), reader, CLOCK,
+                Duration.ofSeconds(30), Duration.ofMillis(2_500));
+    }
+
+    /** It got past the first answers, so it was slow and not just silent. */
+    private static void assertAnsweredSlowly(WireMockServer slow) {
+        slow.verify(getRequestedFor(urlPathEqualTo("/api/4/fs")));
+    }
+
     @Test
     void aSlowMachineOnlyAffectsItself() {
         stubAll();
-        WireMockServer slow = new WireMockServer(options().dynamicPort());
-        slow.start();
-        slow.stubFor(get(urlPathEqualTo("/api/4/quicklook")).willReturn(okJson(QUICKLOOK).withFixedDelay(400)));
-        slow.stubFor(get(urlPathEqualTo("/api/4/load")).willReturn(okJson(LOAD).withFixedDelay(400)));
-        slow.stubFor(get(urlPathEqualTo("/api/4/fs")).willReturn(okJson(FS).withFixedDelay(400)));
-        slow.stubFor(get(urlPathEqualTo("/api/4/uptime")).willReturn(okJson(UPTIME).withFixedDelay(400)));
-        slow.stubFor(get(urlPathEqualTo("/api/4/sensors")).willReturn(okJson(SENSORS).withFixedDelay(400)));
-        slow.stubFor(get(urlPathEqualTo("/api/4/containers")).willReturn(okJson(CONTAINERS).withFixedDelay(400)));
-        try (HomelabSummaryService service = new HomelabSummaryService(new FakeSensorReader(), new FakeClusterReader(),
-                reader(TestMachines.at("slow", "127.0.0.1", slow.port()), node("homelab-pi5")), CLOCK,
-                Duration.ofSeconds(30), Duration.ofSeconds(2))) {
-            assertThat(service.getSummary().nodes()).extracting(NodeStatus::id).containsExactly("slow", "homelab-pi5");
-            assertThat(service.getSummary().nodes()).extracting(NodeStatus::online).containsExactly(false, true);
+        WireMockServer slow = slowGlances();
+        try (HomelabSummaryService service = summaries(TestMachines.at("slow", "127.0.0.1", slow.port()), node("homelab-pi5"))) {
+            HomelabSummary summary = service.getSummary();
+
+            assertThat(summary.nodes()).extracting(NodeStatus::id).containsExactly("slow", "homelab-pi5");
+            assertThat(summary.nodes()).extracting(NodeStatus::online).containsExactly(false, true);
             assertThat(service.getNodeReadings().stale()).isFalse();
+            assertAnsweredSlowly(slow);
+        } finally {
+            slow.stop();
+        }
+    }
+
+    @Test
+    void aSlowHiddenMachineIsNotNoticedByVisitors() {
+        stubAll();
+        WireMockServer slow = slowGlances();
+        Machine hidden = TestMachines.create("hidden", "Hidden", "", MachineKind.PI, "127.0.0.1", slow.port(), false, false, 0);
+        try (HomelabSummaryService service = summaries(hidden, node("homelab-pi5"))) {
+            HomelabSummary summary = service.getSummary();
+
+            assertThat(summary.status()).isEqualTo(HomelabStatus.ONLINE);
+            assertThat(summary.nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5");
+            assertThat(summary.nodes().getFirst().online()).isTrue();
+            assertThat(service.getNodeReadings().stale()).isFalse();
+            assertAnsweredSlowly(slow);
         } finally {
             slow.stop();
         }
