@@ -21,7 +21,7 @@
 API:t driver portfoliosajten **kson.nu**. Det gör tre saker:
 
 - **Projekt:** en publik lista över mina projekt och ett admin-API för att skapa, ändra och ta bort dem.
-- **Homelab:** en liten statusruta med sensorvärden från Home Assistant och klusterstatus från Prometheus.
+- **Homelab:** läget på mina maskiner hemma via [Glances](#homelab-maskinerna), sensorvärden från Home Assistant och klusterstatus från Prometheus.
 - **Motorcyklar:** ett pixelgarage på `/mc` med en egen sida per hoj, se [Mc-delen](#mc-delen).
 
 Det roliga ligger i *hur* koden kom till. Jag skrev en spec och delade upp den i 22 små tasks. Sedan fick en lokal modell, qwen3-coder via aider, bygga en task i taget, medan ett PowerShell-skript kontrollerade varje steg innan något committades. Den lokala modellen klarade T01–T14, och Claude tog över resten. Hur det gick till står under [Agentloopen](#agentloopen).
@@ -36,6 +36,7 @@ Det roliga ligger i *hur* koden kom till. Jag skrev en spec och delade upp den i
 - [Exempel](#exempel)
 - [Validering och statuskoder](#validering-och-statuskoder)
 - [Affärsregler](#affärsregler)
+- [Homelab-maskinerna](#homelab-maskinerna)
 - [Mc-delen](#mc-delen)
 - [Tester](#tester)
 - [Arkitektur](#arkitektur)
@@ -128,7 +129,7 @@ Allt ligger i [`application.yaml`](src/main/resources/application.yaml):
 
 ## Datamodell
 
-Databasen har en tabell, `project`, skapad av Flyway-migreringen [`V1__create_project_table.sql`](src/main/resources/db/migration/V1__create_project_table.sql). [`V2__add_project_version.sql`](src/main/resources/db/migration/V2__add_project_version.sql) lägger till kolumnen `version` för optimistisk låsning. Det finns inga relationer än. Homelab-datan sparas inte, den hämtas live och cachas i minnet.
+Databasen har en tabell, `project`, skapad av Flyway-migreringen [`V1__create_project_table.sql`](src/main/resources/db/migration/V1__create_project_table.sql). [`V2__add_project_version.sql`](src/main/resources/db/migration/V2__add_project_version.sql) lägger till kolumnen `version` för optimistisk låsning. Det finns inga relationer än. Maskinerna, deras mätvärden och deployerna har egna tabeller, se [`docs/PLAN-homelab.md`](docs/PLAN-homelab.md). Resten av homelab-datan hämtas live och cachas i minnet.
 
 ```mermaid
 erDiagram
@@ -428,6 +429,27 @@ Klienten läser projektet igen, visar den nya versionen och låter användaren g
 | Båda fallerar, ingen tidigare data | `OFFLINE` utan data |
 
 Resultatet cachas i 30 sekunder, även när hämtningen misslyckas. Home Assistant-sensorer som svarar `404` hoppas över. Prometheus-värden rundas av, CPU begränsas till 0–100, och `nodesReady` kan aldrig bli större än `nodesTotal`.
+
+<p align="right"><a href="#readme-top">Till toppen ↑</a></p>
+
+## Homelab-maskinerna
+
+Maskinerna på startsidan läggs till, ändras och tas bort under **Homelab** i admin, utan ny kod eller omstart. Läget läses från [Glances](https://nicolargo.github.io/glances/) på varje maskin.
+
+**1. Starta Glances 4.3.1 på maskinen** med Docker:
+
+```bash
+docker run -d --name glances --restart unless-stopped --pid host -p 61208:61208 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro -e GLANCES_OPT=-w \
+  nicolargo/glances:4.3.1
+```
+
+> [!WARNING]
+> Glances svarar utan lösenord. Låt port 61208 bara gå att nå hemifrån eller via Tailscale, aldrig från internet.
+
+**2. Lägg till maskinen** i admin: skriv IP-adressen (till exempel `192.0.2.10`, ett påhittat exempel) och tryck *Testa anslutningen*. Välj sedan disk och temperaturgivare, ge den ett namn och spara. Kör Glances i Docker syns värdens disk oftast som `/etc/hostname`.
+
+Adressen måste ligga i ett nät i `homelab.machines.allowed-networks`, som standard hemmanätet eller Tailscale. En maskin som *får vara avstängd* visas som att den vilar, och en dold maskin läses av men syns aldrig publikt. Nätverkskartan ritar högst fyra.
 
 <p align="right"><a href="#readme-top">Till toppen ↑</a></p>
 

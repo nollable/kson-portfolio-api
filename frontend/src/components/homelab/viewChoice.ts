@@ -2,6 +2,7 @@
 import type { DeployView, HomelabSettings, HomelabView } from '../../api/types'
 import { isPreview } from '../../site/site'
 import { createStore } from '../../site/store'
+import { trackClick } from '../../api/stats'
 
 export const HOMELAB_VIEWS: readonly HomelabView[] = ['GAUGES', 'RACK', 'TERMINAL', 'CURVES', 'PIXEL', 'TILES', 'TACHO', 'ORBIT']
 export const DEPLOY_VIEWS: readonly DeployView[] = ['ROCKETS', 'PIPELINE', 'LAUNCH', 'CALENDAR', 'LOG', 'CONTAINERS']
@@ -66,6 +67,7 @@ export function useViewChoice(): ViewChoice<HomelabView> {
   const shown = (visitorsCanSwitch && (picked ?? stored(VIEW_KEY, HOMELAB_VIEWS))) || view
   const next = () => {
     const value = after(HOMELAB_VIEWS, shown)
+    trackClick('fun:view:machines')
     choose(VIEW_KEY, value, { ...current, view: value })
   }
   return { view: shown, canSwitch: visitorsCanSwitch, next }
@@ -78,6 +80,7 @@ export function useDeployViewChoice(): ViewChoice<DeployView> {
   const shown = (visitorsCanSwitch && (picked ?? stored(DEPLOY_VIEW_KEY, DEPLOY_VIEWS))) || deployView
   const next = () => {
     const value = after(DEPLOY_VIEWS, shown)
+    trackClick('fun:view:deploys')
     choose(DEPLOY_VIEW_KEY, value, { ...current, deployView: value })
   }
   return { view: shown, canSwitch: visitorsCanSwitch, next }

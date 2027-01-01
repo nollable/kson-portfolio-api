@@ -1,13 +1,14 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { AdminApiError } from '../../../api/admin'
-import { createMachine, getAdminMachine, testMachine, updateMachine } from '../../../api/adminMachines'
+import { createMachine, getAdminMachine, listAdminMachines, testMachine, updateMachine } from '../../../api/adminMachines'
 import type { AdminMachine, MachineTestResult } from '../../../api/types'
 import { ask } from '../../../hooks/ask'
 import { forgetUnsavedChanges, isChanged, useUnsavedChanges } from '../../../hooks/useUnsavedChanges'
 import MachineViews from '../../homelab/MachineViews'
+import { MAX_ON_MAP } from '../../map/topology'
 import type { Machine, MachineState } from '../../homelab/machines'
 import Sprite from '../../homelab/views/Sprite'
 import {
@@ -46,6 +47,9 @@ export default function MachineForm({ machine, onReload }: MachineFormProps) {
   const [tested, setTested] = useState<Tested | null>(null)
   /** Räknas upp för varje försök som gav fel, så att det första felet får fokus även andra gången. */
   const [failures, setFailures] = useState(0)
+  const all = useQuery({ queryKey: MACHINES_KEY, queryFn: listAdminMachines })
+  const others = all.data?.filter((m) => m.id !== machine?.id && m.onMap && m.visible).length ?? 0
+  const mapFull = form.onMap && form.visible && others >= MAX_ON_MAP
   const dirty = isChanged(saved, form)
   useUnsavedChanges(dirty)
 
@@ -263,6 +267,7 @@ export default function MachineForm({ machine, onReload }: MachineFormProps) {
               {check('maySleep', t('homelab.form.maySleep'))}
               {check('visible', t('homelab.form.visible'))}
               {check('onMap', t('homelab.form.onMap'))}
+              <div role="status">{mapFull && <p className="ahl-failed">{t('homelab.form.mapFull')}</p>}</div>
             </div>
             {field('tempWarn', t('homelab.form.tempWarn'), (
               <input {...describe('tempWarn')} inputMode="numeric" autoComplete="off" value={form.tempWarn}

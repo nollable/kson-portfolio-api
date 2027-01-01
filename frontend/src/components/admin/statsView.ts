@@ -1,5 +1,6 @@
 // Ren logik för statistiksidan: läsbara namn, gruppering och förändring mot förra perioden.
 import i18n from '../../i18n'
+import { OVERCLOCK_TARGET } from '../../fx/overclock'
 import { ta } from '../../i18n/admin'
 import type { AreaStats, StatsCount } from '../../api/types'
 
@@ -30,15 +31,10 @@ const CLICK_NAMES = {
   'fun:game:play': 'click.gamePlay',
   'fun:game:over': 'click.gameOver',
   'fun:game:again': 'click.gameAgain',
-  'fun:overclock': 'click.overclock',
-  'fun:unplug:homelab-pi5': 'click.unplugPi5',
-  'fun:unplug:ha-pi4': 'click.unplugPi4',
   'fun:unplug:router': 'click.unplugRouter',
   'fun:map:you': 'click.mapYou',
   'fun:map:cloudflare': 'click.mapCloudflare',
   'fun:map:router': 'click.mapRouter',
-  'fun:map:homelab-pi5': 'click.mapPi5',
-  'fun:map:ha-pi4': 'click.mapPi4',
   'fun:avatar': 'click.avatar',
   'fun:robot:header': 'click.robotHeader',
   'fun:sleigh': 'click.sleigh',
@@ -64,6 +60,8 @@ const CLICK_NAMES = {
   'fun:fuse-box': 'click.fuseBox',
   'fun:weather': 'click.weather',
   'fun:deploys': 'click.deploys',
+  'fun:view:machines': 'click.viewMachines',
+  'fun:view:deploys': 'click.viewDeploys',
   'nav:mc': 'click.navMc',
   'nav:lang:en': 'click.langEn',
   'nav:lang:sv': 'click.langSv',
@@ -89,7 +87,12 @@ const itself: TitleOf = (slug) => slug
 const after = (target: string, prefix: string) => (target.startsWith(prefix) ? target.slice(prefix.length) : null)
 
 /** Klick där slutet säger vilken hoj, vilket kommando eller vilken del det gäller. */
-function nameWithEnding(target: string, bikeOf: TitleOf): string | null {
+function nameWithEnding(target: string, bikeOf: TitleOf, machineOf: TitleOf): string | null {
+  if (target === 'fun:overclock') return ta('click.overclock', { name: machineOf(OVERCLOCK_TARGET) })
+  const unplugged = after(target, 'fun:unplug:')
+  if (unplugged) return ta('click.unplugMachine', { name: machineOf(unplugged) })
+  const onMap = after(target, 'fun:map:')
+  if (onMap) return ta('click.mapMachine', { name: machineOf(onMap) })
   const bike = after(target, BIKE)
   if (bike) return bikeOf(bike)
   const photo = after(target, 'fun:bike-photo:')
@@ -107,13 +110,13 @@ function nameWithEnding(target: string, bikeOf: TitleOf): string | null {
   return null
 }
 
-export function clickName(target: string, titleOf: TitleOf, bikeOf: TitleOf = itself): string {
+export function clickName(target: string, titleOf: TitleOf, bikeOf: TitleOf = itself, machineOf: TitleOf = itself): string {
   const key = CLICK_NAMES[target as keyof typeof CLICK_NAMES]
   if (key) return ta(key)
   if (BRAND_NAMES[target]) return BRAND_NAMES[target]
   const project = parseProjectClick(target)
   if (project) return `${titleOf(project.slug)} (${kindName(project.kind)})`
-  return nameWithEnding(target, bikeOf) ?? target
+  return nameWithEnding(target, bikeOf, machineOf) ?? target
 }
 
 export function pageName(target: string, titleOf: TitleOf, bikeOf: TitleOf = itself): string {
@@ -187,13 +190,13 @@ const sum = (items: { count: number }[]) => items.reduce((s, i) => s + i.count, 
 const byCount = (a: ClickItem, b: ClickItem) => b.count - a.count || a.label.localeCompare(b.label, 'sv')
 
 /** Det man klickade på i en del av sajten, flest först. Ett projekts demo, repo och sida blir en rad. */
-export function areaItems(area: AreaStats, titleOf: TitleOf, bikeOf: TitleOf): ClickItem[] {
+export function areaItems(area: AreaStats, titleOf: TitleOf, bikeOf: TitleOf, machineOf: TitleOf = itself): ClickItem[] {
   const items: ClickItem[] = []
   const projects = new Map<string, StatsCount[]>()
   for (const { label, count } of area.clicks) {
     const project = parseProjectClick(label)
     if (project) projects.set(project.slug, [...(projects.get(project.slug) ?? []), { label: kindName(project.kind), count }])
-    else items.push({ key: label, label: clickName(label, titleOf, bikeOf), count, bike: after(label, BIKE) ?? undefined })
+    else items.push({ key: label, label: clickName(label, titleOf, bikeOf, machineOf), count, bike: after(label, BIKE) ?? undefined })
   }
   for (const [slug, kinds] of projects) {
     items.push({ key: slug, label: titleOf(slug), count: sum(kinds), detail: kinds.map((k) => `${k.label} ${k.count}`).join(' · ') })
@@ -202,8 +205,8 @@ export function areaItems(area: AreaStats, titleOf: TitleOf, bikeOf: TitleOf): C
 }
 
 /** Det mest klickade på hela sajten. null innan någon har klickat. */
-export function topItem(areas: AreaStats[], titleOf: TitleOf, bikeOf: TitleOf): ClickItem | null {
-  return areas.flatMap((area) => areaItems(area, titleOf, bikeOf).slice(0, 1)).sort(byCount)[0] ?? null
+export function topItem(areas: AreaStats[], titleOf: TitleOf, bikeOf: TitleOf, machineOf: TitleOf = itself): ClickItem | null {
+  return areas.flatMap((area) => areaItems(area, titleOf, bikeOf, machineOf).slice(0, 1)).sort(byCount)[0] ?? null
 }
 
 /** Klick på något i kontaktkortet utom CV:t, som räknas för sig. */

@@ -344,7 +344,8 @@
       "site": "Sidan",
       "errorPage": "Felsida 502",
       "role": "Roll",
-      "cloudflareRole": "DNS + tunnel till Pi 5",
+      "cloudflareRole": "DNS + tunnel till {{name}}",
+      "server": "servern",
       "openPorts": "Öppna portar",
       "network": "Nät",
       "homeLan": "Hemma-LAN",
@@ -357,7 +358,7 @@
       "label": "Testa avbrott:",
       "plug": "Koppla in {{name}}",
       "unplug": "Dra ur {{name}}",
-      "overclock": "Överklocka Pi 5",
+      "overclock": "Överklocka {{name}}",
       "play": "Spela: Skydda routern"
     }
   },

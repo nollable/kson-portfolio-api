@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { AreaStats } from '../../api/types'
 import './Activity.css'
 import { areaItems, type ClickItem, percent, ratio, type TitleOf, topItem } from './statsView'
+import { useMachineNames } from './useMachineNames'
 
 /** Så många rader syns innan man trycker på Visa fler. */
 const SHOWN = 5
@@ -17,7 +18,8 @@ interface ActivityProps {
 /** Vad besökarna gör, per del av sajten: hur många som kom dit, hur många som klickade, och på vad. */
 export default function Activity({ areas, titleOf, bikeOf, spriteOf }: ActivityProps) {
   const { t } = useTranslation('admin')
-  const top = topItem(areas, titleOf, bikeOf)
+  const machineOf = useMachineNames()
+  const top = topItem(areas, titleOf, bikeOf, machineOf)
   return (
     <div className="act">
       {top && (
@@ -30,7 +32,7 @@ export default function Activity({ areas, titleOf, bikeOf, spriteOf }: ActivityP
         </div>
       )}
       {areas.map((area, i) => (
-        <Area key={area.id} area={area} items={areaItems(area, titleOf, bikeOf)} startsOpen={i === 0} spriteOf={spriteOf} />
+        <Area key={area.id} area={area} items={areaItems(area, titleOf, bikeOf, machineOf)} startsOpen={i === 0} spriteOf={spriteOf} />
       ))}
       <p className="muted act-hint">{t('stats.activity.hint')}</p>
     </div>

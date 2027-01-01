@@ -1,52 +1,32 @@
-// Given fil: kartans layout och statuslogik. Ändra inte i tasks.
-// Allt ritas i SVG:ns viewBox "0 0 1100 360". Procent för HTML-overlay = koordinat / bredd eller höjd.
-import type { HomelabNode, HomelabSummary } from '../../api/types'
+// Kartans innehåll och statuslogik. Var saker ritas står i layout.ts.
+import type { HomelabNode, HomelabSummary, MachineKind } from '../../api/types'
 import i18n from '../../i18n'
 
-export const MAP_WIDTH = 1100
-export const MAP_HEIGHT = 360
-
-export type Status = 'online' | 'offline' | 'unknown'
+export type Status = 'online' | 'offline' | 'resting' | 'unknown'
 export type SpriteKind = 'laptop' | 'cloud' | 'router' | 'pi'
 export type LinkKind = 'public' | 'lan'
+
+/** Så många maskiner ryms på kartan. Är fler markerade ritas de första, i adminlistans ordning. */
+export const MAX_ON_MAP = 4
+
+/** Maskinen som serverar sidan: besökare når den via tunneln (grön puls), de andra finns bara på LAN (blå puls). */
+export const PUBLIC_ID = 'homelab-pi5'
+
+/** Flytten från application.yaml gav Pi 5:an det här namnet. På kartan har den alltid hetat "Pi 5". */
+const IMPORTED_NAME = 'Homelab Pi5'
+
+/** Maskinens korta namn på kartan, knapparna och i statistiken. Döps den om i admin gäller det nya namnet. */
+export function mapName(id: string, displayName: string): string {
+  return id === PUBLIC_ID && displayName === IMPORTED_NAME ? 'Pi 5' : displayName
+}
 
 /** En maskin i homelabben som ska synas på kartan. */
 export interface MapMachine {
   /** Samma id som HomelabNode.id från API:t. */
   id: string
   label: string
-  /** Mitten av spriten i viewBox. x är alltid 900, y väljer rad. */
-  y: number
-  /** true = besökare når den via tunneln (grön puls), false = bara LAN (blå puls). */
+  kind: MachineKind
   public: boolean
-}
-
-/**
- * Maskinerna på kartan. Tredje Pi:n: lägg till en rad med y: 180 (mitten),
- * då ritas en rak kabel från routern. Fler än tre kräver ny layout.
- */
-export const MAP_MACHINES: MapMachine[] = [
-  { id: 'homelab-pi5', label: 'Pi 5', y: 90, public: true },
-  { id: 'ha-pi4', label: 'HA Pi4', y: 270, public: false },
-]
-
-/** Fasta punkter på kartan. */
-export const POS = {
-  you: { x: 110, y: 180 },
-  cloudflare: { x: 370, y: 180 },
-  router: { x: 620, y: 180 },
-  machineX: 900,
-}
-
-export const PATHS = {
-  internet: 'M 150 180 H 330',
-  tunnel: 'M 410 180 H 580',
-  /** Hela vägen från routern till en maskin på rad y (pulsen går här). */
-  machine: (y: number) => `M 660 180 H 760 V ${y} H 860`,
-  /** Den gemensamma biten från routern till förgreningen. */
-  trunk: 'M 660 180 H 760',
-  /** Grenen från förgreningen till en maskin. Kablarna ritas som trunk + gren så att en nere maskin inte färgar den gemensamma biten. */
-  branch: (y: number) => `M 760 180 V ${y} H 860`,
 }
 
 /** Simulerade avbrott från knapparna under kartan. Nyckel = maskin-id eller 'router'. */
@@ -63,7 +43,7 @@ export interface LinkState {
 
 export interface MachineState {
   machine: MapMachine
-  node: HomelabNode | null
+  node: HomelabNode
   status: Status
   /** Text under spriten, t.ex. 'ONLINE · 18% CPU', 'OFFLINE', 'INGEN KONTAKT', '...'. */
   statusText: string
@@ -71,6 +51,10 @@ export interface MachineState {
 }
 
 export interface MapState {
+  /** Maskinen som serverar sidan, null när den inte syns (dold, borttagen eller inte hämtad än). */
+  publicName: string | null
+  /** Antalet synliga maskiner, även de som inte ritas. null tills de är hämtade. */
+  machineCount: number | null
   routerStatus: Status
   siteUp: boolean
   internet: LinkState
@@ -97,31 +81,34 @@ function link(up: boolean, cpu: number | null, variant: '' | 'lan' | 'warn'): Li
 export function statusClass(status: Status): string {
   if (status === 'online') return 'st'
   if (status === 'offline') return 'st off'
+  if (status === 'resting') return 'st rest'
   return 'st unknown'
+}
+
+/** Vad maskinen faktiskt svarar, utan simulerade avbrott. */
+function realStatus(node: HomelabNode): Status {
+  if (node.online) return 'online'
+  return node.state === 'RESTING' ? 'resting' : 'offline'
 }
 
 /**
  * Räknar fram allt kartan ska visa.
- * - summary saknas (laddar eller fel): maskinerna blir 'unknown', utom den publika som serverade sidan.
+ * - summary saknas (laddar eller fel): inga maskiner ritas, så att en dold eller borttagen aldrig visas.
  * - Cloudflare räknas alltid som uppe (sidan laddades ju).
- * - Routern är uppe om någon maskin svarar och den inte är simulerat urdragen.
+ * - Routern är uppe om någon maskin svarar, eller om den publika inte är med i svaret (sidan kom ju hemifrån),
+ *   så länge den inte är simulerat urdragen.
  */
 export function deriveMap(summary: HomelabSummary | undefined, sim: Simulation): MapState {
   const routerSimOff = !!sim.router
+  const nodes = summary?.nodes ?? []
+  const publicNode = nodes.find((n) => n.id === PUBLIC_ID)
 
-  const machinesRaw = MAP_MACHINES.map((machine) => {
-    const node = summary?.nodes.find((n) => n.id === machine.id) ?? null
-    let real: Status
-    if (node) real = node.online ? 'online' : 'offline'
-    else real = machine.public ? 'online' : 'unknown'
-    return { machine, node, real }
-  })
-
-  const anyOnline = machinesRaw.some((m) => m.real === 'online')
+  const anyOnline = !publicNode || nodes.some((n) => n.online)
   const routerStatus: Status = routerSimOff ? 'offline' : anyOnline ? 'online' : 'unknown'
 
-  const machines: MachineState[] = machinesRaw.map(({ machine, node, real }) => {
-    let status: Status = real
+  const machines: MachineState[] = nodes.filter((n) => n.onMap).slice(0, MAX_ON_MAP).map((node) => {
+    const machine: MapMachine = { id: node.id, label: mapName(node.id, node.displayName), kind: node.kind, public: node.id === PUBLIC_ID }
+    let status = realStatus(node)
     let statusText: string
     if (routerSimOff) {
       status = 'offline'
@@ -129,33 +116,31 @@ export function deriveMap(summary: HomelabSummary | undefined, sim: Simulation):
     } else if (sim[machine.id]) {
       status = 'offline'
       statusText = 'OFFLINE'
-    } else if (real === 'online') {
-      statusText = node?.cpuPercent != null ? `ONLINE · ${Math.round(node.cpuPercent)}% CPU` : 'ONLINE'
-    } else if (real === 'offline') {
-      statusText = 'OFFLINE'
+    } else if (status === 'online') {
+      statusText = node.cpuPercent != null ? `ONLINE · ${Math.round(node.cpuPercent)}% CPU` : 'ONLINE'
     } else {
-      statusText = '...'
+      statusText = status === 'resting' ? i18n.t('homelab.resting') : 'OFFLINE'
     }
     const up = routerStatus === 'online' && status === 'online'
-    return {
-      machine,
-      node,
-      status,
-      statusText,
-      link: link(up, node?.cpuPercent ?? null, machine.public ? '' : 'lan'),
-    }
+    const cable = link(up, node.cpuPercent, machine.public ? '' : 'lan')
+    // Att en maskin vilar är inget avbrott, så kabeln ser inte trasig ut. Den har bara ingen trafik.
+    return { machine, node, status, statusText, link: status === 'resting' ? { ...cable, cableClass: 'cable' } : cable }
   })
 
-  const publicMachine = machines.find((m) => m.machine.public)
-  const siteUp = routerStatus === 'online' && publicMachine?.status === 'online'
-  const publicCpu = publicMachine?.node?.cpuPercent ?? null
+  // Syns inte den publika maskinen finns inget som säger att den är nere: sidan laddades ju.
+  const publicUp = !publicNode || (publicNode.online && !sim[PUBLIC_ID])
+  const siteUp = routerStatus === 'online' && publicUp
+  const publicCpu = publicNode?.cpuPercent ?? null
 
   return {
+    publicName: publicNode ? mapName(publicNode.id, publicNode.displayName) : null,
+    machineCount: summary ? nodes.length : null,
     routerStatus,
     siteUp,
     internet: link(true, publicCpu, siteUp ? '' : 'warn'),
     tunnel: link(siteUp, publicCpu, ''),
-    trunkClass: routerStatus === 'online' && machines.some((m) => m.status === 'online') ? 'cable' : 'cable down',
+    // Bara maskiner som är nere färgar kabeln. Att alla vilar är inget avbrott.
+    trunkClass: routerStatus === 'online' && (machines.length === 0 || machines.some((m) => m.status !== 'offline')) ? 'cable' : 'cable down',
     machines,
   }
 }
@@ -172,14 +157,14 @@ export function tooltipFor(id: string, map: MapState): TooltipContent | null {
   if (id === 'you') {
     return {
       name: i18n.t('map.you'), status: 'online', statusText: i18n.t('map.visitor'),
-      rows: [{ key: i18n.t('map.tip.route'), value: 'Cloudflare → Pi 5' }, { key: i18n.t('map.tip.response'), value: map.siteUp ? i18n.t('map.tip.site') : 'Timeout' }],
+      rows: [{ key: i18n.t('map.tip.route'), value: `Cloudflare → ${map.publicName ?? i18n.t('map.tip.server')}` }, { key: i18n.t('map.tip.response'), value: map.siteUp ? i18n.t('map.tip.site') : 'Timeout' }],
     }
   }
   if (id === 'cloudflare') {
     return {
       name: 'Cloudflare', status: 'online', statusText: 'ONLINE',
       rows: [
-        { key: i18n.t('map.tip.role'), value: i18n.t('map.tip.cloudflareRole') },
+        { key: i18n.t('map.tip.role'), value: i18n.t('map.tip.cloudflareRole', { name: map.publicName ?? i18n.t('map.tip.server') }) },
         { key: i18n.t('map.tip.openPorts'), value: '0' },
         { key: i18n.t('map.tip.response'), value: map.siteUp ? i18n.t('map.tip.site') : i18n.t('map.tip.errorPage') },
       ],
@@ -188,7 +173,7 @@ export function tooltipFor(id: string, map: MapState): TooltipContent | null {
   if (id === 'router') {
     return {
       name: 'Router', status: map.routerStatus, statusText: map.routerStatus.toUpperCase(),
-      rows: [{ key: i18n.t('map.tip.network'), value: i18n.t('map.tip.homeLan') }, { key: i18n.t('map.tip.machines'), value: String(map.machines.length) }],
+      rows: [{ key: i18n.t('map.tip.network'), value: i18n.t('map.tip.homeLan') }, { key: i18n.t('map.tip.machines'), value: map.machineCount === null ? '–' : String(map.machineCount) }],
     }
   }
   const m = map.machines.find((x) => x.machine.id === id)
@@ -196,40 +181,11 @@ export function tooltipFor(id: string, map: MapState): TooltipContent | null {
   const n = m.node
   const rows = [
     { key: i18n.t('map.tip.access'), value: m.machine.public ? i18n.t('map.tip.public') : i18n.t('map.tip.tailscale') },
-    { key: 'CPU', value: n?.cpuPercent != null ? `${Math.round(n.cpuPercent)}%` : '–' },
-    { key: 'Temp', value: n?.tempC != null ? `${Math.round(n.tempC)}°` : '–' },
-    { key: i18n.t('homelab.containers'), value: n?.containersRunning != null ? String(n.containersRunning) : '–' },
+    { key: 'CPU', value: n.cpuPercent != null ? `${Math.round(n.cpuPercent)}%` : '–' },
+    { key: 'Temp', value: n.tempC != null ? `${Math.round(n.tempC)}°` : '–' },
+    { key: i18n.t('homelab.containers'), value: n.containersRunning != null ? String(n.containersRunning) : '–' },
   ]
   return { name: m.machine.label, status: m.status, statusText: m.statusText, rows }
-}
-
-/** Var hover-rutan ska ligga, som inline-stil relativt kartans wrapper. */
-export function tooltipPosition(id: string): { left: string; top: string; transform: string } {
-  const pct = (x: number, y: number) => ({ left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` })
-  if (id === 'you') {
-    // Längst till vänster: rutan ligger åt höger så den inte hamnar utanför kartan.
-    const p = pct(POS.you.x, POS.you.y)
-    return { left: `calc(${p.left} - 40px)`, top: `calc(${p.top} - 52px)`, transform: 'translate(0, -100%)' }
-  }
-  const machine = MAP_MACHINES.find((m) => m.id === id)
-  if (machine) {
-    const p = pct(POS.machineX, machine.y)
-    return { left: `calc(${p.left} - 56px)`, top: p.top, transform: 'translate(-100%, -50%)' }
-  }
-  const point = id === 'you' ? POS.you : id === 'cloudflare' ? POS.cloudflare : POS.router
-  const p = pct(point.x, point.y)
-  return { left: p.left, top: `calc(${p.top} - 52px)`, transform: 'translate(-50%, -100%)' }
-}
-
-/** Klickytorna (knappar) ovanpå kartan, i procent. */
-export function hotspots(): { id: string; label: string; left: string; top: string }[] {
-  const pct = (x: number, y: number) => ({ left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` })
-  return [
-    { id: 'you', label: i18n.t('map.you'), ...pct(POS.you.x, POS.you.y) },
-    { id: 'cloudflare', label: 'Cloudflare', ...pct(POS.cloudflare.x, POS.cloudflare.y) },
-    { id: 'router', label: 'Router', ...pct(POS.router.x, POS.router.y) },
-    ...MAP_MACHINES.map((m) => ({ id: m.id, label: m.label, ...pct(POS.machineX, m.y) })),
-  ]
 }
 
 /** Status för ett maskinkort i Homelab-sektionen, med hänsyn till simulerade avbrott. */
@@ -240,6 +196,6 @@ export function cardStatus(node: HomelabNode, sim: Simulation): { status: Status
 }
 
 /** Knapparna under kartan: en per maskin på kartan plus routern. */
-export function simulationTargets(): { id: string; label: string }[] {
-  return [...MAP_MACHINES.map((m) => ({ id: m.id, label: m.label })), { id: 'router', label: 'Router' }]
+export function simulationTargets(map: MapState): { id: string; label: string }[] {
+  return [...map.machines.map((m) => ({ id: m.machine.id, label: m.machine.label })), { id: 'router', label: 'Router' }]
 }

@@ -35,8 +35,9 @@ export default function RobotArm() {
     )
   }
 
+  // Roboten är ritad kring y = 180, så vyn flyttas så att det blir kartans mittlinje även när kartan är högre.
   return (
-    <svg ref={ref} className="robot-layer" viewBox="0 0 1100 360" aria-hidden="true">
+    <svg ref={ref} className="robot-layer" viewBox={`0 ${180 - L.router.y} ${L.width} ${L.height}`} aria-hidden="true">
       <RobotBody />
       <text className="lbl robot-hello" x={560} y={40} textAnchor="middle">
         {t('robot.helloMap')}
