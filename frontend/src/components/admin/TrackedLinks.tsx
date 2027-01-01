@@ -18,6 +18,7 @@ import {
 import Reveal from '../Reveal'
 import { TextInput } from '../form/TextInput'
 import { ask } from '../../hooks/ask'
+import { useMachineNames } from './useMachineNames'
 
 const KEY = ['admin-links']
 
@@ -83,6 +84,7 @@ function LinkDays({ link }: { link: TrackedLink }) {
  */
 export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: number }) {
   const { t } = useTranslation('admin')
+  const machineOf = useMachineNames()
   const queryClient = useQueryClient()
   const links = useQuery({ queryKey: KEY, queryFn: listTrackedLinks, retry: false, refetchInterval: 60_000 })
   const [open, setOpen] = useState(false)
@@ -257,7 +259,7 @@ export default function TrackedLinks({ titleOf, now }: { titleOf: TitleOf; now: 
                       <ul className="st-chips">
                         {l.clicks.map((k) => (
                           <li key={k.label}>
-                            {clickName(k.label, titleOf)}{k.count > 1 && <span className="muted"> ×{k.count}</span>}
+                            {clickName(k.label, titleOf, undefined, machineOf)}{k.count > 1 && <span className="muted"> ×{k.count}</span>}
                           </li>
                         ))}
                       </ul>

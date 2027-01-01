@@ -1,0 +1,36 @@
+.rack { list-style: none; margin: 0; padding: 0; }
+.rack-unit {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1.4fr) 130px 52px 60px 84px;
+  gap: 16px;
+  align-items: center;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 13px 16px;
+  margin-bottom: 6px;
+}
+.rack-name { min-width: 0; font-size: 14px; }
+.rack-title { font: 600 16px var(--font-head); }
+.rack-ram { font-size: 14px; }
+.rack-seg { display: flex; gap: 2px; }
+.rack-seg i { flex: 1; height: 16px; background: var(--track); }
+.rack-status { text-align: right; }
+.rack-hint { font-size: 14px; margin-top: 10px; }
+
+/* Formen skiljer lägena åt även utan färg: fylld som blinkar, tom ruta för vilar, kryss för svarar inte. */
+.rack-led { width: 10px; height: 10px; }
+.rack-led.is-online { background: var(--ok); animation: rack-blink 1.4s steps(1) infinite; }
+.rack-led.is-resting { border: 2px solid var(--lan); }
+.rack-led.is-offline {
+  background:
+    linear-gradient(45deg, transparent 38%, var(--danger) 38% 62%, transparent 62%),
+    linear-gradient(-45deg, transparent 38%, var(--danger) 38% 62%, transparent 62%);
+}
+@keyframes rack-blink { 50% { opacity: 0.2; } }
+
+@container (max-width: 800px) {
+  .rack-unit { grid-template-columns: 12px minmax(0, 1fr) 58px 62px; gap: 8px; padding: 12px 10px; }
+  .rack-ram, .rack-cpu { display: none; }
+  .rack-name .hl-cut { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+}

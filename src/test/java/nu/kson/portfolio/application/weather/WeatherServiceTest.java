@@ -45,7 +45,7 @@ class WeatherServiceTest {
     }
 
     private SiteSettings settings() {
-        return new SiteSettings(null, null, null, null, null, null, null, new Weather(enabled), null);
+        return new SiteSettings(null, null, null, null, null, null, null, new Weather(enabled), null, null);
     }
 
     @Test

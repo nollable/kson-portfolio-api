@@ -1,6 +1,7 @@
 package nu.kson.portfolio.adapter.in.web;
 
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeMetrics;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 
 import java.time.Duration;
@@ -25,30 +26,25 @@ public final class HomelabWebMapper {
     }
 
     public static HomelabSummaryResponse.Node toNode(NodeStatus node) {
-        if (!node.online() && node.metrics() == null) {
-            return new HomelabSummaryResponse.Node(
-                    node.id(),
-                    node.displayName(),
-                    node.role(),
-                    node.online(),
-                    null, null, null, null, null, null, null,
-                    node.lastSeen()
-            );
-        }
-        
-        var metrics = node.metrics();
+        NodeMetrics metrics = node.metrics();
+        boolean measured = metrics != null;
         return new HomelabSummaryResponse.Node(
                 node.id(),
                 node.displayName(),
                 node.role(),
+                node.roleEn(),
+                node.kind().name(),
+                node.state().name(),
+                node.tempWarn(),
+                node.onMap(),
                 node.online(),
-                metrics.cpuPercent(),
-                metrics.memPercent(),
-                metrics.diskPercent(),
-                metrics.tempC(),
-                metrics.load1(),
-                formatUptime(metrics.uptime()),
-                metrics.containersRunning(),
+                measured ? metrics.cpuPercent() : null,
+                measured ? metrics.memPercent() : null,
+                measured ? metrics.diskPercent() : null,
+                measured ? metrics.tempC() : null,
+                measured ? metrics.load1() : null,
+                measured ? formatUptime(metrics.uptime()) : null,
+                measured ? metrics.containersRunning() : null,
                 node.lastSeen()
         );
     }

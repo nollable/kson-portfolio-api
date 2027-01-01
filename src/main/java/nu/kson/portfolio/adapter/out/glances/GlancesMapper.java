@@ -1,5 +1,6 @@
 package nu.kson.portfolio.adapter.out.glances;
 
+import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.NodeMetrics;
 
 /** Turns the Glances responses for one node into {@link NodeMetrics}. */
@@ -11,21 +12,21 @@ public final class GlancesMapper {
     /**
      * new NodeMetrics(
      *   clampPercent(quicklook.cpu()), clampPercent(quicklook.mem()),
-     *   diskPercent(fs, node.diskMountPoint()), tempC(sensors, node.tempSensorLabel()),
+     *   diskPercent(fs, machine.diskMount()), tempC(sensors, machine.tempSensor()),
      *   Math.max(0, load.min1()), GlancesUptimeParser.parse(uptime), runningContainers(containers))
      *
      * @param fs         never null
      * @param sensors    null when /api/4/sensors could not be read
      * @param containers null when /api/4/containers could not be read
      */
-    public static NodeMetrics toMetrics(GlancesProperties.Node node, GlancesQuicklook quicklook, GlancesLoad load,
+    public static NodeMetrics toMetrics(Machine machine, GlancesQuicklook quicklook, GlancesLoad load,
                                         GlancesFs[] fs, String uptime, GlancesSensor[] sensors,
                                         GlancesContainer[] containers) {
         return new NodeMetrics(
                 clampPercent(quicklook.cpu()),
                 clampPercent(quicklook.mem()),
-                diskPercent(fs, node.diskMountPoint()),
-                tempC(sensors, node.tempSensorLabel()),
+                diskPercent(fs, machine.diskMount()),
+                tempC(sensors, machine.tempSensor()),
                 Math.max(0, load.min1()),
                 GlancesUptimeParser.parse(uptime),
                 runningContainers(containers)
@@ -40,7 +41,7 @@ public final class GlancesMapper {
     /** clampPercent(percent) of the first element whose mnt_point equals mountPoint, otherwise null. */
     private static Double diskPercent(GlancesFs[] fs, String mountPoint) {
         for (GlancesFs fsEntry : fs) {
-            if (fsEntry.mnt_point() != null && fsEntry.mnt_point().equals(mountPoint)) {
+            if (fsEntry != null && fsEntry.mnt_point() != null && fsEntry.mnt_point().equals(mountPoint)) {
                 return clampPercent(fsEntry.percent());
             }
         }
@@ -53,7 +54,7 @@ public final class GlancesMapper {
             return null;
         }
         for (GlancesSensor sensor : sensors) {
-            if (sensor.label() != null && sensor.label().equals(label)) {
+            if (sensor != null && sensor.label() != null && sensor.label().equals(label)) {
                 return sensor.value();
             }
         }
@@ -61,13 +62,13 @@ public final class GlancesMapper {
     }
 
     /** null when containers is null. Otherwise the number whose status is "running", ignoring case. */
-    private static Integer runningContainers(GlancesContainer[] containers) {
+    static Integer runningContainers(GlancesContainer[] containers) {
         if (containers == null) {
             return null;
         }
         int count = 0;
         for (GlancesContainer container : containers) {
-            if ("running".equalsIgnoreCase(container.status())) {
+            if (container != null && "running".equalsIgnoreCase(container.status())) {
                 count++;
             }
         }

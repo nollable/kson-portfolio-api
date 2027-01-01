@@ -1,0 +1,25 @@
+.curves { margin-top: 4px; touch-action: pan-y; cursor: crosshair; border-radius: 6px; }
+.curves-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 56px;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.curves-row svg { display: block; width: 100%; height: 46px; }
+.curves-line { fill: none; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.curves-cursor { stroke: var(--text); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.curves-now { text-align: right; }
+.curves-axis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 14px;
+  font-size: 14px;
+}
+.curves-readout { color: var(--text); text-align: center; min-width: 0; }
+.curves-note { margin-top: 16px; }

@@ -1,0 +1,121 @@
+/* Homelab i admin: listan, formuläret och utseendet. Allt man trycker på är minst 44 px. */
+.ahl > * { min-width: 0; }
+.ahl h1 { font-size: 2rem; }
+.ahl .btn { justify-content: center; cursor: pointer; background: transparent; }
+.ahl .btn.primary { border: 1px solid transparent; background: var(--accent); }
+.ahl .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.ahl .btn:disabled, .ahl .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+.ahl .ap-btn { min-height: 44px; justify-content: center; }
+
+.ahl-tabs { display: flex; gap: 6px; margin-top: -8px; border-bottom: 1px solid var(--border); }
+.ahl-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.ahl-tabs a[aria-current] { color: var(--text); border-color: var(--accent); }
+
+/* ---------- Listan ---------- */
+.ahl-list { gap: 8px; }
+.ap-row.ahl-row { position: relative; grid-template-columns: 44px 52px minmax(0, 1fr) auto auto; gap: 12px; padding: 10px 12px; }
+.ahl-row .ap-handle { position: relative; z-index: 1; }
+.ahl-figure { display: block; width: 100%; max-width: 70px; margin: 0 auto; }
+.ahl-figure svg { display: block; width: 100%; }
+.ahl-name { display: block; overflow-wrap: anywhere; color: var(--text); font-weight: 600; text-decoration: none; }
+.ahl-name::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.ahl-name:focus-visible { outline: none; }
+.ahl-name:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ahl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--muted); font-size: 0.85rem; }
+.ahl-edit, .ahl-row .row-menu { position: relative; z-index: 1; }
+.ahl-row .row-menu-btn { min-width: 44px; }
+.ahl-row .row-menu-list > .ap-btn { min-height: 44px; }
+.ap-row.ahl-row.is-hidden .ahl-figure { opacity: 0.6; }
+/* Den öppna menyn får inte hamna bakom raden under. */
+.ahl-row:has([aria-expanded='true']) { z-index: 2; }
+.ahl-note { font-size: 0.85rem; }
+
+/* ---------- Formuläret ---------- */
+.ahl-columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.ahl-steps { display: grid; gap: 18px; min-width: 0; }
+.ahl-form h2 { margin: 0; font-size: 1.25rem; color: var(--text); }
+.ahl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+/* 16 px: med mindre text zoomar telefonen in på fältet. */
+.ahl.admin .af-field input, .ahl.admin .af-field select { min-height: 44px; font-size: 16px; }
+.ahl-found, .ahl-failed { margin: 0; padding: 12px 14px; border: 1px solid var(--ok); border-radius: 12px; font-size: 0.9rem; }
+.ahl-found b { color: var(--ok); }
+.ahl-failed { border-color: var(--danger); color: var(--danger); }
+.ahl-test { justify-self: start; }
+.ahl-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.ahl-kind {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.ahl .ahl-kind input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ahl-kind:has(:checked) { outline: 2px solid var(--accent); }
+.ahl-kind:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ahl-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.ahl .ahl-switch input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.ahl-preview { position: sticky; top: 16px; display: grid; gap: 8px; min-width: 0; }
+.ahl-preview p { margin: 0; }
+
+/* ---------- Raden längst ner ---------- */
+.ahl-bar {
+  position: sticky;
+  bottom: var(--adm-bottom, 0px);
+  z-index: var(--z-banner);
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.ahl-bar p { margin: 0; }
+.ahl-bar-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ahl-state { margin-right: auto; color: var(--muted); font-size: 0.85rem; }
+.ahl-problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ahl-untested { margin: 0; color: var(--warn); font-size: 0.85rem; }
+
+/* ---------- Utseendet ---------- */
+.ahl-sub { display: flex; gap: 10px; }
+.ahl-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ahl-look {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ahl-look:has(:checked) { outline: 3px solid var(--accent); }
+.ahl-look:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.ahl-thumb { height: 130px; overflow: hidden; background: var(--bg); pointer-events: none; }
+.ahl-thumb > div { padding: 20px; box-sizing: border-box; transform-origin: 0 0; }
+.ahl-thumb * { animation: none !important; transition: none !important; }
+.ahl-look label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-size: 0.9rem; cursor: pointer; }
+.ahl-look label::after { content: ''; position: absolute; inset: 0; }
+.ahl-look input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+@media (max-width: 1099px) {
+  .ahl-columns { grid-template-columns: minmax(0, 1fr); }
+  .ahl-preview { position: static; }
+}
+@media (max-width: 720px) {
+  .ahl h1 { font-size: 1.6rem; }
+  .ahl-two { grid-template-columns: minmax(0, 1fr); }
+  .ap-row.ahl-row { grid-template-columns: 44px 40px minmax(0, 1fr) auto; gap: 8px; }
+  .ahl-row .ahl-edit { display: none; }
+  .ahl-looks { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ahl-bar-row .btn { flex: 1; padding: 0 12px; }
+}

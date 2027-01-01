@@ -1,0 +1,12 @@
+.term-view pre {
+  margin: 0;
+  font: 14px/1.7 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.term-view .st { font-family: var(--font-mono); font-size: inherit; }
+.term-ok { color: var(--ok); }
+.term-name { color: var(--accent); }
+.term-empty { color: var(--track); }
+.term-caret { animation: term-blink 1.4s steps(1) infinite; }
+@keyframes term-blink { 50% { opacity: 0; } }

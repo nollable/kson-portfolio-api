@@ -1,0 +1,7 @@
+.pixels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+/* Statusordet står i löptext här, inte i sajtens pixeltypsnitt. */
+.pixel-card .st { font: 14px var(--font-body); }
+.pixels .pixel-card { text-align: center; padding: 16px 12px; overflow-wrap: anywhere; font-size: 14px; }
+.pixel-art { max-width: 170px; margin: 0 auto 12px; }
+.pixel-art svg { display: block; width: 100%; }
+.pixel-card h3 { font-size: 18px; }

@@ -13,7 +13,7 @@ class SiteAreaTest {
     @ParameterizedTest
     @CsvSource({
             "fun:garage-bike:gs-550, GARAGE", "fun:fuse-box, GARAGE", "fun:secret-1, GARAGE", "fun:bike-photo:gs-550, GARAGE",
-            "project:kson-rental:demo, PROJECTS", "contact:cv, CONTACT", "fun:map:router, HOMELAB", "fun:game:play, HOMELAB",
+            "project:kson-rental:demo, PROJECTS", "contact:cv, CONTACT", "fun:map:router, HOMELAB", "fun:game:play, HOMELAB", "fun:view:machines, HOMELAB", "fun:view:deploys, HOMELAB",
             "nav:projekt, START", "fun:avatar, START", "something:new, START"})
     void everyClickBelongsToOneArea(String target, SiteArea area) {
         assertThat(SiteArea.ofClick(target)).isEqualTo(area);

@@ -27,7 +27,8 @@ public final class PublicSettings {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         return new SiteSettings(texts, about ? settings.lists() : null, settings.sections(), settings.features(),
                 new Situation(situation.type(), situation.until(), situation.then(), custom),
-                settings.theme(), settings.figure(), settings.weather(), settings.garage());
+                settings.theme(), settings.figure(), settings.weather(), settings.garage(),
+                settings.homelab());
     }
 
     private static boolean isShown(SiteSettings settings, String key) {

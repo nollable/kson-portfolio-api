@@ -224,7 +224,57 @@
     "uptimeLabel": "Uptime: {{label}}",
     "noData": "no data",
     "historyStarted": "History has only just started",
-    "up": "{{percent}} up"
+    "up": "{{percent}} up",
+    "switch": "Change view",
+    "switchDeploys": "Change deploy view",
+    "switchLabel": "Change machine view, now {{view}}",
+    "switchDeploysLabel": "Change deploy view, now {{view}}",
+    "switchHint": "Your choice is saved in this browser",
+    "views": {
+      "GAUGES": "Gauges",
+      "RACK": "Server rack",
+      "TERMINAL": "Terminal",
+      "CURVES": "24 h curves",
+      "PIXEL": "Pixel machines",
+      "TILES": "Tiles",
+      "TACHO": "Tachometers",
+      "ORBIT": "Solar system"
+    },
+    "deployViews": {
+      "ROCKETS": "Rockets",
+      "PIPELINE": "Pipeline",
+      "LAUNCH": "Launch",
+      "CALENDAR": "Calendar",
+      "LOG": "Logbook",
+      "CONTAINERS": "Container port"
+    },
+    "none": "No machines to show.",
+    "resting": "RESTING",
+    "level": {
+      "calm": "calm",
+      "warm": "warm",
+      "hot": "hot"
+    },
+    "sleeps": "asleep",
+    "noAnswer": "not answering",
+    "rackHint": "The lamp blinks faster when the processor has more to do.",
+    "prompt": "visitor@kson",
+    "curves": {
+      "dayAgo": "24 h ago",
+      "now": "now",
+      "resting": "The machine is switched off right now, and that is fine.",
+      "offline": "No contact.",
+      "loading": "Loading history...",
+      "error": "Could not load the history.",
+      "empty": "No history yet.",
+      "chart": "{{name}}: 24 hours of history. Arrow keys pick a time."
+    },
+    "coolant": "Coolant",
+    "tank": "Tank (RAM)",
+    "rpm": "CPU x10 %",
+    "gaugeSummary": "{{name}}: CPU {{cpu}}, temperature {{temp}}, RAM {{mem}}",
+    "orbitLabel": "The machines as planets around the router",
+    "orbitLegend": "Speed = CPU, size = RAM, colour = temperature."
   },
   "deploys": {
     "heading": "Deploys",
@@ -251,7 +301,34 @@
       "crashedAt": "CRASHED AT STEP: {{step}}",
       "cancelled": "CANCELLED",
       "running": "RUNNING"
-    }
+    },
+    "noteSource": "From GitHub Actions",
+    "cancelledAfter": "cancelled after {{duration}}",
+    "viewLoading": "Loading the view...",
+    "viewFailed": "The view could not be loaded. Reload the page.",
+    "step": {
+      "commit": "Commit",
+      "tests": "Tests",
+      "build": "Build",
+      "published": "Published",
+      "done": "done",
+      "failed": "stopped here",
+      "running": "running",
+      "cancelled": "cancelled",
+      "skipped": "not reached",
+      "waiting": "waiting",
+      "unknown": "unknown"
+    },
+    "slow": "unusually slow",
+    "launchHelp": "The height is the build time. ▲ and orange mean unusually slow, and a deploy that did not succeed does not take off.",
+    "containersHelp": "One container per deploy. ✓ succeeded, ✕ failed, ⊘ cancelled and … running.",
+    "calendarLabel": "Deploys per day for 20 weeks. Move with the arrow keys.",
+    "calendarStart": "20 weeks ago",
+    "calendarEnd": "today",
+    "calendarLoading": "Loading the calendar...",
+    "calendarError": "Could not load the calendar right now.",
+    "count_one": "{{count}} deploy",
+    "count_other": "{{count}} deploys"
   },
   "map": {
     "heading": "How you reach this site",
@@ -267,7 +344,8 @@
       "site": "The site",
       "errorPage": "Error page 502",
       "role": "Role",
-      "cloudflareRole": "DNS + tunnel to Pi 5",
+      "cloudflareRole": "DNS + tunnel to {{name}}",
+      "server": "the server",
       "openPorts": "Open ports",
       "network": "Network",
       "homeLan": "Home LAN",
@@ -280,7 +358,7 @@
       "label": "Try an outage:",
       "plug": "Plug in {{name}}",
       "unplug": "Unplug {{name}}",
-      "overclock": "Overclock Pi 5",
+      "overclock": "Overclock {{name}}",
       "play": "Play: Defend the router"
     }
   },

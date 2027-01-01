@@ -1,5 +1,7 @@
 package nu.kson.portfolio.domain.homelab;
 
+import nu.kson.portfolio.support.TestMachines;
+import nu.kson.portfolio.support.FakeNodeReader;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -88,7 +90,7 @@ class NodeDomainTest {
 
     @Test
     void onlineNodeHasMetricsAndLastSeen() {
-        NodeStatus node = NodeStatus.online("homelab-pi5", "Homelab Pi5", "Docker host", metrics(), SEEN);
+        NodeStatus node = TestMachines.online("homelab-pi5", "Homelab Pi5", "Docker host", metrics(), SEEN);
         assertThat(node.online()).isTrue();
         assertThat(node.metrics()).isEqualTo(metrics());
         assertThat(node.lastSeen()).isEqualTo(SEEN);
@@ -96,7 +98,7 @@ class NodeDomainTest {
 
     @Test
     void offlineNodeHasNoMetricsAndNoLastSeen() {
-        NodeStatus node = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "Docker host");
+        NodeStatus node = TestMachines.offline("homelab-pi5", "Homelab Pi5", "Docker host");
         assertThat(node.online()).isFalse();
         assertThat(node.metrics()).isNull();
         assertThat(node.lastSeen()).isNull();
@@ -104,41 +106,43 @@ class NodeDomainTest {
 
     @Test
     void nodeRejectsBlankId() {
-        assertThatThrownBy(() -> NodeStatus.offline(" ", "Homelab Pi5", "Docker host"))
+        assertThatThrownBy(() -> TestMachines.offline(" ", "Homelab Pi5", "Docker host"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("id cannot be blank");
     }
 
     @Test
     void nodeRejectsBlankDisplayName() {
-        assertThatThrownBy(() -> NodeStatus.offline("homelab-pi5", "", "Docker host"))
+        assertThatThrownBy(() -> TestMachines.offline("homelab-pi5", "", "Docker host"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("displayName cannot be blank");
     }
 
     @Test
     void nullRoleBecomesEmpty() {
-        assertThat(NodeStatus.offline("homelab-pi5", "Homelab Pi5", null).role()).isEqualTo("");
+        assertThat(TestMachines.offline("homelab-pi5", "Homelab Pi5", null).role()).isEqualTo("");
     }
 
     @Test
     void onlineNodeWithoutMetricsIsRejected() {
-        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", true, null, SEEN))
+        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.ONLINE, 65, true, true,
+                null, SEEN))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("an online node needs metrics and lastSeen");
     }
 
     @Test
     void onlineNodeWithoutLastSeenIsRejected() {
-        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", true, metrics(), null))
+        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.ONLINE, 65, true, true,
+                metrics(), null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("an online node needs metrics and lastSeen");
     }
 
     @Test
     void offlineNodeKeepsLastKnownMetricsAndLastSeen() {
-        NodeStatus previous = NodeStatus.online("homelab-pi5", "Homelab Pi5", "Docker host", metrics(), SEEN);
-        NodeStatus now = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "Docker host").keepingLastKnown(previous);
+        NodeStatus previous = TestMachines.online("homelab-pi5", "Homelab Pi5", "Docker host", metrics(), SEEN);
+        NodeStatus now = TestMachines.offline("homelab-pi5", "Homelab Pi5", "Docker host").keepingLastKnown(previous);
 
         assertThat(now.online()).isFalse();
         assertThat(now.metrics()).isEqualTo(metrics());
@@ -147,8 +151,8 @@ class NodeDomainTest {
 
     @Test
     void onlineNodeIgnoresPrevious() {
-        NodeStatus previous = NodeStatus.online("homelab-pi5", "Homelab Pi5", "", metrics(), SEEN);
-        NodeStatus current = NodeStatus.online("homelab-pi5", "Homelab Pi5", "",
+        NodeStatus previous = TestMachines.online("homelab-pi5", "Homelab Pi5", "", metrics(), SEEN);
+        NodeStatus current = TestMachines.online("homelab-pi5", "Homelab Pi5", "",
                 new NodeMetrics(1, 1, null, null, 0, null, null), SEEN.plusSeconds(30));
 
         assertThat(current.keepingLastKnown(previous)).isSameAs(current);
@@ -156,14 +160,53 @@ class NodeDomainTest {
 
     @Test
     void keepingLastKnownWithNullPreviousReturnsThis() {
-        NodeStatus node = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "");
+        NodeStatus node = TestMachines.offline("homelab-pi5", "Homelab Pi5", "");
         assertThat(node.keepingLastKnown(null)).isSameAs(node);
     }
 
     @Test
     void keepingLastKnownIgnoresAnotherNode() {
-        NodeStatus other = NodeStatus.online("ha-pi4", "HA Pi4", "", metrics(), SEEN);
-        NodeStatus node = NodeStatus.offline("homelab-pi5", "Homelab Pi5", "");
+        NodeStatus other = TestMachines.online("ha-pi4", "HA Pi4", "", metrics(), SEEN);
+        NodeStatus node = TestMachines.offline("homelab-pi5", "Homelab Pi5", "");
         assertThat(node.keepingLastKnown(other)).isSameAs(node);
+    }
+
+    @Test
+    void aMachineThatMayBeOffIsRestingWhenItDoesNotAnswer() {
+        NodeStatus node = NodeStatus.silent(TestMachines.sleeper("laptop"));
+        assertThat(node.state()).isEqualTo(NodeState.RESTING);
+        assertThat(node.online()).isFalse();
+    }
+
+    @Test
+    void aMachineThatMayNotBeOffIsOfflineWhenItDoesNotAnswer() {
+        assertThat(NodeStatus.silent(TestMachines.machine("pi")).state()).isEqualTo(NodeState.OFFLINE);
+    }
+
+    @Test
+    void aRestingMachineThatAnswersIsOnline() {
+        assertThat(NodeStatus.answering(TestMachines.sleeper("laptop"), metrics(), SEEN).state()).isEqualTo(NodeState.ONLINE);
+    }
+
+    @Test
+    void aRestingNodeKeepsLastKnownMetricsAndStaysResting() {
+        NodeStatus previous = NodeStatus.answering(TestMachines.sleeper("laptop"), metrics(), SEEN);
+
+        NodeStatus now = NodeStatus.silent(TestMachines.sleeper("laptop")).keepingLastKnown(previous);
+
+        assertThat(now.state()).isEqualTo(NodeState.RESTING);
+        assertThat(now.metrics()).isEqualTo(metrics());
+        assertThat(now.lastSeen()).isEqualTo(SEEN);
+    }
+
+    /** A machine that was removed, and a new one that has been given its id. */
+    @Test
+    void nothingIsCarriedOverFromAnotherMachineWithTheSameId() {
+        NodeStatus removed = NodeStatus.answering(TestMachines.saved(TestMachines.machine("nas"), 1), FakeNodeReader.METRICS,
+                Instant.parse("2026-01-01T10:00:00Z"));
+        NodeStatus added = NodeStatus.silent(TestMachines.saved(TestMachines.machine("nas"), 2));
+
+        assertThat(added.keepingLastKnown(removed)).isEqualTo(added);
+        assertThat(added.asMeasuredIn(removed)).isEqualTo(added);
     }
 }

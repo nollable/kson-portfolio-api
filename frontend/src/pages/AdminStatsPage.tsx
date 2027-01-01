@@ -45,6 +45,7 @@ import {
   topShares,
 } from '../components/admin/statsView'
 import './AdminStatsPage.css'
+import { useMachineNames } from '../components/admin/useMachineNames'
 
 const RANGES = [7, 30, 90] as const
 /** Backendens stats.max-days. Längre perioder svarar den inte på. */
@@ -413,6 +414,7 @@ function RecentFeed({
   now: number
 }) {
   const { t } = useTranslation('admin')
+  const machineOf = useMachineNames()
   return (
     <section className="admin-card">
       <h2>{t('stats.recent')}</h2>
@@ -452,7 +454,7 @@ function RecentFeed({
               {v.clicks.length > 0 && (
                 <ul className="st-chips clicks">
                   {v.clicks.map(c => (
-                    <li key={c}>{clickName(c, titleOf, bikeOf)}</li>
+                    <li key={c}>{clickName(c, titleOf, bikeOf, machineOf)}</li>
                   ))}
                 </ul>
               )}

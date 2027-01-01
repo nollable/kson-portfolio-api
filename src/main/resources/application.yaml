@@ -78,13 +78,22 @@ projects:
 
 deploys:
   cache-ttl: 5m
+  # Tidslinjen visar 8 av dem, resten är till för grafen i adminstatistiken. Högst 100.
+  count: 50
+  # Läser nya deployer även utan besökare. Första gången hämtas 140 dagar bakåt.
+  sync:
+    enabled: true
+    interval-ms: 300000
+    initial-delay-ms: 10000
   github:
-    owner: nollable
-    repo: kson-portfolio-api
-    workflow: deploy.yml
-    branch: main
-    # Tidslinjen visar 8 av dem, resten är till för grafen i adminstatistiken. GitHub ger max 100.
-    count: 50
+    # Fler repon läggs till här. tests-job och build-job är jobbens namn i workflowen (standard tests och images).
+    repositories:
+      - owner: nollable
+        repo: kson-portfolio-api
+        workflow: deploy.yml
+        branch: main
+        tests-job: tests
+        build-job: images
     token: ${GITHUB_TOKEN:}
     timeout: 3s
 
@@ -167,6 +176,8 @@ homelab:
     interval-ms: 300000
     initial-delay-ms: 60000
     retention: 90d
+    # CPU, minne och temperatur sparas i samma takt men kortare.
+    metric-retention: 7d
     max-days: 90
   home-assistant:
     base-url: http://homeassistant.local:8123
@@ -184,8 +195,16 @@ homelab:
       nodes-total: count(kube_node_info)
       pods-running: sum(kube_pod_status_phase{phase="Running"})
       cpu-usage-percent: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])))
+  # Adresserna som en maskin får ha. Allt annat nekas, både när den sparas och vid varje anrop.
+  # 192.168.0.0/24 är hemmanätet och 100.64.0.0/10 är Tailscale.
+  machines:
+    allowed-networks:
+      - 192.168.0.0/24
+      - 100.64.0.0/10
   glances:
+    # Per anrop. En maskin får dubbla tiden för alla sina svar, och det måste vara mindre än fetch-timeout.
     timeout: 2s
+    # Flyttas till databasen vid första starten och läses aldrig mer. Maskinerna sköts sedan i admin.
     nodes:
       - id: homelab-pi5
         display-name: Homelab Pi5

@@ -13,7 +13,7 @@ class DeployTest {
     private static final Instant START = Instant.parse("2026-12-10T10:00:00Z");
 
     private static Deploy deploy(String message, Duration duration, DeployOutcome outcome, String failedStep) {
-        return new Deploy("0c9d4a8f1e2b3c4d", message, START, duration, outcome, failedStep, null);
+        return new Deploy("0c9d4a8f1e2b3c4d", message, START, duration, outcome, failedStep, null, "kson-portfolio-api");
     }
 
     @Test
@@ -51,7 +51,7 @@ class DeployTest {
 
     @Test
     void requiresSha() {
-        assertThatThrownBy(() -> new Deploy(null, "m", START, Duration.ZERO, DeployOutcome.SUCCEEDED, null, null))
+        assertThatThrownBy(() -> new Deploy(null, "m", START, Duration.ZERO, DeployOutcome.SUCCEEDED, null, null, "kson-portfolio-api"))
                 .isInstanceOf(NullPointerException.class);
     }
 }

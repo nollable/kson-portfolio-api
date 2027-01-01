@@ -3,42 +3,34 @@ package nu.kson.portfolio.adapter.out.github;
 import nu.kson.portfolio.application.deploy.port.out.DeployReadException;
 import nu.kson.portfolio.application.deploy.port.out.DeployReader;
 import nu.kson.portfolio.domain.deploy.Deploy;
+import nu.kson.portfolio.domain.deploy.DeployDetails;
 import nu.kson.portfolio.domain.deploy.DeployOutcome;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import nu.kson.portfolio.domain.deploy.DeployRun;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
 
-/**
- * Reads the latest runs of one workflow from the GitHub Actions REST API.
- *
- * <p>For a failed run the failing step is looked up with one extra request. A finished run never
- * changes, so that answer is cached per run id for as long as the application runs. A failed
- * lookup is not cached and is tried again next time.</p>
- */
+/** Reads the runs and jobs of the deploy workflows from the GitHub Actions REST API. */
 @Component
 public class GitHubActionsDeployReader implements DeployReader {
 
-    private static final Logger log = LoggerFactory.getLogger(GitHubActionsDeployReader.class);
-
-    /** Enough for the runs on the timeline many times over. Cleared when full, so it can never grow without bound. */
-    static final int MAX_CACHED_STEPS = 200;
+    /** The most GitHub returns per page. */
+    static final int PAGE_SIZE = 100;
 
     private final GitHubActionsProperties properties;
     private final RestClient restClient;
-    private final Map<Long, Optional<String>> failedSteps = new ConcurrentHashMap<>();
 
     public GitHubActionsDeployReader(GitHubActionsProperties properties) {
         this.properties = properties;
@@ -57,22 +49,40 @@ public class GitHubActionsDeployReader implements DeployReader {
         this.restClient = builder.build();
     }
 
-    /** Disabled when owner, repo or workflow is missing. */
+    /** Disabled without a repository that has owner, repo and workflow. */
     @Override
     public boolean enabled() {
-        return notBlank(properties.owner()) && notBlank(properties.repo()) && notBlank(properties.workflow());
+        return !repos().isEmpty();
     }
 
     @Override
-    public List<Deploy> readLatest() {
+    public List<String> repos() {
+        return properties.repositories().stream()
+                .filter(r -> notBlank(r.owner()) && notBlank(r.repo()) && notBlank(r.workflow()))
+                .map(GitHubActionsProperties.Repository::repo)
+                .toList();
+    }
+
+    private GitHubActionsProperties.Repository repository(String repo) {
+        return properties.repositories().stream().filter(r -> repo.equals(r.repo())).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown repository " + repo));
+    }
+
+    @Override
+    public Page readRuns(String repo, Instant from, Instant to, int page) {
+        GitHubActionsProperties.Repository repository = repository(repo);
         Map<String, Object> vars = new HashMap<>();
-        vars.put("owner", properties.owner());
-        vars.put("repo", properties.repo());
-        vars.put("workflow", properties.workflow());
-        vars.put("count", properties.count());
-        String uri = "/repos/{owner}/{repo}/actions/workflows/{workflow}/runs?per_page={count}&exclude_pull_requests=true";
-        if (notBlank(properties.branch())) {
-            vars.put("branch", properties.branch());
+        vars.put("owner", repository.owner());
+        vars.put("repo", repository.repo());
+        vars.put("workflow", repository.workflow());
+        vars.put("count", PAGE_SIZE);
+        vars.put("page", page);
+        Instant first = from.truncatedTo(ChronoUnit.SECONDS);
+        vars.put("created", to == null ? ">=" + first : first + ".." + to.truncatedTo(ChronoUnit.SECONDS));
+        String uri = "/repos/{owner}/{repo}/actions/workflows/{workflow}/runs"
+                + "?per_page={count}&page={page}&created={created}&exclude_pull_requests=true";
+        if (notBlank(repository.branch())) {
+            vars.put("branch", repository.branch());
             uri += "&branch={branch}";
         }
 
@@ -83,20 +93,20 @@ public class GitHubActionsDeployReader implements DeployReader {
             throw new DeployReadException("Failed to read workflow runs from GitHub", e);
         }
         if (response == null || response.workflow_runs() == null) {
-            return List.of();
+            return new Page(List.of(), false);
         }
-        List<Deploy> result = new ArrayList<>();
+        List<DeployRun> result = new ArrayList<>();
         for (GitHubRunsResponse.Run run : response.workflow_runs()) {
-            Deploy deploy = toDeploy(run);
+            Deploy deploy = toDeploy(run, repository.repo());
             if (deploy != null) {
-                result.add(deploy);
+                result.add(new DeployRun(run.id(), deploy));
             }
         }
-        return result;
+        return new Page(result, response.workflow_runs().size() >= PAGE_SIZE);
     }
 
     /** Null when the run lacks what the timeline needs (no SHA or no start time). */
-    private Deploy toDeploy(GitHubRunsResponse.Run run) {
+    private static Deploy toDeploy(GitHubRunsResponse.Run run, String repo) {
         Instant startedAt = parse(run.run_started_at());
         if (startedAt == null) {
             startedAt = parse(run.created_at());
@@ -107,8 +117,7 @@ public class GitHubActionsDeployReader implements DeployReader {
         Instant updatedAt = parse(run.updated_at());
         Duration duration = updatedAt == null ? Duration.ZERO : Duration.between(startedAt, updatedAt);
         DeployOutcome outcome = outcome(run.status(), run.conclusion());
-        String failedStep = outcome == DeployOutcome.FAILED ? failedStep(run.id()) : null;
-        return new Deploy(run.head_sha(), title(run), startedAt, duration, outcome, failedStep, run.html_url());
+        return new Deploy(run.head_sha(), title(run), startedAt, duration, outcome, null, run.html_url(), repo);
     }
 
     /** "Merge pull request #30 from ..." says little, so a merge shows the pull request title from the commit body instead. */
@@ -139,46 +148,66 @@ public class GitHubActionsDeployReader implements DeployReader {
         return DeployOutcome.FAILED;
     }
 
-    private String failedStep(long runId) {
-        if (failedSteps.size() >= MAX_CACHED_STEPS) {
-            failedSteps.clear();
-        }
-        // computeIfAbsent stores nothing when lookup returns null, so a failed lookup is retried next time.
-        Optional<String> step = failedSteps.computeIfAbsent(runId, this::lookupFailedStep);
-        return step == null ? null : step.orElse(null);
-    }
-
-    /** The first failed step of the first job that has one, else the first failed job. Null when GitHub did not answer. */
-    private Optional<String> lookupFailedStep(Long runId) {
+    @Override
+    public DeployDetails readDetails(String repo, long runId) {
+        GitHubActionsProperties.Repository repository = repository(repo);
         GitHubJobsResponse response;
         try {
             response = restClient.get()
-                    .uri("/repos/{owner}/{repo}/actions/runs/{id}/jobs", properties.owner(), properties.repo(), runId)
+                    .uri("/repos/{owner}/{repo}/actions/runs/{id}/jobs?per_page={count}",
+                            repository.owner(), repository.repo(), runId, PAGE_SIZE)
                     .retrieve()
                     .body(GitHubJobsResponse.class);
+        } catch (HttpClientErrorException.NotFound e) {
+            return new DeployDetails(null, null, null); // the run is gone, so asking again would not help
         } catch (RestClientException e) {
-            log.debug("Could not read jobs for run {}: {}", runId, e.getMessage());
-            return null;
+            throw new DeployReadException("Failed to read the jobs of a run from GitHub", e);
         }
         if (response == null || response.jobs() == null) {
-            return Optional.empty();
+            return new DeployDetails(null, null, null);
         }
-        for (GitHubJobsResponse.Job job : response.jobs()) {
+        return new DeployDetails(failedStep(response.jobs()), span(response.jobs(), repository.testsJob()),
+                span(response.jobs(), repository.buildJob()));
+    }
+
+    /** The first failed step of the first job that has one, else the first failed job. */
+    private static String failedStep(List<GitHubJobsResponse.Job> jobs) {
+        for (GitHubJobsResponse.Job job : jobs) {
             if (job.steps() == null) {
                 continue;
             }
             for (GitHubJobsResponse.Step step : job.steps()) {
                 if ("failure".equals(step.conclusion()) && notBlank(step.name())) {
-                    return Optional.of(step.name());
+                    return step.name();
                 }
             }
         }
-        for (GitHubJobsResponse.Job job : response.jobs()) {
+        for (GitHubJobsResponse.Job job : jobs) {
             if ("failure".equals(job.conclusion()) && notBlank(job.name())) {
-                return Optional.of(job.name());
+                return job.name();
             }
         }
-        return Optional.empty();
+        return null;
+    }
+
+    /**
+     * From when the first of the jobs started to when the last one was done, since they run at the same time. A job with
+     * this name, or one of a matrix ("name (x)") or of a called workflow ("name / x"). Null when none of them ran.
+     */
+    private static Duration span(List<GitHubJobsResponse.Job> jobs, String name) {
+        List<GitHubJobsResponse.Job> ran = jobs.stream()
+                .filter(job -> job.name() != null && (job.name().equals(name) || job.name().startsWith(name + " ")))
+                .filter(job -> !"skipped".equals(job.conclusion()))
+                .toList();
+        Instant first = ran.stream().map(job -> parse(job.started_at())).filter(Objects::nonNull)
+                .min(Instant::compareTo).orElse(null);
+        boolean allDone = ran.stream().allMatch(job -> parse(job.completed_at()) != null);
+        Instant last = ran.stream().map(job -> parse(job.completed_at())).filter(Objects::nonNull)
+                .max(Instant::compareTo).orElse(null);
+        if (first == null || last == null || !allDone || last.isBefore(first)) {
+            return null;
+        }
+        return Duration.between(first, last);
     }
 
     private static Instant parse(String value) {

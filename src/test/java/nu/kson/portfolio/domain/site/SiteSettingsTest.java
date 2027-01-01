@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SiteSettingsTest {
 
     private static SiteSettings withSections(List<SectionSetting> sections) {
-        return new SiteSettings(null, null, sections, null, null, null, null, null, null);
+        return new SiteSettings(null, null, sections, null, null, null, null, null, null, null);
     }
 
     @Test
@@ -46,7 +46,7 @@ class SiteSettingsTest {
 
     @Test
     void aFeatureThatIsNotMentionedIsOn() {
-        SiteSettings settings = new SiteSettings(null, null, null, Map.of("game", false), null, null, null, null, null);
+        SiteSettings settings = new SiteSettings(null, null, null, Map.of("game", false), null, null, null, null, null, null);
         assertThat(settings.features()).containsEntry("game", false).containsEntry("terminal", true).containsEntry("robots", true);
     }
 
@@ -62,7 +62,7 @@ class SiteSettingsTest {
     @Test
     void theGarageIsTheSameOnEveryDay() {
         GarageSettings garage = new GarageSettings(GarageView.ROOM, GarageStyle.NEON, false, null);
-        SiteSettings settings = new SiteSettings(null, null, null, null, null, null, null, null, garage);
+        SiteSettings settings = new SiteSettings(null, null, null, null, null, null, null, null, garage, null);
         assertThat(settings.on(LocalDate.parse("2026-07-31")).garage()).isEqualTo(garage);
     }
 
@@ -70,7 +70,7 @@ class SiteSettingsTest {
     void aPageSavedBeforeTheMotorcyclesHasThemOn() {
         Map<String, Boolean> saved = SiteSettings.FEATURES.stream().filter(name -> !name.equals("mc"))
                 .collect(Collectors.toMap(name -> name, name -> false));
-        SiteSettings settings = new SiteSettings(null, null, null, saved, null, null, null, null, null);
+        SiteSettings settings = new SiteSettings(null, null, null, saved, null, null, null, null, null, null);
         assertThat(settings.features()).containsEntry("mc", true).containsEntry("terminal", false);
     }
 

@@ -16,6 +16,6 @@ public final class TestSiteSettings {
     }
 
     public static SiteSettings withText(String key, String text) {
-        return new SiteSettings(Map.of(key, new Translated(text, "")), null, null, null, null, null, null, null, null);
+        return new SiteSettings(Map.of(key, new Translated(text, "")), null, null, null, null, null, null, null, null, null);
     }
 }

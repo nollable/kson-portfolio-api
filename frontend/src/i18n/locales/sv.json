@@ -224,7 +224,57 @@
     "uptimeLabel": "Upptid: {{label}}",
     "noData": "ingen data",
     "historyStarted": "Historiken har precis börjat",
-    "up": "{{percent}} uppe"
+    "up": "{{percent}} uppe",
+    "switch": "Byt vy",
+    "switchDeploys": "Byt deployvy",
+    "switchLabel": "Byt vy för maskinerna, nu {{view}}",
+    "switchDeploysLabel": "Byt deployvy, nu {{view}}",
+    "switchHint": "Valet sparas i den här webbläsaren",
+    "views": {
+      "GAUGES": "Mätare",
+      "RACK": "Serverrack",
+      "TERMINAL": "Terminal",
+      "CURVES": "Kurvor 24 h",
+      "PIXEL": "Pixelmaskiner",
+      "TILES": "Brickor",
+      "TACHO": "Varvräknare",
+      "ORBIT": "Solsystem"
+    },
+    "deployViews": {
+      "ROCKETS": "Raketer",
+      "PIPELINE": "Pipeline",
+      "LAUNCH": "Uppskjutning",
+      "CALENDAR": "Kalender",
+      "LOG": "Loggbok",
+      "CONTAINERS": "Containerhamn"
+    },
+    "none": "Inga maskiner att visa.",
+    "resting": "VILAR",
+    "level": {
+      "calm": "lugn",
+      "warm": "varm",
+      "hot": "het"
+    },
+    "sleeps": "sover",
+    "noAnswer": "svarar inte",
+    "rackHint": "Lampan blinkar fortare när processorn har mer att göra.",
+    "prompt": "besokare@kson",
+    "curves": {
+      "dayAgo": "24 h sedan",
+      "now": "nu",
+      "resting": "Maskinen är avstängd just nu, och det är meningen.",
+      "offline": "Ingen kontakt.",
+      "loading": "Hämtar historiken...",
+      "error": "Kunde inte hämta historiken.",
+      "empty": "Ingen historik än.",
+      "chart": "{{name}}: historik 24 timmar. Piltangenterna väljer klockslag."
+    },
+    "coolant": "Kylvätska",
+    "tank": "Tank (RAM)",
+    "rpm": "CPU x10 %",
+    "gaugeSummary": "{{name}}: CPU {{cpu}}, temperatur {{temp}}, RAM {{mem}}",
+    "orbitLabel": "Maskinerna som planeter runt routern",
+    "orbitLegend": "Fart = CPU, storlek = RAM, färg = temperatur."
   },
   "deploys": {
     "heading": "Deployer",
@@ -251,7 +301,34 @@
       "crashedAt": "KRASCHADE I STEG: {{step}}",
       "cancelled": "AVBRUTEN",
       "running": "PÅGÅR"
-    }
+    },
+    "noteSource": "Från GitHub Actions",
+    "cancelledAfter": "avbröts efter {{duration}}",
+    "viewLoading": "Hämtar vyn...",
+    "viewFailed": "Vyn gick inte att hämta. Ladda om sidan.",
+    "step": {
+      "commit": "Commit",
+      "tests": "Tester",
+      "build": "Bygge",
+      "published": "Publicerad",
+      "done": "klart",
+      "failed": "stoppade här",
+      "running": "pågår",
+      "cancelled": "avbröts",
+      "skipped": "nåddes inte",
+      "waiting": "väntar",
+      "unknown": "okänt"
+    },
+    "slow": "ovanligt långsamt",
+    "launchHelp": "Höjden är byggtiden. ▲ och orange är ovanligt långsamt, och en som inte lyckades lyfter inte.",
+    "containersHelp": "En container per deploy. ✓ lyckades, ✕ föll, ⊘ avbröts och … pågår.",
+    "calendarLabel": "Deployer per dag i 20 veckor. Bläddra med piltangenterna.",
+    "calendarStart": "20 veckor sedan",
+    "calendarEnd": "idag",
+    "calendarLoading": "Hämtar kalendern...",
+    "calendarError": "Kunde inte hämta kalendern just nu.",
+    "count_one": "{{count}} deploy",
+    "count_other": "{{count}} deployer"
   },
   "map": {
     "heading": "Så når du den här sidan",
@@ -267,7 +344,8 @@
       "site": "Sidan",
       "errorPage": "Felsida 502",
       "role": "Roll",
-      "cloudflareRole": "DNS + tunnel till Pi 5",
+      "cloudflareRole": "DNS + tunnel till {{name}}",
+      "server": "servern",
       "openPorts": "Öppna portar",
       "network": "Nät",
       "homeLan": "Hemma-LAN",
@@ -280,7 +358,7 @@
       "label": "Testa avbrott:",
       "plug": "Koppla in {{name}}",
       "unplug": "Dra ur {{name}}",
-      "overclock": "Överklocka Pi 5",
+      "overclock": "Överklocka {{name}}",
       "play": "Spela: Skydda routern"
     }
   },

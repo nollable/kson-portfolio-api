@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { click, type FakeElement, installFakeDom, render, send } from '../../test/fakeDom'
 
 // Sidornas kod hämtas i förväg. Här provas bara ramen.
-for (const page of ['Home', 'Stats', 'Projects', 'Jobs', 'Job', 'Inbox', 'Site', 'Mc', 'McEdit', 'McSounds']) {
+for (const page of ['Home', 'Stats', 'Projects', 'Jobs', 'Job', 'Inbox', 'Site', 'Mc', 'McEdit', 'McSounds', 'Homelab', 'HomelabEdit']) {
   vi.doMock(`../../pages/Admin${page}Page`, () => ({ default: () => null }))
 }
 
@@ -30,7 +30,7 @@ const more = (bottom: FakeElement) => bottom.find((element) => element.tagName =
 
 it('has every page in the side menu, and marks the one that is open', async () => {
   const { side, page } = await open('/admin/mc/sounds')
-  expect(links(side)).toEqual(['/admin', '/admin/stats', '/admin/jobs', '/admin/inbox', '/admin/site', '/admin/projects', '/admin/mc', '/'])
+  expect(links(side)).toEqual(['/admin', '/admin/stats', '/admin/jobs', '/admin/inbox', '/admin/site', '/admin/projects', '/admin/mc', '/admin/homelab', '/'])
   expect(side.all().filter((element) => element.getAttribute('aria-current') === 'page').map((element) => element.getAttribute('href'))).toEqual(['/admin/mc'])
   expect(page.textContent).toContain('Sidan')
 })
@@ -45,7 +45,7 @@ it('has the rest of the pages under More on a phone', async () => {
   expect(links(bottom)).toEqual(['/admin', '/admin/stats', '/admin/jobs', '/admin/inbox'])
   expect(more(bottom).getAttribute('class')).toContain('active')
   await click(more(bottom))
-  expect(links(sheet()!)).toEqual(['/admin/site', '/admin/projects', '/admin/mc', '/'])
+  expect(links(sheet()!)).toEqual(['/admin/site', '/admin/projects', '/admin/mc', '/admin/homelab', '/admin/homelab?tab=look', '/'])
   await send('keydown', more(bottom), { key: 'Escape' })
   expect(sheet()).toBeUndefined()
 })

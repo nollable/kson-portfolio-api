@@ -1,0 +1,327 @@
+/* Deployvyerna utom raketerna (de ligger i index.css). Bredden mäts på kortet, så att förhandsbilder i admin blir rätt. */
+.dv {
+  container-type: inline-size;
+}
+
+/* ---------- Åtta knappar att välja deploy med: en rad, eller två på smala kort ---------- */
+.dv-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+.dv-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.dv-pick:hover {
+  border-color: var(--border-strong);
+}
+.dv-pick[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.dv-pick:focus-visible,
+.dv-log button:focus-visible,
+.dv-box:focus-visible,
+.dv-day:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.dv-small {
+  font-size: 12px;
+  text-align: center;
+}
+.dv-help {
+  font-size: 13px;
+}
+
+/* ---------- Pipeline ---------- */
+.dv-pipe {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dv-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface-3);
+  border-top: 4px solid var(--ok);
+  overflow-wrap: anywhere;
+}
+.dv-step > .mono {
+  font-size: 13px;
+}
+.dv-step.failed {
+  border-top-color: var(--danger);
+}
+.dv-step.running {
+  border-top: 4px dashed var(--warn);
+}
+.dv-step.cancelled {
+  border-top: 4px dashed var(--muted);
+}
+.dv-step.waiting,
+.dv-step.skipped,
+.dv-step.unknown {
+  border-top-color: var(--track);
+}
+.dv-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--ok);
+}
+.dv-bar.FAILED {
+  background: var(--danger);
+}
+.dv-bar.CANCELLED {
+  background: var(--muted);
+}
+.dv-bar.RUNNING {
+  background: var(--warn);
+}
+
+/* ---------- Uppskjutning ---------- */
+.dv-sky {
+  gap: 4px;
+  align-items: end;
+  border-bottom: 3px solid var(--track);
+}
+/* Alla på samma marklinje, även på smala kort, annars går höjderna inte att jämföra. */
+.dv-grid.dv-sky {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.dv-flight {
+  padding-inline: 0;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.dv-mark {
+  font-size: 13px;
+  color: var(--ok);
+}
+.dv-mark.slow,
+.dv-mark.RUNNING {
+  color: var(--warn);
+}
+.dv-mark.FAILED {
+  color: var(--danger);
+}
+.dv-mark.CANCELLED {
+  color: var(--muted);
+}
+.dv-trail {
+  width: 8px;
+  background: var(--ok);
+  opacity: 0.5;
+}
+.dv-trail.slow {
+  background: var(--warn);
+}
+.dv-trail.FAILED {
+  background: var(--danger);
+}
+.dv-trail.CANCELLED {
+  background: var(--muted);
+}
+.dv-trail.RUNNING {
+  background: repeating-linear-gradient(var(--warn) 0 4px, transparent 4px 8px);
+  opacity: 1;
+}
+
+/* ---------- Kalender ---------- */
+.dv-cal {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.dv-day {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--surface-3);
+  cursor: pointer;
+}
+.dv-day.l1 {
+  background: color-mix(in srgb, var(--ok) 35%, var(--surface-3));
+}
+.dv-day.l2 {
+  background: color-mix(in srgb, var(--ok) 55%, var(--surface-3));
+}
+.dv-day.l3 {
+  background: color-mix(in srgb, var(--ok) 75%, var(--surface-3));
+}
+.dv-day.l4 {
+  background: var(--ok);
+}
+.dv-day[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+}
+.dv-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.dv-readout {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+/* ---------- Loggbok ---------- */
+.dv-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dv-log button {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 70px 130px;
+  grid-template-areas: 'ago msg time result';
+  gap: 2px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font: 14px var(--font-mono);
+  cursor: pointer;
+}
+.dv-log.repos button {
+  grid-template-columns: 70px minmax(0, 150px) minmax(0, 1fr) 70px 130px;
+  grid-template-areas: 'ago repo msg time result';
+}
+.dv-log button > :first-child {
+  grid-area: ago;
+}
+.dv-log button:hover,
+.dv-log button[aria-pressed='true'] {
+  background: var(--surface-3);
+}
+.dv-log button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.dv-repo,
+.dv-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dv-repo {
+  grid-area: repo;
+  color: var(--lan);
+}
+.dv-msg {
+  grid-area: msg;
+}
+.dv-time {
+  grid-area: time;
+}
+.dv-result {
+  grid-area: result;
+  text-align: right;
+  color: var(--ok);
+}
+.dv-result.FAILED {
+  color: var(--danger);
+}
+.dv-result.CANCELLED {
+  color: var(--muted);
+}
+.dv-result.RUNNING {
+  color: var(--warn);
+}
+
+/* ---------- Containerhamn ---------- */
+.dv-yard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+/* De två första står längst till höger i översta raden, så att resten vilar på kajen. */
+.dv-box:first-child {
+  grid-column-start: 5;
+}
+.dv-box {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  background-color: var(--ok);
+  background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 13%) 0 2px, transparent 2px 12px);
+  color: #06210f;
+  font: 12px var(--font-mono);
+  overflow: hidden;
+  cursor: pointer;
+}
+.dv-box.FAILED {
+  background-color: var(--danger);
+}
+.dv-box.CANCELLED {
+  background-color: var(--muted);
+}
+.dv-box.RUNNING {
+  background-color: var(--warn);
+  border: 2px dashed var(--text);
+}
+.dv-box[aria-pressed='true'] {
+  border: 2px solid var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.dv-quay {
+  height: 6px;
+  margin-top: -12px;
+  background: var(--track);
+}
+
+@container (max-width: 700px) {
+  .dv-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dv-pipe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dv-yard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dv-box:first-child {
+    grid-column-start: auto;
+  }
+  /* Meddelandet får en egen rad, annars syns bara början. */
+  .dv-log button,
+  .dv-log.repos button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'ago result' 'msg msg';
+  }
+  .dv-log.repos button {
+    grid-template-areas: 'ago result' 'msg msg' 'repo repo';
+  }
+  .dv-time {
+    display: none;
+  }
+}

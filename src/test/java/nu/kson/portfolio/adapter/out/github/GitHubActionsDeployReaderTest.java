@@ -3,7 +3,9 @@ package nu.kson.portfolio.adapter.out.github;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import nu.kson.portfolio.application.deploy.port.out.DeployReadException;
 import nu.kson.portfolio.domain.deploy.Deploy;
+import nu.kson.portfolio.domain.deploy.DeployDetails;
 import nu.kson.portfolio.domain.deploy.DeployOutcome;
+import nu.kson.portfolio.domain.deploy.DeployRun;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,8 @@ class GitHubActionsDeployReaderTest {
               {"name":"Post checkout","conclusion":"skipped"}]}]}
             """;
 
+    private static final Instant FROM = Instant.parse("2026-07-01T00:00:00Z");
+
     private WireMockServer wireMock;
 
     @BeforeEach
@@ -59,12 +63,17 @@ class GitHubActionsDeployReaderTest {
 
     private GitHubActionsDeployReader reader(String repo, String token) {
         return new GitHubActionsDeployReader(new GitHubActionsProperties(
-                URI.create("http://localhost:" + wireMock.port()), "nollable", repo, "ci.yml", "main",
-                8, token, Duration.ofMillis(500)));
+                URI.create("http://localhost:" + wireMock.port()),
+                List.of(new GitHubActionsProperties.Repository("nollable", repo, "ci.yml", "main", null, null)),
+                token, Duration.ofMillis(500)));
     }
 
     private GitHubActionsDeployReader reader() {
         return reader("kson-portfolio-api", null);
+    }
+
+    private List<Deploy> read(GitHubActionsDeployReader reader) {
+        return reader.readRuns("kson-portfolio-api", FROM, null, 1).runs().stream().map(DeployRun::deploy).toList();
     }
 
     private void stubMergeRun(String commitMessage) {
@@ -81,7 +90,7 @@ class GitHubActionsDeployReaderTest {
     void showsPullRequestTitleForMergeCommit() {
         stubMergeRun("Merge pull request #30 from nollable/fix/frontend-bygge\\n\\nFrontend-imagen byggs utan QEMU-emulering");
 
-        assertThat(reader().readLatest()).extracting(Deploy::message)
+        assertThat(read(reader())).extracting(Deploy::message)
                 .containsExactly("Frontend-imagen byggs utan QEMU-emulering");
     }
 
@@ -89,7 +98,7 @@ class GitHubActionsDeployReaderTest {
     void keepsMergeTitleWhenCommitHasNoBody() {
         stubMergeRun("Merge pull request #30 from nollable/fix/frontend-bygge");
 
-        assertThat(reader().readLatest()).extracting(Deploy::message)
+        assertThat(read(reader())).extracting(Deploy::message)
                 .containsExactly("Merge pull request #30 from nollable/fix/frontend-bygge");
     }
 
@@ -101,7 +110,7 @@ class GitHubActionsDeployReaderTest {
     @Test
     void mapsASuccessfulRun() {
         stubRunsAndJobs();
-        Deploy deploy = reader().readLatest().get(2);
+        Deploy deploy = read(reader()).get(2);
         assertThat(deploy.sha()).isEqualTo("0c9d4a8ccccccc");
         assertThat(deploy.message()).isEqualTo("feat: React-frontend");
         assertThat(deploy.startedAt()).isEqualTo(Instant.parse("2026-12-10T06:00:00Z"));
@@ -113,64 +122,86 @@ class GitHubActionsDeployReaderTest {
     @Test
     void keepsTheNewestFirstOrder() {
         stubRunsAndJobs();
-        List<Deploy> deploys = reader().readLatest();
+        List<Deploy> deploys = read(reader());
         assertThat(deploys).extracting(Deploy::shortSha).containsExactly("f3a6c05", "b8e21f3", "0c9d4a8");
     }
 
     @Test
     void aRunThatIsNotCompletedIsRunning() {
         stubRunsAndJobs();
-        assertThat(reader().readLatest().get(0).outcome()).isEqualTo(DeployOutcome.RUNNING);
+        assertThat(read(reader()).get(0).outcome()).isEqualTo(DeployOutcome.RUNNING);
     }
 
     @Test
     void aFailedRunGetsTheNameOfTheFailedStep() {
         stubRunsAndJobs();
-        Deploy deploy = reader().readLatest().get(1);
-        assertThat(deploy.outcome()).isEqualTo(DeployOutcome.FAILED);
-        assertThat(deploy.failedStep()).isEqualTo("Build and test");
+        assertThat(reader().readDetails("kson-portfolio-api", 2).failedStep()).isEqualTo("Build and test");
     }
 
     @Test
-    void looksUpTheFailedStepOnlyOncePerRun() {
-        stubRunsAndJobs();
-        GitHubActionsDeployReader reader = reader();
-        reader.readLatest();
-        reader.readLatest();
-        wireMock.verify(1, getRequestedFor(urlPathEqualTo(JOBS_PATH)));
+    void theTimesGoFromTheFirstStartToTheLastEndOfTheJobs() {
+        wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson("""
+                {"jobs":[
+                  {"name":"tests / verify","conclusion":"success","started_at":"2026-12-10T06:00:10Z","completed_at":"2026-12-10T06:01:12Z"},
+                  {"name":"tests / frontend","conclusion":"success","started_at":"2026-12-10T06:00:00Z","completed_at":"2026-12-10T06:00:57Z"},
+                  {"name":"images (kson-portfolio-api, .)","conclusion":"success","started_at":"2026-12-10T06:01:15Z","completed_at":"2026-12-10T06:01:46Z"},
+                  {"name":"images (kson-portfolio-web, frontend)","conclusion":"success","started_at":"2026-12-10T06:01:14Z","completed_at":"2026-12-10T06:02:03Z"}
+                ]}
+                """)));
+
+        DeployDetails details = reader().readDetails("kson-portfolio-api", 2);
+
+        assertThat(details.tests()).isEqualTo(Duration.ofSeconds(72));
+        assertThat(details.build()).isEqualTo(Duration.ofSeconds(49));
     }
 
     @Test
-    void aFailedJobLookupGivesNoStepAndIsTriedAgain() {
-        wireMock.stubFor(get(urlPathEqualTo(RUNS_PATH)).willReturn(okJson(RUNS)));
+    void aJobThatWasSkippedHasNoTime() {
+        wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson("""
+                {"jobs":[{"name":"images","conclusion":"skipped",
+                  "started_at":"2026-12-10T06:00:00Z","completed_at":"2026-12-10T06:00:00Z"}]}
+                """)));
+
+        assertThat(reader().readDetails("kson-portfolio-api", 2).build()).isNull();
+    }
+
+    @Test
+    void jobsThatCannotBeReadAreADeployReadException() {
         wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(serverError()));
-        GitHubActionsDeployReader reader = reader();
-        assertThat(reader.readLatest().get(1).failedStep()).isNull();
-        reader.readLatest();
-        wireMock.verify(2, getRequestedFor(urlPathEqualTo(JOBS_PATH)));
+        assertThatThrownBy(() -> reader().readDetails("kson-portfolio-api", 2)).isInstanceOf(DeployReadException.class);
     }
 
     @Test
-    void asksForTheBranchAndTheCount() {
+    void asksForTheBranchThePageAndTheDates() {
         stubRunsAndJobs();
-        reader().readLatest();
+        reader().readRuns("kson-portfolio-api", FROM, Instant.parse("2026-12-10T00:00:00Z"), 3);
         wireMock.verify(getRequestedFor(urlPathEqualTo(RUNS_PATH))
                 .withQueryParam("branch", equalTo("main"))
-                .withQueryParam("per_page", equalTo("8"))
+                .withQueryParam("per_page", equalTo("100"))
+                .withQueryParam("page", equalTo("3"))
+                .withQueryParam("created", equalTo("2026-07-01T00:00:00Z..2026-12-10T00:00:00Z"))
                 .withHeader("User-Agent", equalTo("kson-portfolio-api")));
+    }
+
+    @Test
+    void asksForEverythingFromADateWithoutAnUpperLimit() {
+        stubRunsAndJobs();
+        read(reader());
+        wireMock.verify(getRequestedFor(urlPathEqualTo(RUNS_PATH))
+                .withQueryParam("created", equalTo(">=2026-07-01T00:00:00Z")));
     }
 
     @Test
     void sendsTheTokenWhenOneIsConfigured() {
         stubRunsAndJobs();
-        reader("kson-portfolio-api", "secret").readLatest();
+        read(reader("kson-portfolio-api", "secret"));
         wireMock.verify(getRequestedFor(urlPathEqualTo(RUNS_PATH)).withHeader("Authorization", equalTo("Bearer secret")));
     }
 
     @Test
     void anErrorFromGitHubIsADeployReadException() {
         wireMock.stubFor(get(urlPathEqualTo(RUNS_PATH)).willReturn(aResponse().withStatus(403)));
-        assertThatThrownBy(() -> reader().readLatest()).isInstanceOf(DeployReadException.class);
+        assertThatThrownBy(() -> read(reader())).isInstanceOf(DeployReadException.class);
     }
 
     @Test

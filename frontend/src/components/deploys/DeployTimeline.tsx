@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { TouchEvent } from 'react'
+import type { ReactNode, TouchEvent } from 'react'
 import { trackClick } from '../../api/stats'
 import { useElementWidth } from '../../hooks/useElementWidth'
 import { useDeployTimeline } from '../../hooks/useDeployTimeline'
@@ -7,9 +7,16 @@ import { depClass, rocketClass } from './deploys'
 import { visibleRange } from './window'
 import Rocket from './Rocket'
 import DeployLaunch from './DeployLaunch'
+import DeployHead from './DeployHead'
+import DeployDetail from './DeployDetail'
 import { useTranslation } from 'react-i18next'
 
-export default function DeployTimeline() {
+interface DeployTimelineProps {
+  /** Ritas i rubriken, till exempel knappen som byter vy. */
+  action?: ReactNode
+}
+
+export default function DeployTimeline({ action }: DeployTimelineProps) {
   const { t: translate } = useTranslation()
   const t = useDeployTimeline()
   const cur = t.current
@@ -34,10 +41,7 @@ export default function DeployTimeline() {
 
   return (
     <div className="deploys">
-      <div className="deploys-head">
-        <h3>{translate('deploys.heading')}</h3>
-        <span className="section-note">{t.note}</span>
-      </div>
+      <DeployHead note={t.note} action={action} />
       {cur === null ? (
         <p className="muted">{t.emptyText}</p>
       ) : (
@@ -84,15 +88,7 @@ export default function DeployTimeline() {
               &gt;
             </button>
           </div>
-          <div className="deploys-detail">
-            <div className="deploys-info">
-              <div className="deploys-msg">{cur.message}</div>
-              <div className="deploys-meta">
-                <span className="px deploys-pos">{t.pos}</span> · <span className="mono">{cur.shortSha}</span> ·{' '}
-                {translate('deploys.ago', { time: cur.ago })} · {translate('deploys.took', { duration: cur.duration })} · <span className={cur.statusClass}>{cur.statusText}</span>
-              </div>
-            </div>
-          </div>
+          <DeployDetail deploy={cur} pos={t.pos} took={translate('deploys.took', { duration: cur.duration })} />
         </>
       )}
       <DeployLaunch launch={t.launch} />

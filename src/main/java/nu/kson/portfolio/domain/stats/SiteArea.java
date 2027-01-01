@@ -14,7 +14,7 @@ public enum SiteArea {
     CONTACT(List.of("section:kontakt"), List.of("contact:")),
     /** The homelab, its map with the game, and the deploys. */
     HOMELAB(List.of("section:homelab", "section:karta"),
-            List.of("fun:map:", "fun:unplug:", "fun:overclock", "fun:game:", "fun:deploys")),
+            List.of("fun:map:", "fun:unplug:", "fun:overclock", "fun:game:", "fun:deploys", "fun:view:")),
     /** The top of the start page, the menu, the terminal and the small things. */
     START(List.of("page:home"), List.of());
 
