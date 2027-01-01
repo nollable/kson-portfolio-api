@@ -143,6 +143,15 @@ class StatsServiceTest {
     }
 
     @Test
+    void theAreasAreComparedWithThePeriodJustBefore() {
+        // The store answers with the first day's date: 6 December now, 29 November before.
+        assertThat(service.summary(7).details().areas()).singleElement().satisfies(area -> {
+            assertThat(area.clickers()).isEqualTo(6);
+            assertThat(area.previousClickers()).isEqualTo(29);
+        });
+    }
+
+    @Test
     void recentVisitsAreLimitedAndKeptWithinTheMaximumPeriod() {
         service.recent(10_000);
         assertThat(events.recentLimit).isEqualTo(200);

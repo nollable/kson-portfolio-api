@@ -604,7 +604,7 @@
 }
 .job-save {
   position: sticky;
-  bottom: 0;
+  bottom: var(--adm-bottom, 0px);
   z-index: 1;
   display: flex;
   flex-wrap: wrap;

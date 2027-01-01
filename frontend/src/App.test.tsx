@@ -4,8 +4,8 @@ import sv from './i18n/locales/sv.json'
 import { answerIn, askedIn, click, FakeElement, installFakeDom, render, send } from './test/fakeDom'
 
 // Bara ramen med genvägarna och spärren provas här.
-vi.mock('./components/layout/Header', () => ({ default: () => null }))
-vi.mock('./components/layout/Footer', () => ({ default: () => null }))
+vi.mock('./components/layout/Header', () => ({ default: () => <header /> }))
+vi.mock('./components/layout/Footer', () => ({ default: () => <footer /> }))
 vi.mock('./components/layout/PreviewBar', () => ({ default: () => null }))
 vi.mock('./components/terminal/Terminal', () => ({ default: () => null }))
 vi.mock('./hooks/useCanonical', () => ({ useCanonical: () => {} }))
@@ -141,6 +141,17 @@ describe('the decorations', () => {
     const { page, router } = await openThemed('/admin/form')
     await act(() => router.navigate('/form'))
     expect(hasDecor(page)).toBe(true)
+  })
+})
+
+describe('the menu and the footer of the site', () => {
+  const frame = (page: FakeElement) => page.all().map((element) => element.tagName).filter((name) => name === 'HEADER' || name === 'FOOTER')
+
+  it('are on the pages for visitors, but not in admin, which has its own', async () => {
+    const { page, router } = await open('/form')
+    expect(frame(page)).toEqual(['HEADER', 'FOOTER'])
+    await act(() => router.navigate('/admin/form'))
+    expect(frame(page)).toEqual([])
   })
 })
 

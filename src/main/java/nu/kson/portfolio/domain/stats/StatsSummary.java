@@ -53,6 +53,10 @@ public record StatsSummary(LocalDate from, LocalDate to, List<DailyCount> days, 
         return new StatsSummary(from, to, days, clicks, os, browsers, devices, referrers, details.withPrevious(totals));
     }
 
+    public StatsSummary withAreas(List<AreaStats> areas) {
+        return new StatsSummary(from, to, days, clicks, os, browsers, devices, referrers, details.withAreas(areas));
+    }
+
     /** The same summary with a zero row for every day without events, oldest first. */
     public StatsSummary withEmptyDaysFilled() {
         Map<LocalDate, DailyCount> byDay = days.stream()

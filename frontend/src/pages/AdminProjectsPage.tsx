@@ -7,7 +7,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteProject, listAdminProjects, toInput, updateProject } from '../api/admin'
 import type { Project, ProjectStatus } from '../api/types'
 import { statusBadge } from '../components/projects/projectText'
-import AdminNav from '../components/admin/AdminNav'
 import AdminError from '../components/admin/AdminError'
 import { useProjectClicks } from '../components/admin/useProjectClicks'
 import CvCard from '../components/admin/CvCard'
@@ -83,10 +82,8 @@ export default function AdminProjectsPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('projects.title')}</h1>
         </div>
         <Link viewTransition className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>

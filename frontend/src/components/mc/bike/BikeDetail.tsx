@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { trackClick } from '../../../api/stats'
 import type { MotorcycleDetail } from '../../../api/types'
 import './bike.css'
 import BikeGallery from './BikeGallery'
@@ -22,6 +23,7 @@ export default function BikeDetail({ bike }: BikeDetailProps) {
   const opener = useRef<HTMLButtonElement>(null)
   const photos = bikePhotos(bike)
   const openPhoto = (from: ViewerPhoto[], index: number, button: HTMLButtonElement) => {
+    trackClick(`fun:bike-photo:${bike.slug}`)
     opener.current = button
     setOpen({ photos: from, index })
   }

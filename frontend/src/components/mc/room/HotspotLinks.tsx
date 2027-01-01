@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { trackClick } from '../../../api/stats'
 import { nameWithYear } from '../garage/garageText'
 import type { Hotspot, RoomAction } from './hotspots'
 import { ROOM } from './measures'
@@ -42,7 +43,7 @@ export default function HotspotLinks({ spots, active, onActive, onAction, musicO
           onPointerEnter: () => onActive(spot.key), onPointerLeave: () => onActive(null),
           onFocus: () => onActive(spot.key), onBlur: () => onActive(null),
         }
-        if ('to' in spot) return <Link key={spot.key} {...shared} viewTransition to={spot.to} />
+        if ('to' in spot) return <Link key={spot.key} {...shared} viewTransition to={spot.to} onClick={() => trackClick('fun:garage-rack')} />
         return 'target' in spot
           ? <Link key={spot.key} {...shared} preventScrollReset to={{ search, hash: spot.target }} data-target={spot.target} />
           : <button key={spot.key} {...shared} type="button" aria-pressed={spot.action === 'music' ? musicOn : undefined} onClick={() => onAction(spot.action)} />

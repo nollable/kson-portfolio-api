@@ -1,13 +1,17 @@
 {
   "nav": {
-    "home": "Home",
-    "site": "Front page",
+    "home": "Overview",
+    "site": "Content",
     "stats": "Statistics",
     "projects": "Projects",
     "mc": "MC",
     "jobs": "Jobs",
     "inbox": "Inbox",
-    "unread": "{{count}} unread"
+    "unread": "{{count}} unread",
+    "more": "More",
+    "visit": "View site",
+    "label": "Admin",
+    "content": "The site"
   },
   "common": {
     "cancel": "Cancel",
@@ -69,7 +73,7 @@
     "allJobs": "All applications"
   },
   "site": {
-    "title": "Front page",
+    "title": "Content",
     "loading": "Loading the front page...",
     "published": "Everything is published.",
     "draft": "There is a draft that is not published, saved {{when}}.",
@@ -627,8 +631,6 @@
     "heatMore_one": "+{{count}} more day",
     "heatMore_other": "+{{count}} more days",
     "clicks": "Clicks",
-    "noClicks": "No clicks yet.",
-    "clicksTotal": "{{count}} clicks in total",
     "tech": "Technology",
     "browser": "Browser",
     "device": "Device",
@@ -636,7 +638,7 @@
     "tab": {
       "overview": "Overview",
       "visitors": "Visitors",
-      "clicks": "Clicks",
+      "clicks": "Activity",
       "links": "Links"
     },
     "thisPeriod": "This period",
@@ -644,7 +646,27 @@
     "recordDay": "Record day",
     "chartLabel": "Visitors per day. Pick a day with the arrow keys.",
     "deploy": "Deploy",
-    "sentApplication": "Application sent"
+    "sentApplication": "Application sent",
+    "activity": {
+      "top": "Most clicked",
+      "times_one": "{{count}} click",
+      "times_other": "{{count}} clicks",
+      "reached": "{{reached}} got here, {{clickers}} clicked ({{share}})",
+      "nobody": "Nobody has been here yet.",
+      "noClicks": "Nobody has clicked here yet.",
+      "vs": "{{delta}} vs previous period",
+      "same": "same as previous period",
+      "hint": "Each visitor counts once per button and day.",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "area": {
+        "GARAGE": "The garage",
+        "PROJECTS": "Projects",
+        "CONTACT": "Contact and CV",
+        "HOMELAB": "Homelab and map",
+        "START": "Start page and menu"
+      }
+    }
   },
   "weekdays": {
     "mon": "Mon",
@@ -696,22 +718,35 @@
     "garageCones": "Played Cone Rage",
     "garageSnake": "Played The air hose",
     "garageMusic": "Turned on the music in the garage",
-    "fuseBox": "Tried the fuse box"
+    "fuseBox": "Tried the fuse box",
+    "garageAmbience": "Turned on the background sound",
+    "garageRev": "Revved an engine",
+    "garagePool": "Played pool",
+    "garageComputer": "The computer in the garage",
+    "garageRack": "The server rack in the garage",
+    "garageBench": "The workbench",
+    "garageCamera": "Moved around the garage",
+    "garageLog": "Latest from the build log",
+    "weather": "The weather (SMHI)",
+    "deploys": "Browsed the deploys",
+    "navMc": "Menu: MC",
+    "langEn": "Switched to English",
+    "langSv": "Switched to Swedish",
+    "opened": "opened",
+    "bikePhoto": "Photos: {{name}}",
+    "bikeLog": "Build log: {{name}}",
+    "secret": "Found secret {{number}}",
+    "command": "Terminal: {{name}}",
+    "nav": "Menu: {{name}}"
   },
   "names": {
     "home": "Start page",
     "garage": "The garage",
-    "motorcycle": "MC: {{slug}}",
+    "motorcycle": "MC: {{name}}",
     "unknownPlace": "Unknown place",
     "link": "link {{code}}",
     "direct": "direct",
     "others": "Others"
-  },
-  "groups": {
-    "contact": "Contact",
-    "projects": "Projects",
-    "details": "Details",
-    "other": "Other"
   },
   "delta": {
     "cannot": "cannot be compared",

@@ -112,7 +112,7 @@
 .mc-save {
   position: sticky;
   z-index: 2;
-  bottom: 0;
+  bottom: var(--adm-bottom, 0px);
   align-items: center;
   padding: 12px 0;
   background: linear-gradient(transparent, var(--bg) 12px);

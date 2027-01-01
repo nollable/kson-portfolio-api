@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteContactMessage, listContactMessages, setContactMessageRead } from '../api/admin'
 import type { ContactMessageItem } from '../api/types'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import { ask } from '../hooks/ask'
 
 const KEY = ['contact-messages']
@@ -40,10 +39,8 @@ export default function AdminInboxPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('inbox.title')}</h1>
         </div>
         {data && <p className="muted">{t('inbox.summary', { unread, total: data.length })}</p>}

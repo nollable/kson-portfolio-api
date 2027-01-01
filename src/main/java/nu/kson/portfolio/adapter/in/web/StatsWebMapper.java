@@ -34,7 +34,9 @@ final class StatsWebMapper {
                         c.places(), counts(c.clicks()))).toList(),
                 d.hours().stream().map(h -> new StatsResponse.Hour(h.weekday(), h.hour(), h.count(),
                         h.days().stream().map(v -> new StatsResponse.DayVisits(v.day(), v.visits())).toList())).toList(),
-                totals(d.current()), totals(d.previous()), d.lastSeen(), dayVisits(d.bestDay()));
+                totals(d.current()), totals(d.previous()), d.lastSeen(), dayVisits(d.bestDay()),
+                d.areas().stream().map(a -> new StatsResponse.Area(a.area().name(), a.reached(), a.clickers(),
+                        a.previousClickers(), counts(a.clicks()))).toList());
     }
 
     private static StatsResponse.Totals totals(PeriodTotals t) {

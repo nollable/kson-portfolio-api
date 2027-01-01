@@ -1,9 +1,11 @@
 package nu.kson.portfolio.support;
 
 import nu.kson.portfolio.application.stats.port.out.EventStore;
+import nu.kson.portfolio.domain.stats.AreaStats;
 import nu.kson.portfolio.domain.stats.EventType;
 import nu.kson.portfolio.domain.stats.PeriodTotals;
 import nu.kson.portfolio.domain.stats.RecentVisit;
+import nu.kson.portfolio.domain.stats.SiteArea;
 import nu.kson.portfolio.domain.stats.StatsEvent;
 import nu.kson.portfolio.domain.stats.StatsSummary;
 
@@ -49,6 +51,12 @@ public class InMemoryEventStore implements EventStore {
         totalsFrom = Objects.requireNonNull(from);
         totalsTo = Objects.requireNonNull(to);
         return totals;
+    }
+
+    /** The clickers in the garage are the day of the month of from, so that two periods differ. */
+    @Override
+    public List<AreaStats> areas(LocalDate from, LocalDate to) {
+        return List.of(new AreaStats(SiteArea.GARAGE, 40, from.getDayOfMonth(), 0, List.of()));
     }
 
     @Override

@@ -95,7 +95,7 @@ describe('the room', () => {
     const room = await open(['LEFT_1'], '/mc#left_1')
     await act(room)
     expect(room.note()).toBe('1 av 3 hemligheter')
-    expect(clicks).toEqual(['fun:garage-bike', 'fun:secret-3'])
+    expect(clicks).toEqual(['fun:garage-bike:left_1', 'fun:secret-3'])
   })
 
   it('needs a bike on the turntable, and the whole word', async () => {

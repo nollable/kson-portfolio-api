@@ -17,7 +17,8 @@ import { closeTerminal, openTerminal, useTerminal } from './site/terminal'
 export default function App() {
   const terminal = useTerminal()
   const features = useFeatures()
-  const { pathname } = useLocation()
+  // Admin har en egen ram, se AdminLayout.tsx.
+  const inAdmin = useLocation().pathname.startsWith('/admin')
   useRefCodeCleanup()
   useCanonical()
   useLeaveGuard()
@@ -25,13 +26,13 @@ export default function App() {
   useThemeAttribute()
   return (
     <>
-      <Header onTerminal={openTerminal} />
+      {!inAdmin && <Header onTerminal={openTerminal} />}
       <main>
         {/* Pyntet hör till ramen, så att en ny sida får det av sig själv. Admin är alltid neutralt, som i useThemeAttribute. */}
-        {!pathname.startsWith('/admin') && <Decor />}
+        {!inAdmin && <Decor />}
         <Outlet />
       </main>
-      <Footer />
+      {!inAdmin && <Footer />}
       <PreviewBar />
       {features.terminal && terminal && <Terminal onExit={closeTerminal} />}
       <AskDialog />

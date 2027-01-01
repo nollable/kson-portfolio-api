@@ -180,6 +180,18 @@ export interface StatsCampaign {
   clicks: StatsCount[]
 }
 
+export type SiteArea = 'GARAGE' | 'PROJECTS' | 'CONTACT' | 'HOMELAB' | 'START'
+
+/** En del av sajten. reached är besökarna som kom dit, clickers de av dem som klickade på något där. */
+export interface AreaStats {
+  id: SiteArea
+  reached: number
+  clickers: number
+  /** Förra perioden. */
+  previousClickers: number
+  clicks: StatsCount[]
+}
+
 /** Allt som lades till i statistik v2. cities har etiketter som "Stockholm, SE". */
 export interface StatsDetails {
   pages: StatsCount[]
@@ -195,6 +207,7 @@ export interface StatsDetails {
   lastSeen: string | null
   /** Dagen med flest besökare någonsin, null innan första besöket. */
   bestDay: DayVisits | null
+  areas: AreaStats[]
 }
 
 // Speglar RecentVisitResponse.java. En besökares dag, nyast först. Allt utom tiderna och listorna kan vara null.

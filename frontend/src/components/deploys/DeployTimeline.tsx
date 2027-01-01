@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { TouchEvent } from 'react'
+import { trackClick } from '../../api/stats'
 import { useElementWidth } from '../../hooks/useElementWidth'
 import { useDeployTimeline } from '../../hooks/useDeployTimeline'
 import { depClass, rocketClass } from './deploys'
@@ -12,6 +13,8 @@ export default function DeployTimeline() {
   const { t: translate } = useTranslation()
   const t = useDeployTimeline()
   const cur = t.current
+  /** Räknas en gång per flik och dag, hur många raketer man än tittar på. */
+  const browse = (step: () => void) => () => { trackClick('fun:deploys'); step() }
 
   // Får inte alla plats visas bara ett fönster av raketer runt den valda, ingen sidscroll.
   const [scrollRef, width] = useElementWidth()
@@ -43,7 +46,7 @@ export default function DeployTimeline() {
             <button
               type="button"
               className="arr"
-              onClick={t.prev}
+              onClick={browse(t.prev)}
               disabled={t.atFirst}
               aria-label={translate('deploys.older')}
             >
@@ -57,7 +60,7 @@ export default function DeployTimeline() {
                     key={d.key}
                     type="button"
                     className={depClass(i === t.selected)}
-                    onClick={() => t.select(i)}
+                    onClick={browse(() => t.select(i))}
                     aria-label={d.aria}
                     aria-pressed={i === t.selected}
                   >
@@ -74,7 +77,7 @@ export default function DeployTimeline() {
             <button
               type="button"
               className="arr"
-              onClick={t.next}
+              onClick={browse(t.next)}
               disabled={t.atLast}
               aria-label={translate('deploys.newer')}
             >

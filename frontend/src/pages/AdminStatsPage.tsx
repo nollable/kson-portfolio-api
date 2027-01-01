@@ -11,14 +11,15 @@ import type {
   RecentVisit,
   StatsCount,
 } from '../api/types'
+import Activity from '../components/admin/Activity'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import Heatmap from '../components/admin/Heatmap'
 import Kpi from '../components/admin/Kpi'
 import TrackedLinks from '../components/admin/TrackedLinks'
 import VisitorChart from '../components/admin/VisitorChart'
 import { eventsByDay } from '../components/admin/chartEvents'
 import { useJobs } from '../components/jobs/useJobs'
+import { useBikeNames } from '../components/admin/useBikeNames'
 import { useNow } from '../hooks/useNow'
 import { useVisitors } from '../hooks/useVisitors'
 import {
@@ -30,7 +31,6 @@ import {
   contactClicks,
   countryName,
   cvDownloads,
-  groupClicks,
   pageName,
   percent,
   placeOf,
@@ -107,6 +107,8 @@ export default function AdminStatsPage() {
     return slug => titles.get(slug) ?? slug
   }, [projects.data])
 
+  const { bikeOf, spriteOf } = useBikeNames()
+
   const data = stats.data
   const previousClicks =
     canCompare && double.data && data
@@ -121,10 +123,8 @@ export default function AdminStatsPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('stats.title')}</h1>
         </div>
         {/* Länkarna visar alltid allt sedan de skickades, så där gör perioden ingen skillnad. */}
@@ -185,6 +185,7 @@ export default function AdminStatsPage() {
               visits={recent.data}
               error={recent.error}
               titleOf={titleOf}
+              bikeOf={bikeOf}
               now={now}
             />
             <div className="st-side">
@@ -206,12 +207,12 @@ export default function AdminStatsPage() {
 
       {data && tab === 'clicks' && (
         <div className="st-two">
-          <Clicks clicks={data.clicks} titleOf={titleOf} />
+          <Activity areas={data.details.areas} titleOf={titleOf} bikeOf={bikeOf} spriteOf={spriteOf} />
           <div className="st-side">
             <CountCard
               title={t('stats.pageViews')}
               counts={data.details.pages}
-              label={l => pageName(l, titleOf)}
+              label={l => pageName(l, titleOf, bikeOf)}
               empty={t('stats.noPageViews')}
             />
             <ScrollDepth
@@ -402,11 +403,13 @@ function RecentFeed({
   visits,
   error,
   titleOf,
+  bikeOf,
   now,
 }: {
   visits: RecentVisit[] | undefined
   error: Error | null
   titleOf: TitleOf
+  bikeOf: TitleOf
   now: number
 }) {
   const { t } = useTranslation('admin')
@@ -441,7 +444,7 @@ function RecentFeed({
               {v.pages.length > 0 && (
                 <ul className="st-chips">
                   {v.pages.map(p => (
-                    <li key={p}>{pageName(p, titleOf)}</li>
+                    <li key={p}>{pageName(p, titleOf, bikeOf)}</li>
                   ))}
                 </ul>
               )}
@@ -449,7 +452,7 @@ function RecentFeed({
               {v.clicks.length > 0 && (
                 <ul className="st-chips clicks">
                   {v.clicks.map(c => (
-                    <li key={c}>{clickName(c, titleOf)}</li>
+                    <li key={c}>{clickName(c, titleOf, bikeOf)}</li>
                   ))}
                 </ul>
               )}
@@ -620,55 +623,6 @@ function Places({
             </li>
           ))}
         </ul>
-      )}
-    </section>
-  )
-}
-
-// ---------- Klick ----------
-
-function Clicks({
-  clicks,
-  titleOf,
-}: {
-  clicks: StatsCount[]
-  titleOf: TitleOf
-}) {
-  const { t } = useTranslation('admin')
-  const groups = groupClicks(clicks, titleOf)
-  const max = Math.max(1, ...groups.flatMap(g => g.items.map(i => i.count)))
-  return (
-    <section className="admin-card">
-      <h2>{t('stats.clicks')}</h2>
-      {groups.length === 0 ? (
-        <p className="muted">{t('stats.noClicks')}</p>
-      ) : (
-        <div className="st-groups">
-          {groups.map(g => (
-            <div key={g.name}>
-              <h3 className="st-group-head">
-                {g.name}
-                <span>{t('stats.clicksTotal', { count: g.total })}</span>
-              </h3>
-              <ul className="admin-list">
-                {g.items.map(i => (
-                  <li key={i.key} className="admin-row">
-                    <span className="label">
-                      {i.label}
-                      {i.detail && (
-                        <span className="muted st-detail"> {i.detail}</span>
-                      )}
-                    </span>
-                    <span className="count">{i.count}</span>
-                    <span className="admin-meter" aria-hidden="true">
-                      <span style={{ width: `${(i.count / max) * 100}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
       )}
     </section>
   )

@@ -16,7 +16,7 @@ import { BENCH_HOTSPOT, bikeHotspots, mancaveHotspots, type RoomAction } from '.
 import HotspotLinks from './HotspotLinks'
 import type { Zone } from './measures'
 import Panel from './panel/Panel'
-import { isGame } from './panel/selection'
+import { GOLD, isGame } from './panel/selection'
 import { useSelection } from './panel/useSelection'
 import { rideSeconds } from './ride/path'
 import { useZoom } from './ride/zoom'
@@ -66,9 +66,11 @@ export default function Room({ bikes, heading }: RoomProps) {
   const { selection, shown, open, choose, close } = useSelection(
     everyBike, (slug) => { const place = placeOf(slug); return place ? rideSeconds(place) : 0 }, still)
   const chosen = selection && placeOf(selection.key) ? selection.key : null
+  // Guldhojen räknas inte, för då skulle admin avslöja den.
+  const counted = chosen && chosen !== GOLD ? `bike:${chosen}` : selection?.kind === 'bench' ? 'bench' : null
   useEffect(() => {
-    if (chosen) trackClick('fun:garage-bike')
-  }, [chosen])
+    if (counted) trackClick(`fun:garage-${counted}`)
+  }, [counted])
   const stage = useRef<HTMLDivElement>(null)
   const sounds = useGarageSounds()
   const music = useMusic(sounds.music)
@@ -103,8 +105,16 @@ export default function Room({ bikes, heading }: RoomProps) {
     if (!engine.playing) trackClick('fun:garage-engine')
     engine.toggle()
   }
+  const toggleAmbience = () => {
+    if (!ambience.playing) trackClick('fun:garage-ambience')
+    ambience.toggle()
+  }
+  const rev = () => {
+    trackClick('fun:garage-rev')
+    engine.rev()
+  }
   const actions: Record<RoomAction, () => void> = {
-    music: toggleMusic, pool: () => { sounds.playEffect('POOL'); setShots(shots + 1) }, terminal: openTerminal, cat: extras.touchCat, cone: extras.touchCone,
+    music: toggleMusic, pool: () => { trackClick('fun:garage-pool'); sounds.playEffect('POOL'); setShots(shots + 1) }, terminal: () => { trackClick('fun:garage-computer'); openTerminal() }, cat: extras.touchCat, cone: extras.touchCone,
   }
   const wanted = {
     lampOn, highlighted: blocked ? null : active, chosen, engineOn: engine.playing, musicOn: music.playing, shots,
@@ -112,7 +122,7 @@ export default function Room({ bikes, heading }: RoomProps) {
   const accent: CSSProperties & Record<'--room-accent', string> = { '--room-accent': content.look.colors.accent }
 
   const zoneButton = (zone: Zone, className?: string) => (
-    <button type="button" className={className} onClick={() => { if (selection) close(); lookAt(zone) }}>{t(`room.zones.${zone}`)}</button>
+    <button type="button" className={className} onClick={() => { trackClick('fun:garage-camera'); if (selection) close(); lookAt(zone) }}>{t(`room.zones.${zone}`)}</button>
   )
 
   return (
@@ -125,7 +135,7 @@ export default function Room({ bikes, heading }: RoomProps) {
           </button>
           <button type="button" aria-pressed={music.playing} onClick={toggleMusic}>{t('room.music')}</button>
           {sounds.ambience.length > 0 && (
-            <button type="button" aria-pressed={ambience.playing} onClick={ambience.toggle}>{t('room.ambience')}</button>
+            <button type="button" aria-pressed={ambience.playing} onClick={toggleAmbience}>{t('room.ambience')}</button>
           )}
         </div>
       </div>
@@ -140,7 +150,7 @@ export default function Room({ bikes, heading }: RoomProps) {
           </div>
         </div>
         <Panel shown={shown} open={open} onClose={close} bikes={everyBike} rider={rider} onRider={setRider}
-          engine={{ ...engine, toggle: toggleEngine }} />
+          engine={{ ...engine, toggle: toggleEngine, rev }} />
         <p className="room-note" role="status">{extras.note}</p>
       </div>
       <div className="room-zones" role="group" aria-label={t('room.camera')}>

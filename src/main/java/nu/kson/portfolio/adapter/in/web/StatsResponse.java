@@ -18,10 +18,20 @@ public record StatsResponse(LocalDate from, LocalDate to, long totalVisits, long
     /**
      * @param lastSeen the latest event ever, any kind, or null
      * @param bestDay  the day with the most visitors ever, or null
+     * @param areas    what happened in each part of the site
      */
     public record Details(List<Count> pages, List<Count> sections, List<Count> countries, List<Count> cities,
                           List<Campaign> campaigns, List<Hour> hours, Totals current, Totals previous,
-                          Instant lastSeen, DayVisits bestDay) {
+                          Instant lastSeen, DayVisits bestDay, List<Area> areas) {
+    }
+
+    /**
+     * @param id               GARAGE, PROJECTS, CONTACT, HOMELAB or START
+     * @param reached          visitors who saw the area or clicked something in it
+     * @param clickers         visitors who clicked at least one thing in it
+     * @param previousClickers clickers in the period just before
+     */
+    public record Area(String id, long reached, long clickers, long previousClickers, List<Count> clicks) {
     }
 
     public record DayVisits(LocalDate day, long visits) {

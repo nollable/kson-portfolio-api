@@ -6,7 +6,6 @@ import { listAdminMotorcycles } from '../api/adminMotorcycles'
 import { listSounds } from '../api/sounds'
 import type { SoundClip } from '../api/types'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import DropZone from '../components/admin/mc/sound/DropZone'
 import { readSound } from '../components/admin/mc/sound/readSound'
 import SoundCard from '../components/admin/mc/sound/SoundCard'
@@ -42,10 +41,8 @@ export default function AdminMcSoundsPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('sounds.title')}</h1>
         </div>
         <Link viewTransition className="btn ghost" to="/admin/mc">{t('edit.all')}</Link>
