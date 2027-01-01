@@ -216,12 +216,12 @@ Ny sida "Homelab" i menyn, med flikarna Maskiner och Utseende. Återanvänd det 
 ### H6. Koppla in
 **Äger:** `components/map/`, `statsView.ts`, `fx/overclock.ts`, `README.md`, språkfilerna.
 
-- [ ] **H6.1** Kartan ritar maskinerna med `onMap`, högst fyra, jämnt fördelade. Med dagens två ser den ut som nu. Admin säger ifrån vid den femte.
-- [ ] **H6.2** Finns inte maskinen som överklockningen gäller göms den.
-- [ ] **H6.3** Statistiken visar maskinens namn, även för nya maskiner. En borttagen maskin visas med sitt id.
-- [ ] **H6.4** Statistiken räknar byte av vy, på samma sätt som de andra `fun:`-klicken.
-- [ ] **H6.5** All text finns på svenska och engelska.
-- [ ] **H6.6** `README.md` beskriver kort hur en maskin läggs till, och hur Glances 4.3.1 startas på den med Docker.
+- [x] **H6.1** Kartan ritar maskinerna med `onMap`, högst fyra, jämnt fördelade. Med dagens två ser den ut som nu. Admin säger ifrån vid den femte.
+- [x] **H6.2** Finns inte maskinen som överklockningen gäller göms den.
+- [x] **H6.3** Statistiken visar maskinens namn, även för nya maskiner. En borttagen maskin visas med sitt id.
+- [x] **H6.4** Statistiken räknar byte av vy, på samma sätt som de andra `fun:`-klicken.
+- [x] **H6.5** All text finns på svenska och engelska.
+- [x] **H6.6** `README.md` beskriver kort hur en maskin läggs till, och hur Glances 4.3.1 startas på den med Docker.
 
 ---
 
