@@ -105,14 +105,14 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 ### H0. Grunden
 **Äger:** migreringarna, `domain/homelab`, `application/homelab`, `adapter/out/glances`, `SiteSettings`, `api/types.ts`.
 
-- [ ] **H0.1** Tabellerna finns, och migreringarna går att köra på en databas med data utan att något annat ändras.
-- [ ] **H0.2** Maskinerna flyttas från konfigurationen en gång. Test för första starten, andra starten och när alla har tagits bort.
-- [ ] **H0.3** Glances-läsaren hämtar maskinerna från databasen. En ändring syns vid nästa uppdatering, utan omstart.
-- [ ] **H0.4** Adressreglerna är en ren funktion med test för varje regel under Säkerhet.
-- [ ] **H0.5** `RESTING` fungerar. Viloperioder ger inga prov i upptiden. En maskin helt utan prov visar ingen procent.
-- [ ] **H0.6** Alla fält i kontraktet som går att fylla är ifyllda. Resten är `null` tills H2.
-- [ ] **H0.7** `homelab` i inställningarna läses, kontrolleras och får standardvärden. En äldre version går att återställa (test).
-- [ ] **H0.8** Startsidan ser exakt ut som förut. Skärmbild före och efter, på dator och 390 px.
+- [x] **H0.1** Tabellerna finns, och migreringarna går att köra på en databas med data utan att något annat ändras.
+- [x] **H0.2** Maskinerna flyttas från konfigurationen en gång. Test för första starten, andra starten och när alla har tagits bort.
+- [x] **H0.3** Glances-läsaren hämtar maskinerna från databasen. En ändring syns vid nästa uppdatering, utan omstart.
+- [x] **H0.4** Adressreglerna är en ren funktion med test för varje regel under Säkerhet.
+- [x] **H0.5** `RESTING` fungerar. Viloperioder ger inga prov i upptiden. En maskin helt utan prov visar ingen procent.
+- [x] **H0.6** Alla fält i kontraktet som går att fylla är ifyllda. Resten är `null` tills H2.
+- [x] **H0.7** `homelab` i inställningarna läses, kontrolleras och får standardvärden. En äldre version går att återställa (test).
+- [x] **H0.8** Startsidan ser exakt ut som förut. Skärmbild före och efter, på dator och 390 px.
 
 ---
 
