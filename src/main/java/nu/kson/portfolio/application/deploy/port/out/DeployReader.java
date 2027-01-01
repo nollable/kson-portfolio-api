@@ -26,7 +26,10 @@ public interface DeployReader {
     /** @throws DeployReadException when the source cannot be reached or answers with an error */
     DeployDetails readDetails(String repo, long runId);
 
-    /** @param more whether there may be a next page */
-    record Page(List<DeployRun> runs, boolean more) {
+    /**
+     * @param more  whether there may be a next page
+     * @param found how many runs the source had on the page, also those that are not deploys and so are not in runs
+     */
+    record Page(List<DeployRun> runs, boolean more, int found) {
     }
 }

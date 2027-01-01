@@ -25,8 +25,10 @@ class DeployConfigTest {
     }
 
     @Test
-    void onlyThisRepositoryIsConfiguredFromTheStart() throws IOException {
-        assertThat(bind(yaml()).repositories()).containsExactly(new GitHubActionsProperties.Repository(
-                "nollable", "kson-portfolio-api", "deploy.yml", "main", "tests", "images"));
+    void theSiteAndTheRentalSiteAreConfigured() throws IOException {
+        assertThat(bind(yaml()).repositories()).containsExactly(
+                new GitHubActionsProperties.Repository("nollable", "kson-portfolio-api", "deploy.yml", "main", "tests", "images"),
+                new GitHubActionsProperties.Repository("nollable", "kson-rental", "ci.yml", "main",
+                        "test-backend,test-frontend", "build"));
     }
 }

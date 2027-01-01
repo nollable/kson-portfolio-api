@@ -7,7 +7,8 @@ import { useFeatures } from '../../site/features'
 const PLACEHOLDERS = ['5i P', '4i PAH']
 
 interface MapControlsProps {
-  /** Maskinerna är inte hämtade än: platsen för två och deras knappar hålls, så att sidan inte hoppar när de kommer. */
+  /** Maskinerna hämtas för första gången: platsen för två och deras knappar hålls, så att sidan inte hoppar när de kommer.
+   * Går de inte att hämta hålls ingen plats. */
   pending: boolean
   targets: { id: string; label: string }[]
   /** Maskinen som överklockas. null: den finns inte, och då finns ingen knapp. */

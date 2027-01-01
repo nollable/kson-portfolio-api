@@ -86,7 +86,8 @@ deploys:
     interval-ms: 300000
     initial-delay-ms: 10000
   github:
-    # Fler repon läggs till här. tests-job och build-job är jobbens namn i workflowen (standard tests och images).
+    # Fler repon läggs till här. tests-job och build-job är jobbens namn i workflowen (standard tests och images),
+    # flera namn skiljs med komma.
     repositories:
       - owner: nollable
         repo: kson-portfolio-api
@@ -94,6 +95,13 @@ deploys:
         branch: main
         tests-job: tests
         build-job: images
+      # Sajten på rental.kson.nu. Testerna går i två jobb, tiden räknas över båda.
+      - owner: nollable
+        repo: kson-rental
+        workflow: ci.yml
+        branch: main
+        tests-job: test-backend,test-frontend
+        build-job: build
     token: ${GITHUB_TOKEN:}
     timeout: 3s
 
@@ -204,17 +212,3 @@ homelab:
   glances:
     # Per anrop. En maskin får dubbla tiden för alla sina svar, och det måste vara mindre än fetch-timeout.
     timeout: 2s
-    # Flyttas till databasen vid första starten och läses aldrig mer. Maskinerna sköts sedan i admin.
-    nodes:
-      - id: homelab-pi5
-        display-name: Homelab Pi5
-        role: Docker host / apps
-        base-url: http://192.168.0.161:61208
-        disk-mount-point: /etc/hostname
-        temp-sensor-label: cpu_thermal 0
-      - id: ha-pi4
-        display-name: HA Pi4
-        role: Home Assistant / Tailscale subnet router
-        base-url: http://192.168.0.227:61208
-        disk-mount-point: /data
-        temp-sensor-label: cpu_thermal 0

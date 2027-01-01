@@ -26,7 +26,7 @@ export default function HomePage() {
   const sections = useSections()
   usePageView('page:home')
   useSectionViews(TRACKED_SECTIONS)
-  const { data, isPending, error } = useHomelab(sections.includes('karta') || sections.includes('homelab'))
+  const { data, isPending, error, errorUpdateCount } = useHomelab(sections.includes('karta') || sections.includes('homelab'))
   const [sim, setSim] = useState<Simulation>({})
   const toggle = (id: string) => setSim((s) => ({ ...s, [id]: !s[id] }))
   const oc = useOverclock()
@@ -58,7 +58,8 @@ export default function HomePage() {
             <DefendGame game={game} onHit={hit} onRestart={start} onClose={close} />
           </NetworkMap>
           <MapControls
-            pending={map.machineCount === null}
+            // Har en hämtning gett upp hålls ingen plats, inte heller medan den provas igen var 30:e sekund.
+            pending={map.machineCount === null && errorUpdateCount === 0}
             targets={simulationTargets(map)}
             overclockName={target ? mapName(target.id, target.displayName) : null}
             sim={sim}

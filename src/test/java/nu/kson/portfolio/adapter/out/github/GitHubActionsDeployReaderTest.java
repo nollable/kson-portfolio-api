@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.out.github;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import nu.kson.portfolio.application.deploy.port.out.DeployReadException;
+import nu.kson.portfolio.application.deploy.port.out.DeployReader;
 import nu.kson.portfolio.domain.deploy.Deploy;
 import nu.kson.portfolio.domain.deploy.DeployDetails;
 import nu.kson.portfolio.domain.deploy.DeployOutcome;
@@ -14,6 +15,8 @@ import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
@@ -107,6 +110,34 @@ class GitHubActionsDeployReaderTest {
         wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson(JOBS)));
     }
 
+    private static String run(long id, String event) {
+        return """
+                {"id":%d,"event":"%s","head_sha":"620cdbfaaaaaaa","display_title":"Main","head_branch":"main",
+                 "status":"completed","conclusion":"success","run_started_at":"2026-12-10T06:00:00Z",
+                 "updated_at":"2026-12-10T06:01:00Z"}""".formatted(id, event);
+    }
+
+    @Test
+    void leavesOutRunsForPullRequestsButKeepsPushesAndManualRuns() {
+        wireMock.stubFor(get(urlPathEqualTo(RUNS_PATH)).willReturn(okJson("{\"workflow_runs\":["
+                + run(1, "push") + "," + run(2, "pull_request") + "," + run(3, "workflow_dispatch") + "]}")));
+
+        assertThat(reader().readRuns("kson-portfolio-api", FROM, null, 1).runs()).extracting(DeployRun::id)
+                .containsExactly(1L, 3L);
+    }
+
+    @Test
+    void aFullPageHasMoreAfterItAlsoWhenRunsAreLeftOut() {
+        String runs = IntStream.range(0, 100).mapToObj(i -> run(i, "pull_request")).collect(Collectors.joining(","));
+        wireMock.stubFor(get(urlPathEqualTo(RUNS_PATH)).willReturn(okJson("{\"workflow_runs\":[" + runs + "]}")));
+
+        DeployReader.Page page = reader().readRuns("kson-portfolio-api", FROM, null, 1);
+
+        assertThat(page.runs()).isEmpty();
+        assertThat(page.more()).isTrue();
+        assertThat(page.found()).isEqualTo(100);
+    }
+
     @Test
     void mapsASuccessfulRun() {
         stubRunsAndJobs();
@@ -153,6 +184,27 @@ class GitHubActionsDeployReaderTest {
 
         assertThat(details.tests()).isEqualTo(Duration.ofSeconds(72));
         assertThat(details.build()).isEqualTo(Duration.ofSeconds(49));
+    }
+
+    @Test
+    void severalJobNamesAreTimedTogether() {
+        wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson("""
+                {"jobs":[
+                  {"name":"test-backend","conclusion":"success","started_at":"2026-12-10T06:00:05Z","completed_at":"2026-12-10T06:01:30Z"},
+                  {"name":"test-frontend","conclusion":"success","started_at":"2026-12-10T06:00:00Z","completed_at":"2026-12-10T06:00:40Z"},
+                  {"name":"build (frontend, ./frontend)","conclusion":"success","started_at":"2026-12-10T06:01:35Z","completed_at":"2026-12-10T06:03:00Z"}
+                ]}
+                """)));
+        GitHubActionsDeployReader reader = new GitHubActionsDeployReader(new GitHubActionsProperties(
+                URI.create(wireMock.baseUrl()),
+                List.of(new GitHubActionsProperties.Repository("nollable", "kson-portfolio-api", "ci.yml", "main",
+                        "test-backend, test-frontend", "build")),
+                null, null));
+
+        DeployDetails details = reader.readDetails("kson-portfolio-api", 2);
+
+        assertThat(details.tests()).isEqualTo(Duration.ofSeconds(90));
+        assertThat(details.build()).isEqualTo(Duration.ofSeconds(85));
     }
 
     @Test
