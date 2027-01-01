@@ -1,0 +1,16 @@
+.tacho { display: block; width: 100%; margin-top: 8px; font-family: var(--font-head); }
+.tacho path { fill: none; }
+.tacho .tacho-rim { stroke: var(--border-strong); stroke-width: 2; }
+.tacho .tacho-redline { stroke: var(--danger); stroke-width: 5; }
+.tacho .tacho-track { stroke: var(--track); stroke-width: 7; }
+.tacho .tacho-value { stroke-width: 7; }
+.tacho text { text-anchor: middle; fill: var(--text); }
+.tacho-tick line { stroke: var(--text-2); stroke-width: 3; }
+.tacho-tick text { font-size: 14px; }
+.tacho-tick.red line { stroke: var(--danger); }
+.tacho .tacho-tick.red text { fill: var(--danger); }
+.tacho .tacho-label { font-size: 12px; fill: var(--muted); }
+.tacho .tacho-number { font-size: 17px; font-weight: 700; }
+.tacho-needle { stroke: var(--warn); stroke-width: 4; }
+.tacho-needle.idle { stroke: var(--muted); stroke-dasharray: 6 5; }
+.tacho-hub { fill: var(--text); }

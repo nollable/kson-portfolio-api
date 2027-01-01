@@ -1,0 +1,41 @@
+/* Gemensamt för maskinvyerna. Varje vy har sin egen CSS-fil i views/. */
+.hl { container-type: inline-size; min-width: 0; }
+
+.st.rest { color: var(--lan); fill: var(--lan); }
+
+.hl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hl-switch { min-height: 44px; }
+.hl-deploys { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hl-deploys > .hl-switch { align-self: flex-end; }
+
+.hl-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  min-width: 0;
+}
+.hl-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+
+.hl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hl-head > div { min-width: 0; }
+.hl-head h3 { font-size: 20px; overflow-wrap: anywhere; }
+.hl-head p { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+.hl-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hl-num { font-family: var(--font-head); font-weight: 700; font-size: 20px; }
+.hl-mark { font-size: 0.6em; margin-left: 3px; vertical-align: 0.3em; }
+
+/* Långa namn får brytas även på dagens kort. */
+.hl .machine-head > div { min-width: 0; overflow-wrap: anywhere; }
+
+@container (max-width: 800px) {
+  .hl-cards { grid-template-columns: minmax(0, 1fr); }
+  .hl-card { padding: 16px; }
+}
+
+/* Rörelsen står stilla när delen inte syns, och för den som vill ha mindre rörelse. */
+.hl.still * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hl * { animation: none !important; transition: none !important; }
+}
