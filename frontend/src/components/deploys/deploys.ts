@@ -16,6 +16,13 @@ export interface TimelineDeploy {
   message: string
   ok: boolean
   failed: boolean
+  outcome: Deploy['outcome']
+  repo: string
+  failedStep: string | null
+  durationSeconds: number
+  /** null när tiden inte är känd. */
+  testsSeconds: number | null
+  buildSeconds: number | null
   /** "5 d", "6 h", "12 min", "nyss" */
   ago: string
   /** "3m 12s" */
@@ -91,6 +98,12 @@ export function toTimeline(history: DeployHistory | undefined, now: number): Tim
     message: d.message || i18n.t('deploys.noMessage'),
     ok: d.outcome === 'SUCCEEDED',
     failed: d.outcome === 'FAILED',
+    outcome: d.outcome,
+    repo: d.repo,
+    failedStep: d.failedStep,
+    durationSeconds: d.durationSeconds,
+    testsSeconds: d.testsSeconds,
+    buildSeconds: d.buildSeconds,
     ago: formatAgo(d.startedAt, now),
     duration: formatDuration(d.durationSeconds),
     statusText: statusText(d),

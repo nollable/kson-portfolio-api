@@ -1,0 +1,7 @@
+/* Texten och byteknappen i rubriken. Resten av tidslinjen ligger i index.css. */
+.deploys-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
