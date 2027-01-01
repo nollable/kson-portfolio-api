@@ -121,14 +121,14 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 ### H1. Admin-API
 **Äger:** `AdminMachineController` med DTO:er och tjänst.
 
-- [ ] **H1.1** Lista, hämta, skapa, ändra och ta bort enligt kontraktet.
-- [ ] **H1.2** Id skapas ur namnet, är unikt och går inte att ändra.
-- [ ] **H1.3** Gammal `version` ger 409 och ändrar inget (test).
-- [ ] **H1.4** Ordningen sparas i en transaktion. Saknat, okänt eller dubbelt id ger 400 och ingen ändring (test).
-- [ ] **H1.5** Testanropet klarar: svar, ingen kontakt, fel tjänst, Glances 5, omdirigering och för stort svar (WireMock).
-- [ ] **H1.6** Tar man bort en maskin försvinner även dess historik, i samma transaktion.
-- [ ] **H1.7** Ett försök att spara eller testa en otillåten adress ger 400 utan att något anrop skickas (test).
-- [ ] **H1.8** Maskin nummer 13 ger 400 med ett tydligt fel.
+- [x] **H1.1** Lista, hämta, skapa, ändra och ta bort enligt kontraktet.
+- [x] **H1.2** Id skapas ur namnet, är unikt och går inte att ändra.
+- [x] **H1.3** Gammal `version` ger 409 och ändrar inget (test).
+- [x] **H1.4** Ordningen sparas i en transaktion. Saknat, okänt eller dubbelt id ger 400 och ingen ändring (test).
+- [x] **H1.5** Testanropet klarar: svar, ingen kontakt, fel tjänst, Glances 5, omdirigering och för stort svar (WireMock).
+- [x] **H1.6** Tar man bort en maskin försvinner även dess historik, i samma transaktion.
+- [x] **H1.7** Ett försök att spara eller testa en otillåten adress ger 400 utan att något anrop skickas (test).
+- [x] **H1.8** Maskin nummer 13 ger 400 med ett tydligt fel.
 
 ### H2. Historik
 **Äger:** `UptimeSampler` med grannar, `application/deploy`, `adapter/out/github`, de nya publika anropen.
