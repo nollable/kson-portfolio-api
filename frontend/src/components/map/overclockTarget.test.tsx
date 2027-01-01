@@ -19,7 +19,7 @@ async function startPage(...nodes: ReturnType<typeof node>[]): Promise<string> {
   await (await import('../../i18n')).default.changeLanguage('sv')
   const HomePage = (await import('../../pages/HomePage')).default
   const client = new QueryClient()
-  client.setQueryData(['homelab'], { stale: false, nodes })
+  if (nodes.length > 0) client.setQueryData(['homelab'], { stale: false, nodes })
   return renderToStaticMarkup(<QueryClientProvider client={client}><MemoryRouter><HomePage /></MemoryRouter></QueryClientProvider>)
 }
 
@@ -32,5 +32,13 @@ describe('the overclock button', () => {
     const html = await startPage(node('ha-pi4', 'HA Pi4'))
     expect(html).toContain('Dra ur HA Pi4')
     expect(html).not.toContain('Överklocka')
+  })
+})
+
+describe('before the machines have arrived', () => {
+  it('holdsTheRoomOfTwoMachinesWithoutNamingAny', async () => {
+    const html = await startPage()
+    const hidden = html.match(/<button type="button" class="tog" disabled="" style="visibility:hidden">[^<]*/g)
+    expect(hidden?.map((b) => b.split('>')[1])).toEqual(['Dra ur 0000', 'Dra ur 000000', 'Överklocka 0000'])
   })
 })

@@ -95,14 +95,15 @@ function realStatus(node: HomelabNode): Status {
  * Räknar fram allt kartan ska visa.
  * - summary saknas (laddar eller fel): inga maskiner ritas, så att en dold eller borttagen aldrig visas.
  * - Cloudflare räknas alltid som uppe (sidan laddades ju).
- * - Routern är uppe om någon maskin svarar och den inte är simulerat urdragen.
+ * - Routern är uppe om någon maskin svarar, eller om den publika inte är med i svaret (sidan kom ju hemifrån),
+ *   så länge den inte är simulerat urdragen.
  */
 export function deriveMap(summary: HomelabSummary | undefined, sim: Simulation): MapState {
   const routerSimOff = !!sim.router
   const nodes = summary?.nodes ?? []
   const publicNode = nodes.find((n) => n.id === PUBLIC_ID)
 
-  const anyOnline = !summary || nodes.some((n) => n.online)
+  const anyOnline = !publicNode || nodes.some((n) => n.online)
   const routerStatus: Status = routerSimOff ? 'offline' : anyOnline ? 'online' : 'unknown'
 
   const machines: MachineState[] = nodes.filter((n) => n.onMap).slice(0, MAX_ON_MAP).map((node) => {
@@ -138,7 +139,8 @@ export function deriveMap(summary: HomelabSummary | undefined, sim: Simulation):
     siteUp,
     internet: link(true, publicCpu, siteUp ? '' : 'warn'),
     tunnel: link(siteUp, publicCpu, ''),
-    trunkClass: routerStatus === 'online' && (machines.length === 0 || machines.some((m) => m.status === 'online')) ? 'cable' : 'cable down',
+    // Bara maskiner som är nere färgar kabeln. Att alla vilar är inget avbrott.
+    trunkClass: routerStatus === 'online' && (machines.length === 0 || machines.some((m) => m.status !== 'offline')) ? 'cable' : 'cable down',
     machines,
   }
 }

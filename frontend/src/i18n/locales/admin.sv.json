@@ -699,7 +699,7 @@
     "gamePlay": "Startade spelet",
     "gameOver": "Spelade klart",
     "gameAgain": "Spelade igen",
-    "overclock": "Överklockade Pi 5",
+    "overclock": "Överklockade {{name}}",
     "unplugMachine": "Drog ur {{name}}",
     "viewMachines": "Bytte maskinvy",
     "viewDeploys": "Bytte deployvy",

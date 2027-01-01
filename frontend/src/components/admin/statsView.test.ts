@@ -71,4 +71,15 @@ describe('the names of the machine clicks', () => {
   ])('%s is %s', (target, name) => {
     expect(view.clickName(target, titleOf, bikeOf, machineOf)).toBe(name)
   })
+
+  it.each([
+    ['sv', 'Överklockade Nya Pi:n', 'Överklockade homelab-pi5'],
+    ['en', 'Overclocked Nya Pi:n', 'Overclocked homelab-pi5'],
+  ])('name the overclocked machine in %s, or its id when it is gone', async (language, renamed, removed) => {
+    const i18n = (await import('../../i18n')).default
+    await i18n.changeLanguage(language)
+    expect(view.clickName('fun:overclock', titleOf, bikeOf, () => 'Nya Pi:n')).toBe(renamed)
+    expect(view.clickName('fun:overclock', titleOf, bikeOf)).toBe(removed)
+    await i18n.changeLanguage('sv')
+  })
 })

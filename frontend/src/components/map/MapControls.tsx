@@ -3,7 +3,12 @@ import type { Simulation } from './topology'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
 
+/** Namn lika långa som dagens två maskiners. De syns aldrig, de bara håller platsen. */
+const PLACEHOLDERS = ['0000', '000000']
+
 interface MapControlsProps {
+  /** Maskinerna är inte hämtade än: platsen för två och deras knappar hålls, så att sidan inte hoppar när de kommer. */
+  pending: boolean
   targets: { id: string; label: string }[]
   /** Maskinen som överklockas. null: den finns inte, och då finns ingen knapp. */
   overclockName: string | null
@@ -17,7 +22,7 @@ interface MapControlsProps {
   onPlay: () => void
 }
 
-export default function MapControls({ targets, overclockName, sim, onToggle, overclocking, overclockDisabled, onOverclock, playing, playDisabled, onPlay }: MapControlsProps) {
+export default function MapControls({ pending, targets, overclockName, sim, onToggle, overclocking, overclockDisabled, onOverclock, playing, playDisabled, onPlay }: MapControlsProps) {
   const { t } = useTranslation()
   const features = useFeatures()
   if (!features.outages && !features.overclock && !features.game) return null
@@ -27,6 +32,7 @@ export default function MapControls({ targets, overclockName, sim, onToggle, ove
       {features.outages && (
         <>
           <span className="label">{t('map.controls.label')}</span>
+          {pending && PLACEHOLDERS.map((name) => <Placeholder key={name} text={t('map.controls.unplug', { name })} />)}
           {targets.map((target) => (
             <button key={target.id} type="button" className="tog" aria-pressed={!!sim[target.id]} onClick={() => { if (!sim[target.id]) trackClick(`fun:unplug:${target.id}`); onToggle(target.id) }}>
               {t(sim[target.id] ? 'map.controls.plug' : 'map.controls.unplug', { name: target.label })}
@@ -34,6 +40,7 @@ export default function MapControls({ targets, overclockName, sim, onToggle, ove
           ))}
         </>
       )}
+      {features.overclock && pending && <Placeholder text={t('map.controls.overclock', { name: PLACEHOLDERS[0] })} />}
       {features.overclock && overclockName !== null && (
         <button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={() => { trackClick('fun:overclock'); onOverclock() }}>
           {t('map.controls.overclock', { name: overclockName })}
@@ -46,4 +53,9 @@ export default function MapControls({ targets, overclockName, sim, onToggle, ove
       )}
     </div>
   )
+}
+
+/** Tar samma plats som en knapp. visibility: hidden döljer den även för skärmläsare och tangentbord. */
+function Placeholder({ text }: { text: string }) {
+  return <button type="button" className="tog" disabled style={{ visibility: 'hidden' }}>{text}</button>
 }

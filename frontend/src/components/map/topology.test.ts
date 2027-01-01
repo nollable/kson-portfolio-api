@@ -80,6 +80,28 @@ describe('the machines on the map', () => {
     expect(map.deriveMap(summary(ha), {}).siteUp).toBe(true)
   })
 
+  const restingOne = node({ id: 'b', online: false, state: 'RESTING' })
+  const downOne = node({ id: 'b', online: false, state: 'OFFLINE' })
+
+  it.each([
+    ['noVisibleMachine', summary()],
+    ['onlyARestingOne', summary(restingOne)],
+    ['onlyOneThatIsDown', summary(downOne)],
+  ])('keepsTheSiteUpWithoutThePublicMachineAnd%s', (_, answer) => {
+    const state = map.deriveMap(answer, {})
+    expect([state.routerStatus, state.siteUp, state.tunnel.cableClass, state.internet.pulseClass]).toEqual(['online', true, 'cable', 'pulse'])
+    expect(map.tooltipFor('you', state)?.rows[1].value).toBe('Sidan')
+  })
+
+  it('stillTakesTheSiteDownWhenTheRouterIsUnplugged', () => {
+    expect(map.deriveMap(summary(), { router: true }).siteUp).toBe(false)
+  })
+
+  it('doesNotShowABrokenCableWhenTheOnlyMachineRests', () => {
+    expect(map.deriveMap(summary(restingOne), {}).trunkClass).toBe('cable')
+    expect(map.deriveMap(summary(downOne), {}).trunkClass).toBe('cable down')
+  })
+
   it('takesTheSiteDownWhenThePublicMachineIsUnplugged', () => {
     expect(map.deriveMap(summary(node({ onMap: false }), ha), { 'homelab-pi5': true }).siteUp).toBe(false)
   })

@@ -1,5 +1,6 @@
 // Ren logik för statistiksidan: läsbara namn, gruppering och förändring mot förra perioden.
 import i18n from '../../i18n'
+import { OVERCLOCK_TARGET } from '../../fx/overclock'
 import { ta } from '../../i18n/admin'
 import type { AreaStats, StatsCount } from '../../api/types'
 
@@ -30,7 +31,6 @@ const CLICK_NAMES = {
   'fun:game:play': 'click.gamePlay',
   'fun:game:over': 'click.gameOver',
   'fun:game:again': 'click.gameAgain',
-  'fun:overclock': 'click.overclock',
   'fun:unplug:router': 'click.unplugRouter',
   'fun:map:you': 'click.mapYou',
   'fun:map:cloudflare': 'click.mapCloudflare',
@@ -88,6 +88,7 @@ const after = (target: string, prefix: string) => (target.startsWith(prefix) ? t
 
 /** Klick där slutet säger vilken hoj, vilket kommando eller vilken del det gäller. */
 function nameWithEnding(target: string, bikeOf: TitleOf, machineOf: TitleOf): string | null {
+  if (target === 'fun:overclock') return ta('click.overclock', { name: machineOf(OVERCLOCK_TARGET) })
   const unplugged = after(target, 'fun:unplug:')
   if (unplugged) return ta('click.unplugMachine', { name: machineOf(unplugged) })
   const onMap = after(target, 'fun:map:')

@@ -699,7 +699,7 @@
     "gamePlay": "Started the game",
     "gameOver": "Finished the game",
     "gameAgain": "Played again",
-    "overclock": "Overclocked the Pi 5",
+    "overclock": "Overclocked {{name}}",
     "unplugMachine": "Unplugged {{name}}",
     "viewMachines": "Changed the machine view",
     "viewDeploys": "Changed the deploy view",

@@ -58,6 +58,7 @@ export default function HomePage() {
             <DefendGame game={game} onHit={hit} onRestart={start} onClose={close} />
           </NetworkMap>
           <MapControls
+            pending={map.machineCount === null}
             targets={simulationTargets(map)}
             overclockName={target ? mapName(target.id, target.displayName) : null}
             sim={sim}
