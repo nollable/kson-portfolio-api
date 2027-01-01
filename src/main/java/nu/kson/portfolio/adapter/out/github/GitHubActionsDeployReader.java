@@ -94,16 +94,21 @@ public class GitHubActionsDeployReader implements DeployReader {
             throw new DeployReadException("Failed to read workflow runs from GitHub", e);
         }
         if (response == null || response.workflow_runs() == null) {
-            return new Page(List.of(), false);
+            return new Page(List.of(), false, 0);
         }
         List<DeployRun> result = new ArrayList<>();
         for (GitHubRunsResponse.Run run : response.workflow_runs()) {
+            // A run for a pull request only tests. The branch filter is on where it comes from, so one from main gets through.
+            if ("pull_request".equals(run.event())) {
+                continue;
+            }
             Deploy deploy = toDeploy(run, repository.repo());
             if (deploy != null) {
                 result.add(new DeployRun(run.id(), deploy));
             }
         }
-        return new Page(result, response.workflow_runs().size() >= PAGE_SIZE);
+        int found = response.workflow_runs().size();
+        return new Page(result, found >= PAGE_SIZE, found);
     }
 
     /** Null when the run lacks what the timeline needs (no SHA or no start time). */

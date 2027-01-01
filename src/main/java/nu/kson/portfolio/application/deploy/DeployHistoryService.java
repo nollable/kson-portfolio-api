@@ -216,7 +216,7 @@ public class DeployHistoryService implements GetDeployHistoryUseCase, GetDeployC
         boolean more = true;
         for (int page = 1; more && read < SEARCH_LIMIT; page++) {
             DeployReader.Page result = reader.readRuns(repo, from, to, page);
-            read += result.runs().size();
+            read += result.found();
             more = result.more();
             result.runs().stream().filter(DeployHistoryService::isRunning).forEach(ongoing::add);
             finished.accept(result.runs().stream().filter(run -> !isRunning(run)).toList());
