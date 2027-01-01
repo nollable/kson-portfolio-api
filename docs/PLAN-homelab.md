@@ -230,13 +230,13 @@ Ny sida "Homelab" i menyn, med flikarna Maskiner och Utseende. Återanvänd det 
 ### H7. Granskning
 En ny tråd som inte har byggt något går igenom varje mål, kör kontrollerna själv och bockar av. Avvikelser skrivs som en lista. Granskaren rättar inte själv.
 
-- [ ] **H7.1** Jämför med skissen sida vid sida: alla vyer och adminsidor, dator och 390 px, med och utan tema.
-- [ ] **H7.2** Hela vägen i admin mot en låtsad Glances: lägg till, testa, ändra, flytta, dölj, ta bort. Kontrollera startsidan efter varje steg.
-- [ ] **H7.3** Försök komma runt adressreglerna: loopback, andra nät, omdirigering, ovanliga skrivsätt av en IP.
-- [ ] **H7.4** Sök igenom alla publika svar och hela ändringen efter adresser.
-- [ ] **H7.5** Ta tillfälligt bort adresskontrollen. Testerna ska bli röda. Återställ.
-- [ ] **H7.6** Startsidan med standardvyerna är oförändrad, utom temperaturens färg.
-- [ ] **H7.7** Startsidans JavaScript växer högst 5 kB (gzip) innan en annan vy väljs.
+- [x] **H7.1** Jämför med skissen sida vid sida: alla vyer och adminsidor, dator och 390 px, med och utan tema.
+- [x] **H7.2** Hela vägen i admin mot en låtsad Glances: lägg till, testa, ändra, flytta, dölj, ta bort. Kontrollera startsidan efter varje steg.
+- [x] **H7.3** Försök komma runt adressreglerna: loopback, andra nät, omdirigering, ovanliga skrivsätt av en IP.
+- [x] **H7.4** Sök igenom alla publika svar och hela ändringen efter adresser.
+- [x] **H7.5** Ta tillfälligt bort adresskontrollen. Testerna ska bli röda. Återställ.
+- [x] **H7.6** Startsidan med standardvyerna är oförändrad, utom temperaturens färg.
+- [x] **H7.7** Startsidans JavaScript växer högst 5 kB (gzip) innan en annan vy väljs.
 
 Därefter provar Andreas själv, även på en riktig telefon.
 
