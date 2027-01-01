@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import nu.kson.portfolio.application.motorcycle.port.in.MotorcycleImageAdminUseCase;
 import nu.kson.portfolio.application.motorcycle.port.in.MotorcycleImageAdminUseCase.ImageTexts;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.motorcycle.ImageVisibility;
 import nu.kson.portfolio.domain.project.Slug;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -84,6 +86,15 @@ public class AdminMotorcycleImageController extends MotorcyclePartProblems {
         if (image == null || image.id() == null) {
             throw new DomainValidationException("images", "Every image needs an id");
         }
-        return new ImageTexts(image.id(), image.alt(), image.altEn(), Boolean.TRUE.equals(image.cover()));
+        return new ImageTexts(image.id(), image.alt(), image.altEn(), Boolean.TRUE.equals(image.cover()),
+                visibility(image.visibility()));
+    }
+
+    private static ImageVisibility visibility(String name) {
+        if (name == null) {
+            return null;
+        }
+        return Arrays.stream(ImageVisibility.values()).filter(v -> v.name().equals(name)).findFirst()
+                .orElseThrow(() -> new DomainValidationException("visibility", "Visibility must be FEATURED, NORMAL or HIDDEN"));
     }
 }

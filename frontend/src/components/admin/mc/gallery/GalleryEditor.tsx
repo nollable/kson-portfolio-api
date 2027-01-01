@@ -1,59 +1,44 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { deletePhoto, type GalleryImageInput, saveGallery } from '../../../../api/adminMotorcycleMedia'
-import type { AdminMotorcycle, MotorcycleImage, Translated } from '../../../../api/types'
+import { deletePhoto, saveGallery } from '../../../../api/adminMotorcycleMedia'
+import type { AdminMotorcycle, ImageVisibility, MotorcycleImage } from '../../../../api/types'
 import { ask } from '../../../../hooks/ask'
 import { useUnsavedChanges } from '../../../../hooks/useUnsavedChanges'
-import DragHandle from '../../DragHandle'
-import { moveItem } from '../../projectOrder'
-import TextPair from '../../site/TextPair'
-import { useDragSort } from '../../useDragSort'
 import PhotoDrop from '../photo/PhotoDrop'
-import PhotoEditor from '../photo/PhotoEditor'
 import { usePhotoUpload } from '../photo/usePhotoUpload'
 import '../../../../pages/AdminSitePage.css'
 import './gallery.css'
+import { changeCover, changeVisibility, inGroup, movePhoto, VISIBILITIES } from './galleryOrder'
+import PhotoDialog from './PhotoDialog'
+import PhotoGroup from './PhotoGroup'
 
 interface GalleryEditorProps {
   bike: AdminMotorcycle
 }
 
-const MAX_ALT = 200
-
-/** Fotona på hojen. Ordningen och stjärnan sparas direkt, bildtexterna med en knapp. */
+/** Fotona på hojen, efter var de syns. Allt utom beskrivningarna sparas direkt. */
 export default function GalleryEditor({ bike }: GalleryEditorProps) {
   const { t } = useTranslation(['adminMc', 'admin'])
   const queryClient = useQueryClient()
   const id = useId()
-  /** Bildtexterna som är ändrade men inte sparade. */
-  const [texts, setTexts] = useState<Record<string, Translated>>({})
   const [errors, setErrors] = useState<string[]>([])
   const [news, setNews] = useState('')
-  const [editing, setEditing] = useState<MotorcycleImage | null>(null)
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  /** Id:t på bilden i rutan. */
+  const [opened, setOpened] = useState<string | null>(null)
   const photos = usePhotoUpload(bike.slug, (added) => setNews(t('gallery.uploaded', { count: added.length })))
   const { progress } = photos
 
   const refresh = () => queryClient.invalidateQueries()
-  const textOf = (image: MotorcycleImage): Translated => texts[image.id] ?? { sv: image.alt, en: image.altEn }
-  const isEdited = (image: MotorcycleImage) => textOf(image).sv !== image.alt || textOf(image).en !== image.altEn
 
   const save = useMutation({
-    mutationFn: (images: MotorcycleImage[]) => saveGallery(bike.slug, images.map((image): GalleryImageInput => {
-      const { sv, en } = textOf(image)
-      return { id: image.id, alt: sv.trim(), altEn: en.trim(), cover: image.cover }
-    })),
-    onMutate: () => {
-      setErrors([])
-      return texts
-    },
-    onSuccess: async (_, images, sent) => {
-      await refresh()
-      // Det som skrevs medan det sparades är kvar.
-      setTexts((now) => Object.fromEntries(Object.entries(now).filter(([key, text]) => text !== sent[key])))
-      return images
-    },
+    mutationFn: (images: MotorcycleImage[]) =>
+      saveGallery(bike.slug, images.map(({ id, alt, altEn, cover, visibility }) => ({ id, alt, altEn, cover, visibility }))),
+    onMutate: () => setErrors([]),
+    onSuccess: refresh,
     onError: (e: Error) => {
+      setNews('')
       setErrors([t('gallery.saveFailed', { message: e.message })])
       return refresh()
     },
@@ -67,11 +52,15 @@ export default function GalleryEditor({ bike }: GalleryEditorProps) {
     onSettled: refresh,
   })
 
-  // Listan visar ändringen direkt. Går något fel visas den sparade igen.
+  // Ändringen syns direkt. Går något fel visas det som är sparat igen.
   const images = save.isPending ? save.variables : bike.images
   const busy = save.isPending || remove.isPending || progress !== null
-  const edited = images.some(isEdited)
-  useUnsavedChanges(edited || progress !== null)
+  useUnsavedChanges(progress !== null)
+  const ordered = VISIBILITIES.flatMap((group) => inGroup(images, group))
+  const positionOf = (image: MotorcycleImage) => ordered.indexOf(image) + 1
+  // En bild som har tagits bort är inte markerad längre.
+  const chosen = ordered.filter((image) => selected.has(image.id))
+  const current = ordered.find((image) => image.id === opened)
 
   const onFiles = (files: File[]) => {
     setErrors([])
@@ -79,18 +68,31 @@ export default function GalleryEditor({ bike }: GalleryEditorProps) {
     void photos.upload(files)
   }
 
-  const handleId = (image: MotorcycleImage) => `${id}-${image.id}`
-  const move = (from: number, to: number) => {
-    if (busy) return
-    save.mutate(moveItem(images, from, to))
-    setNews(t('gallery.moved', { position: to + 1 }))
-    // Raden byter plats i sidan och tappar då fokus. Samma lösning som i listan över hojar.
-    window.setTimeout(() => document.getElementById(handleId(images[from]))?.focus({ preventScroll: true }), 50)
+  const setVisibility = (ids: ReadonlySet<string>, to: ImageVisibility) => {
+    save.mutate(changeVisibility(images, ids, to))
+    setNews(t('gallery.changed', { count: ids.size, to: t(`gallery.group.${to}`) }))
+    setSelected(new Set())
   }
-  const { listRef, handleProps, rowStyle, draggedIndex } = useDragSort(move, busy)
 
-  const toggleCover = (image: MotorcycleImage) =>
-    save.mutate(images.map((other) => ({ ...other, cover: other.id === image.id && !image.cover })))
+  const select = (ids: string[], on: boolean) => setSelected((now) => {
+    const next = new Set(now)
+    for (const photo of ids) {
+      if (on) next.add(photo)
+      else next.delete(photo)
+    }
+    return next
+  })
+
+  const handleId = (image: MotorcycleImage) => `${id}-${image.id}`
+  const move = (group: ImageVisibility, from: number, to: number) => {
+    if (busy) return
+    const after = movePhoto(images, group, from, to)
+    const moved = inGroup(images, group)[from]
+    save.mutate(after)
+    setNews(t('gallery.moved', { position: after.indexOf(moved) + 1 }))
+    // Rutan byter plats i sidan och tappar då fokus. Samma lösning som i listan över hojar.
+    window.setTimeout(() => document.getElementById(handleId(moved))?.focus({ preventScroll: true }), 50)
+  }
 
   const askToDelete = async (image: MotorcycleImage) => {
     const count = bike.log.filter((entry) => entry.images.some((used) => used.image.id === image.id)).length
@@ -98,7 +100,9 @@ export default function GalleryEditor({ bike }: GalleryEditorProps) {
       message: count > 0 ? t('gallery.confirmUsed', { count }) : t('gallery.confirm'),
       yes: t('admin:projects.yesDelete'), no: t('admin:common.cancel'), danger: true,
     })
-    if (yes) remove.mutate(image)
+    if (!yes) return
+    setOpened(null)
+    remove.mutate(image)
   }
 
   return (
@@ -113,47 +117,50 @@ export default function GalleryEditor({ bike }: GalleryEditorProps) {
       )}
       {images.length === 0 && !progress && <p className="muted">{t('gallery.empty')}</p>}
 
-      <ul className={draggedIndex === null ? 'ap-list' : 'ap-list is-sorting'} ref={listRef}>
-        {images.map((image, i) => (
-          <li key={image.id} className={`ap-row photo-row${i === draggedIndex ? ' is-dragged' : ''}`} style={rowStyle(i)}>
-            {images.length > 1
-              ? <DragHandle id={handleId(image)} label={t('gallery.move', { position: i + 1 })} handle={handleProps(i)} />
-              : <span />}
-            <div className="photo-side">
-              <img className="photo-thumb" src={image.imageUrl} alt="" width={image.width} height={image.height} loading="lazy" />
-              <div className="af-inline">
-                <button type="button" className={image.cover ? 'ap-btn photo-star is-cover' : 'ap-btn photo-star'} disabled={busy}
-                  aria-pressed={image.cover} aria-label={t('gallery.cover', { position: i + 1 })} title={t('gallery.coverHint')}
-                  onClick={() => toggleCover(image)}>
-                  <span aria-hidden="true">{image.cover ? '\u2605' : '\u2606'}</span>
-                </button>
-                <button type="button" className="ap-btn" disabled={busy} aria-label={t('photo.edit', { position: i + 1 })}
-                  onClick={() => setEditing(image)}>
-                  {t('admin:common.edit')}
-                </button>
-                <button type="button" className="ap-btn danger" disabled={busy} aria-label={t('gallery.remove', { position: i + 1 })}
-                  onClick={() => void askToDelete(image)}>
-                  {t('admin:common.remove')}
-                </button>
-              </div>
-            </div>
-            <TextPair label={t('gallery.alt', { position: i + 1 })} value={textOf(image)} gap={null} maxLength={MAX_ALT}
-              onChange={(text) => setTexts((now) => ({ ...now, [image.id]: text }))} />
-          </li>
-        ))}
-      </ul>
-      {images.length > 0 && (
-        <div>
-          <button type="button" className="ap-btn primary" disabled={busy || !edited} onClick={() => save.mutate(images)}>
-            {t(save.isPending ? 'admin:edit.saving' : 'gallery.saveTexts')}
-          </button>
+      {images.length > 0 && VISIBILITIES.map((group) => (
+        <PhotoGroup
+          key={group}
+          group={group}
+          photos={inGroup(images, group)}
+          selected={selected}
+          busy={busy}
+          positionOf={positionOf}
+          handleId={handleId}
+          onSelect={select}
+          onOpen={(image) => setOpened(image.id)}
+          onMove={(from, to) => move(group, from, to)}
+        />
+      ))}
+
+      {chosen.length > 0 && (
+        <div className="gal-bar" role="group" aria-label={t('gallery.setTo')}>
+          <strong aria-live="polite">{t('gallery.selected', { count: chosen.length })}</strong>
+          <span className="gal-bar-actions">
+            {VISIBILITIES.map((to) => (
+              <button key={to} type="button" className="ap-btn primary" disabled={busy} onClick={() => setVisibility(new Set(chosen.map((image) => image.id)), to)}>
+                {t(`gallery.visibility.${to}`)}
+              </button>
+            ))}
+            <button type="button" className="ap-btn" onClick={() => setSelected(new Set())}>{t('gallery.clear')}</button>
+          </span>
         </div>
       )}
-      {editing && (
-        <PhotoEditor slug={bike.slug} photo={editing} onClose={() => setEditing(null)} onSaved={() => {
-          setEditing(null)
-          setNews(t('photo.saved'))
-        }} />
+
+      {current && (
+        <PhotoDialog
+          key={current.id}
+          slug={bike.slug}
+          photo={current}
+          position={positionOf(current)}
+          busy={busy}
+          error={errors[0] ?? null}
+          onText={({ sv, en }) => save.mutateAsync(images.map((image) => (image.id === current.id ? { ...image, alt: sv.trim(), altEn: en.trim() } : image)))}
+          onVisibility={(to) => setVisibility(new Set([current.id]), to)}
+          onCover={(cover) => save.mutate(changeCover(images, cover ? current.id : null))}
+          onEdited={() => setNews(t('photo.saved'))}
+          onDelete={() => void askToDelete(current)}
+          onClose={() => setOpened(null)}
+        />
       )}
     </section>
   )

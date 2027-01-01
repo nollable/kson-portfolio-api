@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { trackClick } from '../../../api/stats'
 import type { MotorcycleDetail } from '../../../api/types'
+import AllPhotos from './AllPhotos'
 import './bike.css'
 import BikeGallery from './BikeGallery'
 import BikeIntro from './BikeIntro'
@@ -20,7 +21,9 @@ export default function BikeDetail({ bike }: BikeDetailProps) {
   const { hash } = useLocation()
   // Rutan bläddrar bland bilderna där man klickade: hela galleriet eller ett inlägg i loggen.
   const [open, setOpen] = useState<{ photos: ViewerPhoto[]; index: number } | null>(null)
+  const [all, setAll] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
+  const allOpener = useRef<HTMLButtonElement>(null)
   const photos = bikePhotos(bike)
   const openPhoto = (from: ViewerPhoto[], index: number, button: HTMLButtonElement) => {
     trackClick(`fun:bike-photo:${bike.slug}`)
@@ -33,9 +36,22 @@ export default function BikeDetail({ bike }: BikeDetailProps) {
       <Link viewTransition to="/mc" className="px-btn back-link">{'\u2190'} {t('bike.back')}</Link>
       <BikeIntro bike={bike} cover={photos[0]} onOpen={(button) => openPhoto(photos, 0, button)} />
       {bike.fuseBox && <FuseBox bike={bike} />}
-      <BikeGallery photos={photos.slice(1)} onOpen={(i, button) => openPhoto(photos, i + 1, button)} />
+      <BikeGallery
+        photos={photos}
+        onOpen={(photo, button) => openPhoto(photos, photos.indexOf(photo), button)}
+        onShowAll={(button) => {
+          trackClick(`fun:bike-all:${bike.slug}`)
+          allOpener.current = button
+          setAll(true)
+        }}
+      />
       {/* Ny adress till ett inlägg fäller ut det. */}
       <BikeLog key={hash} bike={bike} linked={hash.slice(1)} onOpen={openPhoto} />
+      <AllPhotos bike={bike} photos={photos} open={all} onOpen={openPhoto} onClose={() => {
+        setAll(false)
+        allOpener.current?.focus()
+      }} />
+      {/* Efter alla bilder, för den öppnas ovanpå dem. */}
       <PhotoViewer
         photos={open?.photos ?? []}
         index={open?.index ?? null}

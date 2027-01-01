@@ -49,7 +49,8 @@ final class MotorcycleWebMapper {
     }
 
     static MotorcycleImageResponse toImage(MotorcycleImage i) {
-        return new MotorcycleImageResponse(i.id(), i.imageUrl(), i.width(), i.height(), i.alt(), i.altEn(), i.cover());
+        return new MotorcycleImageResponse(i.id(), i.imageUrl(), i.width(), i.height(), i.alt(), i.altEn(), i.cover(),
+                i.visibility().name());
     }
 
     static LogEntryResponse toLogEntry(LogEntry e) {

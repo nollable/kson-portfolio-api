@@ -133,7 +133,7 @@
   },
   "gallery": {
     "title": "Gallery",
-    "hint": "The photos are converted to WebP before they are sent, so that the place where they were taken is left out. The star picks the main photo.",
+    "hint": "The photos are converted to WebP before they are sent, so that the place they were taken is left out. Click a photo to describe or edit it.",
     "add": "Add photos",
     "empty": "No photos yet.",
     "uploading": "Uploading {{number}} of {{total}}...",
@@ -145,9 +145,6 @@
       "noWebp": "This browser cannot create WebP, so the photo was not sent. Try Chrome, Edge or Firefox on a computer or Android."
     },
     "alt": "Photo {{position}}: description for those who cannot see it",
-    "saveTexts": "Save the descriptions",
-    "cover": "Photo {{position}} as the main photo",
-    "coverHint": "Main photo",
     "move": "Move photo {{position}}",
     "moved": "The photo moved to position {{position}}",
     "remove": "Delete photo {{position}}",
@@ -156,7 +153,41 @@
     "confirmUsed_other": "The photo is used in {{count}} log entries and disappears from there too. Delete it? This cannot be undone.",
     "deleted": "The photo is deleted",
     "saveFailed": "Could not save the gallery: {{message}}",
-    "deleteFailed": "Could not delete the photo: {{message}}"
+    "deleteFailed": "Could not delete the photo: {{message}}",
+    "visibility": {
+      "FEATURED": "Featured",
+      "NORMAL": "Normal",
+      "HIDDEN": "Hidden"
+    },
+    "group": {
+      "FEATURED": "Featured",
+      "NORMAL": "Normal",
+      "HIDDEN": "Hidden"
+    },
+    "groupHint": {
+      "FEATURED": "{{count}} of {{max}} tiles on the motorcycle's page. Drag the handle to change the order.",
+      "NORMAL": "Shown under Show all, and in the build log.",
+      "HIDDEN": "Only shown here."
+    },
+    "tooMany": "Only the first {{max}} fit on the motorcycle's page. The rest are under Show all.",
+    "noneFeatured": "You have not chosen any, so the first {{max}} normal ones are on the motorcycle's page.",
+    "select": "Select photo {{position}}",
+    "selectAll": "Select all",
+    "open": "Open photo {{position}}",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear",
+    "setTo": "Change to",
+    "changed_one": "{{count}} photo moved to {{to}}",
+    "changed_other": "{{count}} photos moved to {{to}}",
+    "dialog": "Photo {{position}}",
+    "where": "Where the photo is shown",
+    "coverIs": "Main photo, shown at the top of the page",
+    "makeCover": "Make main photo",
+    "unmakeCover": "Remove as main photo",
+    "saveText": "Save description",
+    "isCover": "Main photo",
+    "hiddenInLog": "Hidden, so visitors do not see it"
   },
   "sprite": {
     "title": "Pixel art",

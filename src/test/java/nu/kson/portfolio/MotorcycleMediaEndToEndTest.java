@@ -251,6 +251,40 @@ class MotorcycleMediaEndToEndTest {
         mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.images[*].alt", contains("", "")));
     }
 
+    private static String shown(String id, boolean cover, String visibility) {
+        return """
+                {"id":"%s","alt":"","altEn":"","cover":%s,"visibility":"%s"}""".formatted(id, cover, visibility);
+    }
+
+    @Test
+    void aHiddenImageIsOnlyInAdmin() throws Exception {
+        String featured = addImage(BIKE);
+        String hidden = addImage(BIKE);
+        addLog(logJson("Ny kedja", use(featured, "NORMAL") + "," + use(hidden, "NORMAL"), "null")).andExpect(status().isCreated());
+
+        putJson(BIKE + "/images", "[" + shown(featured, true, "FEATURED") + "," + shown(hidden, false, "HIDDEN") + "]")
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get(PUBLIC)).andExpect(jsonPath("$.images[*].id", contains(featured)))
+                .andExpect(jsonPath("$.images[0].visibility").value("FEATURED"))
+                .andExpect(jsonPath("$.log[0].images[*].image.id", contains(featured)));
+        mockMvc.perform(get(BIKE)).andExpect(jsonPath("$.images[*].visibility", contains("FEATURED", "HIDDEN")))
+                .andExpect(jsonPath("$.log[0].images[*].image.id", contains(featured, hidden)));
+        // Without visibility the old one stays.
+        putJson(BIKE + "/images", "[" + texts(featured, "", true) + "," + texts(hidden, "", false) + "]")
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get(BIKE)).andExpect(jsonPath("$.images[*].visibility", contains("FEATURED", "HIDDEN")));
+    }
+
+    @Test
+    void theVisibilityIsChecked() throws Exception {
+        String id = addImage(BIKE);
+        putJson(BIKE + "/images", "[" + shown(id, true, "HIDDEN") + "]").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("cover"));
+        putJson(BIKE + "/images", "[" + shown(id, false, "SECRET") + "]").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("visibility"));
+    }
+
     @Test
     void aDeletedImageIsGoneFromTheGalleryTheLogAndTheDisk() throws Exception {
         String kept = addImage(BIKE);

@@ -1,5 +1,6 @@
 package nu.kson.portfolio.application.motorcycle.port.in;
 
+import nu.kson.portfolio.domain.motorcycle.ImageVisibility;
 import nu.kson.portfolio.domain.motorcycle.MotorcycleImage;
 import nu.kson.portfolio.domain.project.Slug;
 
@@ -15,7 +16,7 @@ public interface MotorcycleImageAdminUseCase {
     MotorcycleImage addImage(Slug slug, byte[] content);
 
     /**
-     * Gives an image a new file, for a photo that was cropped or rotated. The texts, the cover, the order and the
+     * Gives an image a new file, for a photo that was cropped or rotated. The texts, the cover, the visibility, the order and the
      * places in the log stay. The same rules for the file as in {@link #addImage}. The old file is deleted.
      */
     MotorcycleImage replaceImage(Slug slug, UUID imageId, byte[] content);
@@ -26,6 +27,7 @@ public interface MotorcycleImageAdminUseCase {
     /** Also removes it from the log. No other image becomes the cover. */
     void deleteImage(Slug slug, UUID imageId);
 
-    record ImageTexts(UUID id, String alt, String altEn, boolean cover) {
+    /** @param visibility null keeps the one it has */
+    record ImageTexts(UUID id, String alt, String altEn, boolean cover, ImageVisibility visibility) {
     }
 }

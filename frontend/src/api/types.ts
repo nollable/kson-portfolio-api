@@ -482,6 +482,9 @@ export interface MotorcycleCard {
   sprite: Sprite | null
 }
 
+/** FEATURED syns på hojens sida, NORMAL bara bland alla bilder och i loggen, och HIDDEN bara i admin. */
+export type ImageVisibility = 'FEATURED' | 'NORMAL' | 'HIDDEN'
+
 export interface MotorcycleImage {
   id: string
   imageUrl: string
@@ -490,6 +493,7 @@ export interface MotorcycleImage {
   alt: string
   altEn: string
   cover: boolean
+  visibility: ImageVisibility
 }
 
 /** Ett foto ur galleriet, i ett inlägg i loggen. */

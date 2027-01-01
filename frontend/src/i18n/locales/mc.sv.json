@@ -149,7 +149,14 @@
       "viewer": "Bilder på hojen",
       "position": "Bild {{number}} av {{total}}",
       "previous": "Förra",
-      "next": "Nästa"
+      "next": "Nästa",
+      "showAll": "Visa alla",
+      "all_one": "Visa {{count}} bild",
+      "all_other": "Visa alla {{count}} bilder",
+      "count_one": "{{count}} bild",
+      "count_other": "{{count}} bilder",
+      "filter": "Visa bilder på",
+      "everything": "Alla"
     },
     "log": {
       "eyebrow": "Bygglogg",

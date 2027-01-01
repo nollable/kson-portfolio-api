@@ -149,7 +149,14 @@
       "viewer": "Photos of the motorcycle",
       "position": "Photo {{number}} of {{total}}",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "showAll": "Show all",
+      "all_one": "Show {{count}} photo",
+      "all_other": "Show all {{count}} photos",
+      "count_one": "{{count}} photo",
+      "count_other": "{{count}} photos",
+      "filter": "Show photos of",
+      "everything": "All"
     },
     "log": {
       "eyebrow": "Build log",

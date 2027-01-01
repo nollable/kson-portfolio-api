@@ -133,7 +133,7 @@
   },
   "gallery": {
     "title": "Galleri",
-    "hint": "Fotona görs om till WebP innan de skickas, så att platsen där de togs inte följer med. Stjärnan väljer visningsbilden.",
+    "hint": "Fotona görs om till WebP innan de skickas, så att platsen där de togs inte följer med. Klicka på en bild för att beskriva eller ändra den.",
     "add": "Lägg till foton",
     "empty": "Inga foton än.",
     "uploading": "Laddar upp {{number}} av {{total}}...",
@@ -145,9 +145,6 @@
       "noWebp": "Den här webbläsaren kan inte skapa WebP, så fotot skickades inte. Prova Chrome, Edge eller Firefox på en dator eller Android."
     },
     "alt": "Bild {{position}}: beskrivning för den som inte ser bilden",
-    "saveTexts": "Spara beskrivningarna",
-    "cover": "Bild {{position}} som visningsbild",
-    "coverHint": "Visningsbild",
     "move": "Flytta bild {{position}}",
     "moved": "Bilden flyttad till plats {{position}}",
     "remove": "Ta bort bild {{position}}",
@@ -156,7 +153,41 @@
     "confirmUsed_other": "Bilden används i {{count}} logginlägg och försvinner därifrån också. Ta bort den? Det går inte att ångra.",
     "deleted": "Bilden är borttagen",
     "saveFailed": "Kunde inte spara galleriet: {{message}}",
-    "deleteFailed": "Kunde inte ta bort bilden: {{message}}"
+    "deleteFailed": "Kunde inte ta bort bilden: {{message}}",
+    "visibility": {
+      "FEATURED": "Utvald",
+      "NORMAL": "Vanlig",
+      "HIDDEN": "Dold"
+    },
+    "group": {
+      "FEATURED": "Utvalda",
+      "NORMAL": "Vanliga",
+      "HIDDEN": "Dolda"
+    },
+    "groupHint": {
+      "FEATURED": "{{count}} av {{max}} rutor på hojens sida. Dra i handtaget för att ändra ordningen.",
+      "NORMAL": "Syns när man väljer Visa alla, och i byggloggen.",
+      "HIDDEN": "Syns bara här."
+    },
+    "tooMany": "Bara de {{max}} första får plats på hojens sida. Resten syns under Visa alla.",
+    "noneFeatured": "Du har inte valt några. Då visas de {{max}} första av de vanliga på hojens sida.",
+    "select": "Markera bild {{position}}",
+    "selectAll": "Markera alla",
+    "open": "Öppna bild {{position}}",
+    "selected_one": "{{count}} markerad",
+    "selected_other": "{{count}} markerade",
+    "clear": "Avmarkera",
+    "setTo": "Gör till",
+    "changed_one": "{{count}} bild flyttad till {{to}}",
+    "changed_other": "{{count}} bilder flyttade till {{to}}",
+    "dialog": "Bild {{position}}",
+    "where": "Var bilden syns",
+    "coverIs": "Visningsbild, syns överst på sidan",
+    "makeCover": "Gör till visningsbild",
+    "unmakeCover": "Ta bort som visningsbild",
+    "saveText": "Spara beskrivningen",
+    "isCover": "Visningsbild",
+    "hiddenInLog": "Dold, så den syns inte för besökare"
   },
   "sprite": {
     "title": "Pixelbild",

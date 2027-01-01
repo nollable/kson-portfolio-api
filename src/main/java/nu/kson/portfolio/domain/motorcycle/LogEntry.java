@@ -28,4 +28,9 @@ public record LogEntry(UUID id, LocalDate date, LogCategory category, String tit
             throw new DomainValidationException("images", "At most " + MAX_THUMBNAILS + " images can be thumbnails");
         }
     }
+
+    public LogEntry withoutHiddenImages() {
+        return new LogEntry(id, date, category, title, titleEn, body, bodyEn,
+                images.stream().filter(i -> !i.image().isHidden()).toList(), version);
+    }
 }

@@ -737,7 +737,8 @@
     "bikeLog": "Build log: {{name}}",
     "secret": "Found secret {{number}}",
     "command": "Terminal: {{name}}",
-    "nav": "Menu: {{name}}"
+    "nav": "Menu: {{name}}",
+    "bikeAll": "All photos: {{name}}"
   },
   "names": {
     "home": "Start page",

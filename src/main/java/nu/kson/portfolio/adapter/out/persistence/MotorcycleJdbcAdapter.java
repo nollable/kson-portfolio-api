@@ -5,6 +5,7 @@ import nu.kson.portfolio.domain.motorcycle.EngineSound;
 import nu.kson.portfolio.domain.motorcycle.FallbackShape;
 import nu.kson.portfolio.domain.motorcycle.GarageMotorcycle;
 import nu.kson.portfolio.domain.motorcycle.GarageSpot;
+import nu.kson.portfolio.domain.motorcycle.ImageVisibility;
 import nu.kson.portfolio.domain.motorcycle.Lamp;
 import nu.kson.portfolio.domain.motorcycle.LatestLogEntry;
 import nu.kson.portfolio.domain.motorcycle.LogCategory;
@@ -132,7 +133,8 @@ public class MotorcycleJdbcAdapter implements MotorcycleReader {
 
     private static MotorcycleImage image(ResultSet rs) throws SQLException {
         return new MotorcycleImage(rs.getObject("id", UUID.class), rs.getString("image_url"), rs.getInt("width"),
-                rs.getInt("height"), rs.getString("alt"), rs.getString("alt_en"), rs.getBoolean("cover"));
+                rs.getInt("height"), rs.getString("alt"), rs.getString("alt_en"), rs.getBoolean("cover"),
+                ImageVisibility.valueOf(rs.getString("visibility")));
     }
 
     private static GarageMotorcycle garageMotorcycle(ResultSet rs) throws SQLException {

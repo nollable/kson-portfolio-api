@@ -116,6 +116,7 @@ export default function LogImages({ bike, images, error, onChange, onUploading }
                     </button>
                   </div>
                   <div className="log-photo-fields">
+                    {image.visibility === 'HIDDEN' && <span className="site-gap">{t('gallery.hiddenInLog')}</span>}
                     <TextPair label={t('log.caption', { position })} value={{ sv: caption, en: captionEn }} gap={null} multiline maxLength={MAX_CAPTION}
                       onChange={({ sv, en }) => change({ caption: sv, captionEn: en })} />
                     <div className="af-inline">

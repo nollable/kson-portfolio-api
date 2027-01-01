@@ -76,7 +76,7 @@ class MotorcycleControllerTest {
         givenOneOfEverything();
         String image = """
                 {"id":"%s","imageUrl":"/api/images/motorcycles/a.webp","width":2000,"height":1500,
-                 "alt":"Hojen","altEn":"The bike","cover":true}""".formatted(IMAGE);
+                 "alt":"Hojen","altEn":"The bike","cover":true,"visibility":"NORMAL"}""".formatted(IMAGE);
         mockMvc.perform(get("/api/motorcycles/gs-550")).andExpect(status().isOk()).andExpect(content().json("""
                 {"slug":"gs-550","name":"Suzuki GS 550","modelYear":1978,"summary":"Café racer","summaryEn":"",
                  "status":"RIDING","acquiredYear":null,"soldYear":null,"garageSpot":"LEFT_2","engineSound":"FOUR","engineRecording":null,"fallbackShape":"NAKED",
