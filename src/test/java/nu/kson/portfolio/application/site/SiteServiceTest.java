@@ -146,7 +146,7 @@ class SiteServiceTest {
         SiteService service = new SiteService(new InMemorySiteStore(), clock);
         Situation custom = new Situation(SituationType.CUSTOM, LocalDate.parse("2026-01-10"), SituationType.VACATION,
                 new Translated("Hemlig text", ""));
-        service.saveDraft(new SiteSettings(null, null, null, null, custom, null, null, null, null), 0);
+        service.saveDraft(new SiteSettings(null, null, null, null, custom, null, null, null, null, null), 0);
         service.publish(1, null);
 
         clock.set(Instant.parse("2026-01-10T22:59:59Z"));
@@ -174,7 +174,7 @@ class SiteServiceTest {
 
     private void publishLineForAnotherSituation() {
         site.saveDraft(new SiteSettings(Map.of("situation.EMPLOYED.line", new Translated("Hemlig rad", "")), null, null, null,
-                new Situation(SituationType.VACATION, null, null, null), null, null, null, null), 0);
+                new Situation(SituationType.VACATION, null, null, null), null, null, null, null, null), 0);
         site.publish(1, null);
     }
 

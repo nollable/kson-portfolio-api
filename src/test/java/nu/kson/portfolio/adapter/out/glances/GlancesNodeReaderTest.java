@@ -1,12 +1,18 @@
 package nu.kson.portfolio.adapter.out.glances;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import nu.kson.portfolio.application.homelab.port.out.MachineStore;
+import nu.kson.portfolio.domain.homelab.AllowedNetworks;
+import nu.kson.portfolio.domain.homelab.Machine;
+import nu.kson.portfolio.domain.homelab.MachineKind;
+import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
+import nu.kson.portfolio.support.InMemoryMachineStore;
+import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -21,8 +27,8 @@ class GlancesNodeReaderTest {
 
     private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
     private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
-    /** Nothing listens on port 1, so the connection is refused at once. */
-    private static final URI DOWN = URI.create("http://localhost:1");
+    /** WireMock is on this computer. The address rules have tests of their own, in MachineAddressTest. */
+    private static final AllowedNetworks LOCAL = AllowedNetworks.parse(List.of("127.0.0.0/8"));
 
     // Shortened real Glances 4 responses.
     private static final String QUICKLOOK = """
@@ -59,16 +65,21 @@ class GlancesNodeReaderTest {
         wireMock.stop();
     }
 
-    private URI baseUrl() {
-        return URI.create("http://localhost:" + wireMock.port());
+    private Machine node(String id) {
+        return TestMachines.at(id, "127.0.0.1", wireMock.port());
     }
 
-    private static GlancesProperties.Node node(String id, URI baseUrl) {
-        return new GlancesProperties.Node(id, "Name " + id, "Role " + id, baseUrl, "/etc/hostname", "cpu_thermal 0");
+    /** Nothing listens on port 1024, so the connection is refused at once. */
+    private static Machine down(String id) {
+        return TestMachines.at(id, "127.0.0.1", 1024);
     }
 
-    private static GlancesNodeReader reader(GlancesProperties.Node... nodes) {
-        return new GlancesNodeReader(new GlancesProperties(Duration.ofMillis(500), List.of(nodes)), CLOCK);
+    private static GlancesNodeReader reader(Machine... machines) {
+        return reader(new InMemoryMachineStore(machines), LOCAL);
+    }
+
+    private static GlancesNodeReader reader(MachineStore store, AllowedNetworks networks) {
+        return new GlancesNodeReader(store, networks, new GlancesProperties(Duration.ofMillis(500), null), CLOCK);
     }
 
     private void stub(String path, String json) {
@@ -88,7 +99,7 @@ class GlancesNodeReaderTest {
     void answeringNodeIsOnlineWithMetrics() {
         stubAll();
 
-        NodeStatus node = reader(node("homelab-pi5", baseUrl())).readNodes().get(0);
+        NodeStatus node = reader(node("homelab-pi5")).readNodes().get(0);
 
         assertThat(node.online()).isTrue();
         assertThat(node.metrics().cpuPercent()).isEqualTo(3.5);
@@ -103,14 +114,14 @@ class GlancesNodeReaderTest {
     @Test
     void onlineNodeGetsLastSeenFromTheClock() {
         stubAll();
-        assertThat(reader(node("homelab-pi5", baseUrl())).readNodes().get(0).lastSeen()).isEqualTo(NOW);
+        assertThat(reader(node("homelab-pi5")).readNodes().get(0).lastSeen()).isEqualTo(NOW);
     }
 
     @Test
-    void idNameAndRoleComeFromConfig() {
+    void idNameAndRoleComeFromTheMachine() {
         stubAll();
 
-        NodeStatus node = reader(node("homelab-pi5", baseUrl())).readNodes().get(0);
+        NodeStatus node = reader(node("homelab-pi5")).readNodes().get(0);
 
         assertThat(node.id()).isEqualTo("homelab-pi5");
         assertThat(node.displayName()).isEqualTo("Name homelab-pi5");
@@ -119,7 +130,7 @@ class GlancesNodeReaderTest {
 
     @Test
     void unreachableNodeIsOfflineWithoutMetrics() {
-        NodeStatus node = reader(node("homelab-pi5", DOWN)).readNodes().get(0);
+        NodeStatus node = reader(down("homelab-pi5")).readNodes().get(0);
 
         assertThat(node.online()).isFalse();
         assertThat(node.metrics()).isNull();
@@ -132,14 +143,14 @@ class GlancesNodeReaderTest {
         stubAll();
         wireMock.stubFor(get(urlPathEqualTo("/api/4/quicklook")).willReturn(serverError()));
 
-        assertThat(reader(node("homelab-pi5", baseUrl())).readNodes().get(0).online()).isFalse();
+        assertThat(reader(node("homelab-pi5")).readNodes().get(0).online()).isFalse();
     }
 
     @Test
     void oneNodeDownDoesNotAffectTheOther() {
         stubAll();
 
-        List<NodeStatus> nodes = reader(node("homelab-pi5", baseUrl()), node("ha-pi4", DOWN)).readNodes();
+        List<NodeStatus> nodes = reader(node("homelab-pi5"), down("ha-pi4")).readNodes();
 
         assertThat(nodes).extracting(NodeStatus::id).containsExactly("homelab-pi5", "ha-pi4");
         assertThat(nodes).extracting(NodeStatus::online).containsExactly(true, false);
@@ -150,7 +161,7 @@ class GlancesNodeReaderTest {
         stubAll();
         wireMock.stubFor(get(urlPathEqualTo("/api/4/containers")).willReturn(notFound()));
 
-        NodeStatus node = reader(node("ha-pi4", baseUrl())).readNodes().get(0);
+        NodeStatus node = reader(node("ha-pi4")).readNodes().get(0);
 
         assertThat(node.online()).isTrue();
         assertThat(node.metrics().containersRunning()).isNull();
@@ -161,7 +172,7 @@ class GlancesNodeReaderTest {
         stubAll();
         wireMock.stubFor(get(urlPathEqualTo("/api/4/sensors")).willReturn(serverError()));
 
-        NodeStatus node = reader(node("ha-pi4", baseUrl())).readNodes().get(0);
+        NodeStatus node = reader(node("ha-pi4")).readNodes().get(0);
 
         assertThat(node.online()).isTrue();
         assertThat(node.metrics().tempC()).isNull();
@@ -169,13 +180,143 @@ class GlancesNodeReaderTest {
 
     @Test
     void enabledWhenNodesAreConfigured() {
-        assertThat(reader(node("homelab-pi5", DOWN)).enabled()).isTrue();
+        assertThat(reader(down("homelab-pi5")).enabled()).isTrue();
     }
 
     @Test
     void disabledWithoutNodes() {
-        GlancesNodeReader reader = new GlancesNodeReader(new GlancesProperties(null, null), CLOCK);
+        GlancesNodeReader reader = reader();
         assertThat(reader.enabled()).isFalse();
         assertThat(reader.readNodes()).isEmpty();
+    }
+
+    @Test
+    void aMachineAddedWhileRunningIsReadTheNextTime() {
+        stubAll();
+        InMemoryMachineStore store = new InMemoryMachineStore(node("homelab-pi5"));
+        GlancesNodeReader reader = reader(store, LOCAL);
+        reader.readNodes();
+
+        store.machines.add(node("new-pi"));
+
+        assertThat(reader.readNodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5", "new-pi");
+    }
+
+    @Test
+    void aMachineThatHasMovedIsReadAtItsNewAddress() {
+        stubAll();
+        InMemoryMachineStore store = new InMemoryMachineStore(down("homelab-pi5"));
+        GlancesNodeReader reader = reader(store, LOCAL);
+        assertThat(reader.readNodes().getFirst().online()).isFalse();
+
+        store.machines.set(0, node("homelab-pi5"));
+
+        assertThat(reader.readNodes().getFirst().online()).isTrue();
+    }
+
+    @Test
+    void aHiddenMachineIsReadLikeTheOthers() {
+        stubAll();
+        Machine hidden = TestMachines.create("hidden", "Hidden", "", MachineKind.PI, "127.0.0.1", wireMock.port(), false, false, 0);
+
+        NodeStatus node = reader(hidden).readNodes().getFirst();
+
+        assertThat(node.online()).isTrue();
+        assertThat(node.visible()).isFalse();
+    }
+
+    @Test
+    void onlyAMachineThatIsThereAndNotHiddenIsVisible() {
+        GlancesNodeReader reader = reader(TestMachines.machine("homelab-pi5"), TestMachines.hidden("hidden"));
+
+        assertThat(reader.isVisible("homelab-pi5")).isTrue();
+        assertThat(reader.isVisible("hidden")).isFalse();
+        assertThat(reader.isVisible("removed")).isFalse();
+    }
+
+    @Test
+    void aMachineThatMayBeOffIsRestingWhenItDoesNotAnswer() {
+        Machine laptop = TestMachines.create("laptop", "Laptop", "", MachineKind.LAPTOP, "127.0.0.1", 1024, true, true, 0);
+
+        assertThat(reader(laptop).readNodes().getFirst().state()).isEqualTo(NodeState.RESTING);
+    }
+
+    @Test
+    void aDatabaseThatDoesNotAnswerDoesNotStopTheSummary() {
+        GlancesNodeReader reader = reader(new MachineStore() {
+            @Override
+            public List<Machine> all() {
+                throw new IllegalStateException("the database is down");
+            }
+
+            @Override
+            public boolean imported() {
+                return true;
+            }
+
+            @Override
+            public void importAll(List<Machine> machines, Instant at) {
+            }
+        }, LOCAL);
+
+        assertThat(reader.enabled()).isTrue();
+        assertThat(reader.isVisible("homelab-pi5")).isFalse();
+    }
+
+    @Test
+    void aMachineOutsideTheAllowedNetworksIsNeverCalled() {
+        stubAll();
+        AllowedNetworks home = AllowedNetworks.parse(List.of("192.0.2.0/24"));
+
+        NodeStatus node = reader(new InMemoryMachineStore(node("homelab-pi5")), home).readNodes().getFirst();
+
+        assertThat(node.online()).isFalse();
+        assertThat(wireMock.getAllServeEvents()).isEmpty();
+    }
+
+    @Test
+    void aRedirectIsNotFollowed() {
+        stubAll();
+        wireMock.stubFor(get(urlPathEqualTo("/elsewhere")).willReturn(okJson(QUICKLOOK)));
+        wireMock.stubFor(get(urlPathEqualTo("/api/4/quicklook")).willReturn(temporaryRedirect("/elsewhere")));
+
+        assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
+        wireMock.verify(0, getRequestedFor(urlPathEqualTo("/elsewhere")));
+    }
+
+    /** The body of the redirect is what Glances would have answered. */
+    @Test
+    void aRedirectWithABodyIsNotAnAnswer() {
+        stubAll();
+        wireMock.stubFor(get(urlPathEqualTo("/api/4/quicklook"))
+                .willReturn(okJson(QUICKLOOK).withStatus(302).withHeader("Location", "/elsewhere")));
+
+        assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
+    }
+
+    @Test
+    void aTooLargeAnswerIsRefused() {
+        stubAll();
+        String padded = "{\"cpu\":3.5,\"mem\":40.8,\"x\":\"" + "x".repeat(GlancesClient.MAX_BYTES) + "\"}";
+        stub("/api/4/quicklook", padded);
+
+        assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
+    }
+
+    @Test
+    void anAnswerThatIsNotJsonMakesTheNodeOffline() {
+        stubAll();
+        wireMock.stubFor(get(urlPathEqualTo("/api/4/quicklook")).willReturn(ok("<html>A router</html>")));
+
+        assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
+    }
+
+    @Test
+    void aSlowAnswerMakesTheNodeOffline() {
+        stubAll();
+        wireMock.stubFor(get(urlPathEqualTo("/api/4/quicklook"))
+                .willReturn(okJson(QUICKLOOK).withChunkedDribbleDelay(10, 5_000)));
+
+        assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
     }
 }

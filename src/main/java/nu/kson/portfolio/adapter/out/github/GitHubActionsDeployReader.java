@@ -108,7 +108,7 @@ public class GitHubActionsDeployReader implements DeployReader {
         Duration duration = updatedAt == null ? Duration.ZERO : Duration.between(startedAt, updatedAt);
         DeployOutcome outcome = outcome(run.status(), run.conclusion());
         String failedStep = outcome == DeployOutcome.FAILED ? failedStep(run.id()) : null;
-        return new Deploy(run.head_sha(), title(run), startedAt, duration, outcome, failedStep, run.html_url());
+        return new Deploy(run.head_sha(), title(run), startedAt, duration, outcome, failedStep, run.html_url(), properties.repo());
     }
 
     /** "Merge pull request #30 from ..." says little, so a merge shows the pull request title from the commit body instead. */

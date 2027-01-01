@@ -15,6 +15,7 @@ final class DeployWebMapper {
 
     private static DeployHistoryResponse.Item toItem(Deploy deploy) {
         return new DeployHistoryResponse.Item(deploy.sha(), deploy.shortSha(), deploy.message(), deploy.startedAt(),
-                deploy.duration().toSeconds(), deploy.outcome().name(), deploy.failedStep(), deploy.url());
+                deploy.duration().toSeconds(), deploy.outcome().name(), deploy.failedStep(), deploy.url(),
+                deploy.repo(), null, null);
     }
 }

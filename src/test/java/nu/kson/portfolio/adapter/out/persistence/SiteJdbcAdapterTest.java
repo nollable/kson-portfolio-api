@@ -2,10 +2,13 @@ package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
 import nu.kson.portfolio.application.site.SiteService;
+import nu.kson.portfolio.domain.site.DeployView;
 import nu.kson.portfolio.domain.site.Figure;
 import nu.kson.portfolio.domain.site.GarageSettings;
 import nu.kson.portfolio.domain.site.GarageStyle;
 import nu.kson.portfolio.domain.site.GarageView;
+import nu.kson.portfolio.domain.site.HomelabSettings;
+import nu.kson.portfolio.domain.site.HomelabView;
 import nu.kson.portfolio.domain.site.SectionSetting;
 import nu.kson.portfolio.domain.site.SiteLists;
 import nu.kson.portfolio.domain.site.SiteSettings;
@@ -76,7 +79,8 @@ class SiteJdbcAdapterTest {
                 List.of(new SectionSetting("om", false)), Map.of("terminal", false),
                 new Situation(SituationType.VACATION, LocalDate.of(2026, 7, 1), SituationType.CUSTOM, text),
                 new Theme(ThemeMode.NEUTRAL, null), new Figure("NONE", null, null, null, null, null, null), new Weather(false),
-                new GarageSettings(GarageView.ROOM, GarageStyle.BRICK, false, Map.of("sofa", false)));
+                new GarageSettings(GarageView.ROOM, GarageStyle.BRICK, false, Map.of("sofa", false)),
+                new HomelabSettings(HomelabView.RACK, DeployView.PIPELINE, true));
 
         assertThat(store.saveDraft(settings, 0, NOW)).isTrue();
 
@@ -147,6 +151,7 @@ class SiteJdbcAdapterTest {
         assertThat(settings.situation()).isEqualTo(defaults.situation());
         assertThat(settings.theme()).isEqualTo(defaults.theme());
         assertThat(settings.weather()).isEqualTo(defaults.weather());
+        assertThat(settings.homelab()).isEqualTo(new HomelabSettings(HomelabView.GAUGES, DeployView.ROCKETS, false));
     }
 
     @Test
@@ -220,6 +225,31 @@ class SiteJdbcAdapterTest {
 
         assertThat(site.published()).isEqualTo(titled("Gammal"));
         assertThat(site.published().garage().view()).isEqualTo(GarageView.CLASSIC);
+    }
+
+    /** A version from before the homelab had several looks, all the way through the service. */
+    @Test
+    void aVersionFromBeforeTheHomelabViewsCanBeReadRestoredAndPublished() {
+        insertPublished("""
+                {"texts": {"hero.title": {"sv": "Gammal", "en": ""}}, "garage": {"view": "ROOM"}}""");
+        SiteService site = new SiteService(store, Clock.fixed(NOW, ZoneOffset.UTC));
+        HomelabSettings standard = new HomelabSettings(HomelabView.GAUGES, DeployView.ROCKETS, false);
+        assertThat(site.published().homelab()).isEqualTo(standard);
+
+        assertThat(site.restore(1, 0).settings().homelab()).isEqualTo(standard);
+        site.publish(1, null);
+
+        assertThat(store.published(2).orElseThrow()).isEqualTo(store.published(1).orElseThrow());
+        assertThat(site.published().homelab()).isEqualTo(standard);
+        assertThat(site.published().garage().view()).isEqualTo(GarageView.ROOM);
+    }
+
+    @Test
+    void aHomelabViewThatNoLongerExistsBecomesTheStandardOne() {
+        insertPublished("""
+                {"homelab": {"view": "REMOVED", "deployView": "LOG", "visitorsCanSwitch": true}}""");
+        assertThat(store.latestPublished().orElseThrow().homelab())
+                .isEqualTo(new HomelabSettings(HomelabView.GAUGES, DeployView.LOG, true));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package nu.kson.portfolio.domain.homelab;
 
+import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -99,7 +100,7 @@ public class HomelabDomainTest {
         List<SensorReading> sensors = List.of(new SensorReading("entity", "label", "value", "unit"));
         ClusterStatus cluster = new ClusterStatus(1, 2, 3, 50.0);
         
-        List<NodeStatus> nodes = List.of(NodeStatus.offline("homelab-pi5", "Homelab Pi5", ""));
+        List<NodeStatus> nodes = List.of(TestMachines.offline("homelab-pi5", "Homelab Pi5", ""));
         
         HomelabSummary original = new HomelabSummary(HomelabStatus.ONLINE, sensors, cluster, nodes, now, false);
         HomelabSummary stale = original.asStale();
@@ -132,10 +133,10 @@ public class HomelabDomainTest {
 
     @Test
     public void homelabSummary_nodesAreUnmodifiable() {
-        List<NodeStatus> nodes = List.of(NodeStatus.offline("homelab-pi5", "Homelab Pi5", ""));
+        List<NodeStatus> nodes = List.of(TestMachines.offline("homelab-pi5", "Homelab Pi5", ""));
         HomelabSummary summary = new HomelabSummary(HomelabStatus.ONLINE, null, null, nodes, NOW, false);
 
-        assertThatThrownBy(() -> summary.nodes().add(NodeStatus.offline("ha-pi4", "HA Pi4", "")))
+        assertThatThrownBy(() -> summary.nodes().add(TestMachines.offline("ha-pi4", "HA Pi4", "")))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -22,12 +23,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // The Glances node list replaces the real nodes in application.yaml, so the test never calls the homelab.
+// 192.0.2.0/24 is for documentation, so nothing ever answers there.
 @SpringBootTest(properties = {
         "homelab.home-assistant.base-url=http://localhost:1",
         "homelab.prometheus.base-url=http://localhost:1",
         "homelab.glances.nodes[0].id=test-node",
         "homelab.glances.nodes[0].display-name=Test node",
-        "homelab.glances.nodes[0].base-url=http://localhost:1"})
+        "homelab.glances.nodes[0].base-url=http://192.0.2.10:61208"})
 @Import(TestcontainersConfiguration.class)
 class EndToEndTest {
 
@@ -38,11 +40,13 @@ class EndToEndTest {
 
     private final MockMvc mockMvc;
     private final ProjectJpaRepository projectJpaRepository;
+    private final JdbcClient jdbc;
 
     @Autowired
-    EndToEndTest(WebApplicationContext context, ProjectJpaRepository projectJpaRepository) {
+    EndToEndTest(WebApplicationContext context, ProjectJpaRepository projectJpaRepository, JdbcClient jdbc) {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         this.projectJpaRepository = projectJpaRepository;
+        this.jdbc = jdbc;
     }
 
     @BeforeEach
@@ -128,6 +132,13 @@ class EndToEndTest {
         mockMvc.perform(get("/api/homelab/summary"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OFFLINE"));
+    }
+
+    @Test
+    void theMachinesInTheConfigurationAreMovedToTheDatabaseAtStart() {
+        assertThat(jdbc.sql("select id || ' ' || address || ':' || port from machine").query(String.class).list())
+                .containsExactly("test-node 192.0.2.10:61208");
+        assertThat(jdbc.sql("select count(*) from machine_import").query(Integer.class).single()).isEqualTo(1);
     }
 
     /** Only hashed, so any unique string works and the tests never share a visitor. */

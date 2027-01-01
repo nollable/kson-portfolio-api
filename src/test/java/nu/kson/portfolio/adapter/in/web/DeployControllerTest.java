@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -26,9 +27,10 @@ class DeployControllerTest {
     private static DeployHistory twoDeploys() {
         return DeployHistory.of(List.of(
                 new Deploy("b8e21f3bbbbbbb", "style: pixeletiketter", NOW.minusSeconds(3600), Duration.ofSeconds(48),
-                        DeployOutcome.FAILED, "Build and test", "https://github.com/nollable/kson-portfolio-api/actions/runs/2"),
+                        DeployOutcome.FAILED, "Build and test", "https://github.com/nollable/kson-portfolio-api/actions/runs/2",
+                        "kson-portfolio-api"),
                 new Deploy("0c9d4a8ccccccc", "feat: React-frontend", NOW.minusSeconds(7200), Duration.ofSeconds(242),
-                        DeployOutcome.SUCCEEDED, null, null)), NOW);
+                        DeployOutcome.SUCCEEDED, null, null, "kson-portfolio-api")), NOW);
     }
 
     @Test
@@ -42,6 +44,15 @@ class DeployControllerTest {
                 .andExpect(jsonPath("$.deploys[0].failedStep").value("Build and test"))
                 .andExpect(jsonPath("$.deploys[1].message").value("feat: React-frontend"))
                 .andExpect(jsonPath("$.deploys[1].durationSeconds").value(242));
+    }
+
+    /** The times of the jobs are not read yet. */
+    @Test
+    void everyDeployHasItsRepoAndRoomForTheTimes() throws Exception {
+        mockMvcReturning(twoDeploys()).perform(get("/api/deploys"))
+                .andExpect(jsonPath("$.deploys[0].repo").value("kson-portfolio-api"))
+                .andExpect(jsonPath("$.deploys[0].testsSeconds").value(nullValue()))
+                .andExpect(jsonPath("$.deploys[0].buildSeconds").value(nullValue()));
     }
 
     @Test

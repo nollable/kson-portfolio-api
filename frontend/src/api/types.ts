@@ -57,10 +57,27 @@ export interface RepoSuggestion {
 }
 
 // Speglar HomelabSummaryResponse.java. Instant = ISO-sträng, Double/Integer kan vara null.
+// Kontraktet för homelab står i docs/PLAN-homelab.md: ändras bara om planen ändras. Maskinens adress, port, disk-sökväg
+// och givare finns bara i AdminMachine.
+export type MachineKind = 'PI' | 'LAPTOP' | 'SERVER'
+
+/** RESTING: maskinen får vara avstängd och svarar inte. Det är inget avbrott. */
+export type NodeState = 'ONLINE' | 'OFFLINE' | 'RESTING'
+
 export interface HomelabNode {
   id: string
   displayName: string
+  /** På svenska. */
   role: string
+  /** null: den svenska visas även på engelska. */
+  roleEn: string | null
+  kind: MachineKind
+  state: NodeState
+  /** Temperaturen är varm härifrån, i grader. */
+  tempWarn: number
+  /** Ritas på kartan. */
+  onMap: boolean
+  /** Samma som state === 'ONLINE'. */
   online: boolean
   cpuPercent: number | null
   memPercent: number | null
@@ -94,6 +111,100 @@ export interface HomelabSummary {
   nodes: HomelabNode[]
 }
 
+// Speglar HomelabHistoryResponse.java, GET /api/homelab/history.
+/** Ett glapp har null, inte noll. */
+export interface HistoryPoint {
+  at: string
+  cpuPercent: number | null
+  tempC: number | null
+  memPercent: number | null
+}
+
+export interface NodeHistory {
+  id: string
+  displayName: string
+  /** Senaste dygnet, äldst först, högst 96. */
+  points: HistoryPoint[]
+}
+
+/** Bara synliga maskiner. De dolda sparas också, men är aldrig med här. */
+export interface HomelabHistory {
+  nodes: NodeHistory[]
+}
+
+// Speglar MachineResponse.Status. Samma värden som i HomelabNode, även för en dold maskin. Svarar den inte är det de senast kända.
+export type MachineStatus = Pick<HomelabNode,
+  | 'state' | 'cpuPercent' | 'memPercent' | 'diskPercent' | 'tempC' | 'load1' | 'uptime' | 'containersRunning' | 'lastSeen'
+>
+
+// Speglar MachineResponse.java, /api/admin/machines. Listan har även de dolda, i ordning.
+export interface AdminMachine {
+  id: string
+  displayName: string
+  role: string
+  roleEn: string | null
+  kind: MachineKind
+  /** IPv4, aldrig en URL eller ett namn. */
+  address: string
+  port: number
+  /** Disken som visas, med namnet den har i Glances. */
+  diskMount: string | null
+  /** Givaren som visas, med namnet den har i Glances. */
+  tempSensor: string | null
+  /** Får vara avstängd. */
+  maySleep: boolean
+  visible: boolean
+  onMap: boolean
+  /** 40 till 100. */
+  tempWarn: number
+  position: number
+  version: number
+  /** null tills maskinen har lästs av första gången. */
+  status: MachineStatus | null
+}
+
+// Speglar MachineRequest.java. Id skapas ur namnet och ordningen har en egen adress. version krävs vid PUT.
+export type MachineInput = Omit<AdminMachine, 'id' | 'position' | 'version' | 'status'> & { version?: number }
+
+// Speglar MachineOrderRequest.java, PUT /api/admin/machines/order. Alla maskiner exakt en gång, även de dolda.
+export interface MachineOrder {
+  ids: string[]
+}
+
+// Speglar MachineTestRequest.java, POST /api/admin/machines/test.
+export interface MachineTestInput {
+  address: string
+  port: number
+}
+
+export type MachineTestError = 'UNREACHABLE' | 'NOT_GLANCES' | 'WRONG_VERSION'
+
+export interface MachineTestMetrics {
+  cpuPercent: number
+  memPercent: number
+  load1: number
+  uptime: string | null
+  containersRunning: number | null
+}
+
+/** En disk att välja som diskMount. */
+export interface MachineDisk {
+  mount: string
+  sizeBytes: number
+  usedPercent: number
+}
+
+/** En givare att välja som tempSensor. */
+export interface MachineSensor {
+  label: string
+  tempC: number
+}
+
+// Speglar MachineTestResponse.java.
+export type MachineTestResult =
+  | { error: null; metrics: MachineTestMetrics; disks: MachineDisk[]; sensors: MachineSensor[] }
+  | { error: MachineTestError; metrics: null; disks: null; sensors: null }
+
 // Speglar VisitorResponse.java.
 export interface VisitorCount {
   count: number
@@ -111,6 +222,11 @@ export interface Deploy {
   outcome: DeployOutcome
   failedStep: string | null
   url: string | null
+  /** Repots namn, utan ägaren. */
+  repo: string
+  /** null när tiden inte är känd. */
+  testsSeconds: number | null
+  buildSeconds: number | null
 }
 
 export interface DeployHistory {
@@ -118,6 +234,18 @@ export interface DeployHistory {
   stale: boolean
   available: boolean
   deploys: Deploy[]
+}
+
+// Speglar DeployCalendarResponse.java, GET /api/deploys/calendar.
+/** Deployer en dag i svensk tid, "YYYY-MM-DD". */
+export interface DeployDay {
+  day: string
+  count: number
+}
+
+/** 140 dagar, äldst först och utan luckor. */
+export interface DeployCalendar {
+  days: DeployDay[]
 }
 
 // Speglar StatsResponse.java. Datum är "YYYY-MM-DD", dagarna kommer äldst först och utan luckor.
@@ -364,6 +492,19 @@ export interface GarageSettings {
   items: Partial<Record<GarageItem, boolean>>
 }
 
+/** Hur maskinerna visas. GAUGES är standard. */
+export type HomelabView = 'GAUGES' | 'RACK' | 'TERMINAL' | 'CURVES' | 'PIXEL' | 'TILES' | 'TACHO' | 'ORBIT'
+
+/** Hur deployerna visas. ROCKETS är standard. */
+export type DeployView = 'ROCKETS' | 'PIPELINE' | 'LAUNCH' | 'CALENDAR' | 'LOG' | 'CONTAINERS'
+
+export interface HomelabSettings {
+  view: HomelabView
+  deployView: DeployView
+  /** Om besökare själva får byta vy. Standard är av. */
+  visitorsCanSwitch: boolean
+}
+
 /**
  * Startsidans inställningar, hela dokumentet i docs/PLAN-startsida.md. Det som inte står här används inte än
  * och skickas tillbaka orört när utkastet sparas.
@@ -384,6 +525,8 @@ export interface SiteSettings {
   weather?: { enabled: boolean }
   /** Garaget på /mc. Det som saknas har standardvärdet. */
   garage?: Partial<GarageSettings>
+  /** Utseendet på homelab-delen. Det som saknas har standardvärdet. */
+  homelab?: Partial<HomelabSettings>
 }
 
 /** Utkastet i admin. version skickas med vid nästa ändring, annars blir det 409. */

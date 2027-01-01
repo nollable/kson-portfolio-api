@@ -1,5 +1,6 @@
 package nu.kson.portfolio.adapter.out.glances;
 
+import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.NodeMetrics;
 
 /** Turns the Glances responses for one node into {@link NodeMetrics}. */
@@ -11,21 +12,21 @@ public final class GlancesMapper {
     /**
      * new NodeMetrics(
      *   clampPercent(quicklook.cpu()), clampPercent(quicklook.mem()),
-     *   diskPercent(fs, node.diskMountPoint()), tempC(sensors, node.tempSensorLabel()),
+     *   diskPercent(fs, machine.diskMount()), tempC(sensors, machine.tempSensor()),
      *   Math.max(0, load.min1()), GlancesUptimeParser.parse(uptime), runningContainers(containers))
      *
      * @param fs         never null
      * @param sensors    null when /api/4/sensors could not be read
      * @param containers null when /api/4/containers could not be read
      */
-    public static NodeMetrics toMetrics(GlancesProperties.Node node, GlancesQuicklook quicklook, GlancesLoad load,
+    public static NodeMetrics toMetrics(Machine machine, GlancesQuicklook quicklook, GlancesLoad load,
                                         GlancesFs[] fs, String uptime, GlancesSensor[] sensors,
                                         GlancesContainer[] containers) {
         return new NodeMetrics(
                 clampPercent(quicklook.cpu()),
                 clampPercent(quicklook.mem()),
-                diskPercent(fs, node.diskMountPoint()),
-                tempC(sensors, node.tempSensorLabel()),
+                diskPercent(fs, machine.diskMount()),
+                tempC(sensors, machine.tempSensor()),
                 Math.max(0, load.min1()),
                 GlancesUptimeParser.parse(uptime),
                 runningContainers(containers)

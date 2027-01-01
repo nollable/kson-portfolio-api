@@ -13,6 +13,7 @@ import nu.kson.portfolio.application.cv.CvService;
 import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.UptimeService;
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
+import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
 import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
@@ -99,9 +100,10 @@ public class ApplicationConfig {
 
     /** The same day boundaries as the statistics. */
     @Bean
-    public UptimeService uptimeService(GetHomelabSummaryUseCase summaries, UptimeStore store, Clock clock,
-                                       StatsProperties stats, UptimeProperties properties) {
-        return new UptimeService(summaries, store, clock, stats.zoneId(), properties.retention(), properties.maxDays());
+    public UptimeService uptimeService(GetHomelabSummaryUseCase summaries, GetNodeReadingsUseCase readings,
+                                       UptimeStore store, Clock clock, StatsProperties stats, UptimeProperties properties) {
+        return new UptimeService(summaries, readings, store, clock, stats.zoneId(), properties.retention(),
+                properties.maxDays());
     }
 
     @Bean

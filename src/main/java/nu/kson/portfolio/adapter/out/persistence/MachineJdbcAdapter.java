@@ -1,0 +1,79 @@
+package nu.kson.portfolio.adapter.out.persistence;
+
+import nu.kson.portfolio.application.homelab.port.out.MachineStore;
+import nu.kson.portfolio.domain.homelab.Machine;
+import nu.kson.portfolio.domain.homelab.MachineAddress;
+import nu.kson.portfolio.domain.homelab.MachineKind;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.sql.DataSource;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+
+/** Tables {@code machine} and {@code machine_import} from Flyway V31. */
+@Component
+public class MachineJdbcAdapter implements MachineStore {
+
+    private final JdbcClient jdbc;
+
+    public MachineJdbcAdapter(DataSource dataSource) {
+        this.jdbc = JdbcClient.create(dataSource);
+    }
+
+    @Override
+    public List<Machine> all() {
+        return jdbc.sql("select * from machine order by position, id").query(MachineJdbcAdapter::toMachine).list();
+    }
+
+    @Override
+    public boolean imported() {
+        return jdbc.sql("select exists (select 1 from machine_import)").query(Boolean.class).single();
+    }
+
+    /** The row in machine_import is added first, so of two starts at the same time only one adds the machines. */
+    @Override
+    @Transactional
+    public void importAll(List<Machine> machines, Instant at) {
+        int added = jdbc.sql("insert into machine_import (id, imported_at) values (1, :at) on conflict do nothing")
+                .param("at", Timestamp.from(at)).update();
+        if (added == 1) {
+            machines.forEach(this::insert);
+        }
+    }
+
+    private void insert(Machine machine) {
+        jdbc.sql("""
+                        insert into machine (id, display_name, role_sv, role_en, kind, address, port, disk_mount, temp_sensor,
+                                             may_sleep, visible, on_map, temp_warn, position, version)
+                        values (:id, :displayName, :role, :roleEn, :kind, :address, :port, :diskMount, :tempSensor,
+                                :maySleep, :visible, :onMap, :tempWarn, :position, :version)""")
+                .param("id", machine.id())
+                .param("displayName", machine.displayName())
+                .param("role", machine.role())
+                .param("roleEn", machine.roleEn())
+                .param("kind", machine.kind().name())
+                .param("address", machine.address().host())
+                .param("port", machine.address().port())
+                .param("diskMount", machine.diskMount())
+                .param("tempSensor", machine.tempSensor())
+                .param("maySleep", machine.maySleep())
+                .param("visible", machine.visible())
+                .param("onMap", machine.onMap())
+                .param("tempWarn", machine.tempWarn())
+                .param("position", machine.position())
+                .param("version", machine.version())
+                .update();
+    }
+
+    private static Machine toMachine(ResultSet rs, int row) throws SQLException {
+        return new Machine(rs.getString("id"), rs.getString("display_name"), rs.getString("role_sv"), rs.getString("role_en"),
+                MachineKind.valueOf(rs.getString("kind")), new MachineAddress(rs.getString("address"), rs.getInt("port")),
+                rs.getString("disk_mount"), rs.getString("temp_sensor"), rs.getBoolean("may_sleep"), rs.getBoolean("visible"),
+                rs.getBoolean("on_map"), rs.getInt("temp_warn"), rs.getInt("position"), rs.getLong("version"));
+    }
+}

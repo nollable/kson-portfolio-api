@@ -77,6 +77,28 @@ class SiteEndToEndTest {
     }
 
     @Test
+    void theHomelabViewsArePublished() throws Exception {
+        mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"homelab": {"view": "RACK"}}
+                        """)).andExpect(status().isOk());
+        publicSite().andExpect(jsonPath("$.homelab.view").value("GAUGES"));
+        publish(1);
+        publicSite().andExpect(jsonPath("$.homelab.view").value("RACK"))
+                .andExpect(jsonPath("$.homelab.deployView").value("ROCKETS"))
+                .andExpect(jsonPath("$.homelab.visitorsCanSwitch").value(false));
+    }
+
+    @Test
+    void anUnknownHomelabViewIsAValidationError() throws Exception {
+        mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"homelab": {"view": "DISCO"}}
+                        """))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("homelab.view"));
+    }
+
+    @Test
     void theFixedThemeIsPublished() throws Exception {
         mockMvc.perform(put("/api/admin/site").param("version", "0").contentType(MediaType.APPLICATION_JSON)
                 .content("""

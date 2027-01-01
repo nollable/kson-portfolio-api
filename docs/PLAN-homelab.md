@@ -46,6 +46,7 @@ Maskinerna på startsidan läggs till, ändras och tas bort i admin. Både maski
 - Datakällan är fortfarande Glances, API v4, bakom porten `NodeStatusReader`. Den ska gå att byta till Prometheus senare utan att vyerna ändras.
 - En maskin med "får vara avstängd" som inte svarar heter **vilar**. Den räknas inte som ett avbrott.
 - Högst 12 maskiner.
+- **Dolda maskiner** läses av och sparas i historiken som de andra, men syns aldrig i publika svar. De påverkar inte heller sammanfattningens `status`. Deras läge och mätvärden finns bara i admin-API:t.
 
 ### Säkerhet
 
@@ -79,11 +80,11 @@ Skrivs i H0, i `frontend/src/api/types.ts` och som records i `adapter.in.web`. *
 
 | Anrop | Gör |
 |---|---|
-| `GET /api/homelab/summary` | som idag. Varje nod får även `roleEn`, `kind`, `state` (`ONLINE`, `OFFLINE`, `RESTING`), `tempWarn` och `onMap`. Befintliga fält är kvar |
-| `GET /api/homelab/history` | senaste 24 h per synlig maskin: CPU, temperatur och RAM, högst 96 punkter var |
+| `GET /api/homelab/summary` | som idag, bara synliga maskiner. Varje nod får även `roleEn`, `kind`, `state` (`ONLINE`, `OFFLINE`, `RESTING`), `tempWarn` och `onMap`. Befintliga fält är kvar |
+| `GET /api/homelab/history` | senaste 24 h per synlig maskin: CPU, temperatur och RAM, högst 96 punkter var. Dolda maskiner sparas också, men är aldrig med här |
 | `GET /api/deploys` | som idag. Varje deploy får även `repo`, `testsSeconds` och `buildSeconds` |
 | `GET /api/deploys/calendar` | antal deployer per dag, 140 dagar, i svensk tid |
-| `GET, POST /api/admin/machines` | lista, skapa. Dolda är med |
+| `GET, POST /api/admin/machines` | lista, skapa. Dolda är med. Varje maskin har `status`: `state`, mätvärdena ur sammanfattningen och `lastSeen`, även för dolda. `null` tills den har lästs av |
 | `GET, PUT, DELETE /api/admin/machines/{id}` | `PUT` kräver `version`. Gammal version ger 409 |
 | `PUT /api/admin/machines/order` | hela ordningen på en gång |
 | `POST /api/admin/machines/test` | `{address, port}` in. Ut: mätvärden, diskar och temperaturgivare, eller `UNREACHABLE`, `NOT_GLANCES`, `WRONG_VERSION` |
@@ -104,14 +105,14 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 ### H0. Grunden
 **Äger:** migreringarna, `domain/homelab`, `application/homelab`, `adapter/out/glances`, `SiteSettings`, `api/types.ts`.
 
-- [ ] **H0.1** Tabellerna finns, och migreringarna går att köra på en databas med data utan att något annat ändras.
-- [ ] **H0.2** Maskinerna flyttas från konfigurationen en gång. Test för första starten, andra starten och när alla har tagits bort.
-- [ ] **H0.3** Glances-läsaren hämtar maskinerna från databasen. En ändring syns vid nästa uppdatering, utan omstart.
-- [ ] **H0.4** Adressreglerna är en ren funktion med test för varje regel under Säkerhet.
-- [ ] **H0.5** `RESTING` fungerar. Viloperioder ger inga prov i upptiden. En maskin helt utan prov visar ingen procent.
-- [ ] **H0.6** Alla fält i kontraktet som går att fylla är ifyllda. Resten är `null` tills H2.
-- [ ] **H0.7** `homelab` i inställningarna läses, kontrolleras och får standardvärden. En äldre version går att återställa (test).
-- [ ] **H0.8** Startsidan ser exakt ut som förut. Skärmbild före och efter, på dator och 390 px.
+- [x] **H0.1** Tabellerna finns, och migreringarna går att köra på en databas med data utan att något annat ändras.
+- [x] **H0.2** Maskinerna flyttas från konfigurationen en gång. Test för första starten, andra starten och när alla har tagits bort.
+- [x] **H0.3** Glances-läsaren hämtar maskinerna från databasen. En ändring syns vid nästa uppdatering, utan omstart.
+- [x] **H0.4** Adressreglerna är en ren funktion med test för varje regel under Säkerhet.
+- [x] **H0.5** `RESTING` fungerar. Viloperioder ger inga prov i upptiden. En maskin helt utan prov visar ingen procent.
+- [x] **H0.6** Alla fält i kontraktet som går att fylla är ifyllda. Resten är `null` tills H2.
+- [x] **H0.7** `homelab` i inställningarna läses, kontrolleras och får standardvärden. En äldre version går att återställa (test).
+- [x] **H0.8** Startsidan ser exakt ut som förut. Skärmbild före och efter, på dator och 390 px.
 
 ---
 
@@ -132,7 +133,7 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 ### H2. Historik
 **Äger:** `UptimeSampler` med grannar, `application/deploy`, `adapter/out/github`, de nya publika anropen.
 
-- [ ] **H2.1** Mätvärden sparas var femte minut, samtidigt som upptiden och ur samma läsning. Äldre än 7 dagar rensas.
+- [ ] **H2.1** Mätvärden sparas var femte minut, samtidigt som upptiden och ur samma läsning, även för dolda maskiner. Äldre än 7 dagar rensas. De dolda är aldrig med i `GET /api/homelab/history` (test).
 - [ ] **H2.2** Historiken slås ihop till högst 96 punkter. Glapp är `null`, inte noll (test).
 - [ ] **H2.3** Färdiga deployer sparas i `deploy_run`. Samma körning sparas aldrig två gånger.
 - [ ] **H2.4** Första gången hämtas 140 dagar bakåt, sida för sida, och sedan bara det nya. Blir det stopp på vägen fortsätter den nästa gång.

@@ -7,8 +7,8 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * @param timeout connect and read timeout for every Glances request
- * @param nodes   the nodes to read, in display order. No nodes means the Glances source is disabled.
+ * @param timeout for connecting to a machine, and for each of its answers
+ * @param nodes   the machines to start with, in display order. They are moved to the database once, and not read after that
  */
 @ConfigurationProperties("homelab.glances")
 public record GlancesProperties(Duration timeout, List<Node> nodes) {
