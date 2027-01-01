@@ -13,8 +13,7 @@ export default function PipelineView({ deploys, selected, onSelect }: DeployView
     if (step.name === 'commit') return current.shortSha
     const time = step.seconds === null ? null : formatDuration(step.seconds)
     if (step.state === 'done') {
-      // Det egna repot publiceras på sajten, andra repon vet vi inget om.
-      if (step.name === 'published') return current.repo === 'kson-portfolio-api' ? 'kson.nu' : current.repo
+      if (step.name === 'published') return SITES[current.repo] ?? current.repo
       return time ?? t('deploys.step.done')
     }
     const state = t(`deploys.step.${step.state}`)
@@ -45,6 +44,9 @@ export default function PipelineView({ deploys, selected, onSelect }: DeployView
     </>
   )
 }
+
+/** Var respektive repo publiceras. För andra repon vet vi inget, då står reponamnet. */
+const SITES: Partial<Record<string, string>> = { 'kson-portfolio-api': 'kson.nu', 'kson-rental': 'rental.kson.nu' }
 
 const STEP_MARKS: Record<PipelineStep['state'], string> = {
   done: MARKS.SUCCEEDED,

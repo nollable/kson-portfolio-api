@@ -11,7 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.io.FileSystemResource;
 
+import java.io.IOException;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
@@ -51,6 +56,29 @@ class MachineConfigTest {
         new MachineConfig().machineImportAtStart(machines, properties).afterSingletonsInstantiated();
 
         assertThat(store.imported()).isFalse();
+    }
+
+    /** The repository is public, so the addresses of the machines are only in the database. */
+    @Test
+    void theConfigurationFileHasNoMachines() throws IOException {
+        var yaml = new YamlPropertySourceLoader().load("application", new FileSystemResource("src/main/resources/application.yaml"));
+
+        GlancesProperties properties = new Binder(ConfigurationPropertySources.from(yaml))
+                .bind("homelab.glances", GlancesProperties.class).get();
+
+        assertThat(properties.nodes()).isEmpty();
+    }
+
+    @Test
+    void aNewDatabaseStartsWithoutMachinesWhenNoneAreConfigured() {
+        InMemoryMachineStore store = new InMemoryMachineStore();
+        MachineImport machines = new MachineImport(store, AllowedNetworks.parse(List.of("192.0.2.0/24")),
+                Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneOffset.UTC));
+
+        new MachineConfig().machineImportAtStart(machines, new GlancesProperties(null, null)).afterSingletonsInstantiated();
+
+        assertThat(store.imported()).isTrue();
+        assertThat(store.all()).isEmpty();
     }
 
     @Test

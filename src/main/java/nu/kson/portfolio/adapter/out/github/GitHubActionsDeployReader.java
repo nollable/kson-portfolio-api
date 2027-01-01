@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -191,12 +192,15 @@ public class GitHubActionsDeployReader implements DeployReader {
     }
 
     /**
-     * From when the first of the jobs started to when the last one was done, since they run at the same time. A job with
-     * this name, or one of a matrix ("name (x)") or of a called workflow ("name / x"). Null when none of them ran.
+     * From when the first of the jobs started to when the last one was done, since they run at the same time. Jobs with
+     * one of the names (comma separated), or of a matrix ("name (x)") or a called workflow ("name / x"). Null when none
+     * of them ran.
      */
-    private static Duration span(List<GitHubJobsResponse.Job> jobs, String name) {
+    private static Duration span(List<GitHubJobsResponse.Job> jobs, String names) {
+        List<String> wanted = Arrays.stream(names.split(",")).map(String::strip).filter(name -> !name.isEmpty()).toList();
         List<GitHubJobsResponse.Job> ran = jobs.stream()
-                .filter(job -> job.name() != null && (job.name().equals(name) || job.name().startsWith(name + " ")))
+                .filter(job -> job.name() != null && wanted.stream()
+                        .anyMatch(name -> job.name().equals(name) || job.name().startsWith(name + " ")))
                 .filter(job -> !"skipped".equals(job.conclusion()))
                 .toList();
         Instant first = ran.stream().map(job -> parse(job.started_at())).filter(Objects::nonNull)

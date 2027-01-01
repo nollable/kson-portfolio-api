@@ -156,6 +156,27 @@ class GitHubActionsDeployReaderTest {
     }
 
     @Test
+    void severalJobNamesAreTimedTogether() {
+        wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson("""
+                {"jobs":[
+                  {"name":"test-backend","conclusion":"success","started_at":"2026-12-10T06:00:05Z","completed_at":"2026-12-10T06:01:30Z"},
+                  {"name":"test-frontend","conclusion":"success","started_at":"2026-12-10T06:00:00Z","completed_at":"2026-12-10T06:00:40Z"},
+                  {"name":"build (frontend, ./frontend)","conclusion":"success","started_at":"2026-12-10T06:01:35Z","completed_at":"2026-12-10T06:03:00Z"}
+                ]}
+                """)));
+        GitHubActionsDeployReader reader = new GitHubActionsDeployReader(new GitHubActionsProperties(
+                URI.create(wireMock.baseUrl()),
+                List.of(new GitHubActionsProperties.Repository("nollable", "kson-portfolio-api", "ci.yml", "main",
+                        "test-backend, test-frontend", "build")),
+                null, null));
+
+        DeployDetails details = reader.readDetails("kson-portfolio-api", 2);
+
+        assertThat(details.tests()).isEqualTo(Duration.ofSeconds(90));
+        assertThat(details.build()).isEqualTo(Duration.ofSeconds(85));
+    }
+
+    @Test
     void aJobThatWasSkippedHasNoTime() {
         wireMock.stubFor(get(urlPathEqualTo(JOBS_PATH)).willReturn(okJson("""
                 {"jobs":[{"name":"images","conclusion":"skipped",

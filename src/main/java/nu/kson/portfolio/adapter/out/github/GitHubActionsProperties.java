@@ -24,7 +24,8 @@ public record GitHubActionsProperties(URI baseUrl, List<Repository> repositories
      * @param repo     repository name, which must be unique in the list
      * @param workflow workflow file name, e.g. deploy.yml
      * @param branch   only runs on this branch; blank means all branches
-     * @param testsJob name of the job that tests, or of the job that calls a workflow with several test jobs
+     * @param testsJob name of the job that tests, or of the job that calls a workflow with several test jobs.
+     *                 Several names are separated by commas
      * @param buildJob the same for the job that builds
      */
     public record Repository(String owner, String repo, String workflow, String branch, String testsJob, String buildJob) {
