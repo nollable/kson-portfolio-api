@@ -344,7 +344,8 @@
       "site": "The site",
       "errorPage": "Error page 502",
       "role": "Role",
-      "cloudflareRole": "DNS + tunnel to Pi 5",
+      "cloudflareRole": "DNS + tunnel to {{name}}",
+      "server": "the server",
       "openPorts": "Open ports",
       "network": "Network",
       "homeLan": "Home LAN",
@@ -357,7 +358,7 @@
       "label": "Try an outage:",
       "plug": "Plug in {{name}}",
       "unplug": "Unplug {{name}}",
-      "overclock": "Overclock Pi 5",
+      "overclock": "Overclock {{name}}",
       "play": "Play: Defend the router"
     }
   },

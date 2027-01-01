@@ -6,7 +6,7 @@ import { useHomelab } from '../hooks/useHomelab'
 import type { Simulation } from '../components/map/topology'
 import { Fragment, type ReactNode, useEffect, useState } from 'react'
 import type { SectionId } from '../api/types'
-import { deriveMap } from '../components/map/topology'
+import { deriveMap, mapName, simulationTargets } from '../components/map/topology'
 import NetworkMap from '../components/map/NetworkMap'
 import MapControls from '../components/map/MapControls'
 import OverclockFx from '../components/fx/OverclockFx'
@@ -36,7 +36,8 @@ export default function HomePage() {
   useKonami(showRobot, useRobots())
   const { game, start, hit, close } = useDefendGame()
   // Drar man ur Pi 5:an (eller routern) mitt i en överklockning slocknar den direkt.
-  const pi5Down = map.machines.find((m) => m.machine.id === OVERCLOCK_TARGET)?.status !== 'online'
+  const target = summary?.nodes.find((n) => n.id === OVERCLOCK_TARGET)
+  const pi5Down = !target?.online || !!sim.router || !!sim[OVERCLOCK_TARGET]
   useEffect(() => {
     if (pi5Down && oc.phase !== 'idle') oc.stop()
   }, [pi5Down, oc])
@@ -57,6 +58,8 @@ export default function HomePage() {
             <DefendGame game={game} onHit={hit} onRestart={start} onClose={close} />
           </NetworkMap>
           <MapControls
+            targets={simulationTargets(map)}
+            overclockName={target ? mapName(target.id, target.displayName) : null}
             sim={sim}
             onToggle={toggle}
             overclocking={oc.phase !== 'idle'}

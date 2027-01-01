@@ -13,6 +13,7 @@ import RowMenu from '../RowMenu'
 import { useDragSort } from '../useDragSort'
 import { toForm, toInput } from './machineFields'
 import { editPath, MACHINES_KEY } from './paths'
+import { MAX_ON_MAP } from '../../map/topology'
 
 const handleId = (id: string) => `ahl-handle-${id}`
 const linkId = (id: string) => `ahl-link-${id}`
@@ -113,6 +114,7 @@ export default function MachineList() {
           ))}
         </ul>
       )}
+      {data.filter((m) => m.onMap && m.visible).length > MAX_ON_MAP && <p className="ahl-failed">{t('homelab.list.mapFull')}</p>}
       <p className="muted ahl-note">{t('homelab.list.hint')}</p>
     </>
   )

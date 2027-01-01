@@ -22,16 +22,16 @@ export default function OverclockFx({ phase }: OverclockFxProps) {
   if (phase === 'cool') {
     return <div className="fx-banner cool px">COOLING DOWN...</div>
   }
-  const { left, top } = L.smokeAt
+  const smoke = L.smokeAt
   return (
     <>
-      {PUFFS.map((p, i) => (
+      {smoke && PUFFS.map((p, i) => (
         <div
           key={i}
           className="smoke"
           style={{
-            left: `calc(${left}% + ${p.dx}px)`,
-            top: `${top}%`,
+            left: `calc(${smoke.left}% + ${p.dx}px)`,
+            top: `${smoke.top}%`,
             width: p.size,
             height: p.size,
             animationDelay: `${p.delay}s`,

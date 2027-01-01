@@ -1,9 +1,12 @@
 import { trackClick } from '../../api/stats'
-import { simulationTargets, type Simulation } from './topology'
+import type { Simulation } from './topology'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
 
 interface MapControlsProps {
+  targets: { id: string; label: string }[]
+  /** Maskinen som överklockas. null: den finns inte, och då finns ingen knapp. */
+  overclockName: string | null
   sim: Simulation
   onToggle: (id: string) => void
   overclocking: boolean
@@ -14,10 +17,9 @@ interface MapControlsProps {
   onPlay: () => void
 }
 
-export default function MapControls({ sim, onToggle, overclocking, overclockDisabled, onOverclock, playing, playDisabled, onPlay }: MapControlsProps) {
+export default function MapControls({ targets, overclockName, sim, onToggle, overclocking, overclockDisabled, onOverclock, playing, playDisabled, onPlay }: MapControlsProps) {
   const { t } = useTranslation()
   const features = useFeatures()
-  const targets = simulationTargets()
   if (!features.outages && !features.overclock && !features.game) return null
 
   return (
@@ -32,9 +34,9 @@ export default function MapControls({ sim, onToggle, overclocking, overclockDisa
           ))}
         </>
       )}
-      {features.overclock && (
+      {features.overclock && overclockName !== null && (
         <button type="button" className="tog" aria-pressed={overclocking} disabled={overclockDisabled} onClick={() => { trackClick('fun:overclock'); onOverclock() }}>
-          {t('map.controls.overclock')}
+          {t('map.controls.overclock', { name: overclockName })}
         </button>
       )}
       {features.game && (

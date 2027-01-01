@@ -56,3 +56,19 @@ describe('the activity', () => {
     expect(view.topItem([area('START', {})], titleOf, bikeOf)).toBeNull()
   })
 })
+
+describe('the names of the machine clicks', () => {
+  const machineOf = (id: string) => (id === 'nas' ? 'Lagringen' : id)
+
+  it.each([
+    ['fun:map:nas', 'Kartan: Lagringen'],
+    ['fun:unplug:nas', 'Drog ur Lagringen'],
+    ['fun:map:gone', 'Kartan: gone'],
+    ['fun:unplug:router', 'Drog ur routern'],
+    ['fun:map:router', 'Kartan: Router'],
+    ['fun:view:machines', 'Bytte maskinvy'],
+    ['fun:view:deploys', 'Bytte deployvy'],
+  ])('%s is %s', (target, name) => {
+    expect(view.clickName(target, titleOf, bikeOf, machineOf)).toBe(name)
+  })
+})
