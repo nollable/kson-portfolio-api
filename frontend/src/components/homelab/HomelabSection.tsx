@@ -1,12 +1,14 @@
 import type { HomelabSummary } from '../../api/types'
 import type { Simulation } from '../map/topology'
-import { cardStatus } from '../map/topology'
-import MachineCard from './MachineCard'
 import SectionEyebrow from '../home/SectionEyebrow'
 import DeployTimeline from '../deploys/DeployTimeline'
-import { useUptime, uptimeFor } from '../../hooks/useUptime'
+import { useUptime } from '../../hooks/useUptime'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
+import MachineViews from './MachineViews'
+import ViewSwitch from './ViewSwitch'
+import { toMachines } from './machines'
+import { useDeployViewChoice, useViewChoice } from './viewChoice'
 
 interface HomelabSectionProps {
   summary: HomelabSummary | undefined
@@ -23,20 +25,15 @@ export default function HomelabSection({
 }: HomelabSectionProps) {
   const { t } = useTranslation()
   const features = useFeatures()
-  const uptime = useUptime(features.uptime)
+  const machineView = useViewChoice()
+  const deployView = useDeployViewChoice()
+  const uptime = useUptime(features.uptime && machineView.view === 'GAUGES')
   const note = summary?.stale || (summary && error) ? t('homelab.stale') : t('homelab.updates')
-  
+
   let content
   // Behåll senast kända data om en enstaka uppdatering misslyckas.
   if (summary) {
-    content = (
-      <div className="grid-cards">
-        {summary.nodes.map((node) => {
-          const s = cardStatus(node, sim)
-          return <MachineCard key={node.id} node={node} status={s.status} statusText={s.statusText} uptime={features.uptime ? uptimeFor(uptime.data, node.id) : undefined} />
-        })}
-      </div>
-    )
+    content = <MachineViews view={machineView.view} machines={toMachines(summary.nodes, sim)} uptime={features.uptime ? uptime.data : undefined} />
   } else if (isPending) {
     content = <p className="muted">{t('homelab.loading')}</p>
   } else {
@@ -50,10 +47,30 @@ export default function HomelabSection({
           <SectionEyebrow id="homelab">Homelab</SectionEyebrow>
           <h2>{t('homelab.heading')}</h2>
         </div>
-        <span className="section-note">{note}</span>
+        <div className="hl-tools">
+          <span className="section-note">{note}</span>
+          {machineView.canSwitch && (
+            <ViewSwitch
+              text={t('homelab.switch')}
+              label={t('homelab.switchLabel', { view: t(`homelab.views.${machineView.view}`) })}
+              onNext={machineView.next}
+            />
+          )}
+        </div>
       </div>
       {content}
-      {features.deploys && <DeployTimeline />}
+      {features.deploys && (
+        <div className="hl-deploys">
+          {deployView.canSwitch && (
+            <ViewSwitch
+              text={t('homelab.switchDeploys')}
+              label={t('homelab.switchDeploysLabel', { view: t(`homelab.deployViews.${deployView.view}`) })}
+              onNext={deployView.next}
+            />
+          )}
+          <DeployTimeline />
+        </div>
+      )}
     </section>
   )
 }
