@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skiss: homelab på kson.nu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono&family=Jersey+10&family=Silkscreen&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Färgerna är sajtens egna variabler (index.css). Andra temat liknar nyårstemat. */
+:root{--bg:#0b0f17;--surface:#121826;--surface-3:#1a2232;--border:#232c3d;--border-strong:#2b3648;--track:#243044;--text:#e6edf6;--text-2:#b4c0cf;--muted:#9aa7b8;--accent:#4ade80;--on-accent:#06210f;--ok:#4ade80;--warn:#f6a04d;--danger:#f87171;--lan:#7cc4ff;
+--body:'IBM Plex Sans',system-ui,sans-serif;--head:'Space Grotesk',sans-serif;--pixel:'Silkscreen',monospace;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+.theme2{--bg:#060818;--surface:#10122e;--surface-3:#191c45;--border:#262a5c;--border-strong:#343a78;--track:#262a5c;--text:#e8eaf6;--text-2:#c3c6e4;--muted:#a5a8cc;--accent:#f5e0a3;--on-accent:#2b2207}
+*{box-sizing:border-box}
+body{margin:0;background:#05070b;color:#e6edf6;font:16px/1.6 var(--body)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h2,h3,p,ul{margin:0;padding:0}
+h2{font:700 32px/1.2 var(--head)}h3{font:600 20px/1.3 var(--head)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;padding:12px 20px;background:#151a24;border-bottom:1px solid #2b3648;font-size:14px;align-items:center}
+.ctl label{display:flex;gap:8px;align-items:center}
+.ctl select{background:#0b0f17;border:1px solid #2b3648;border-radius:8px;padding:7px 10px;min-height:40px}
+.stage{margin:0 auto;max-width:1160px;background:var(--bg);color:var(--text);container-type:inline-size;min-height:80vh}
+.stage.phone{max-width:390px;outline:1px solid #2b3648}
+.pad{padding:36px 20px 60px}
+.eyebrow{font:13px var(--pixel);color:var(--accent);text-transform:uppercase}
+.muted{color:var(--muted);font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.px{font:12px var(--pixel);text-transform:uppercase}
+.num{font:700 20px var(--head)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.danger{color:var(--danger)}.rest{color:var(--lan)}
+svg{display:block;width:100%}
+.btn{background:transparent;border:1px solid var(--border-strong);border-radius:10px;padding:8px 16px;min-height:44px}
+.btn:hover{background:var(--surface-3)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.three3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.line{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+.bars{display:flex;gap:2px;margin-top:8px}.bars i{flex:1;height:22px;border-radius:2px;background:var(--ok)}
+.unit{display:grid;grid-template-columns:14px minmax(0,1.4fr) 130px 52px 60px 84px;gap:16px;align-items:center;background:var(--surface-3);border:1px solid var(--border-strong);border-radius:5px;padding:13px 16px;margin-bottom:6px}
+.led{width:9px;height:9px;background:currentColor}
+.seg{display:flex;gap:2px}.seg i{flex:1;height:16px;background:var(--track)}
+.blink{animation:bl 1.4s steps(1) infinite}
+@keyframes bl{50%{opacity:.2}}
+.term{font:14px/1.7 var(--mono);white-space:pre;overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.tile{border-left:4px solid currentColor;background:var(--surface);padding:12px 14px}.tile>*{color:var(--text)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{transform-origin:300px 170px;animation:spin linear infinite}
+.orb g{transform-box:fill-box;transform-origin:center;animation:spin linear infinite reverse}
+.dep{margin-top:20px}
+.dbtn{background:none;border:0;padding:0;display:block;width:100%;text-align:center;border-radius:8px;min-height:44px}
+.dbtn[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:3px}
+.rockets{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pipe div{background:var(--surface-3);border-top:4px solid var(--ok);padding:12px;min-width:0}
+.cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}.cal button{border:0;padding:0;aspect-ratio:1;border-radius:2px;min-width:0}
+.log button{display:grid;grid-template-columns:70px 80px minmax(0,1fr) 70px 90px;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:11px 6px;font:14px var(--mono);min-height:44px}
+.log button[aria-pressed=true]{background:var(--surface-3)}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yard{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.yard button{border:0;border-radius:3px;min-height:44px;font:12px var(--mono);color:#06210f;background:repeating-linear-gradient(90deg,#0002 0 2px,transparent 2px 12px),var(--c)}
+.yard button[aria-pressed=true]{outline:2px solid var(--text)}
+/* admin */
+.adm{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:80vh}
+.side{border-right:1px solid var(--border);padding:24px 12px}.side a{display:block;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:15px}.side a.on{background:var(--surface-3);color:var(--text)}
+.bottom{display:none}
+.tabs{display:flex;gap:6px;margin:0 0 20px;border-bottom:1px solid var(--border)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;color:var(--muted)}.tabs button[aria-selected=true]{color:var(--text);border-color:var(--accent)}
+.mrow{display:grid;grid-template-columns:44px 52px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ico{background:none;border:0;min-width:44px;min-height:44px;color:var(--muted);font-size:20px;border-radius:8px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.step{margin-bottom:18px}.step h3{margin-bottom:12px}
+.f{display:block;margin-bottom:14px}.f span{display:block;font-size:14px;color:var(--text-2);margin-bottom:5px}
+.f input,.f select{width:100%;background:var(--bg);border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick{background:var(--bg);border:1px solid var(--border-strong);border-radius:12px;padding:10px;text-align:center}
+.pick[aria-pressed=true]{outline:2px solid var(--accent)}
+.sw{display:flex;gap:12px;align-items:center;min-height:44px}.sw input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.look{padding:0;overflow:hidden;text-align:left;background:var(--surface);border:1px solid var(--border-strong);border-radius:12px}
+.look[aria-pressed=true]{outline:3px solid var(--accent)}
+.thumb{height:130px;overflow:hidden;background:var(--bg);pointer-events:none;position:relative}
+.thumb>div{width:760px;transform-origin:0 0;position:absolute;padding:20px}
+.look p{padding:9px 12px;font-size:14px}
+.save{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--border);padding:12px 0;display:flex;gap:10px;justify-content:flex-end}
+.found{border:1px solid var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.sticky{position:sticky;top:16px}
+@container (max-width:800px){
+ .cards,.cards.three{grid-template-columns:minmax(0,1fr)}h2{font-size:26px}.card{padding:16px}
+ .unit{grid-template-columns:12px minmax(0,1fr) 44px 74px;gap:10px;padding:12px}.unit .hide{display:none}
+ .rockets{grid-template-columns:repeat(4,1fr);gap:14px 8px}.pipe{grid-template-columns:1fr 1fr}
+ .log button{grid-template-columns:58px minmax(0,1fr) 84px}.log .hide{display:none}
+ .tiles{grid-template-columns:1fr 1fr}.yard{grid-template-columns:repeat(4,1fr)}
+ .adm{display:block}.side{display:none}.bottom{display:flex;justify-content:space-around;position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 4px;font-size:12px;color:var(--text-2)}
+ .form{grid-template-columns:minmax(0,1fr)}.looks{grid-template-columns:1fr 1fr;gap:10px}.sticky{position:static}
+ .two{grid-template-columns:1fr}.save{bottom:45px}.save .btn{flex:1}
+ .mrow{grid-template-columns:36px 40px minmax(0,1fr) 44px;gap:8px}.mrow .hide{display:none}
+}
+.still *,.still *::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="ctl">
+ <label>Sida <select id="page"><option value="site">Startsidan</option><option value="list">Admin: maskiner</option><option value="edit">Admin: lägg till maskin</option><option value="look">Admin: utseende</option></select></label>
+ <label>Maskinvy <select id="mv"></select></label>
+ <label>Deployvy <select id="dv"></select></label>
+ <label>Maskiner <select id="n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+ <label><input type="checkbox" id="phone"> Mobil, 390 px</label>
+ <label><input type="checkbox" id="theme" checked> Nyårstema</label>
+</div>
+<div class="stage theme2" id="stage"></div>
+<script>
+// Påhittade värden. Adresserna i admin är exempel ur dokumentationsnätet 192.0.2.0/24.
+const M=[
+ {n:'Homelab Pi5',r:'Docker host / apps',k:'PI',s:'on',c:4,t:47,m:30,d:18,x:12,u:'11d 15h',w:65},
+ {n:'HA Pi4',r:'Home Assistant / Tailscale subnet router',k:'PI',s:'on',c:8,t:52,m:45,d:15,x:12,u:'38d 3h',w:65},
+ {n:'CM5',r:'Testnod',k:'PI',s:'on',c:61,t:71,m:58,d:42,x:7,u:'2d 4h',w:65},
+ {n:'Ubuntu-laptop',r:'Utveckling',k:'LAPTOP',s:'rest',w:80},
+ {n:'Extra Pi',r:'Ledig',k:'PI',s:'off',w:65},
+ {n:'Minidator',r:'Backup',k:'SERVER',s:'on',c:17,t:39,m:22,d:66,x:3,u:'91d 7h',w:75}];
+const D=[['Lägg till temat för nyår','1 d',142,'ok'],['Rätta sidfoten på mobil','18 h',118,'ok'],['Ny vy för statistiken','2 h',160,'ok'],['Uppdatera beroenden','1 h',61,'fail'],['Uppdatera beroenden igen','1 h',130,'ok'],['Spara fler besöksdagar','1 h',178,'ok'],['Mjukare sidbyten','54 min',122,'ok'],['Make pixel digits and Å easier to read','10 min',142,'ok']]
+ .map((a,i)=>({msg:a[0],ago:a[1],sec:a[2],s:a[3],sha:['a41c0de','77be210','0f3e9ab','c0ffee1','5d1ab77','e93b402','18fa6cd','4b9c9ef'][i]}));
+const MV={GAUGES:'Mätare (dagens)',RACK:'Serverrack',TERMINAL:'Terminal',CURVES:'Kurvor 24 h',PIXEL:'Pixelmaskiner',TILES:'Brickor',TACHO:'Varvräknare',ORBIT:'Solsystem'};
+const DV={ROCKETS:'Raketer (dagens)',PIPELINE:'Pipeline',LAUNCH:'Uppskjutning',CALENDAR:'Kalender',LOG:'Loggbok',CONTAINERS:'Containerhamn'};
+const $=i=>document.getElementById(i);
+let S={page:'site',mv:'RACK',dv:'PIPELINE',n:2,sel:7,kind:'PI',tested:false,ltab:'m'};
+const ST={on:['online','ok'],off:['offline','danger'],rest:['vilar','rest']};
+const st=m=>`<span class="px ${ST[m.s][1]}">${ST[m.s][0]}</span>`;
+const tc=m=>m.t>=m.w+15?'var(--danger)':m.t>=m.w?'var(--warn)':'var(--ok)';
+const pc=v=>v>=80?'var(--danger)':v>=60?'var(--warn)':'var(--ok)';
+const col=m=>m.s==='on'?tc(m):m.s==='off'?'var(--danger)':'var(--muted)';
+const on=m=>m.s==='on', v=(m,k,u='')=>on(m)?m[k]+u:'–';
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const gauge=(l,t,p,c)=>`<div><svg viewBox="0 0 96 52" aria-hidden="true" style="max-width:118px;margin:auto"><path d="M8 48A40 40 0 0 1 88 48" fill="none" stroke="var(--track)" stroke-width="9"/><path d="M8 48A40 40 0 0 1 88 48" fill="none" stroke="${c}" stroke-width="9" stroke-dasharray="${p*1.257} 200"/></svg><div class="num">${t}</div><div class="px muted">${l}</div></div>`;
+const head=m=>`<div class="row"><div style="min-width:0"><h3>${m.n}</h3><p class="muted cut">${m.r}</p></div>${st(m)}</div>`;
+const sprite=m=>{
+ const o=!on(m),sc=o?'var(--muted)':'#4ade80';
+ let b='';
+ if(on(m)&&m.t>=m.w)b+=R(8,0,1,3,'var(--warn)')+R(12,1,1,2,'var(--warn)')+R(16,0,1,3,'var(--warn)');
+ if(m.k==='PI')b+=R(3,5,18,13,o?'#4b5568':'#2f9e5f')+R(4,6,16,1,sc)+R(9,9,6,5,'#0b1030')+(o?R(10,12,1,1,sc)+R(13,12,1,1,sc):R(10,11,1,2,sc)+R(13,11,1,2,sc))+R(19,8,3,3,'#c9cde8')+R(19,13,3,3,'#c9cde8')+R(5,15,2,1,'#f5e0a3');
+ else if(m.k==='LAPTOP')b+=R(4,4,16,11,'#5b5f8f')+R(5,5,14,9,'#0b1030')+(o?R(8,10,2,1,'#a5a8cc')+R(14,10,2,1,'#a5a8cc'):R(8,8,2,3,sc)+R(14,8,2,3,sc))+R(2,15,20,3,'#8186b8')+R(10,15,4,1,'#5b5f8f');
+ else b+=R(6,3,12,16,'#5b5f8f')+R(7,5,10,2,'#0b1030')+R(7,8,10,2,'#0b1030')+R(15,5,1,1,sc)+R(15,8,1,1,sc)+R(9,13,2,2,sc)+R(13,13,2,2,sc);
+ return `<svg viewBox="0 0 24 20" shape-rendering="crispEdges" aria-hidden="true">${b}</svg>`};
+const wave=(seed,base,amp)=>Array.from({length:49},(_,i)=>Math.max(1,Math.min(99,base+Math.sin(i/7+seed)*amp+Math.sin(i*1.7+seed*3)*amp*.35+((i+seed*5)%19===4?amp*1.5:0))));
+const spark=(l,t,a,c)=>{const p=a.map((y,i)=>(i?'L':'M')+i*5+' '+(44-y*.42).toFixed(1)).join('');return `<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:12px"><span class="muted">${l}</span><svg viewBox="0 0 240 46" preserveAspectRatio="none" height="46" aria-hidden="true"><path d="${p}L240 46L0 46Z" fill="${c}" opacity=".15"/><path d="${p}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><span class="num" style="text-align:right">${t}</span></div>`};
+const arc=(cx,cy,r,a,b)=>{const q=d=>[cx+r*Math.cos(d*Math.PI/180),cy+r*Math.sin(d*Math.PI/180)].map(z=>z.toFixed(1)).join(' ');return `M${q(a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${q(b)}`};
+const V={
+GAUGES:ms=>`<div class="cards">${ms.map(m=>`<div class="card">${head(m)}<div class="three3" style="margin-top:16px">${gauge('CPU',v(m,'c','%'),on(m)?m.c:0,pc(m.c))+gauge('Temp',v(m,'t','°'),on(m)?m.t/.85:0,tc(m))+gauge('RAM',v(m,'m','%'),on(m)?m.m:0,pc(m.m))}</div><div class="three3 line" style="text-align:left"><div><div class="px muted">Containrar</div><div class="num">${v(m,'x')}</div></div><div><div class="px muted">Upptid</div><div class="num">${v(m,'u')}</div></div><div><div class="px muted">Disk</div><div class="num">${v(m,'d','%')}</div></div></div></div>`).join('')}</div>`,
+RACK:ms=>`<div class="card">${ms.map(m=>`<div class="unit"><span class="led ${ST[m.s][1]} ${on(m)?'blink':''}" style="animation-duration:${on(m)?Math.max(.25,2.2-m.c/40):0}s"></span><div style="min-width:0"><div class="cut" style="font:600 16px var(--head)">${m.n}</div><div class="muted cut">${m.r}</div></div><div class="hide"><div class="seg">${Array.from({length:12},(_,i)=>`<i style="${on(m)&&i<m.m/8.33?'background:'+pc(m.m):''}"></i>`).join('')}</div><span class="muted">RAM ${v(m,'m','%')}</span></div><span class="num hide">${v(m,'c','%')}</span><span class="num" style="color:${on(m)?tc(m):'var(--muted)'}">${v(m,'t','°')}</span><span style="text-align:right">${st(m)}</span></div>`).join('')}<p class="muted" style="margin-top:10px">Lampan blinkar fortare när processorn har mer att göra.</p></div>`,
+TERMINAL:ms=>{const b=(x,c)=>{const f=Math.round(x/5);return `<span style="color:${c}">${'█'.repeat(f)}</span><span style="color:var(--track)">${'█'.repeat(20-f)}</span>`};return `<div class="card term"><span class="ok">besokare@kson</span>:~$ homelab top\n\n${ms.map(m=>`<span style="color:var(--accent)">${m.n}</span>  <span class="${ST[m.s][1]}">${ST[m.s][0]}</span>\n`+(on(m)?` cpu ${b(m.c,pc(m.c))} ${String(m.c).padStart(3)}%\n ram ${b(m.m,pc(m.m))} ${String(m.m).padStart(3)}%\n tmp ${b(m.t/.85,tc(m))} ${String(m.t).padStart(3)}°\n`:'')).join('\n')}\n<span class="ok">besokare@kson</span>:~$ <span class="blink">_</span></div>`},
+CURVES:ms=>`<div class="cards">${ms.map((m,i)=>`<div class="card">${head(m)}${on(m)?spark('CPU',m.c+'%',wave(i,m.c+6,8),'var(--ok)')+spark('Temp',m.t+'°',wave(i+2,m.t,7),'var(--warn)')+spark('RAM',m.m+'%',wave(i+4,m.m,4),'var(--lan)'):`<p class="muted" style="margin-top:16px">${m.s==='rest'?'Maskinen är avstängd just nu, och det är meningen.':'Ingen kontakt.'}</p>`}<div class="row muted line"><span>24 h sedan</span><span>nu</span></div></div>`).join('')}</div>`,
+PIXEL:ms=>`<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${ms.map(m=>`<div class="card" style="text-align:center"><div style="max-width:170px;margin:auto">${sprite(m)}</div><h3 style="margin-top:12px">${m.n}</h3>${on(m)?`<p style="color:${tc(m)}">${m.t}°, ${m.t>=m.w?'varm':'lugn'}</p><p class="muted">CPU ${m.c}% · RAM ${m.m}%</p>`:`<p class="${ST[m.s][1]}">${m.s==='rest'?'sover':'svarar inte'}</p>`}</div>`).join('')}</div>`,
+TILES:ms=>`<div class="tiles">${ms.map(m=>`<div class="tile" style="color:${col(m)}"><div class="cut" style="font-weight:600">${m.n}</div><div class="num" style="font-size:30px">${v(m,'t','°')}</div><div class="muted">CPU ${v(m,'c','%')} · RAM ${v(m,'m','%')}</div><div style="margin-top:6px;color:inherit">${st(m)}</div></div>`).join('')}</div>`,
+TACHO:ms=>`<div class="cards">${ms.map(m=>{const a=135+(on(m)?m.c:0)*2.7;let t='';for(let i=0;i<=10;i++){const d=(135+i*27)*Math.PI/180,c=Math.cos(d),s=Math.sin(d);t+=`<line x1="${110+c*80}" y1="${100+s*80}" x2="${110+c*90}" y2="${100+s*90}" stroke="${i>7?'var(--danger)':'var(--text-2)'}" stroke-width="3"/><text x="${110+c*65}" y="${105+s*65}" text-anchor="middle" font-size="14" fill="${i>7?'var(--danger)':'var(--text)'}" font-family="Space Grotesk">${i}</text>`}
+ const small=(x,l,p,tx,c)=>`<path d="${arc(x,86,34,150,390)}" fill="none" stroke="var(--track)" stroke-width="7"/><path d="${arc(x,86,34,150,150+Math.max(1,p*2.4))}" fill="none" stroke="${c}" stroke-width="7"/><text x="${x}" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="var(--text)" font-family="Space Grotesk">${tx}</text><text x="${x}" y="136" text-anchor="middle" font-size="12" fill="var(--muted)">${l}</text>`;
+ return `<div class="card">${head(m)}<svg viewBox="0 0 420 190" role="img" aria-label="${m.n}: CPU ${v(m,'c','%')}, temperatur ${v(m,'t','°')}, RAM ${v(m,'m','%')}" style="margin-top:8px"><path d="${arc(110,100,90,135,405)}" fill="none" stroke="var(--border-strong)" stroke-width="2"/><path d="${arc(110,100,90,351,405)}" fill="none" stroke="var(--danger)" stroke-width="5"/>${t}<text x="110" y="150" text-anchor="middle" font-size="12" fill="var(--muted)">CPU x10 %</text><line x1="110" y1="100" x2="${110+74*Math.cos(a*Math.PI/180)}" y2="${100+74*Math.sin(a*Math.PI/180)}" stroke="var(--warn)" stroke-width="4"/><circle cx="110" cy="100" r="8" fill="var(--text)"/>${small(262,'Kylvätska',on(m)?m.t/.85:0,v(m,'t','°'),tc(m))}${small(362,'Tank (RAM)',on(m)?m.m:0,v(m,'m','%'),pc(m.m))}</svg></div>`}).join('')}</div>`,
+ORBIT:ms=>{const c=ms.length,g=c>1?Math.min(48,100/(c-1)):0;return `<div class="card"><svg viewBox="120 0 360 340" style="max-width:560px;margin:auto" role="img" aria-label="Maskinerna som planeter runt routern">${ms.map((m,i)=>{const r=56+i*g,d=on(m)?Math.max(8,46-m.c*.5):0,a=i*1.9+.5;return `<circle cx="300" cy="170" r="${r}" fill="none" stroke="var(--track)"/><g class="orb" style="animation-duration:${d||1}s;${d?'':'animation:none'}"><circle cx="${300+r*Math.cos(a)}" cy="${170+r*Math.sin(a)}" r="${on(m)?7+m.m/9:7}" fill="${col(m)}"/></g>`}).join('')}<circle cx="300" cy="170" r="22" fill="var(--accent)"/></svg><div class="tiles line" style="gap:6px 20px">${ms.map(m=>`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(m)};margin-right:8px"></span>${m.n}</span><span class="muted">${on(m)?m.c+'% · '+m.t+'°':ST[m.s][0]}</span></div>`).join('')}</div><p class="muted" style="margin-top:12px">Fart = CPU, storlek = RAM, färg = temperatur.</p></div>`}
+};
+const min=s=>s<60?s+' s':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';
+const dc=d=>d.s==='ok'?'var(--ok)':'var(--danger)';
+const rocket=c=>`<svg viewBox="0 0 11 16" shape-rendering="crispEdges" style="width:30px;margin:auto" aria-hidden="true">${R(4,0,3,3,'#e8eaf6')+R(2,3,7,10,'#e8eaf6')+R(4,5,3,3,'#7cc4ff')+R(0,10,2,5,c)+R(9,10,2,5,c)+R(4,13,3,2,'#8186b8')}</svg>`;
+const db=(i,h,x='')=>`<button class="dbtn" data-d="${i}" aria-pressed="${i===S.sel}" aria-label="${D[i].msg}, ${D[i].ago} sedan" ${x}>${h}</button>`;
+const W={
+ROCKETS:()=>`<div class="rockets">${D.map((d,i)=>db(i,rocket(dc(d))+`<div style="height:3px;background:var(--track);margin-bottom:8px"></div><span class="px">${d.ago}</span>`)).join('')}</div>`,
+PIPELINE:()=>{const d=D[S.sel],f=d.s!=='ok',a=[['Commit',d.sha],['Tester',min(Math.round(d.sec*.4))],['Bygge',f?'stoppade här':min(Math.round(d.sec*.6))],['Live',f?'nåddes inte':'kson.nu']];return `<div class="pipe">${a.map((p,i)=>`<div style="${f&&i===2?'border-color:var(--danger)':f&&i===3?'border-color:var(--track)':''}"><b>${p[0]}</b><p class="muted cut" style="font-family:var(--mono)">${p[1]}</p></div>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:14px">${D.map((d,i)=>db(i,`<span style="display:block;height:8px;background:${dc(d)}"></span><span class="muted" style="font-size:12px">${d.ago}</span>`)).join('')}</div>`},
+LAUNCH:()=>`<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;height:230px;border-bottom:3px solid var(--track)">${D.map((d,i)=>db(i,rocket(dc(d))+`<div style="width:8px;height:${d.s==='ok'?d.sec*.9:14}px;margin:auto;background:${d.sec>170?'var(--warn)':dc(d)};opacity:.5"></div>`)).join('')}</div><p class="muted" style="margin-top:10px">Höjden är byggtiden. Orange är ovanligt långsamt, och ett misslyckat bygge lyfter knappt.</p>`,
+CALENDAR:()=>{let h='';for(let i=0;i<140;i++){const w=i/7|0,x=(i*37+i*i*11)%17,c=x<(w<5?15:w<12?8:5)?0:x<11?1:x<15?3:7;h+=`<button title="${c} deployer" aria-label="${c} deployer" style="background:${c?`color-mix(in srgb,var(--ok) ${25+c*10}%,var(--surface-3))`:'var(--surface-3)'}"></button>`}return `<div class="cal">${h}</div><div class="row muted" style="margin-top:10px"><span>20 veckor sedan</span><span>idag</span></div>`},
+LOG:()=>`<div class="log">${D.map((d,i)=>[d,i]).reverse().map(([d,i])=>`<button data-d="${i}" aria-pressed="${i===S.sel}"><span class="muted">${d.ago}</span><span class="hide" style="color:var(--lan)">kson.nu</span><span class="cut">${d.msg}</span><span class="hide muted">${min(d.sec)}</span><span style="color:${dc(d)};text-align:right">${d.s==='ok'?'lyckades':'föll'}</span></button>`).join('')}</div>`,
+CONTAINERS:()=>`<div class="yard">${Array.from({length:4},()=>'<span></span>').join('')}${D.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===S.sel}" aria-label="${d.msg}" style="--c:${d.s==='ok'?['#4ade80','#7cc4ff','#f5e0a3','#86efac'][i%4]:'var(--danger)'}">${d.sha}</button>`).join('')}</div><div style="height:6px;background:var(--track);margin-top:4px"></div><p class="muted" style="margin-top:10px">En container per deploy. Röd föll.</p>`};
+const detail=()=>{const d=D[S.sel];return `<div class="line"><p style="font-family:var(--mono)">${d.msg}</p><p class="muted">${d.sha} · ${d.ago} sedan · bygget tog ${min(d.sec)} · <span class="px" style="color:${dc(d)}">${d.s==='ok'?'lyckades':'misslyckades'}</span></p></div>`};
+const deploy=()=>`<div class="card dep"><div class="row" style="margin-bottom:20px;flex-wrap:wrap"><h3>Deployer</h3><span class="muted">Från GitHub Actions</span></div>${W[S.dv]()}${S.dv==='CALENDAR'?'':detail()}</div>`;
+const site=()=>`<div class="pad"><div class="head"><div><div class="eyebrow">02 / homelab_</div><h2>Maskinerna just nu</h2></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="muted">Uppdateras var 30:e sekund</span><button class="btn" id="next" aria-label="Byt vy, nu ${MV[S.mv]}">Byt vy</button></div></div>${V[S.mv](M.slice(0,S.n))}${deploy()}</div>`;
+const shell=(b)=>`<div class="adm"><nav class="side" aria-label="Admin"><p style="font:600 18px var(--head);padding:0 12px 14px">kson.nu_</p>${['Översikt','Statistik','Jobb','Inkorg','Startsidan','Projekt','Motorcyklar','Homelab'].map(x=>`<a class="${x==='Homelab'?'on':''}">${x}</a>`).join('')}</nav><div class="pad">${b}</div><div class="bottom"><span>Översikt</span><span>Statistik</span><span>Jobb</span><span>Inkorg</span><b>Mer</b></div></div>`;
+const tabs=()=>`<div class="tabs" role="tablist"><button role="tab" data-go="list" aria-selected="${S.page==='list'}">Maskiner</button><button role="tab" data-go="look" aria-selected="${S.page==='look'}">Utseende</button></div>`;
+const list=()=>shell(`<div class="head"><h2>Homelab</h2><button class="btn p" data-go="edit">Lägg till maskin</button></div>${tabs()}${M.slice(0,Math.max(4,S.n)).map(m=>`<div class="mrow"><button class="ico" aria-label="Flytta ${m.n}">⠿</button>${sprite(m)}<div style="min-width:0"><b class="cut" style="display:block">${m.n}</b><div>${st(m)} <span class="muted">${on(m)?m.t+'° · CPU '+m.c+'%':m.s==='rest'?'får vara avstängd':'sågs igår 21:40'}</span></div></div><button class="btn hide" data-go="edit">Ändra</button><button class="ico" aria-label="Fler val för ${m.n}">⋮</button></div>`).join('')}<p class="muted" style="margin-top:12px">Dra för att ändra ordningen. Ändringar här syns direkt på sajten.</p>`);
+const edit=()=>{const m={...M[0],n:'Ny maskin',r:'Beskrivning',k:S.kind,s:S.tested?'on':'rest',c:9,t:44,m:21};return shell(`<div class="head"><h2>Lägg till maskin</h2></div><div class="form"><div>
+<section class="card step"><h3>1. Hitta maskinen</h3><div class="two"><label class="f"><span>IP-adress</span><input inputmode="decimal" value="192.0.2.50"></label><label class="f"><span>Port</span><input inputmode="numeric" value="61208"></label></div>${S.tested?'<div class="found" role="status"><b class="ok">Kontakt!</b> Glances 4 svarar: CPU 9%, 44°, RAM 21%, 3 containrar.</div><div class="two"><label class="f"><span>Disk att visa</span><select><option>/ (32 GB, 41%)</option><option>/data (118 GB, 12%)</option></select></label><label class="f"><span>Temperaturgivare</span><select><option>cpu_thermal 0 (44°)</option></select></label></div>':''}<button class="btn" id="test">${S.tested?'Testa igen':'Testa anslutningen'}</button></section>
+<section class="card step"><h3>2. Hur den visas</h3><div class="kinds" style="margin-bottom:16px">${[['PI','Raspberry Pi'],['LAPTOP','Laptop'],['SERVER','Dator']].map(k=>`<button class="pick" data-k="${k[0]}" aria-pressed="${S.kind===k[0]}"><div style="max-width:70px;margin:auto">${sprite({...M[0],k:k[0]})}</div>${k[1]}</button>`).join('')}</div><label class="f"><span>Namn</span><input value="Ny maskin"></label><div class="two"><label class="f"><span>Beskrivning, svenska</span><input value="Beskrivning"></label><label class="f"><span>Beskrivning, engelska</span><input placeholder="Tom = samma som svenska"></label></div></section>
+<section class="card step"><h3>3. Regler</h3><label class="sw"><input type="checkbox" ${S.kind==='LAPTOP'?'checked':''}> Får vara avstängd. Visas som "vilar" och räknas inte som avbrott.</label><label class="sw"><input type="checkbox" checked> Synlig på sajten</label><label class="sw"><input type="checkbox"> Visa på nätverkskartan</label><label class="f" style="margin-top:10px"><span>Varna från temperatur (°C)</span><input inputmode="numeric" value="${S.kind==='LAPTOP'?80:65}"></label></section></div>
+<aside class="sticky"><p class="muted" style="margin-bottom:8px">Så här ser den ut</p>${V.PIXEL([m])}</aside></div><div class="save"><button class="btn" data-go="list">Avbryt</button><button class="btn p" data-go="list">Spara</button></div>`)};
+const look=()=>{const a=S.ltab==='m',L=a?MV:DV,cur=a?S.mv:S.dv,keep=S.dv;const o=Object.entries(L).map(([k,n])=>{let h;if(a)h=V[k](M.slice(0,Math.max(2,S.n)));else{S.dv=k;h=`<div class="card">${W[k]()}</div>`}return `<div class="look" role="button" tabindex="0" data-look="${k}" aria-pressed="${cur===k}"><div class="thumb still" inert><div>${h}</div></div><p>${cur===k?'✓ ':''}${n}</p></div>`}).join('');S.dv=keep;
+return shell(`<div class="head"><h2>Homelab</h2></div>${tabs()}<div style="display:flex;gap:10px;margin-bottom:16px"><button class="btn ${a?'p':''}" data-l="m">Maskiner</button><button class="btn ${a?'':'p'}" data-l="d">Deployer</button></div><div class="looks">${o}</div><section class="card" style="margin-top:20px"><label class="sw"><input type="checkbox" checked> Besökare får byta vy själva</label></section><div class="save"><span class="muted" style="align-self:center;margin-right:auto">Utkast</span><button class="btn" data-go="site">Förhandsvisa</button><button class="btn p">Publicera</button></div>`)};
+function draw(){const s=$('stage');s.className='stage'+($('phone').checked?' phone':'')+($('theme').checked?' theme2':'');s.innerHTML={site,list,edit,look}[S.page]();$('page').value=S.page;$('mv').value=S.mv;$('dv').value=S.dv;
+ s.querySelectorAll('.thumb').forEach(t=>{const d=t.firstChild;d.style.transform=`scale(${t.clientWidth/760})`});
+ s.querySelectorAll('.thumb [data-d]').forEach(b=>b.removeAttribute('data-d'))}
+for(const[k,o]of[['mv',MV],['dv',DV]])$(k).innerHTML=Object.entries(o).map(([a,b])=>`<option value="${a}">${b}</option>`).join('');
+const q=new URLSearchParams(location.search);for(const k of['page','mv','dv','ltab','kind'])if(q.get(k))S[k]=q.get(k);if(q.get('n')){S.n=+q.get('n');$('n').value=S.n}$('phone').checked=q.has('phone');S.tested=q.has('tested');
+['page','mv','dv'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;draw()});$('n').onchange=e=>{S.n=+e.target.value;draw()};$('phone').onchange=$('theme').onchange=draw;
+$('stage').onclick=e=>{const b=e.target.closest('button,[data-look]');if(!b)return;const d=b.dataset;
+ if(b.id==='next'){const k=Object.keys(MV);S.mv=k[(k.indexOf(S.mv)+1)%k.length]}else if(b.id==='test')S.tested=true;else if(d.d)S.sel=+d.d;else if(d.go)S.page=d.go;else if(d.k)S.kind=d.k;else if(d.l)S.ltab=d.l;else if(d.look)S[S.ltab==='m'?'mv':'dv']=d.look;else return;draw()};
+$('stage').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.look){e.preventDefault();e.target.click()}};
+addEventListener('resize',draw);draw();
+</script>
+</body>
+</html>
