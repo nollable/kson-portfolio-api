@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteMotorcycle, listAdminMotorcycles, saveMotorcycleOrder, saveMotorcycleSpots, updateMotorcycle } from '../api/adminMotorcycles'
 import type { AdminMotorcycle } from '../api/types'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import { asSold } from '../components/admin/mc/motorcycleForm'
 import MotorcycleGroup from '../components/admin/mc/MotorcycleGroup'
 import { type GroupName, groupOf, GROUPS, reorder } from '../components/admin/mc/motorcycleOrder'
@@ -92,10 +91,8 @@ export default function AdminMcPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('list.title')}</h1>
         </div>
         <div className="mc-head-actions">

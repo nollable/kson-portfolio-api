@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
+import { trackClick } from '../../api/stats'
 
 interface SectionLinkProps {
   /** Sektionens id på startsidan, t.ex. "projekt". */
@@ -12,6 +13,7 @@ export default function SectionLink({ id, children }: SectionLinkProps) {
   const onHome = useLocation().pathname === '/'
 
   function onClick(e: MouseEvent) {
+    trackClick(`nav:${id}`)
     // Ctrl/cmd/shift-klick öppnar en ny flik, då ska den här sidan stå still.
     const section = document.getElementById(id)
     if (!onHome || !section || e.ctrlKey || e.metaKey || e.shiftKey) return

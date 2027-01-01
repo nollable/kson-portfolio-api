@@ -299,7 +299,7 @@
 /* Ligger kvar längst ner i fönstret så länge formuläret syns. */
 .site-bar {
   position: sticky;
-  bottom: 0;
+  bottom: var(--adm-bottom, 0px);
   z-index: var(--z-banner);
   display: grid;
   gap: 8px;

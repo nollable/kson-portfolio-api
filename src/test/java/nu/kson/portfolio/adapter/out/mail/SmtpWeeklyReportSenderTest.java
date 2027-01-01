@@ -52,7 +52,7 @@ class SmtpWeeklyReportSenderTest {
                 List.of(new LabelCount("Stockholm, SE", 20)),
                 List.of(new CampaignStats("seb-ai", 2, Instant.parse("2026-12-09T09:00:00Z"), List.of("Stockholm"),
                         List.of())),
-                List.of(), new PeriodTotals(38, 10, 8, 1), new PeriodTotals(19, 3, 2, 0), null, null);
+                List.of(), new PeriodTotals(38, 10, 8, 1), new PeriodTotals(19, 3, 2, 0), null, null, List.of());
         StatsSummary summary = new StatsSummary(MONDAY, MONDAY.plusDays(6), days,
                 List.of(new LabelCount("contact:cv", 3), new LabelCount("project:kson-rental", 2)),
                 List.of(), List.of(), List.of(), List.of(new LabelCount("linkedin.com", 12)), details);

@@ -5,6 +5,7 @@ import nu.kson.portfolio.application.stats.port.in.RecordEventUseCase;
 import nu.kson.portfolio.application.stats.port.in.StatsQueryUseCase;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
 import nu.kson.portfolio.domain.DomainValidationException;
+import nu.kson.portfolio.domain.stats.AreaStats;
 import nu.kson.portfolio.domain.stats.ClientRequest;
 import nu.kson.portfolio.domain.stats.EventTarget;
 import nu.kson.portfolio.domain.stats.EventType;
@@ -70,9 +71,12 @@ public class StatsService implements RecordClickUseCase, RecordEventUseCase, Sta
         int span = Math.max(1, Math.min(maxDays, days));
         LocalDate to = LocalDate.ofInstant(clock.instant(), zone);
         LocalDate from = to.minusDays(span - 1L);
+        LocalDate previousFrom = from.minusDays(span);
+        LocalDate previousTo = from.minusDays(1);
         return events.summarize(from, to)
                 .withEmptyDaysFilled()
-                .withPrevious(events.totals(from.minusDays(span), from.minusDays(1)));
+                .withPrevious(events.totals(previousFrom, previousTo))
+                .withAreas(AreaStats.compared(events.areas(from, to), events.areas(previousFrom, previousTo)));
     }
 
     @Override

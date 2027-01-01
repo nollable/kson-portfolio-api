@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
       {
         path: '/admin',
         HydrateFallback: PageLoading,
+        lazy: { Component: async () => (await import('./components/admin/AdminLayout')).default },
         children: [
           { index: true, HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminHomePage')).default } },
           { path: 'site', HydrateFallback: PageLoading, lazy: { Component: async () => (await import('./pages/AdminSitePage')).default } },

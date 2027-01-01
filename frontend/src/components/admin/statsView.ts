@@ -1,7 +1,7 @@
 // Ren logik för statistiksidan: läsbara namn, gruppering och förändring mot förra perioden.
 import i18n from '../../i18n'
 import { ta } from '../../i18n/admin'
-import type { StatsCount } from '../../api/types'
+import type { AreaStats, StatsCount } from '../../api/types'
 
 /** Slug till projektnamn. Faller tillbaka på sluggen när projektet inte finns (längre). */
 export type TitleOf = (slug: string) => string
@@ -53,34 +53,72 @@ const CLICK_NAMES = {
   'fun:garage-cones': 'click.garageCones',
   'fun:garage-snake': 'click.garageSnake',
   'fun:garage-music': 'click.garageMusic',
+  'fun:garage-ambience': 'click.garageAmbience',
+  'fun:garage-rev': 'click.garageRev',
+  'fun:garage-pool': 'click.garagePool',
+  'fun:garage-computer': 'click.garageComputer',
+  'fun:garage-rack': 'click.garageRack',
+  'fun:garage-bench': 'click.garageBench',
+  'fun:garage-camera': 'click.garageCamera',
+  'fun:garage-log': 'click.garageLog',
   'fun:fuse-box': 'click.fuseBox',
+  'fun:weather': 'click.weather',
+  'fun:deploys': 'click.deploys',
+  'nav:mc': 'click.navMc',
+  'nav:lang:en': 'click.langEn',
+  'nav:lang:sv': 'click.langSv',
 } as const
 
 /** Egennamn som är likadana på båda språken. */
 const BRAND_NAMES: Record<string, string> = { 'contact:linkedin': 'LinkedIn', 'contact:github': 'GitHub' }
 
-const KIND_NAMES: Record<string, string> = { demo: 'demo', repo: 'repo' }
+const kindName = (kind: string) => (kind === 'open' ? ta('click.opened') : kind)
 
-/** project:<slug>:<demo|repo>. Sluggen kan inte innehålla kolon, men regexen tål det ändå. */
+/** En hoj som någon valde i garaget, följt av hojens slug. */
+const BIKE = 'fun:garage-bike:'
+
+/** project:<slug>:<demo|repo|open>. Sluggen kan inte innehålla kolon, men regexen tål det ändå. */
 function parseProjectClick(target: string): { slug: string; kind: string } | null {
   const m = /^project:(.+):([^:]+)$/.exec(target)
   return m ? { slug: m[1], kind: m[2] } : null
 }
 
-export function clickName(target: string, titleOf: TitleOf): string {
+const itself: TitleOf = (slug) => slug
+
+/** Det efter prefixet, eller null när target inte börjar så. */
+const after = (target: string, prefix: string) => (target.startsWith(prefix) ? target.slice(prefix.length) : null)
+
+/** Klick där slutet säger vilken hoj, vilket kommando eller vilken del det gäller. */
+function nameWithEnding(target: string, bikeOf: TitleOf): string | null {
+  const bike = after(target, BIKE)
+  if (bike) return bikeOf(bike)
+  const photo = after(target, 'fun:bike-photo:')
+  if (photo) return ta('click.bikePhoto', { name: bikeOf(photo) })
+  const log = after(target, 'fun:bike-log:')
+  if (log) return ta('click.bikeLog', { name: bikeOf(log) })
+  const secret = after(target, 'fun:secret-')
+  if (secret) return ta('click.secret', { number: secret })
+  const command = after(target, 'terminal:')
+  if (command) return ta('click.command', { name: command })
+  const section = after(target, 'nav:')
+  if (section) return ta('click.nav', { name: sectionName(section) })
+  return null
+}
+
+export function clickName(target: string, titleOf: TitleOf, bikeOf: TitleOf = itself): string {
   const key = CLICK_NAMES[target as keyof typeof CLICK_NAMES]
   if (key) return ta(key)
   if (BRAND_NAMES[target]) return BRAND_NAMES[target]
   const project = parseProjectClick(target)
-  if (project) return `${titleOf(project.slug)} (${KIND_NAMES[project.kind] ?? project.kind})`
-  return target
+  if (project) return `${titleOf(project.slug)} (${kindName(project.kind)})`
+  return nameWithEnding(target, bikeOf) ?? target
 }
 
-export function pageName(target: string, titleOf: TitleOf): string {
+export function pageName(target: string, titleOf: TitleOf, bikeOf: TitleOf = itself): string {
   if (target === 'page:home') return ta('names.home')
   if (target.startsWith('page:projects:')) return titleOf(target.slice('page:projects:'.length))
   if (target === 'page:mc') return ta('names.garage')
-  if (target.startsWith('page:mc:')) return ta('names.motorcycle', { slug: target.slice('page:mc:'.length) })
+  if (target.startsWith('page:mc:')) return ta('names.motorcycle', { name: bikeOf(target.slice('page:mc:'.length)) })
   return target.replace(/^page:/, '')
 }
 
@@ -139,51 +177,31 @@ export interface ClickItem {
   count: number
   /** T.ex. "demo 3 · repo 2" för ett projekt. */
   detail?: string
-}
-
-export interface ClickGroup {
-  name: string
-  total: number
-  items: ClickItem[]
+  /** Hojens slug, för pixelbilden. */
+  bike?: string
 }
 
 const sum = (items: { count: number }[]) => items.reduce((s, i) => s + i.count, 0)
 const byCount = (a: ClickItem, b: ClickItem) => b.count - a.count || a.label.localeCompare(b.label, 'sv')
 
-/** Kontakt, Projekt (demo och repo ihop per projekt), Detaljer (småsakerna, fun:*) och Övrigt. Tomma grupper tas bort. */
-export function groupClicks(clicks: StatsCount[], titleOf: TitleOf): ClickGroup[] {
-  const contact: ClickItem[] = []
-  const other: ClickItem[] = []
-  const fun: ClickItem[] = []
-  const projects = new Map<string, { count: number; kinds: Map<string, number> }>()
-
-  for (const c of clicks) {
-    const project = parseProjectClick(c.label)
-    if (project) {
-      const p = projects.get(project.slug) ?? { count: 0, kinds: new Map<string, number>() }
-      p.count += c.count
-      p.kinds.set(project.kind, (p.kinds.get(project.kind) ?? 0) + c.count)
-      projects.set(project.slug, p)
-    } else {
-      const item = { key: c.label, label: clickName(c.label, titleOf), count: c.count }
-      ;(c.label.startsWith('contact:') ? contact : c.label.startsWith('fun:') ? fun : other).push(item)
-    }
+/** Det man klickade på i en del av sajten, flest först. Ett projekts demo, repo och sida blir en rad. */
+export function areaItems(area: AreaStats, titleOf: TitleOf, bikeOf: TitleOf): ClickItem[] {
+  const items: ClickItem[] = []
+  const projects = new Map<string, StatsCount[]>()
+  for (const { label, count } of area.clicks) {
+    const project = parseProjectClick(label)
+    if (project) projects.set(project.slug, [...(projects.get(project.slug) ?? []), { label: kindName(project.kind), count }])
+    else items.push({ key: label, label: clickName(label, titleOf, bikeOf), count, bike: after(label, BIKE) ?? undefined })
   }
+  for (const [slug, kinds] of projects) {
+    items.push({ key: slug, label: titleOf(slug), count: sum(kinds), detail: kinds.map((k) => `${k.label} ${k.count}`).join(' · ') })
+  }
+  return items.sort(byCount)
+}
 
-  const projectItems: ClickItem[] = [...projects].map(([slug, p]) => ({
-    key: slug,
-    label: titleOf(slug),
-    count: p.count,
-    detail: [...p.kinds].map(([kind, n]) => `${KIND_NAMES[kind] ?? kind} ${n}`).join(' · '),
-  }))
-
-  const groups: ClickGroup[] = [
-    { name: ta('groups.contact'), total: sum(contact), items: contact.sort(byCount) },
-    { name: ta('groups.projects'), total: sum(projectItems), items: projectItems.sort(byCount) },
-    { name: ta('groups.details'), total: sum(fun), items: fun.sort(byCount) },
-    { name: ta('groups.other'), total: sum(other), items: other.sort(byCount) },
-  ]
-  return groups.filter((g) => g.items.length > 0)
+/** Det mest klickade på hela sajten. null innan någon har klickat. */
+export function topItem(areas: AreaStats[], titleOf: TitleOf, bikeOf: TitleOf): ClickItem | null {
+  return areas.flatMap((area) => areaItems(area, titleOf, bikeOf).slice(0, 1)).sort(byCount)[0] ?? null
 }
 
 /** Klick på något i kontaktkortet utom CV:t, som räknas för sig. */

@@ -21,6 +21,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
   // Bilden växer till den stora på projektsidan. Namnet får bara finnas på ett kort åt gången.
   const morphing = useViewTransitionState(`/projects/${project.slug}`)
   const badge = statusBadge(project.status)
+  const trackOpen = () => trackClick(`project:${project.slug}:open`)
 
   let link: { href: string; text: string; kind: 'demo' | 'repo' } | null = null
   if (project.demoUrl) {
@@ -37,6 +38,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         to={`/projects/${project.slug}`}
         className="card-media"
         style={morphing ? { viewTransitionName: 'project-shot' } : undefined}
+        onClick={trackOpen}
         tabIndex={-1}
         aria-hidden="true"
       >
@@ -46,7 +48,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
       </Link>
       <div className="card-body">
         <div className="card-title-row">
-          <h3><Link viewTransition to={`/projects/${project.slug}`}>{project.title}</Link></h3>
+          <h3><Link viewTransition to={`/projects/${project.slug}`} onClick={trackOpen}>{project.title}</Link></h3>
           <span className={badge.className}>{badge.text}</span>
         </div>
         <p className="card-text">{projectTexts(project).summary}</p>

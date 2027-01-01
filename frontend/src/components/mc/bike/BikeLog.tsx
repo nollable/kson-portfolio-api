@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { trackClick } from '../../../api/stats'
 import type { LogEntry, LogImage, MotorcycleDetail } from '../../../api/types'
 import Reveal from '../../Reveal'
 import { paragraphs } from '../../projects/projectText'
@@ -50,6 +51,10 @@ function LogItem({ entry, bike, linked, onOpen }: LogItemProps) {
   const title = local(entry.title, entry.titleEn)
   const body = paragraphs(local(entry.body, entry.bodyEn))
   const count = entry.images.length
+  const toggle = () => {
+    if (!open) trackClick(`fun:bike-log:${bike.slug}`)
+    setOpen(!open)
+  }
   const thumbnails = entry.images.filter((used) => used.thumbnail)
 
   // Hojen hämtas efter sidbytet, så webbläsaren hittar inte ankaret själv.
@@ -67,7 +72,7 @@ function LogItem({ entry, bike, linked, onOpen }: LogItemProps) {
           <h3>
             {/* Hela rutan är klickbar, se .bike-log-toggle::after. */}
             {body.length > 0 || count > 0
-              ? <button type="button" className="bike-log-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{title}</button>
+              ? <button type="button" className="bike-log-toggle" aria-expanded={open} onClick={toggle}>{title}</button>
               : title}
           </h3>
           {!open && count > 0 && <p className="bike-log-count">{t('bike.log.images', { count })}</p>}

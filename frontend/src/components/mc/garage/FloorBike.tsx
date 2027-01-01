@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { trackClick } from '../../../api/stats'
 import type { MotorcycleCard, MotorcycleStatus } from '../../../api/types'
 import PixelImage from '../../decor/PixelImage'
 import { LIFT } from './garageArt'
@@ -29,7 +30,7 @@ export default function FloorBike({ bike, lightsOn }: FloorBikeProps) {
   const onLift = bike.garageSpot === 'LIFT'
   const light = lightsOn && bike.sprite?.lamp ? headlight(bike.sprite.lamp, onLift) : null
   return (
-    <Link viewTransition to={`/mc/${bike.slug}`} className="garage-spot">
+    <Link viewTransition to={`/mc/${bike.slug}`} className="garage-spot" onClick={() => trackClick(`fun:garage-bike:${bike.slug}`)}>
       <div className="garage-ground">
         <div className="garage-stage">
           {/* Namnet står i länken, så bilden behöver ingen egen text. */}

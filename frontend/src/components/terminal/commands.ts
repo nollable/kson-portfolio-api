@@ -81,6 +81,12 @@ const COMMANDS: Record<string, (ctx: TerminalContext) => string> = {
 }
 
 /** Tolkar en rad som användaren skrev. Okända kommandon ger ett felmeddelande, aldrig ett undantag. */
+/** Kommandot för statistiken, t.ex. "whoami". null för allt annat, så att det någon skriver själv aldrig skickas. */
+export function knownCommand(input: string): string | null {
+  const c = input.trim().toLowerCase().replace(/\s+/g, ' ')
+  return Object.hasOwn(COMMANDS, c) ? c.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : null
+}
+
 export function runCommand(input: string, ctx: TerminalContext): CommandResult {
   const c = input.trim().toLowerCase().replace(/\s+/g, ' ')
   if (c === 'exit') return { type: 'exit' }

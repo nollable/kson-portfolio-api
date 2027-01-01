@@ -172,11 +172,6 @@ describe('the list', () => {
     expect(badge.getAttribute('class')).toBe('badge progress')
   })
 
-  it('has a tab in admin', async () => {
-    const { page } = await open('/admin/mc')
-    expect(page.find(is('A', 'MC')).getAttribute('href')).toBe('/admin/mc')
-  })
-
   it('saves the order of every motorcycle when one is moved with the arrow keys', async () => {
     const { row } = await open('/admin/mc')
     const handle = row('gs-550').find((element) => element.getAttribute('aria-label') === 'Flytta Suzuki GS 550, 1978')

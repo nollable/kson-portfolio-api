@@ -4,7 +4,8 @@ import { getHealth, getProjects } from '../../api/client'
 import { useHomelab } from '../../hooks/useHomelab'
 import { deriveMap } from '../map/topology'
 import type { TerminalLine } from './commands'
-import { PROMPT, welcome, runCommand } from './commands'
+import { knownCommand, PROMPT, welcome, runCommand } from './commands'
+import { trackClick } from '../../api/stats'
 import { useTranslation } from 'react-i18next'
 
 /** Snabbknappar under terminalen på mobil, där det är jobbigt att skriva. */
@@ -74,6 +75,8 @@ export default function Terminal({ onExit }: TerminalProps) {
   }
 
   function run(input: string) {
+    const known = knownCommand(input)
+    if (known) trackClick(`terminal:${known}`)
     const result = runCommand(input, { map: deriveMap(summary, {}), projects, health: healthText })
     if (result.type === 'exit') {
       onExit()

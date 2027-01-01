@@ -7,7 +7,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminApiError, createProject, getAdminProject, listAdminProjects, suggestFromGitHub, toInput, updateProject, uploadImage } from '../api/admin'
 import type { Project, ProjectInput, ProjectStatus, RepoSuggestion } from '../api/types'
 import { forgetUnsavedChanges, isChanged, useUnsavedChanges } from '../hooks/useUnsavedChanges'
-import AdminNav from '../components/admin/AdminNav'
 import AdminError from '../components/admin/AdminError'
 import './AdminProjectsPage.css'
 import { TextArea, TextInput } from '../components/form/TextInput'
@@ -102,10 +101,8 @@ export default function AdminProjectEditPage() {
   const { t } = useTranslation('admin')
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{slug ? t('edit.editTitle') : t('edit.newTitle')}</h1>
         </div>
         <Link viewTransition className="btn ghost" to="/admin/projects">{t('edit.all')}</Link>

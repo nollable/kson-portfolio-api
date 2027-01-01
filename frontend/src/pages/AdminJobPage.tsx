@@ -5,7 +5,6 @@ import { Link, useNavigate, useParams } from 'react-router'
 import '../i18n/admin'
 import { deleteJob, getJob } from '../api/jobs'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import { relativeTime, shortDay } from '../components/admin/statsView'
 import { forgetUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { useNow } from '../hooks/useNow'
@@ -47,7 +46,6 @@ export default function AdminJobPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
           <Link viewTransition className="job-back" to="/admin/jobs">{t('jobs.back')}</Link>

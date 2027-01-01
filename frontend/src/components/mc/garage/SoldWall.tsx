@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { trackClick } from '../../../api/stats'
 import type { MotorcycleCard } from '../../../api/types'
 import PixelImage from '../../decor/PixelImage'
 import { TOOLS } from './garageArt'
@@ -19,7 +20,7 @@ export default function SoldWall({ bikes }: SoldWallProps) {
         <ul aria-label={t('garage.wall')}>
           {bikes.map((bike) => (
             <li key={bike.slug}>
-              <Link viewTransition to={`/mc/${bike.slug}`} className="garage-picture">
+              <Link viewTransition to={`/mc/${bike.slug}`} className="garage-picture" onClick={() => trackClick(`fun:garage-bike:${bike.slug}`)}>
                 <span className="garage-frame">
                   <img className="garage-sprite" src={spriteUrl(bike)} alt="" width={SPRITE.width} height={SPRITE.height} />
                 </span>

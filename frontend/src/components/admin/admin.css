@@ -1,27 +1,6 @@
-.admin-nav {
-  display: flex;
-  gap: 4px;
-  /* Skugga i stället för kantlinje: flikarna kan ligga ovanpå utan negativ marginal, som gav en scrollist. */
-  box-shadow: inset 0 -1px var(--border);
-}
-.admin-nav a {
-  padding: 8px 14px;
-  border-bottom: 2px solid transparent;
-  color: var(--text-2);
-  text-decoration: none;
-  font-size: 0.95rem;
-}
-.admin-nav a:hover {
-  color: var(--text);
-}
-.admin-nav a.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
 /* Gemensamt för alla adminsidor (AdminStatsPage.css har samma regler sedan tidigare). */
 .admin {
-  padding-top: 48px;
+  padding-top: 32px;
   padding-bottom: 80px;
   display: grid;
   gap: 28px;
@@ -49,8 +28,7 @@
 }
 
 /* ---------- Kontaktinkorgen (fas 6, F38, F39) ---------- */
-.admin-nav .inbox-badge {
-  margin-left: 6px;
+.inbox-badge {
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--accent);
@@ -109,7 +87,11 @@
   gap: 8px;
 }
 .inbox-btn {
+  /* Svara är en länk, och ska se ut som knapparna bredvid. */
+  display: inline-flex;
+  align-items: center;
   min-height: 36px;
+  box-sizing: border-box;
   padding: 6px 12px;
   background: var(--surface-3);
   color: var(--text);
@@ -138,27 +120,12 @@
 .admin-card {
   min-width: 0;
 }
-.admin-nav {
-  overflow-x: auto;
-}
-.admin-nav a {
-  white-space: nowrap;
-}
 .admin-range {
   flex-wrap: wrap;
 }
 @media (max-width: 600px) {
-  /* Alla flikar ska synas. Får de inte plats på en rad hamnar de sista på nästa. */
-  .admin-nav {
-    flex-wrap: wrap;
-    gap: 0;
-  }
-  .admin-nav a {
-    padding: 8px 9px;
-    font-size: 0.9rem;
-  }
   .admin {
-    padding-top: 24px;
+    padding-top: 16px;
     gap: 20px;
   }
   .admin-card {

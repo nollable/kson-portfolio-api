@@ -1,0 +1,98 @@
+.act {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.act-top p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.act-area {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.act-area summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 14px 44px 14px 20px;
+  border-radius: var(--radius);
+  list-style: none;
+  cursor: pointer;
+}
+.act-area summary::-webkit-details-marker {
+  display: none;
+}
+.act-area summary:hover .act-name {
+  color: var(--accent-hover);
+}
+/* Pilen pekar ner, och upp när delen är utfälld. */
+.act-area summary::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+}
+.act-area[open] summary::after {
+  transform: translateY(-20%) rotate(225deg);
+}
+.act-name {
+  font: 600 1.05rem var(--font-head);
+}
+.act-delta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.act-delta.up {
+  color: var(--ok);
+}
+.act-delta.down {
+  color: var(--warn);
+}
+.act-reached {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.act-body {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 2px 20px 18px;
+}
+.act-body .admin-list {
+  width: 100%;
+}
+.act-bike {
+  margin-right: 8px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.act-hint {
+  margin: 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 600px) {
+  .act-area summary {
+    padding-left: 16px;
+  }
+  .act-body {
+    padding-inline: 16px;
+  }
+}

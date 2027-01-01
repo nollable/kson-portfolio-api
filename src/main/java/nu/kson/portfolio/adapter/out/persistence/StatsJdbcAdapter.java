@@ -2,6 +2,7 @@ package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.application.stats.port.out.DailySaltStore;
 import nu.kson.portfolio.application.stats.port.out.EventStore;
+import nu.kson.portfolio.domain.stats.AreaStats;
 import nu.kson.portfolio.domain.stats.CampaignStats;
 import nu.kson.portfolio.domain.stats.DailyCount;
 import nu.kson.portfolio.domain.stats.DayVisits;
@@ -10,6 +11,7 @@ import nu.kson.portfolio.domain.stats.LabelCount;
 import nu.kson.portfolio.domain.stats.Location;
 import nu.kson.portfolio.domain.stats.PeriodTotals;
 import nu.kson.portfolio.domain.stats.RecentVisit;
+import nu.kson.portfolio.domain.stats.SiteArea;
 import nu.kson.portfolio.domain.stats.StatsDetails;
 import nu.kson.portfolio.domain.stats.StatsEvent;
 import nu.kson.portfolio.domain.stats.StatsSummary;
@@ -38,6 +40,8 @@ import java.util.Map;
 public class StatsJdbcAdapter implements EventStore, DailySaltStore {
 
     private static final int TOP = 30;
+    /** Higher than TOP: the contact and CV figures are added up from the clicks, so none may be cut off. */
+    private static final int MAX_CLICK_TARGETS = 500;
 
     private final JdbcClient jdbc;
     private final String zone;
@@ -72,10 +76,11 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .param("direct", StatsSummary.DIRECT).param("from", from).param("to", to).param("limit", TOP)
                 .query(StatsJdbcAdapter::labelCount)
                 .list();
-        StatsDetails details = new StatsDetails(targets("PAGEVIEW", from, to), targets("SECTION", from, to),
+        StatsDetails details = new StatsDetails(targets("PAGEVIEW", from, to, TOP), targets("SECTION", from, to, TOP),
                 visitCounts("country", from, to), visitCounts("city || ', ' || coalesce(country, '?')", from, to),
-                campaigns(from, to), hours(from, to), totals(from, to), PeriodTotals.EMPTY, lastSeen(), bestDay());
-        return new StatsSummary(from, to, days, targets("CLICK", from, to),
+                campaigns(from, to), hours(from, to), totals(from, to), PeriodTotals.EMPTY, lastSeen(), bestDay(),
+                List.of());
+        return new StatsSummary(from, to, days, targets("CLICK", from, to, MAX_CLICK_TARGETS),
                 visitSplit("os", from, to), visitSplit("browser", from, to), visitSplit("device", from, to),
                 referrers, details);
     }
@@ -120,13 +125,52 @@ public class StatsJdbcAdapter implements EventStore, DailySaltStore {
                 .list();
     }
 
+    /**
+     * Which area a target belongs to is decided in {@link SiteArea}. The database only gets the finished pairs,
+     * and counts each visitor once per area.
+     */
+    @Override
+    public List<AreaStats> areas(LocalDate from, LocalDate to) {
+        List<LabelCount> clicks = targets("CLICK", from, to, MAX_CLICK_TARGETS);
+        List<String> views = jdbc.sql("""
+                        select distinct target from stats_event
+                        where type in ('PAGEVIEW', 'SECTION') and day between :from and :to""")
+                .param("from", from).param("to", to)
+                .query(String.class)
+                .list();
+        return Arrays.stream(SiteArea.values())
+                .map(area -> area(area, clicks.stream().filter(c -> SiteArea.ofClick(c.label()) == area).toList(),
+                        views.stream().filter(area::isReachedBy).toList(), from, to))
+                .toList();
+    }
+
+    private AreaStats area(SiteArea area, List<LabelCount> clicks, List<String> views, LocalDate from, LocalDate to) {
+        List<String> targets = clicks.stream().map(LabelCount::label).toList();
+        if (targets.isEmpty() && views.isEmpty()) {
+            return new AreaStats(area, 0, 0, 0, List.of());
+        }
+        // An empty "in ()" is not valid SQL. No target is ever blank, so "" matches nothing.
+        return jdbc.sql("""
+                        select count(distinct visitor) as reached,
+                               count(distinct visitor) filter (where type = 'CLICK') as clickers
+                        from (select type, coalesce(session_id, visitor_hash) || day::text as visitor from stats_event
+                              where day between :from and :to
+                                and (type = 'CLICK' and target in (:clicks)
+                                     or type in ('PAGEVIEW', 'SECTION') and target in (:views))) e""")
+                .param("from", from).param("to", to)
+                .param("clicks", targets.isEmpty() ? List.of("") : targets)
+                .param("views", views.isEmpty() ? List.of("") : views)
+                .query((rs, n) -> new AreaStats(area, rs.getLong("reached"), rs.getLong("clickers"), 0, clicks))
+                .single();
+    }
+
     /** type is one of the fixed names above, never user input. */
-    private List<LabelCount> targets(String type, LocalDate from, LocalDate to) {
+    private List<LabelCount> targets(String type, LocalDate from, LocalDate to, int limit) {
         return jdbc.sql("""
                         select target as label, count(*) as total from stats_event
                         where type = :type and day between :from and :to
                         group by target order by total desc, label limit :limit""")
-                .param("type", type).param("from", from).param("to", to).param("limit", TOP)
+                .param("type", type).param("from", from).param("to", to).param("limit", limit)
                 .query(StatsJdbcAdapter::labelCount)
                 .list();
     }

@@ -4,7 +4,6 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { getAdminMotorcycle } from '../api/adminMotorcycles'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import MotorcycleFields from '../components/admin/mc/MotorcycleFields'
 import GalleryEditor from '../components/admin/mc/gallery/GalleryEditor'
 import LogEditor from '../components/admin/mc/log/LogEditor'
@@ -24,10 +23,8 @@ export default function AdminMcEditPage() {
   const { slug } = useParams()
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{slug ? t('edit.editTitle') : t('edit.newTitle')}</h1>
         </div>
         <Link viewTransition className="btn ghost" to="/admin/mc">{t('edit.all')}</Link>

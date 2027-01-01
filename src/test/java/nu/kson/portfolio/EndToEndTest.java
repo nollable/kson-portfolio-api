@@ -173,7 +173,7 @@ class EndToEndTest {
     @ParameterizedTest
     @CsvSource({"pageview, page:mc", "pageview, page:mc:suzuki-gs-550-1978", "click, fun:garage-lamp", "click, fun:fuse-box",
             "click, fun:garage-bike", "click, fun:garage-engine", "click, fun:garage-cones", "click, fun:garage-snake",
-            "click, fun:garage-music"})
+            "click, fun:garage-music", "click, fun:garage-bike:gs-550", "click, nav:lang:en", "click, terminal:whoami"})
     void theMotorcyclePagesAreCounted(String type, String target) throws Exception {
         mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"%s\",\"target\":\"%s\"}".formatted(type, target))

@@ -113,7 +113,7 @@ export default function ContactCard() {
         </button>
       </div>
       {weather && (
-        <a className="contact-weather" href="https://www.smhi.se/">
+        <a className="contact-weather" href="https://www.smhi.se/" onClick={() => trackClick('fun:weather')}>
           {weatherSource(weather, t)}
         </a>
       )}

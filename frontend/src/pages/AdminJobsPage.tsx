@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import '../i18n/admin'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import Reveal from '../components/Reveal'
 import { useNow } from '../hooks/useNow'
 import { useCloseGuard } from '../hooks/useUnsavedChanges'
@@ -51,10 +50,8 @@ export default function AdminJobsPage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('jobs.title')}</h1>
         </div>
         <button type="button" className="btn primary job-new" aria-expanded={adding} onClick={() => void toggleAdding()}>

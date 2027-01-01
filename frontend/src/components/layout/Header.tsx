@@ -34,7 +34,7 @@ export default function Header({ onTerminal }: HeaderProps) {
               <SectionLink id="kontakt">{t('header.contact')}</SectionLink>
             </>
           )}
-          {features.mc && <NavLink viewTransition to="/mc">{t('header.mc')}</NavLink>}
+          {features.mc && <NavLink viewTransition to="/mc" onClick={() => trackClick('nav:mc')}>{t('header.mc')}</NavLink>}
           {features.terminal && (
             <button type="button" className="term-btn" onClick={() => { trackClick('header:terminal'); onTerminal() }}>
               &gt;_ Terminal
@@ -46,7 +46,7 @@ export default function Header({ onTerminal }: HeaderProps) {
             lang={other}
             aria-label={t('header.language')}
             title={t('header.language')}
-            onClick={() => void i18n.changeLanguage(other)}
+            onClick={() => { trackClick(`nav:lang:${other}`); void i18n.changeLanguage(other) }}
           >
             {other.toUpperCase()}
           </button>

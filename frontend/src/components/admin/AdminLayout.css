@@ -1,0 +1,137 @@
+/* Ramen runt alla adminsidor. Under 1100 px ersätts sidomenyn av en list längst ner. */
+.adm {
+  /* Höjden på listen längst ner. Sparraderna i formulären lägger sig ovanför den. */
+  --adm-bottom: 0px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.adm-page {
+  min-width: 0;
+}
+.adm-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.adm-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-2);
+  font: 500 15px var(--font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.adm-link:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.adm-link.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.adm-link .inbox-badge {
+  margin-left: auto;
+}
+.adm-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100vh;
+  padding: 20px 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.adm-brand {
+  margin: 0 0 18px;
+  padding: 0 12px;
+  font: 18px var(--font-pixel);
+  color: var(--text);
+}
+.adm-brand span {
+  color: var(--accent);
+}
+.adm-heading {
+  margin: 18px 0 4px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.adm-side-end {
+  display: grid;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.adm-bottom {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .adm {
+    --adm-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    display: block;
+    padding-bottom: var(--adm-bottom);
+  }
+  .adm-side {
+    display: none;
+  }
+  .adm-bottom {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: var(--adm-bottom);
+    padding: 0 max(8px, calc(50vw - 300px)) env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .adm-bottom > .adm-link,
+  .adm-more > .adm-link {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    padding: 0 2px;
+    border-radius: 0;
+    background: none;
+    font-size: 12px;
+  }
+  .adm-bottom > .adm-link .inbox-badge {
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 4px);
+    margin: 0;
+  }
+  .adm-sheet {
+    position: absolute;
+    right: max(8px, calc(50vw - 300px));
+    bottom: calc(100% + 8px);
+    display: grid;
+    min-width: 220px;
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 8px 24px #0009;
+  }
+}

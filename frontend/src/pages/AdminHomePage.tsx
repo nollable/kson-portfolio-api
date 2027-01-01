@@ -8,7 +8,6 @@ import { getDeploys } from '../api/client'
 import { getAdminStats } from '../api/stats'
 import type { TrackedLink } from '../api/types'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import { projectGaps, unopenedLinks } from '../components/admin/attention'
 import OwnVisits from '../components/admin/OwnVisits'
 import Kpi from '../components/admin/Kpi'
@@ -32,10 +31,8 @@ export default function AdminHomePage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('home.title')}</h1>
         </div>
         <Link viewTransition className="btn primary" to="/admin/projects/new">{t('projects.new')}</Link>

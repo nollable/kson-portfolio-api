@@ -1,6 +1,7 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
 import nu.kson.portfolio.TestcontainersConfiguration;
+import nu.kson.portfolio.domain.stats.AreaStats;
 import nu.kson.portfolio.domain.stats.DailyCount;
 import nu.kson.portfolio.domain.stats.DayVisits;
 import nu.kson.portfolio.domain.stats.EventTarget;
@@ -11,6 +12,7 @@ import nu.kson.portfolio.domain.stats.HourCount;
 import nu.kson.portfolio.domain.stats.Location;
 import nu.kson.portfolio.domain.stats.PeriodTotals;
 import nu.kson.portfolio.domain.stats.RecentVisit;
+import nu.kson.portfolio.domain.stats.SiteArea;
 import nu.kson.portfolio.domain.stats.StatsDetails;
 import nu.kson.portfolio.domain.stats.StatsSummary;
 import org.junit.jupiter.api.Test;
@@ -79,6 +81,43 @@ class StatsJdbcAdapterTest {
             adapter.record(visit(visitor(), day, FIREFOX_LINUX));
         }
         assertThat(adapter.summarize(day, day).details().bestDay()).isEqualTo(new DayVisits(day, 60));
+    }
+
+    private static StatsEvent view(String target, String visitor, LocalDate day) {
+        return new StatsEvent(EventType.PAGEVIEW, EventTarget.of(target), visitor, FIREFOX_LINUX, day,
+                day.atTime(12, 0).toInstant(ZoneOffset.UTC));
+    }
+
+    @Test
+    void anAreaCountsEachVisitorOnce() {
+        LocalDate day = LocalDate.of(2007, 5, 5);
+        String looked = visitor();
+        String clicked = visitor();
+        String neverOpenedThePage = visitor();
+        adapter.record(view("page:mc", looked, day));
+        adapter.record(view("page:mc", clicked, day));
+        adapter.record(view("page:mc:gs-550", clicked, day));
+        adapter.record(click("fun:garage-lamp", clicked, day));
+        adapter.record(click("fun:garage-bike:gs-550", clicked, day));
+        adapter.record(click("fun:garage-lamp", neverOpenedThePage, day));
+        adapter.record(click("contact:cv", looked, day));
+
+        List<AreaStats> areas = adapter.areas(day, day);
+
+        assertThat(areas).extracting(AreaStats::area).containsExactly(SiteArea.values());
+        assertThat(areas).filteredOn(a -> a.area() == SiteArea.GARAGE).containsExactly(new AreaStats(SiteArea.GARAGE, 3, 2, 0,
+                List.of(new LabelCount("fun:garage-lamp", 2), new LabelCount("fun:garage-bike:gs-550", 1))));
+        assertThat(areas).filteredOn(a -> a.area() == SiteArea.PROJECTS).containsExactly(new AreaStats(SiteArea.PROJECTS, 0, 0, 0, List.of()));
+    }
+
+    @Test
+    void noClickedButtonIsCutOff() {
+        LocalDate day = LocalDate.of(2007, 8, 8);
+        String visitor = visitor();
+        for (int i = 0; i < 40; i++) {
+            adapter.record(click("fun:button-" + i, visitor, day));
+        }
+        assertThat(adapter.summarize(day, day).clicks()).hasSize(40);
     }
 
     @Test

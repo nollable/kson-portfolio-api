@@ -8,8 +8,8 @@ export const CLICK_DAYS = 30
 
 /** Summan av project:<slug>:demo och project:<slug>:repo. */
 export function clicksFor(clicks: StatsCount[], slug: string): number {
-  const prefix = `project:${slug}:`
-  return clicks.filter((c) => c.label.startsWith(prefix)).reduce((sum, c) => sum + c.count, 0)
+  const targets = [`project:${slug}:demo`, `project:${slug}:repo`]
+  return clicks.filter((c) => targets.includes(c.label)).reduce((sum, c) => sum + c.count, 0)
 }
 
 /**

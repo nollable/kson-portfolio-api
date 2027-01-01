@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { getLatestLog } from '../../../api/motorcycles'
+import { trackClick } from '../../../api/stats'
 import '../../../i18n/mc'
 import { logAnchor } from '../bike/bikeText'
 import { logDate, logTitle } from './garageText'
@@ -23,7 +24,7 @@ export default function LatestLog() {
       <ul>
         {data.map((entry) => (
           <li key={entry.id}>
-            <Link viewTransition to={`/mc/${entry.motorcycleSlug}#${logAnchor(entry.id)}`}>
+            <Link viewTransition to={`/mc/${entry.motorcycleSlug}#${logAnchor(entry.id)}`} onClick={() => trackClick('fun:garage-log')}>
               <time dateTime={entry.date}>{logDate(entry.date)}</time>
               <strong>{logTitle(entry)}</strong>
               <span>{entry.motorcycleName}</span>

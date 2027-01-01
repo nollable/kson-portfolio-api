@@ -7,7 +7,6 @@ import { discardSiteDraft, getSiteDraft, publishSite, restoreSiteVersion, saveSi
 import { getPublishedSite } from '../api/client'
 import type { SiteDraft } from '../api/types'
 import AdminError from '../components/admin/AdminError'
-import AdminNav from '../components/admin/AdminNav'
 import { clock } from '../components/admin/statsView'
 import FoldCard, { type CardStatus } from '../components/admin/site/FoldCard'
 import CardGroup from '../components/admin/site/CardGroup'
@@ -89,10 +88,8 @@ export default function AdminSitePage() {
 
   return (
     <div className="container admin">
-      <AdminNav />
       <div className="admin-head">
         <div>
-          <span className="eyebrow">Admin</span>
           <h1>{t('site.title')}</h1>
         </div>
       </div>

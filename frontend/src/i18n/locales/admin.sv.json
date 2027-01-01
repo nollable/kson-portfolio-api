@@ -1,13 +1,17 @@
 {
   "nav": {
-    "home": "Start",
-    "site": "Startsida",
+    "home": "Översikt",
+    "site": "Innehåll",
     "stats": "Statistik",
     "projects": "Projekt",
     "mc": "MC",
     "jobs": "Jobbsök",
     "inbox": "Inkorg",
-    "unread": "{{count}} olästa"
+    "unread": "{{count}} olästa",
+    "more": "Mer",
+    "visit": "Visa sajten",
+    "label": "Admin",
+    "content": "Sajten"
   },
   "common": {
     "cancel": "Avbryt",
@@ -69,7 +73,7 @@
     "allJobs": "Alla ansökningar"
   },
   "site": {
-    "title": "Startsida",
+    "title": "Innehåll",
     "loading": "Hämtar startsidan...",
     "published": "Allt är publicerat.",
     "draft": "Det finns ett utkast som inte är publicerat, sparat {{when}}.",
@@ -627,8 +631,6 @@
     "heatMore_one": "+{{count}} dag till",
     "heatMore_other": "+{{count}} dagar till",
     "clicks": "Klick",
-    "noClicks": "Inga klick än.",
-    "clicksTotal": "{{count}} klick totalt",
     "tech": "Teknik",
     "browser": "Webbläsare",
     "device": "Enhet",
@@ -636,7 +638,7 @@
     "tab": {
       "overview": "Översikt",
       "visitors": "Besökare",
-      "clicks": "Klick",
+      "clicks": "Aktivitet",
       "links": "Länkar"
     },
     "thisPeriod": "Den här perioden",
@@ -644,7 +646,27 @@
     "recordDay": "Rekorddag",
     "chartLabel": "Besökare per dag. Välj dag med piltangenterna.",
     "deploy": "Deploy",
-    "sentApplication": "Skickad ansökan"
+    "sentApplication": "Skickad ansökan",
+    "activity": {
+      "top": "Mest klickat",
+      "times_one": "{{count}} klick",
+      "times_other": "{{count}} klick",
+      "reached": "{{reached}} kom dit, {{clickers}} klickade ({{share}})",
+      "nobody": "Ingen har varit här än.",
+      "noClicks": "Ingen har klickat här än.",
+      "vs": "{{delta}} mot förra perioden",
+      "same": "samma som förra perioden",
+      "hint": "Varje besökare räknas en gång per knapp och dag.",
+      "more_one": "Visa {{count}} till",
+      "more_other": "Visa {{count}} till",
+      "area": {
+        "GARAGE": "Garaget",
+        "PROJECTS": "Projekt",
+        "CONTACT": "Kontakt och CV",
+        "HOMELAB": "Homelab och kartan",
+        "START": "Startsidan och menyn"
+      }
+    }
   },
   "weekdays": {
     "mon": "Mån",
@@ -696,22 +718,35 @@
     "garageCones": "Körde KONtrollförlust",
     "garageSnake": "Spelade Luftslangen",
     "garageMusic": "Satte på musiken i garaget",
-    "fuseBox": "Provade säkringsleken"
+    "fuseBox": "Provade säkringsleken",
+    "garageAmbience": "Satte på bakgrundsljudet",
+    "garageRev": "Varvade en motor",
+    "garagePool": "Spelade biljard",
+    "garageComputer": "Datorn i garaget",
+    "garageRack": "Serverracket i garaget",
+    "garageBench": "Mekbänken",
+    "garageCamera": "Flyttade runt i garaget",
+    "garageLog": "Senaste ur byggloggen",
+    "weather": "Vädret (SMHI)",
+    "deploys": "Bläddrade bland deployerna",
+    "navMc": "Menyn: MC",
+    "langEn": "Bytte till engelska",
+    "langSv": "Bytte till svenska",
+    "opened": "öppnad",
+    "bikePhoto": "Bilder: {{name}}",
+    "bikeLog": "Bygglogg: {{name}}",
+    "secret": "Hittade hemlighet {{number}}",
+    "command": "Terminalen: {{name}}",
+    "nav": "Menyn: {{name}}"
   },
   "names": {
     "home": "Startsidan",
     "garage": "Garaget",
-    "motorcycle": "MC: {{slug}}",
+    "motorcycle": "MC: {{name}}",
     "unknownPlace": "Okänd plats",
     "link": "länk {{code}}",
     "direct": "direkt",
     "others": "Övriga"
-  },
-  "groups": {
-    "contact": "Kontakt",
-    "projects": "Projekt",
-    "details": "Detaljer",
-    "other": "Övrigt"
   },
   "delta": {
     "cannot": "går inte att jämföra",

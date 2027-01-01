@@ -99,9 +99,13 @@ stats:
     - hero:projects
     - hero:github
     - header:terminal
+    # Menyn (nav:projekt, nav:lang:en) och kommandona i terminalen (terminal:whoami, aldrig det man skriver själv).
+    - nav:*
+    - terminal:*
     - project:*
     # Småsakerna på sidan: spelet, dra ur, överklocka, kartan, figuren, robotarna, säkringsleken och garaget
-    # (fun:garage-*: lampan, utrullade hojar, motorstart, spelen och musiken).
+    # (fun:garage-*: lampan, utrullade hojar, motorstart, spelen och musiken, fun:bike-*: bilder och logg på hojens sida).
+    # Vilken del av sajten ett klick hör till i admin står i SiteArea.java.
     - fun:*
   # Sidvisningar: / är page:home, /projects/kson-rental är page:projects:kson-rental, /mc är page:mc. Admin räknas aldrig.
   page-targets:
