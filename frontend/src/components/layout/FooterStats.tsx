@@ -23,6 +23,9 @@ function CountedStats() {
   const { t } = useTranslation()
   const visitors = useVisitors()
   const count = visitors.data?.count
+  const digits = counterDigits(count)
+  /** Nollorna i början är bara utfyllnad och visas svagare. */
+  const lead = digits.findIndex((d) => d !== '0')
 
   return (
     <>
@@ -30,8 +33,8 @@ function CountedStats() {
       <span className="px footer-stat">
         {t('footer.visitors')}
         <span className="digits" aria-hidden="true">
-          {counterDigits(count).map((d, i) => (
-            <span key={i} className="digit">{d}</span>
+          {digits.map((d, i) => (
+            <span key={i} className={i < lead ? 'digit lead' : 'digit'}>{d}</span>
           ))}
         </span>
         <span className="sr-only">{counterLabel(count)}</span>
