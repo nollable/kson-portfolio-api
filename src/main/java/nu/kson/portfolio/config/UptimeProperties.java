@@ -10,12 +10,14 @@ import java.time.Duration;
  *
  * @param retention how long samples are kept
  * @param maxDays   the most days the API answers for
+ * @param metricRetention how long CPU, memory and temperature samples are kept
  */
 @ConfigurationProperties("homelab.uptime")
-public record UptimeProperties(Duration retention, Integer maxDays) {
+public record UptimeProperties(Duration retention, Integer maxDays, Duration metricRetention) {
 
     public UptimeProperties {
         retention = retention == null ? Duration.ofDays(90) : retention;
         maxDays = maxDays == null ? 90 : maxDays;
+        metricRetention = metricRetention == null ? Duration.ofDays(7) : metricRetention;
     }
 }

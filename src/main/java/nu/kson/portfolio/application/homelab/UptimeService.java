@@ -4,7 +4,10 @@ import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
 import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
 import nu.kson.portfolio.application.homelab.port.in.GetUptimeUseCase;
 import nu.kson.portfolio.application.homelab.port.in.RecordUptimeUseCase;
+import nu.kson.portfolio.application.homelab.port.out.MetricStore;
 import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
+import nu.kson.portfolio.domain.homelab.MetricSample;
+import nu.kson.portfolio.domain.homelab.NodeMetrics;
 import nu.kson.portfolio.domain.homelab.NodeReadings;
 import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
@@ -24,10 +27,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Uptime history for the machines. A scheduler calls {@link #recordSample()} every few minutes; the
+ * Uptime and metric history for the machines. A scheduler calls {@link #recordSample()} every few minutes; the
  * machines are the same as in the homelab summary, so a new machine in admin shows up by itself.
  * A machine that is resting gets no sample: it may be turned off, so that is neither uptime nor an outage.
  * Hidden machines are sampled too, but only the visible ones are shown.
+ * The metrics come from the same reading, for the machines that answer.
  * Stale readings (the sources could not be read at all) are not recorded: then we do not know, rather than down.
  */
 public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
@@ -35,13 +39,16 @@ public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
     private final GetHomelabSummaryUseCase summaries;
     private final GetNodeReadingsUseCase readings;
     private final UptimeStore store;
+    private final MetricStore metrics;
     private final Clock clock;
     private final ZoneId zone;
     private final Duration retention;
     private final int maxDays;
+    private final Duration metricRetention;
 
     public UptimeService(GetHomelabSummaryUseCase summaries, GetNodeReadingsUseCase readings, UptimeStore store,
-                         Clock clock, ZoneId zone, Duration retention, int maxDays) {
+                         Clock clock, ZoneId zone, Duration retention, int maxDays,
+                         MetricStore metrics, Duration metricRetention) {
         this.summaries = summaries;
         this.readings = readings;
         this.store = store;
@@ -49,6 +56,8 @@ public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
         this.zone = zone;
         this.retention = retention;
         this.maxDays = Math.max(1, maxDays);
+        this.metrics = metrics;
+        this.metricRetention = metricRetention;
     }
 
     @Override
@@ -60,8 +69,17 @@ public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
                     .filter(n -> n.state() != NodeState.RESTING)
                     .map(n -> new UptimeSample(n.id(), now, n.online()))
                     .toList());
+            metrics.record(current.nodes().stream()
+                    .filter(NodeStatus::online) // a silent machine may still carry its last known values
+                    .map(n -> sample(n.id(), now, n.metrics()))
+                    .toList());
         }
         store.deleteBefore(now.minus(retention));
+        metrics.deleteBefore(now.minus(metricRetention));
+    }
+
+    private static MetricSample sample(String nodeId, Instant at, NodeMetrics measured) {
+        return new MetricSample(nodeId, at, measured.cpuPercent(), measured.memPercent(), measured.tempC());
     }
 
     @Override

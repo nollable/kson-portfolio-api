@@ -9,11 +9,14 @@ import nu.kson.portfolio.application.contact.port.out.ContactNotifier;
 import nu.kson.portfolio.application.contact.port.out.HumanVerifier;
 import nu.kson.portfolio.application.deploy.DeployHistoryService;
 import nu.kson.portfolio.application.deploy.port.out.DeployReader;
+import nu.kson.portfolio.application.deploy.port.out.DeployStore;
 import nu.kson.portfolio.application.cv.CvService;
 import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.UptimeService;
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
 import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
+import nu.kson.portfolio.application.homelab.HomelabHistoryService;
+import nu.kson.portfolio.application.homelab.port.out.MetricStore;
 import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
@@ -101,9 +104,15 @@ public class ApplicationConfig {
     /** The same day boundaries as the statistics. */
     @Bean
     public UptimeService uptimeService(GetHomelabSummaryUseCase summaries, GetNodeReadingsUseCase readings,
-                                       UptimeStore store, Clock clock, StatsProperties stats, UptimeProperties properties) {
+                                       UptimeStore store, Clock clock, StatsProperties stats, UptimeProperties properties,
+                                       MetricStore metrics) {
         return new UptimeService(summaries, readings, store, clock, stats.zoneId(), properties.retention(),
-                properties.maxDays());
+                properties.maxDays(), metrics, properties.metricRetention());
+    }
+
+    @Bean
+    public HomelabHistoryService homelabHistoryService(GetHomelabSummaryUseCase summaries, MetricStore metrics, Clock clock) {
+        return new HomelabHistoryService(summaries, metrics, clock);
     }
 
     @Bean
@@ -144,8 +153,9 @@ public class ApplicationConfig {
     }
 
     @Bean
-    public DeployHistoryService deployHistoryService(DeployReader reader, Clock clock, DeployProperties properties) {
-        return new DeployHistoryService(reader, clock, properties.cacheTtl());
+    public DeployHistoryService deployHistoryService(DeployReader reader, DeployStore store, Clock clock,
+                                                     DeployProperties properties, StatsProperties stats) {
+        return new DeployHistoryService(reader, store, clock, properties.cacheTtl(), properties.count(), stats.zoneId());
     }
 
     /** The rate limiter lives in memory, so there must be exactly one: it is created here, with the service. */

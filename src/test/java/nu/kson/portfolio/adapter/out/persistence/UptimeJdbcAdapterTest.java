@@ -3,10 +3,12 @@ package nu.kson.portfolio.adapter.out.persistence;
 import nu.kson.portfolio.TestcontainersConfiguration;
 import nu.kson.portfolio.domain.homelab.UptimeDay;
 import nu.kson.portfolio.domain.homelab.UptimeSample;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -25,9 +27,22 @@ class UptimeJdbcAdapterTest {
 
     private final UptimeJdbcAdapter adapter;
 
+    private final JdbcClient jdbc;
+
     @Autowired
-    UptimeJdbcAdapterTest(UptimeJdbcAdapter adapter) {
+    UptimeJdbcAdapterTest(UptimeJdbcAdapter adapter, JdbcClient jdbc) {
         this.adapter = adapter;
+        this.jdbc = jdbc;
+    }
+
+    /** Samples are only saved for machines that exist. */
+    @BeforeEach
+    void machines() {
+        for (String id : List.of("test-days", "test-delete")) {
+            jdbc.sql("""
+                    insert into machine (id, display_name, kind, address) values (:id, :id, 'PI', '192.0.2.20')
+                    on conflict do nothing""").param("id", id).update();
+        }
     }
 
     @Test
