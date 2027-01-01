@@ -1,4 +1,5 @@
 import type { SiteDraft, SiteSettings } from '../api/types'
+import { setHomelabSettings } from '../components/homelab/viewChoice'
 import { setFeatures } from './features'
 import { setFigure } from './figure'
 import { setGarage } from './garage'
@@ -27,7 +28,7 @@ async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Lägger de ändrade texterna ovanpå språkfilerna, och sätter listorna, sektionerna, situationen, temat, figurens kläder och rörelser, vädret, garaget och vilka delar som är på. Tidigare ändringar försvinner först. */
+/** Lägger de ändrade texterna ovanpå språkfilerna, och sätter listorna, sektionerna, situationen, temat, figurens kläder och rörelser, vädret, garaget, homelabbens vyer och vilka delar som är på. Tidigare ändringar försvinner först. */
 export function applySite(settings: SiteSettings): void {
   setTexts(settings.texts)
   setFeatures(settings.features)
@@ -38,6 +39,7 @@ export function applySite(settings: SiteSettings): void {
   setFigure(settings.figure)
   setWeatherOn(settings.weather)
   setGarage(settings.garage)
+  setHomelabSettings(settings.homelab)
 }
 
 /**

@@ -224,7 +224,57 @@
     "uptimeLabel": "Uptime: {{label}}",
     "noData": "no data",
     "historyStarted": "History has only just started",
-    "up": "{{percent}} up"
+    "up": "{{percent}} up",
+    "switch": "Change view",
+    "switchDeploys": "Change deploy view",
+    "switchLabel": "Change machine view, now {{view}}",
+    "switchDeploysLabel": "Change deploy view, now {{view}}",
+    "switchHint": "Your choice is saved in this browser",
+    "views": {
+      "GAUGES": "Gauges",
+      "RACK": "Server rack",
+      "TERMINAL": "Terminal",
+      "CURVES": "24 h curves",
+      "PIXEL": "Pixel machines",
+      "TILES": "Tiles",
+      "TACHO": "Tachometers",
+      "ORBIT": "Solar system"
+    },
+    "deployViews": {
+      "ROCKETS": "Rockets",
+      "PIPELINE": "Pipeline",
+      "LAUNCH": "Launch",
+      "CALENDAR": "Calendar",
+      "LOG": "Logbook",
+      "CONTAINERS": "Container port"
+    },
+    "none": "No machines to show.",
+    "resting": "RESTING",
+    "level": {
+      "calm": "calm",
+      "warm": "warm",
+      "hot": "hot"
+    },
+    "sleeps": "asleep",
+    "noAnswer": "not answering",
+    "rackHint": "The lamp blinks faster when the processor has more to do.",
+    "prompt": "visitor@kson",
+    "curves": {
+      "dayAgo": "24 h ago",
+      "now": "now",
+      "resting": "The machine is switched off right now, and that is fine.",
+      "offline": "No contact.",
+      "loading": "Loading history...",
+      "error": "Could not load the history.",
+      "empty": "No history yet.",
+      "chart": "{{name}}: 24 hours of history. Arrow keys pick a time."
+    },
+    "coolant": "Coolant",
+    "tank": "Tank (RAM)",
+    "rpm": "CPU x10 %",
+    "gaugeSummary": "{{name}}: CPU {{cpu}}, temperature {{temp}}, RAM {{mem}}",
+    "orbitLabel": "The machines as planets around the router",
+    "orbitLegend": "Speed = CPU, size = RAM, colour = temperature."
   },
   "deploys": {
     "heading": "Deploys",

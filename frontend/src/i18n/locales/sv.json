@@ -224,7 +224,57 @@
     "uptimeLabel": "Upptid: {{label}}",
     "noData": "ingen data",
     "historyStarted": "Historiken har precis börjat",
-    "up": "{{percent}} uppe"
+    "up": "{{percent}} uppe",
+    "switch": "Byt vy",
+    "switchDeploys": "Byt deployvy",
+    "switchLabel": "Byt vy för maskinerna, nu {{view}}",
+    "switchDeploysLabel": "Byt deployvy, nu {{view}}",
+    "switchHint": "Valet sparas i den här webbläsaren",
+    "views": {
+      "GAUGES": "Mätare",
+      "RACK": "Serverrack",
+      "TERMINAL": "Terminal",
+      "CURVES": "Kurvor 24 h",
+      "PIXEL": "Pixelmaskiner",
+      "TILES": "Brickor",
+      "TACHO": "Varvräknare",
+      "ORBIT": "Solsystem"
+    },
+    "deployViews": {
+      "ROCKETS": "Raketer",
+      "PIPELINE": "Pipeline",
+      "LAUNCH": "Uppskjutning",
+      "CALENDAR": "Kalender",
+      "LOG": "Loggbok",
+      "CONTAINERS": "Containerhamn"
+    },
+    "none": "Inga maskiner att visa.",
+    "resting": "VILAR",
+    "level": {
+      "calm": "lugn",
+      "warm": "varm",
+      "hot": "het"
+    },
+    "sleeps": "sover",
+    "noAnswer": "svarar inte",
+    "rackHint": "Lampan blinkar fortare när processorn har mer att göra.",
+    "prompt": "besokare@kson",
+    "curves": {
+      "dayAgo": "24 h sedan",
+      "now": "nu",
+      "resting": "Maskinen är avstängd just nu, och det är meningen.",
+      "offline": "Ingen kontakt.",
+      "loading": "Hämtar historiken...",
+      "error": "Kunde inte hämta historiken.",
+      "empty": "Ingen historik än.",
+      "chart": "{{name}}: historik 24 timmar. Piltangenterna väljer klockslag."
+    },
+    "coolant": "Kylvätska",
+    "tank": "Tank (RAM)",
+    "rpm": "CPU x10 %",
+    "gaugeSummary": "{{name}}: CPU {{cpu}}, temperatur {{temp}}, RAM {{mem}}",
+    "orbitLabel": "Maskinerna som planeter runt routern",
+    "orbitLegend": "Fart = CPU, storlek = RAM, färg = temperatur."
   },
   "deploys": {
     "heading": "Deployer",
