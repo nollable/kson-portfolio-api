@@ -145,9 +145,22 @@ class HomelabEndToEndTest {
         assertThat(jdbc.sql("select count(*) from uptime_sample where node_id = 'hemlig-maskin'").query(Integer.class).single())
                 .isPositive();
 
+        assertThat(jdbc.sql("select count(*) from node_metric_sample where node_id = 'hemlig-maskin'")
+                .query(Integer.class).single()).isPositive();
+
         for (String path : publicPaths()) {
             assertThat(body(path)).as(path).doesNotContain("hemlig-maskin");
         }
+    }
+
+    @Test
+    void theHistoryHasTheSampledValuesOfTheVisibleMachines() throws Exception {
+        uptime.recordSample();
+
+        mockMvc.perform(get("/api/homelab/history")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nodes[*].id", contains("homelab-pi5")))
+                .andExpect(jsonPath("$.nodes[0].points.length()").value(96))
+                .andExpect(jsonPath("$.nodes[0].points[?(@.cpuPercent == 3.5)]").isNotEmpty());
     }
 
     @Test
@@ -163,7 +176,8 @@ class HomelabEndToEndTest {
                 .flatMap(mapping -> mapping.getPatternValues().stream())
                 .filter(path -> path.startsWith("/api/") && !path.startsWith("/api/admin") && !path.contains("{"))
                 .sorted().toList();
-        assertThat(paths).contains("/api/homelab/summary", "/api/homelab/uptime", "/api/deploys", "/api/site");
+        assertThat(paths).contains("/api/homelab/summary", "/api/homelab/uptime", "/api/homelab/history", "/api/deploys",
+                "/api/deploys/calendar", "/api/site");
 
         return paths;
     }

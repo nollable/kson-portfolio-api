@@ -133,14 +133,14 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 ### H2. Historik
 **Äger:** `UptimeSampler` med grannar, `application/deploy`, `adapter/out/github`, de nya publika anropen.
 
-- [ ] **H2.1** Mätvärden sparas var femte minut, samtidigt som upptiden och ur samma läsning, även för dolda maskiner. Äldre än 7 dagar rensas. De dolda är aldrig med i `GET /api/homelab/history` (test).
-- [ ] **H2.2** Historiken slås ihop till högst 96 punkter. Glapp är `null`, inte noll (test).
-- [ ] **H2.3** Färdiga deployer sparas i `deploy_run`. Samma körning sparas aldrig två gånger.
-- [ ] **H2.4** Första gången hämtas 140 dagar bakåt, sida för sida, och sedan bara det nya. Blir det stopp på vägen fortsätter den nästa gång.
-- [ ] **H2.5** Tiden för tester och bygge räknas ur GitHubs jobb. De två byggena går samtidigt, så räkna från första start till sista slut. Gamla körningar hämtas utan tider, för att spara anrop.
-- [ ] **H2.6** Svarar inte GitHub visas det som är sparat.
-- [ ] **H2.7** Flera repon går att ställa in i konfigurationen. Bara kson-portfolio-api är inställt från start.
-- [ ] **H2.8** Kalendern räknar i svensk tid, även när klockan ställs om (test).
+- [x] **H2.1** Mätvärden sparas var femte minut, samtidigt som upptiden och ur samma läsning, även för dolda maskiner. Äldre än 7 dagar rensas. De dolda är aldrig med i `GET /api/homelab/history` (test).
+- [x] **H2.2** Historiken slås ihop till högst 96 punkter. Glapp är `null`, inte noll (test).
+- [x] **H2.3** Färdiga deployer sparas i `deploy_run`. Samma körning sparas aldrig två gånger.
+- [x] **H2.4** Första gången hämtas 140 dagar bakåt, sida för sida, och sedan bara det nya. Blir det stopp på vägen fortsätter den nästa gång.
+- [x] **H2.5** Tiden för tester och bygge räknas ur GitHubs jobb. De två byggena går samtidigt, så räkna från första start till sista slut. Gamla körningar hämtas utan tider, för att spara anrop.
+- [x] **H2.6** Svarar inte GitHub visas det som är sparat.
+- [x] **H2.7** Flera repon går att ställa in i konfigurationen. Bara kson-portfolio-api är inställt från start.
+- [x] **H2.8** Kalendern räknar i svensk tid, även när klockan ställs om (test).
 
 ---
 

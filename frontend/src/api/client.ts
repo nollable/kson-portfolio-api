@@ -1,5 +1,5 @@
 import type {
-  CvStatus, DeployHistory, HomelabSummary, Project, SiteSettings, UptimeResponse, VisitorCount, WeatherResponse,
+  CvStatus, DeployCalendar, DeployHistory, HomelabHistory, HomelabSummary, Project, SiteSettings, UptimeResponse, VisitorCount, WeatherResponse,
 } from './types'
 import { readRefCode } from './refCode'
 import { sessionId } from './session'
@@ -29,10 +29,14 @@ export const getProject = (slug: string) =>
 
 export const getHomelabSummary = () => get<HomelabSummary>('/api/homelab/summary')
 
+export const getHomelabHistory = () => get<HomelabHistory>('/api/homelab/history')
+
 // Spring Boot Actuator ligger utanför /api. Vite-proxyn skickar /actuator vidare (vite.config.ts).
 export const getHealth = () => get<{ status: string }>('/actuator/health')
 
 export const getDeploys = () => get<DeployHistory>('/api/deploys')
+
+export const getDeployCalendar = () => get<DeployCalendar>('/api/deploys/calendar')
 
 /** Startsidans publicerade inställningar. Startsidan själv hämtar dem i site/site.ts, innan den ritas. */
 export const getPublishedSite = () => get<SiteSettings>('/api/site')

@@ -3,12 +3,14 @@ package nu.kson.portfolio.application.homelab;
 import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.MetricSample;
 import nu.kson.portfolio.domain.homelab.NodeMetrics;
 import nu.kson.portfolio.domain.homelab.NodeReadings;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.NodeUptime;
 import nu.kson.portfolio.domain.homelab.UptimeDay;
 import nu.kson.portfolio.domain.homelab.UptimeSample;
+import nu.kson.portfolio.support.InMemoryMetricStore;
 import nu.kson.portfolio.support.MutableClock;
 import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +52,7 @@ class UptimeServiceTest {
     }
 
     private InMemoryUptimeStore store;
+    private InMemoryMetricStore metrics;
     private MutableClock clock;
     private HomelabSummary summary;
     private List<NodeStatus> hidden;
@@ -70,7 +73,9 @@ class UptimeServiceTest {
         clock = new MutableClock(Instant.parse("2026-12-12T10:00:00Z"));
         summary = new HomelabSummary(HomelabStatus.ONLINE, List.of(), null,
                 List.of(online("pi5"), TestMachines.offline("pi4", "PI4", "")), clock.instant(), false);
-        service = new UptimeService(() -> summary, this::readings, store, clock, ZONE, Duration.ofDays(90), 90);
+        metrics = new InMemoryMetricStore();
+        service = new UptimeService(() -> summary, this::readings, store, clock, ZONE, Duration.ofDays(90), 90,
+                metrics, Duration.ofDays(7));
     }
 
     @Test
@@ -168,5 +173,33 @@ class UptimeServiceTest {
         service.recordSample();
 
         assertThat(service.uptime(30).getFirst().percent()).isNull();
+    }
+
+    @Test
+    void theMetricsAreSampledAtTheSameTimeAsTheUptimeForTheMachinesThatAnswer() {
+        hidden = List.of(online("hidden"));
+        service.recordSample();
+
+        assertThat(metrics.samples).containsExactly(
+                new MetricSample("pi5", clock.instant(), 10.0, 20.0, 40.0),
+                new MetricSample("hidden", clock.instant(), 10.0, 20.0, 40.0));
+    }
+
+    @Test
+    void aStaleReadingGivesNoMetrics() {
+        summary = summary.asStale();
+        service.recordSample();
+
+        assertThat(metrics.samples).isEmpty();
+    }
+
+    @Test
+    void metricsOlderThanSevenDaysAreDropped() {
+        metrics.record(List.of(
+                new MetricSample("pi5", clock.instant().minus(Duration.ofDays(7)).minusSeconds(1), 1, 1, null),
+                new MetricSample("pi5", clock.instant().minus(Duration.ofDays(6)), 2, 2, null)));
+        service.recordSample();
+
+        assertThat(metrics.samples).extracting(MetricSample::cpuPercent).containsExactly(2.0, 10.0);
     }
 }

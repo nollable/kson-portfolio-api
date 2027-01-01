@@ -78,13 +78,22 @@ projects:
 
 deploys:
   cache-ttl: 5m
+  # Tidslinjen visar 8 av dem, resten är till för grafen i adminstatistiken. Högst 100.
+  count: 50
+  # Läser nya deployer även utan besökare. Första gången hämtas 140 dagar bakåt.
+  sync:
+    enabled: true
+    interval-ms: 300000
+    initial-delay-ms: 10000
   github:
-    owner: nollable
-    repo: kson-portfolio-api
-    workflow: deploy.yml
-    branch: main
-    # Tidslinjen visar 8 av dem, resten är till för grafen i adminstatistiken. GitHub ger max 100.
-    count: 50
+    # Fler repon läggs till här. tests-job och build-job är jobbens namn i workflowen (standard tests och images).
+    repositories:
+      - owner: nollable
+        repo: kson-portfolio-api
+        workflow: deploy.yml
+        branch: main
+        tests-job: tests
+        build-job: images
     token: ${GITHUB_TOKEN:}
     timeout: 3s
 
@@ -167,6 +176,8 @@ homelab:
     interval-ms: 300000
     initial-delay-ms: 60000
     retention: 90d
+    # CPU, minne och temperatur sparas i samma takt men kortare.
+    metric-retention: 7d
     max-days: 90
   home-assistant:
     base-url: http://homeassistant.local:8123

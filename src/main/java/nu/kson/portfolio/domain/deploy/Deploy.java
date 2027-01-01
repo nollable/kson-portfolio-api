@@ -13,9 +13,11 @@ import java.util.Objects;
  * @param failedStep name of the step that failed, only for {@link DeployOutcome#FAILED}, otherwise null
  * @param url        link to the run on GitHub, or null
  * @param repo       name of the repository, without the owner
+ * @param tests      from the first test job started to the last one done, null when not known
+ * @param build      the same for the build jobs
  */
 public record Deploy(String sha, String message, Instant startedAt, Duration duration,
-                     DeployOutcome outcome, String failedStep, String url, String repo) {
+                     DeployOutcome outcome, String failedStep, String url, String repo, Duration tests, Duration build) {
 
     static final int MAX_MESSAGE = 100;
 
@@ -28,6 +30,17 @@ public record Deploy(String sha, String message, Instant startedAt, Duration dur
         if (outcome != DeployOutcome.FAILED) {
             failedStep = null;
         }
+    }
+
+    /** Without the times of the jobs. */
+    public Deploy(String sha, String message, Instant startedAt, Duration duration,
+                  DeployOutcome outcome, String failedStep, String url, String repo) {
+        this(sha, message, startedAt, duration, outcome, failedStep, url, repo, null, null);
+    }
+
+    public Deploy withDetails(DeployDetails details) {
+        return new Deploy(sha, message, startedAt, duration, outcome, details.failedStep(), url, repo,
+                details.tests(), details.build());
     }
 
     /** The first seven characters of the SHA, as GitHub shows it. */
