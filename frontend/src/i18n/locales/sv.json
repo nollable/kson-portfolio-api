@@ -251,7 +251,33 @@
       "crashedAt": "KRASCHADE I STEG: {{step}}",
       "cancelled": "AVBRUTEN",
       "running": "PÅGÅR"
-    }
+    },
+    "noteSource": "Från GitHub Actions",
+    "cancelledAfter": "avbröts efter {{duration}}",
+    "viewLoading": "Hämtar vyn...",
+    "viewFailed": "Vyn gick inte att hämta. Ladda om sidan.",
+    "step": {
+      "commit": "Commit",
+      "tests": "Tester",
+      "build": "Bygge",
+      "published": "Publicerad",
+      "done": "klart",
+      "failed": "stoppade här",
+      "running": "pågår",
+      "cancelled": "avbröts",
+      "skipped": "nåddes inte",
+      "unknown": "okänt"
+    },
+    "slow": "ovanligt långsamt",
+    "launchHelp": "Höjden är byggtiden. ▲ och orange är ovanligt långsamt, och en som inte lyckades lyfter inte.",
+    "containersHelp": "En container per deploy. ✓ lyckades, ✕ föll, ⊘ avbröts och … pågår.",
+    "calendarLabel": "Deployer per dag i 20 veckor. Bläddra med piltangenterna.",
+    "calendarStart": "20 veckor sedan",
+    "calendarEnd": "idag",
+    "calendarLoading": "Hämtar kalendern...",
+    "calendarError": "Kunde inte hämta kalendern just nu.",
+    "count_one": "{{count}} deploy",
+    "count_other": "{{count}} deployer"
   },
   "map": {
     "heading": "Så når du den här sidan",

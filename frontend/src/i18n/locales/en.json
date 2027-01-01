@@ -251,7 +251,33 @@
       "crashedAt": "CRASHED AT STEP: {{step}}",
       "cancelled": "CANCELLED",
       "running": "RUNNING"
-    }
+    },
+    "noteSource": "From GitHub Actions",
+    "cancelledAfter": "cancelled after {{duration}}",
+    "viewLoading": "Loading the view...",
+    "viewFailed": "The view could not be loaded. Reload the page.",
+    "step": {
+      "commit": "Commit",
+      "tests": "Tests",
+      "build": "Build",
+      "published": "Published",
+      "done": "done",
+      "failed": "stopped here",
+      "running": "running",
+      "cancelled": "cancelled",
+      "skipped": "not reached",
+      "unknown": "unknown"
+    },
+    "slow": "unusually slow",
+    "launchHelp": "The height is the build time. ▲ and orange mean unusually slow, and a deploy that did not succeed does not take off.",
+    "containersHelp": "One container per deploy. ✓ succeeded, ✕ failed, ⊘ cancelled and … running.",
+    "calendarLabel": "Deploys per day for 20 weeks. Move with the arrow keys.",
+    "calendarStart": "20 weeks ago",
+    "calendarEnd": "today",
+    "calendarLoading": "Loading the calendar...",
+    "calendarError": "Could not load the calendar right now.",
+    "count_one": "{{count}} deploy",
+    "count_other": "{{count}} deploys"
   },
   "map": {
     "heading": "How you reach this site",
