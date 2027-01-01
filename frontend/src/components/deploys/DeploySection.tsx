@@ -1,75 +1,11 @@
-import { Suspense, lazy } from 'react'
-import type { ComponentType, ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { Suspense, useCallback, useRef } from 'react'
+import type { ReactNode } from 'react'
 import type { DeployView } from '../../api/types'
-import { trackClick } from '../../api/stats'
-import { getDeploys } from '../../api/client'
-import { useDeployTimeline } from '../../hooks/useDeployTimeline'
 import DeployTimeline from './DeployTimeline'
-import DeployHead from './DeployHead'
-import DeployDetail from './DeployDetail'
-import { tookText } from './viewData'
-import type { DeployViewProps } from './viewData'
+import { lazyView } from './lazyView'
 
-/** Går delen inte att hämta, till exempel för att en ny version lagts ut, visas en rad i stället för en trasig sida. */
-function LoadError() {
-  const { t } = useTranslation()
-  return <p className="muted">{t('deploys.viewFailed')}</p>
-}
-
-const view = <P extends object>(load: () => Promise<{ default: ComponentType<P> }>) =>
-  lazy(() => load().catch(() => ({ default: LoadError as ComponentType<P> })))
-
-const VIEWS = {
-  PIPELINE: view<DeployViewProps>(() => import('./views/PipelineView')),
-  LAUNCH: view<DeployViewProps>(() => import('./views/LaunchView')),
-  LOG: view<DeployViewProps>(() => import('./views/LogView')),
-  CONTAINERS: view<DeployViewProps>(() => import('./views/ContainersView')),
-}
-const CalendarView = view(() => import('./views/CalendarView'))
-
-type BoardView = Exclude<DeployView, 'ROCKETS'>
-
-interface DeployBoardProps {
-  view: BoardView
-  action?: ReactNode
-}
-
-/** Alla vyer utom raketerna: samma kort, rubrik och rad, bara mitten skiljer. */
-function DeployBoard({ view: current, action }: DeployBoardProps) {
-  const { t: translate } = useTranslation()
-  const t = useDeployTimeline()
-  // Samma fråga som i useDeployTimeline, så det blir inget extra anrop.
-  const { data } = useQuery({ queryKey: ['deploys'], queryFn: getDeploys, retry: 1 })
-  const note = `${translate('deploys.noteSource')}${data?.stale ? translate('deploys.noteStale') : ''}`
-
-  let content
-  if (current === 'CALENDAR') {
-    content = <CalendarView />
-  } else if (t.current === null) {
-    content = <p className="muted">{t.emptyText}</p>
-  } else {
-    const View = VIEWS[current]
-    const select = (index: number) => {
-      trackClick('fun:deploys')
-      t.select(index)
-    }
-    content = (
-      <>
-        <View deploys={t.deploys} selected={t.selected} onSelect={select} />
-        <DeployDetail deploy={t.current} pos={t.pos} took={tookText(t.current)} />
-      </>
-    )
-  }
-
-  return (
-    <div className="deploys dv">
-      <DeployHead note={note} action={action} />
-      <Suspense fallback={<p className="muted">{translate('deploys.viewLoading')}</p>}>{content}</Suspense>
-    </div>
-  )
-}
+// Resten av vyerna hämtas först när någon annan än raketerna är vald.
+const DeployBoard = lazyView(() => import('./DeployBoard'))
 
 interface DeploySectionProps {
   /** ROCKETS om den utelämnas. */
@@ -78,6 +14,27 @@ interface DeploySectionProps {
   action?: ReactNode
 }
 
-export default function DeploySection({ view: current = 'ROCKETS', action }: DeploySectionProps) {
-  return current === 'ROCKETS' ? <DeployTimeline action={action} /> : <DeployBoard view={current} action={action} />
+export default function DeploySection({ view = 'ROCKETS', action }: DeploySectionProps) {
+  // Ett byte av vy ritar ett nytt kort med en ny knapp. Fokus följer med, annars tappar tangentbordet sin plats.
+  const focused = useRef(false)
+  const restore = useCallback((node: HTMLSpanElement | null) => {
+    if (focused.current) node?.querySelector('button')?.focus()
+  }, [])
+  const kept = action ? (
+    <span
+      ref={restore}
+      onFocus={() => { focused.current = true }}
+      // Försvinner knappen ur sidan finns inget nytt mål, då gäller fokus fortfarande.
+      onBlur={(e) => { if (e.relatedTarget) focused.current = false }}
+    >
+      {action}
+    </span>
+  ) : undefined
+  if (view === 'ROCKETS') return <DeployTimeline action={kept} />
+  // Kortet finns kvar medan koden hämtas, så att byteknappen inte försvinner under fingret.
+  return (
+    <Suspense fallback={<div className="deploys">{kept}</div>}>
+      <DeployBoard view={view} action={kept} />
+    </Suspense>
+  )
 }

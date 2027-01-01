@@ -1,7 +1,7 @@
 import type { HomelabSummary } from '../../api/types'
 import type { Simulation } from '../map/topology'
 import SectionEyebrow from '../home/SectionEyebrow'
-import DeployTimeline from '../deploys/DeployTimeline'
+import DeploySection from '../deploys/DeploySection'
 import { useUptime } from '../../hooks/useUptime'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
@@ -60,16 +60,16 @@ export default function HomelabSection({
       </div>
       {content}
       {features.deploys && (
-        <div className="hl-deploys">
-          {deployView.canSwitch && (
+        <DeploySection
+          view={deployView.view}
+          action={deployView.canSwitch && (
             <ViewSwitch
               text={t('homelab.switchDeploys')}
               label={t('homelab.switchDeploysLabel', { view: t(`homelab.deployViews.${deployView.view}`) })}
               onNext={deployView.next}
             />
           )}
-          <DeployTimeline />
-        </div>
+        />
       )}
     </section>
   )

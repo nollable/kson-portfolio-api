@@ -4,9 +4,8 @@
 .st.rest { color: var(--lan); fill: var(--lan); }
 
 .hl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.hl-switch { min-height: 44px; }
-.hl-deploys { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.hl-deploys > .hl-switch { align-self: flex-end; }
+/* .btn är gjord för länkar: utan bakgrund här får en knapp webbläsarens ljusa. */
+.hl-switch { min-height: 44px; background: transparent; cursor: pointer; }
 
 .hl-card {
   background: var(--surface);
