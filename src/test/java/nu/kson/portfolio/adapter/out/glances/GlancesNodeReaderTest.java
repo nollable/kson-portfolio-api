@@ -1,12 +1,15 @@
 package nu.kson.portfolio.adapter.out.glances;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import nu.kson.portfolio.application.homelab.HomelabSummaryService;
 import nu.kson.portfolio.application.homelab.port.out.MachineStore;
 import nu.kson.portfolio.domain.homelab.AllowedNetworks;
 import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.MachineKind;
 import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
+import nu.kson.portfolio.support.FakeClusterReader;
+import nu.kson.portfolio.support.FakeSensorReader;
 import nu.kson.portfolio.support.InMemoryMachineStore;
 import nu.kson.portfolio.support.TestMachines;
 import org.junit.jupiter.api.AfterEach;
@@ -318,5 +321,40 @@ class GlancesNodeReaderTest {
                 .willReturn(okJson(QUICKLOOK).withChunkedDribbleDelay(10, 5_000)));
 
         assertThat(reader(node("homelab-pi5")).readNodes().getFirst().online()).isFalse();
+    }
+
+    /** Every answer comes within its own time limit, but all of them together take longer than the summary waits. */
+    @Test
+    void aSlowMachineOnlyAffectsItself() {
+        stubAll();
+        WireMockServer slow = new WireMockServer(options().dynamicPort());
+        slow.start();
+        slow.stubFor(get(urlPathEqualTo("/api/4/quicklook")).willReturn(okJson(QUICKLOOK).withFixedDelay(400)));
+        slow.stubFor(get(urlPathEqualTo("/api/4/load")).willReturn(okJson(LOAD).withFixedDelay(400)));
+        slow.stubFor(get(urlPathEqualTo("/api/4/fs")).willReturn(okJson(FS).withFixedDelay(400)));
+        slow.stubFor(get(urlPathEqualTo("/api/4/uptime")).willReturn(okJson(UPTIME).withFixedDelay(400)));
+        slow.stubFor(get(urlPathEqualTo("/api/4/sensors")).willReturn(okJson(SENSORS).withFixedDelay(400)));
+        slow.stubFor(get(urlPathEqualTo("/api/4/containers")).willReturn(okJson(CONTAINERS).withFixedDelay(400)));
+        try (HomelabSummaryService service = new HomelabSummaryService(new FakeSensorReader(), new FakeClusterReader(),
+                reader(TestMachines.at("slow", "127.0.0.1", slow.port()), node("homelab-pi5")), CLOCK,
+                Duration.ofSeconds(30), Duration.ofSeconds(2))) {
+            assertThat(service.getSummary().nodes()).extracting(NodeStatus::id).containsExactly("slow", "homelab-pi5");
+            assertThat(service.getSummary().nodes()).extracting(NodeStatus::online).containsExactly(false, true);
+            assertThat(service.getNodeReadings().stale()).isFalse();
+        } finally {
+            slow.stop();
+        }
+    }
+
+    @Test
+    void anEmptyPlaceInTheAnswersDoesNotStopTheReading() {
+        stubAll();
+        stub("/api/4/fs", "[null," + FS.strip().substring(1));
+        stub("/api/4/sensors", "[null," + SENSORS.strip().substring(1));
+
+        NodeStatus node = reader(node("homelab-pi5")).readNodes().getFirst();
+
+        assertThat(node.metrics().diskPercent()).isEqualTo(13.2);
+        assertThat(node.metrics().tempC()).isEqualTo(50.0);
     }
 }

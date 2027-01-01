@@ -51,10 +51,12 @@ public record NodeStatus(String id, String displayName, String role, String role
     /**
      * For a node that does not answer: the same node with previous.metrics() and previous.lastSeen().
      * Returns {@code this} when this node is online, previous is null, previous.metrics() is null
-     * or previous has another id.
+     * or previous has another id. Also when previous was hidden and this node is not: what a hidden machine measured
+     * is never shown to visitors, and a new machine can have the id of a hidden one that was removed.
      */
     public NodeStatus keepingLastKnown(NodeStatus previous) {
-        if (online() || previous == null || previous.metrics() == null || !previous.id().equals(id)) {
+        if (online() || previous == null || previous.metrics() == null || !previous.id().equals(id)
+                || (visible && !previous.visible())) {
             return this;
         }
         return with(state, previous.metrics(), previous.lastSeen());

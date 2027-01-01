@@ -14,17 +14,22 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Reads every machine, also the hidden ones, from its Glances API v4, all of them in parallel. The machines are read from the database
  * every time, so a change in admin applies at once. A machine that does not answer is returned offline or resting.
- * It never throws for a machine that is down.
+ * It never throws for a machine that is down or slow.
  */
 @Component
 public class GlancesNodeReader implements NodeStatusReader {
@@ -34,11 +39,14 @@ public class GlancesNodeReader implements NodeStatusReader {
     private final MachineStore machines;
     private final GlancesClient glances;
     private final Clock clock;
+    /** For all the answers from one machine: 4 s, which must be less than homelab.fetch-timeout (5 s). */
+    private final Duration machineTimeout;
 
     public GlancesNodeReader(MachineStore machines, AllowedNetworks networks, GlancesProperties properties, Clock clock) {
         this.machines = machines;
         this.glances = new GlancesClient(networks, properties.timeout());
         this.clock = clock;
+        this.machineTimeout = properties.timeout().multipliedBy(2);
     }
 
     /** True when the database does not answer: then {@link #readNodes()} fails, and is handled as a source that is down. */
@@ -63,23 +71,37 @@ public class GlancesNodeReader implements NodeStatusReader {
 
     @Override
     public List<NodeStatus> readNodes() {
-        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            List<Future<NodeStatus>> futures = new ArrayList<>();
+        ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+        try {
+            long deadline = System.nanoTime() + machineTimeout.toNanos();
+            Map<Machine, Future<NodeStatus>> reads = new LinkedHashMap<>();
             for (Machine machine : machines.all()) {
-                futures.add(executor.submit(() -> readNode(machine)));
+                reads.put(machine, executor.submit(() -> readNode(machine)));
             }
 
             List<NodeStatus> results = new ArrayList<>();
-            for (Future<NodeStatus> future : futures) {
-                results.add(future.get());
+            for (Map.Entry<Machine, Future<NodeStatus>> read : reads.entrySet()) {
+                results.add(resultBefore(deadline, read.getKey(), read.getValue()));
             }
             return results;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new SourceUnavailableException("Interrupted while reading Glances", e);
-        } catch (ExecutionException e) {
-            throw new IllegalStateException("Unexpected error while reading Glances", e.getCause());
+        } finally {
+            executor.shutdownNow(); // does not wait for a machine that is too slow
         }
+    }
+
+    /** One machine can never stop the others: when it is too slow, or its answer leads to a bug, it counts as silent. */
+    private NodeStatus resultBefore(long deadline, Machine machine, Future<NodeStatus> read) throws InterruptedException {
+        try {
+            return read.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+        } catch (TimeoutException e) {
+            log.debug("Glances node {} did not answer everything within {}", machine.id(), machineTimeout);
+        } catch (ExecutionException e) {
+            log.error("Unexpected error while reading {}", machine.id(), e.getCause());
+        }
+        return NodeStatus.silent(machine);
     }
 
     private NodeStatus readNode(Machine machine) {
