@@ -4,7 +4,7 @@ import { otherChanges, swedishDay } from './otherChanges'
 
 const TODAY = '2026-01-01'
 const published: SiteSettings = { texts: {}, theme: { mode: 'AUTO', name: null }, sections: [{ id: 'om', visible: true }, { id: 'hero', visible: true }] }
-const changes = (draft: Partial<SiteSettings>, base = published) => otherChanges({ ...base, ...draft }, base, TODAY)
+const changes = (draft: Partial<SiteSettings>, base = published) => otherChanges({ ...base, ...draft }, null, base, TODAY).parts
 
 describe('otherChanges', () => {
   it('ignores the look of the homelab', () => {
@@ -19,15 +19,22 @@ describe('otherChanges', () => {
     expect(changes({ lists: { lines: null }, texts: {} })).toEqual([])
   })
 
-  it('leaves out a text that visitors do not get because its section is hidden', () => {
+  it('says that hidden parts cannot be compared when only the public answer is known', () => {
     const hidden: SiteSettings = { ...published, sections: [{ id: 'om', visible: false }] }
-    expect(otherChanges({ ...hidden, texts: { 'about.p1': { sv: 'Gömd', en: '' } } }, hidden, TODAY)).toEqual([])
+    const draft: SiteSettings = { ...hidden, texts: { 'about.p1': { sv: 'Gömd', en: '' } } }
+    expect(otherChanges(draft, null, hidden, TODAY)).toEqual({ parts: [], hidden: true })
+  })
+
+  it('names a changed text in a hidden section when all that is published is known', () => {
+    const full: SiteSettings = { ...published, sections: [{ id: 'om', visible: false }] }
+    const draft: SiteSettings = { ...full, texts: { 'about.p1': { sv: 'Gömd', en: '' } } }
+    expect(otherChanges(draft, full, full, TODAY)).toEqual({ parts: ['texts'], hidden: false })
   })
 
   it('compares the situation as it applies today', () => {
     const draft: SiteSettings = { ...published, situation: { type: 'JOB_SEEKING', until: '2025-12-31', then: 'CUSTOM', custom: null } }
     const now: SiteSettings = { ...published, situation: { type: 'CUSTOM', until: null, then: null, custom: null } }
-    expect(otherChanges(draft, now, TODAY)).toEqual([])
+    expect(otherChanges(draft, null, now, TODAY).parts).toEqual([])
   })
 })
 

@@ -1060,7 +1060,7 @@
       }
     },
     "problem": {
-      "address": "Skriv en IPv4-adress, till exempel 192.168.0.10.",
+      "address": "Skriv en IPv4-adress, till exempel 192.0.2.10.",
       "network": "Adressen är inte tillåten. Den måste ligga i hemmanätet eller i Tailscale.",
       "port": "Porten ska vara ett tal från 1024 till 65535.",
       "displayName": "Ge maskinen ett namn.",
@@ -1077,8 +1077,8 @@
       "saving": "Sparar…",
       "others": "Utkastet har även andra ändringar: {{parts}}. De publiceras också.",
       "unknown": "Det gick inte att jämföra utkastet med sajten. Det kan ha andra ändringar.",
-      "confirmOthers": "Publicera även de andra ändringarna ({{parts}})?",
-      "confirmUnknown": "Publicera hela utkastet? Det gick inte att se vad det innehåller.",
+      "hidden": "Utkastet kan ha texter i dolda delar som inte går att jämföra. Även de publiceras.",
+      "confirm": "Publicera hela utkastet?",
       "part": {
         "texts": "texter",
         "lists": "listor",

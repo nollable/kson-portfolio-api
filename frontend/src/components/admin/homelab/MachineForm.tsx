@@ -15,6 +15,7 @@ import {
   type Problem, problems, testedKey, toForm, toInput, withFound, withKind,
 } from './machineFields'
 import { LIST_PATH, MACHINES_KEY } from './paths'
+import { useBarSpace } from './useBarSpace'
 
 const fieldId = (field: Field) => `ahl-${field}`
 
@@ -38,6 +39,7 @@ export default function MachineForm({ machine, onReload }: MachineFormProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const isNew = !machine
+  const bar = useBarSpace()
   const [saved] = useState(() => (machine ? toForm(machine) : newForm()))
   const [form, setForm] = useState(saved)
   const [errors, setErrors] = useState<Errors>({})
@@ -173,7 +175,7 @@ export default function MachineForm({ machine, onReload }: MachineFormProps) {
             <div className="ahl-two">
               {field('address', t('homelab.form.address'), (
                 <input {...describe('address')} inputMode="decimal" autoComplete="off" spellCheck={false} value={form.address}
-                  placeholder="192.168.0.10" onChange={(e) => set({ address: e.target.value })} onKeyDown={enterTests} />
+                  placeholder="192.0.2.10" onChange={(e) => set({ address: e.target.value })} onKeyDown={enterTests} />
               ))}
               {field('port', t('homelab.form.port'), (
                 <input {...describe('port')} inputMode="numeric" autoComplete="off" value={form.port}
@@ -275,21 +277,23 @@ export default function MachineForm({ machine, onReload }: MachineFormProps) {
         </aside>
       </div>
 
-      <div className="ahl-bar">
-        {conflict && (
-          <div className="ahl-problem" role="alert" id="ahl-problem" tabIndex={-1}>
-            <span className="error">{t('homelab.form.conflict')}</span>
-            <button type="button" className="btn ghost" onClick={() => save.mutate({ sent: form, overwrite: true })}>{t('homelab.form.overwrite')}</button>
-            <button type="button" className="btn ghost" onClick={() => void reload()}>{t('homelab.form.reload')}</button>
-          </div>
-        )}
-        {save.error && !conflict && Object.keys(errors).length === 0 && (
-          <p className="ahl-problem error" role="alert" id="ahl-problem" tabIndex={-1}>
-            {save.error instanceof AdminApiError && save.error.field === 'machines'
-              ? t('homelab.problem.machines')
-              : t('homelab.form.saveFailed', { message: save.error.message })}
-          </p>
-        )}
+      {/* Stora meddelanden står ovanför raden, inte i den, så att det alltid finns plats för fälten. */}
+      {conflict && (
+        <div className="ahl-problem" role="alert" id="ahl-problem" tabIndex={-1}>
+          <span className="error">{t('homelab.form.conflict')}</span>
+          <button type="button" className="btn ghost" onClick={() => save.mutate({ sent: form, overwrite: true })}>{t('homelab.form.overwrite')}</button>
+          <button type="button" className="btn ghost" onClick={() => void reload()}>{t('homelab.form.reload')}</button>
+        </div>
+      )}
+      {save.error && !conflict && Object.keys(errors).length === 0 && (
+        <p className="ahl-problem error" role="alert" id="ahl-problem" tabIndex={-1}>
+          {save.error instanceof AdminApiError && save.error.field === 'machines'
+            ? t('homelab.problem.machines')
+            : t('homelab.form.saveFailed', { message: save.error.message })}
+        </p>
+      )}
+
+      <div className="ahl-bar" ref={bar}>
         {untested && <p className="ahl-untested" role="status"><b>{t('homelab.test.untested')}</b> {t('homelab.test.untestedHint')}</p>}
         <div className="ahl-bar-row">
           <Link viewTransition className="btn ghost" to={LIST_PATH}>{t('common.cancel')}</Link>

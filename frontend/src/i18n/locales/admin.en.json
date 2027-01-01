@@ -1060,7 +1060,7 @@
       }
     },
     "problem": {
-      "address": "Enter an IPv4 address, such as 192.168.0.10.",
+      "address": "Enter an IPv4 address, such as 192.0.2.10.",
       "network": "The address is not allowed. It must be on the home network or in Tailscale.",
       "port": "The port must be a number from 1024 to 65535.",
       "displayName": "Give the machine a name.",
@@ -1077,8 +1077,8 @@
       "saving": "Saving…",
       "others": "The draft has other changes too: {{parts}}. They are published as well.",
       "unknown": "Could not compare the draft with the site. It may have other changes.",
-      "confirmOthers": "Publish the other changes too ({{parts}})?",
-      "confirmUnknown": "Publish the whole draft? It was not possible to see what is in it.",
+      "hidden": "The draft may have texts in hidden parts that cannot be compared. Those are published too.",
+      "confirm": "Publish the whole draft?",
       "part": {
         "texts": "texts",
         "lists": "lists",

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AdminApiError } from '../../../api/admin'
@@ -18,10 +18,18 @@ import { DEPLOY_VIEWS, HOMELAB_VIEWS, readHomelabSettings } from '../../homelab/
 import AdminError from '../AdminError'
 import { VERSIONS_KEY } from '../site/versionsKey'
 import { otherChanges, swedishDay } from './otherChanges'
+import { useBarSpace } from './useBarSpace'
 
 const DRAFT_KEY = ['admin-homelab-site']
 const PUBLISHED_KEY = ['admin-site-published']
 const SAVE_KEY = ['admin-homelab-save']
+/** Hela det publicerade, och versionen på det utkast som byggdes på det här. */
+const BASE_KEY = ['admin-homelab-base']
+
+interface Base {
+  settings: SiteDraft['settings']
+  version: number
+}
 
 /** Bredden vyn ritas i innan den förminskas. Över 800 px, så att det är datorns utseende som syns. */
 const THUMB_WIDTH = 820
@@ -29,9 +37,17 @@ const THUMB_WIDTH = 820
 /** Vilken vy som gäller. Valet sparas i startsidans utkast och syns för besökarna först när det publiceras. */
 export default function LookTab() {
   const { t } = useTranslation('admin')
+  const queryClient = useQueryClient()
   // Som på startsidans admin: ingen hämtning i bakgrunden, så att versionen inte byts utan att man märker det.
   const draft = useQuery({
-    queryKey: DRAFT_KEY, queryFn: getSiteDraft, retry: false, staleTime: Infinity, gcTime: 0,
+    queryKey: DRAFT_KEY,
+    queryFn: async () => {
+      const next = await getSiteDraft()
+      // Utan utkast är svaret hela det publicerade, och bara då går det dolda att jämföra senare.
+      if (!next.hasDraft) queryClient.setQueryData<Base>(BASE_KEY, { settings: next.settings, version: next.version })
+      return next
+    },
+    retry: false, staleTime: Infinity, gcTime: 0,
     refetchOnWindowFocus: false, refetchOnReconnect: false,
   })
   if (draft.error && !draft.data) return <AdminError error={draft.error} what={t('errors.what.site')} />
@@ -43,6 +59,7 @@ function Look({ draft }: { draft: SiteDraft }) {
   const { t } = useTranslation('admin')
   const { t: site } = useTranslation()
   const queryClient = useQueryClient()
+  const bar = useBarSpace()
   const [tab, setTab] = useState<'machines' | 'deploys'>('machines')
   /** Det som är valt men kanske inte sparat än. */
   const [picked, setPicked] = useState<Partial<HomelabSettings>>({})
@@ -58,7 +75,10 @@ function Look({ draft }: { draft: SiteDraft }) {
     mutationFn: async (change: Partial<HomelabSettings>) => {
       const current = queryClient.getQueryData<SiteDraft>(DRAFT_KEY) ?? draft
       const homelab = { ...readHomelabSettings(current.settings.homelab), ...change }
-      keep(await saveSiteDraft({ ...current.settings, homelab }, current.version))
+      const next = await saveSiteDraft({ ...current.settings, homelab }, current.version)
+      // Har någon annan ändrat utkastet emellan stämmer versionen inte, och då gäller basen inte längre.
+      queryClient.setQueryData<Base>(BASE_KEY, (base) => (base?.version === current.version ? { ...base, version: next.version } : base))
+      keep(next)
     },
     onError: () => setPicked({}),
   })
@@ -67,6 +87,7 @@ function Look({ draft }: { draft: SiteDraft }) {
   const publish = useMutation({
     mutationFn: () => publishSite((queryClient.getQueryData<SiteDraft>(DRAFT_KEY) ?? draft).version, ''),
     onSuccess: (next) => {
+      queryClient.setQueryData<Base>(BASE_KEY, { settings: next.settings, version: next.version })
       keep(next)
       setPicked({})
       applySite(next.settings)
@@ -81,15 +102,27 @@ function Look({ draft }: { draft: SiteDraft }) {
     save.mutate(change)
   }
 
-  const others = draft.hasDraft && published.data ? otherChanges(draft.settings, published.data, swedishDay(new Date(now))) : []
+  const base = queryClient.getQueryData<Base>(BASE_KEY)
+  const full = base?.version === draft.version ? base.settings : null
+  const others = draft.hasDraft && published.data ? otherChanges(draft.settings, full, published.data, swedishDay(new Date(now))) : null
   const unknown = draft.hasDraft && published.isError
-  const names = others.map((part) => t(`homelab.look.part.${part}`)).join(', ')
+  const names = (others?.parts ?? []).map((part) => t(`homelab.look.part.${part}`)).join(', ')
+  const warnings = [
+    unknown && t('homelab.look.unknown'),
+    names && t('homelab.look.others', { parts: names }),
+    others?.hidden && t('homelab.look.hidden'),
+  ].filter(Boolean).join(' ')
   const error = publish.error ?? save.error
   const conflict = error instanceof AdminApiError && error.status === 409
 
+  // Felet står längst ner. Fokus dit, så att det syns även när man valde högst upp.
+  useEffect(() => {
+    if (error) document.getElementById('ahl-look-problem')?.focus()
+  }, [error])
+
   async function confirmPublish() {
-    if (others.length > 0 || unknown) {
-      const message = unknown ? t('homelab.look.confirmUnknown') : t('homelab.look.confirmOthers', { parts: names })
+    if (warnings) {
+      const message = `${warnings} ${t('homelab.look.confirm')}`
       if (!await ask({ message, yes: t('site.publish'), no: t('common.cancel') })) return
     }
     publish.mutate()
@@ -132,15 +165,16 @@ function Look({ draft }: { draft: SiteDraft }) {
         <span>{t('homelab.look.visitors')}</span>
       </label>
 
-      <div className="ahl-bar">
-        {error && (
-          <div className="ahl-problem" role="alert">
-            <span className="error">{conflict ? t('site.conflict') : t('site.failed', { message: error.message })}</span>
-            <button type="button" className="btn ghost" onClick={reload}>{t('edit.reload')}</button>
-          </div>
-        )}
-        {others.length > 0 && <p className="ahl-untested" role="status">{t('homelab.look.others', { parts: names })}</p>}
-        {unknown && <p className="ahl-untested" role="status">{t('homelab.look.unknown')}</p>}
+      {/* Ovanför raden, inte i den, så att den inte växer över valen. */}
+      {error && (
+        <div className="ahl-problem" role="alert" id="ahl-look-problem" tabIndex={-1}>
+          <span className="error">{conflict ? t('site.conflict') : t('site.failed', { message: error.message })}</span>
+          <button type="button" className="btn ghost" onClick={reload}>{t('edit.reload')}</button>
+        </div>
+      )}
+      {warnings && <p className="ahl-untested" role="status">{warnings}</p>}
+
+      <div className="ahl-bar" ref={bar}>
         <div className="ahl-bar-row">
           <span className="ahl-state" role="status">{state}</span>
           <button type="button" className="btn ghost" disabled={saving} onClick={() => window.open('/?preview=1#homelab', '_blank', 'noopener')}>

@@ -85,9 +85,7 @@
 .ahl-bar-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .ahl-state { margin-right: auto; color: var(--muted); font-size: 0.85rem; }
 .ahl-problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ahl-untested { color: var(--warn); font-size: 0.85rem; }
-/* Fältet man tabbar till eller skriver i ska inte hamna bakom raden. */
-html:has(.ahl-bar) { scroll-padding-bottom: 120px; }
+.ahl-untested { margin: 0; color: var(--warn); font-size: 0.85rem; }
 
 /* ---------- Utseendet ---------- */
 .ahl-sub { display: flex; gap: 10px; }
@@ -112,7 +110,6 @@ html:has(.ahl-bar) { scroll-padding-bottom: 120px; }
 @media (max-width: 1099px) {
   .ahl-columns { grid-template-columns: minmax(0, 1fr); }
   .ahl-preview { position: static; }
-  html:has(.ahl-bar) { scroll-padding-bottom: 180px; }
 }
 @media (max-width: 720px) {
   .ahl h1 { font-size: 1.6rem; }

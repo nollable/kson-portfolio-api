@@ -52,10 +52,24 @@ function publicView(settings: SiteSettings, today: string): SiteSettings {
   }
 }
 
-/** today är dagens datum i svensk tid, "YYYY-MM-DD". */
-export function otherChanges(draft: SiteSettings, published: SiteSettings, today: string): Part[] {
-  const [a, b] = [publicView(draft, today), publicView(published, today)]
-  return PARTS.filter((part) => stable(a[part]) !== stable(b[part]))
+const differences = (a: SiteSettings, b: SiteSettings): Part[] => PARTS.filter((part) => stable(a[part]) !== stable(b[part]))
+
+export interface OtherChanges {
+  parts: Part[]
+  /** Det dolda gick inte att jämföra, så det kan ha ändringar som inte står i parts. */
+  hidden: boolean
+}
+
+/**
+ * Vad utkastet har utöver homelabbens utseende.
+ *
+ * @param full   hela det publicerade, med det dolda. Finns bara när utkastet har börjat här
+ * @param shown  det publika svaret, som saknar det dolda
+ * @param today  dagens datum i svensk tid, "YYYY-MM-DD"
+ */
+export function otherChanges(draft: SiteSettings, full: SiteSettings | null, shown: SiteSettings, today: string): OtherChanges {
+  if (full) return { parts: differences(draft, full), hidden: false }
+  return { parts: differences(publicView(draft, today), publicView(shown, today)), hidden: true }
 }
 
 export const swedishDay = (now: Date): string => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(now)
