@@ -62,13 +62,13 @@ public final class GlancesMapper {
     }
 
     /** null when containers is null. Otherwise the number whose status is "running", ignoring case. */
-    private static Integer runningContainers(GlancesContainer[] containers) {
+    static Integer runningContainers(GlancesContainer[] containers) {
         if (containers == null) {
             return null;
         }
         int count = 0;
         for (GlancesContainer container : containers) {
-            if ("running".equalsIgnoreCase(container.status())) {
+            if (container != null && "running".equalsIgnoreCase(container.status())) {
                 count++;
             }
         }

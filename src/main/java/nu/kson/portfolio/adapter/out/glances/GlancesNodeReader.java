@@ -89,8 +89,9 @@ public class GlancesNodeReader implements NodeStatusReader {
             GlancesLoad load = glances.read(address, "/api/4/load", GlancesLoad.class);
             GlancesFs[] fs = glances.read(address, "/api/4/fs", GlancesFs[].class);
             String uptime = glances.readText(address, "/api/4/uptime");
-            GlancesSensor[] sensors = readOptional(address, "/api/4/sensors", GlancesSensor[].class);
-            GlancesContainer[] containers = readOptional(address, "/api/4/containers", GlancesContainer[].class);
+            // Optional: without them the node is still online.
+            GlancesSensor[] sensors = glances.readOptional(address, "/api/4/sensors", GlancesSensor[].class);
+            GlancesContainer[] containers = glances.readOptional(address, "/api/4/containers", GlancesContainer[].class);
 
             NodeMetrics metrics = GlancesMapper.toMetrics(machine, quicklook, load, fs, uptime, sensors, containers);
             return NodeStatus.answering(machine, metrics, clock.instant());
@@ -100,14 +101,5 @@ public class GlancesNodeReader implements NodeStatusReader {
             log.debug("Glances node {} unavailable: {}", machine.id(), e.getMessage());
         }
         return NodeStatus.silent(machine);
-    }
-
-    /** sensors and containers are optional: a 404 or any other error gives null, the node stays online. */
-    private <T> T readOptional(MachineAddress address, String path, Class<T> type) {
-        try {
-            return glances.read(address, path, type);
-        } catch (GlancesException e) {
-            return null;
-        }
     }
 }

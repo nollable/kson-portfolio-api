@@ -24,7 +24,7 @@ public record Machine(String id, String displayName, String role, String roleEn,
     public static final int MIN_TEMP_WARN = 40;
     public static final int MAX_TEMP_WARN = 100;
 
-    private static final int MAX_ID = 64;
+    static final int MAX_ID = 64;
     private static final Pattern ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
 
     public Machine {

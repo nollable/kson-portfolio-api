@@ -12,6 +12,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.ProtocolException;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -49,7 +50,8 @@ final class GlancesClient {
 
     /**
      * @throws nu.kson.portfolio.domain.DomainValidationException when the address is not allowed. Nothing is sent then
-     * @throws GlancesException when there is no answer, or not one from Glances
+     * @throws GlancesUnreachableException when there is no answer
+     * @throws GlancesException when the answer is not one from Glances
      */
     <T> T read(MachineAddress address, String path, Class<T> type) {
         byte[] body = body(address, path);
@@ -64,6 +66,15 @@ final class GlancesClient {
         }
     }
 
+    /** Null instead of a {@link GlancesException}, for what not every machine has. */
+    <T> T readOptional(MachineAddress address, String path, Class<T> type) {
+        try {
+            return read(address, path, type);
+        } catch (GlancesException e) {
+            return null;
+        }
+    }
+
     String readText(MachineAddress address, String path) {
         return new String(body(address, path), StandardCharsets.UTF_8);
     }
@@ -75,7 +86,10 @@ final class GlancesClient {
                     .uri("http://" + address.host() + ":" + address.port() + path)
                     .exchange((request, response) -> limited(path, response));
         } catch (RestClientException e) {
-            throw new GlancesException(path + " could not be read", e);
+            if (e.getCause() instanceof ProtocolException) {
+                throw new GlancesException(path + " is not answered with HTTP", e);
+            }
+            throw new GlancesUnreachableException(path + " could not be read", e);
         }
     }
 
