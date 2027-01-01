@@ -30,6 +30,8 @@ public class FakeDeployReader implements DeployReader {
     public final List<String> reads = new ArrayList<>();
     public final List<Long> detailReads = new ArrayList<>();
     public DeployDetails details = new DeployDetails(null, null, null);
+    /** Runs that are on GitHub's pages but are not deploys. */
+    public final Set<Long> notDeploys = new HashSet<>();
 
     @Override
     public boolean enabled() {
@@ -53,7 +55,8 @@ public class FakeDeployReader implements DeployReader {
                 .sorted(Comparator.comparing((DeployRun r) -> r.deploy().startedAt()).reversed())
                 .toList();
         List<DeployRun> onPage = matching.stream().skip((long) (page - 1) * pageSize).limit(pageSize).toList();
-        return new Page(onPage, onPage.size() == pageSize);
+        List<DeployRun> deploys = onPage.stream().filter(r -> !notDeploys.contains(r.id())).toList();
+        return new Page(deploys, onPage.size() == pageSize, onPage.size());
     }
 
     @Override

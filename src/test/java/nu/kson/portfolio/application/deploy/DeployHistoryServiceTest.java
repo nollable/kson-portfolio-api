@@ -201,6 +201,43 @@ class DeployHistoryServiceTest {
     }
 
     @Test
+    void aPageWhereEveryRunIsLeftOutDoesNotStopTheRead() {
+        reader.pageSize = 1;
+        reader.runs.add(run(2, Duration.ofDays(30)));
+        reader.runs.add(run(3, Duration.ofDays(60)));
+        reader.notDeploys.add(2L);
+
+        service.getDeployHistory();
+
+        assertThat(store.runs).containsOnlyKeys(1L, 3L);
+    }
+
+    @Test
+    void aNewDeployIsReadAlsoBehindNewerRunsThatAreLeftOut() {
+        service.getDeployHistory();
+        reader.pageSize = 1;
+        reader.runs.add(run(2, Duration.ofMinutes(5)));
+        reader.runs.add(run(3, Duration.ofMinutes(1)));
+        reader.notDeploys.add(3L);
+
+        nextSync();
+
+        assertThat(store.runs).containsOnlyKeys(1L, 2L);
+    }
+
+    @Test
+    void runsThatAreLeftOutCountTowardsWhatGitHubAnswersWith() {
+        for (long id = 2; id <= DeployHistoryService.SEARCH_LIMIT + 1; id++) {
+            reader.runs.add(run(id, Duration.ofMinutes(id)));
+            reader.notDeploys.add(id);
+        }
+
+        service.getDeployHistory();
+
+        assertThat(reader.reads).hasSize(DeployHistoryService.SEARCH_LIMIT / reader.pageSize);
+    }
+
+    @Test
     void aFirstSyncThatStopsGoesOnTheNextTime() {
         reader.pageSize = 1;
         reader.runs.add(run(2, Duration.ofDays(30)));

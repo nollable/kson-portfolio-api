@@ -16,10 +16,14 @@ const node = (id: string, displayName: string) => ({
 })
 
 async function startPage(...nodes: ReturnType<typeof node>[]): Promise<string> {
-  await (await import('../../i18n')).default.changeLanguage('sv')
-  const HomePage = (await import('../../pages/HomePage')).default
   const client = new QueryClient()
   if (nodes.length > 0) client.setQueryData(['homelab'], { stale: false, nodes })
+  return renderStartPage(client)
+}
+
+async function renderStartPage(client: QueryClient): Promise<string> {
+  await (await import('../../i18n')).default.changeLanguage('sv')
+  const HomePage = (await import('../../pages/HomePage')).default
   return renderToStaticMarkup(<QueryClientProvider client={client}><MemoryRouter><HomePage /></MemoryRouter></QueryClientProvider>)
 }
 
@@ -40,5 +44,17 @@ describe('before the machines have arrived', () => {
     const html = await startPage()
     const hidden = html.match(/<button type="button" class="tog" disabled="" style="visibility:hidden">[^<]*/g)
     expect(hidden?.map((b) => b.split('>')[1])).toEqual(['Dra ur 5i P', 'Dra ur 4i PAH', 'Överklocka 5i P'])
+  })
+})
+
+describe('when the machines cannot be fetched', () => {
+  it('holdsNoRoomBetweenTheButtons', async () => {
+    const client = new QueryClient()
+    await client.prefetchQuery({ queryKey: ['homelab'], queryFn: () => Promise.reject(new Error('503')), retry: false })
+
+    const html = await renderStartPage(client)
+
+    expect(html).toContain('Dra ur Router')
+    expect(html).not.toContain('visibility:hidden')
   })
 })

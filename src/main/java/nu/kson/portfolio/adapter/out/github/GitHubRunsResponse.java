@@ -14,7 +14,7 @@ public record GitHubRunsResponse(List<Run> workflow_runs) {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Run(long id, String head_sha, String display_title, String status, String conclusion,
                       String run_started_at, String created_at, String updated_at, String html_url,
-                      HeadCommit head_commit) {
+                      HeadCommit head_commit, String event) {
     }
 
     /** @param message the whole commit message: for a merged pull request the title is in the body */
