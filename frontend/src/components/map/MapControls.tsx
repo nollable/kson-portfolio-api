@@ -3,8 +3,8 @@ import type { Simulation } from './topology'
 import { useTranslation } from 'react-i18next'
 import { useFeatures } from '../../site/features'
 
-/** Namn lika långa som dagens två maskiners. De syns aldrig, de bara håller platsen. */
-const PLACEHOLDERS = ['0000', '000000']
+/** Samma tecken som i dagens två namn, i annan ordning, så att bredden blir exakt. De syns aldrig, de bara håller platsen. */
+const PLACEHOLDERS = ['5i P', '4i PAH']
 
 interface MapControlsProps {
   /** Maskinerna är inte hämtade än: platsen för två och deras knappar hålls, så att sidan inte hoppar när de kommer. */

@@ -39,6 +39,6 @@ describe('before the machines have arrived', () => {
   it('holdsTheRoomOfTwoMachinesWithoutNamingAny', async () => {
     const html = await startPage()
     const hidden = html.match(/<button type="button" class="tog" disabled="" style="visibility:hidden">[^<]*/g)
-    expect(hidden?.map((b) => b.split('>')[1])).toEqual(['Dra ur 0000', 'Dra ur 000000', 'Överklocka 0000'])
+    expect(hidden?.map((b) => b.split('>')[1])).toEqual(['Dra ur 5i P', 'Dra ur 4i PAH', 'Överklocka 5i P'])
   })
 })
