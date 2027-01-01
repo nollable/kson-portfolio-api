@@ -4,13 +4,14 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Status of one homelab node, without anything visitors may not see. An online node always has metrics and lastSeen.
+ * Status of one homelab node, without its address, disk and sensor. An online node always has metrics and lastSeen.
  * A node that does not answer may keep the last known metrics and lastSeen.
  *
- * @param roleEn null when the machine has no English role
+ * @param roleEn  null when the machine has no English role
+ * @param visible false for a hidden machine, which only admin may see
  */
 public record NodeStatus(String id, String displayName, String role, String roleEn, MachineKind kind, NodeState state,
-                         int tempWarn, boolean onMap, NodeMetrics metrics, Instant lastSeen) {
+                         int tempWarn, boolean onMap, boolean visible, NodeMetrics metrics, Instant lastSeen) {
 
     public NodeStatus {
         Objects.requireNonNull(id, "id cannot be null");
@@ -40,7 +41,7 @@ public record NodeStatus(String id, String displayName, String role, String role
 
     private static NodeStatus of(Machine machine, NodeState state, NodeMetrics metrics, Instant lastSeen) {
         return new NodeStatus(machine.id(), machine.displayName(), machine.role(), machine.roleEn(), machine.kind(),
-                state, machine.tempWarn(), machine.onMap(), metrics, lastSeen);
+                state, machine.tempWarn(), machine.onMap(), machine.visible(), metrics, lastSeen);
     }
 
     public boolean online() {
@@ -65,6 +66,7 @@ public record NodeStatus(String id, String displayName, String role, String role
     }
 
     private NodeStatus with(NodeState state, NodeMetrics metrics, Instant lastSeen) {
-        return new NodeStatus(id, displayName, role, roleEn, kind, state, tempWarn, onMap, metrics, lastSeen);
+        return new NodeStatus(id, displayName, role, roleEn, kind, state, tempWarn, onMap, visible,
+                metrics, lastSeen);
     }
 }

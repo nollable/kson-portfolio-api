@@ -1,10 +1,11 @@
 package nu.kson.portfolio.application.homelab;
 
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
+import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
 import nu.kson.portfolio.application.homelab.port.in.GetUptimeUseCase;
 import nu.kson.portfolio.application.homelab.port.in.RecordUptimeUseCase;
 import nu.kson.portfolio.application.homelab.port.out.UptimeStore;
-import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeReadings;
 import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.NodeUptime;
@@ -26,20 +27,23 @@ import java.util.stream.Collectors;
  * Uptime history for the machines. A scheduler calls {@link #recordSample()} every few minutes; the
  * machines are the same as in the homelab summary, so a new machine in admin shows up by itself.
  * A machine that is resting gets no sample: it may be turned off, so that is neither uptime nor an outage.
- * A stale summary (the sources could not be read at all) is not recorded: then we do not know, rather than down.
+ * Hidden machines are sampled too, but only the visible ones are shown.
+ * Stale readings (the sources could not be read at all) are not recorded: then we do not know, rather than down.
  */
 public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
 
     private final GetHomelabSummaryUseCase summaries;
+    private final GetNodeReadingsUseCase readings;
     private final UptimeStore store;
     private final Clock clock;
     private final ZoneId zone;
     private final Duration retention;
     private final int maxDays;
 
-    public UptimeService(GetHomelabSummaryUseCase summaries, UptimeStore store, Clock clock, ZoneId zone,
-                         Duration retention, int maxDays) {
+    public UptimeService(GetHomelabSummaryUseCase summaries, GetNodeReadingsUseCase readings, UptimeStore store,
+                         Clock clock, ZoneId zone, Duration retention, int maxDays) {
         this.summaries = summaries;
+        this.readings = readings;
         this.store = store;
         this.clock = clock;
         this.zone = zone;
@@ -49,10 +53,10 @@ public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
 
     @Override
     public void recordSample() {
-        HomelabSummary summary = summaries.getSummary();
+        NodeReadings current = readings.getNodeReadings();
         Instant now = clock.instant();
-        if (!summary.stale()) {
-            store.record(summary.nodes().stream()
+        if (!current.stale()) {
+            store.record(current.nodes().stream()
                     .filter(n -> n.state() != NodeState.RESTING)
                     .map(n -> new UptimeSample(n.id(), now, n.online()))
                     .toList());

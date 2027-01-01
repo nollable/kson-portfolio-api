@@ -26,8 +26,8 @@ public class MachineJdbcAdapter implements MachineStore {
     }
 
     @Override
-    public List<Machine> visible() {
-        return jdbc.sql("select * from machine where visible order by position, id").query(MachineJdbcAdapter::toMachine).list();
+    public List<Machine> all() {
+        return jdbc.sql("select * from machine order by position, id").query(MachineJdbcAdapter::toMachine).list();
     }
 
     @Override

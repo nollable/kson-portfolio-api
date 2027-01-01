@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 /**
- * Reads every visible machine from its Glances API v4, all of them in parallel. The machines are read from the database
+ * Reads every machine, also the hidden ones, from its Glances API v4, all of them in parallel. The machines are read from the database
  * every time, so a change in admin applies at once. A machine that does not answer is returned offline or resting.
  * It never throws for a machine that is down.
  */
@@ -45,9 +45,19 @@ public class GlancesNodeReader implements NodeStatusReader {
     @Override
     public boolean enabled() {
         try {
-            return !machines.visible().isEmpty();
+            return !machines.all().isEmpty();
         } catch (RuntimeException e) {
             return true;
+        }
+    }
+
+    /** False when the database does not answer: a machine that may have been hidden is not shown. */
+    @Override
+    public boolean isVisible(String id) {
+        try {
+            return machines.all().stream().anyMatch(machine -> machine.id().equals(id) && machine.visible());
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 
@@ -55,7 +65,7 @@ public class GlancesNodeReader implements NodeStatusReader {
     public List<NodeStatus> readNodes() {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<NodeStatus>> futures = new ArrayList<>();
-            for (Machine machine : machines.visible()) {
+            for (Machine machine : machines.all()) {
                 futures.add(executor.submit(() -> readNode(machine)));
             }
 

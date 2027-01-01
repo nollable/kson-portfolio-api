@@ -23,6 +23,10 @@ public final class TestMachines {
         return create(id, "Name " + id, "Role " + id, MachineKind.PI, host, port, false, true, 0);
     }
 
+    public static Machine hidden(String id) {
+        return create(id, "Name " + id, "Role " + id, MachineKind.PI, "192.0.2.30", 61208, false, false, 0);
+    }
+
     /** A laptop that may be turned off. */
     public static Machine sleeper(String id) {
         return create(id, "Name " + id, "Role " + id, MachineKind.LAPTOP, "192.0.2.20", 61208, true, true, 0);
@@ -36,11 +40,11 @@ public final class TestMachines {
 
     public static NodeStatus online(String id, String name, String role, NodeMetrics metrics, Instant lastSeen) {
         return new NodeStatus(id, name, role, null, MachineKind.PI, NodeState.ONLINE,
-                65, true, metrics, lastSeen);
+                65, true, true, metrics, lastSeen);
     }
 
     public static NodeStatus offline(String id, String name, String role) {
         return new NodeStatus(id, name, role, null, MachineKind.PI, NodeState.OFFLINE,
-                65, true, null, null);
+                65, true, true, null, null);
     }
 }

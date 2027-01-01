@@ -215,12 +215,23 @@ class GlancesNodeReaderTest {
     }
 
     @Test
-    void aHiddenMachineIsNotRead() {
+    void aHiddenMachineIsReadLikeTheOthers() {
         stubAll();
         Machine hidden = TestMachines.create("hidden", "Hidden", "", MachineKind.PI, "127.0.0.1", wireMock.port(), false, false, 0);
 
-        assertThat(reader(hidden).readNodes()).isEmpty();
-        assertThat(wireMock.getAllServeEvents()).isEmpty();
+        NodeStatus node = reader(hidden).readNodes().getFirst();
+
+        assertThat(node.online()).isTrue();
+        assertThat(node.visible()).isFalse();
+    }
+
+    @Test
+    void onlyAMachineThatIsThereAndNotHiddenIsVisible() {
+        GlancesNodeReader reader = reader(TestMachines.machine("homelab-pi5"), TestMachines.hidden("hidden"));
+
+        assertThat(reader.isVisible("homelab-pi5")).isTrue();
+        assertThat(reader.isVisible("hidden")).isFalse();
+        assertThat(reader.isVisible("removed")).isFalse();
     }
 
     @Test
@@ -234,7 +245,7 @@ class GlancesNodeReaderTest {
     void aDatabaseThatDoesNotAnswerDoesNotStopTheSummary() {
         GlancesNodeReader reader = reader(new MachineStore() {
             @Override
-            public List<Machine> visible() {
+            public List<Machine> all() {
                 throw new IllegalStateException("the database is down");
             }
 
@@ -249,6 +260,7 @@ class GlancesNodeReaderTest {
         }, LOCAL);
 
         assertThat(reader.enabled()).isTrue();
+        assertThat(reader.isVisible("homelab-pi5")).isFalse();
     }
 
     @Test

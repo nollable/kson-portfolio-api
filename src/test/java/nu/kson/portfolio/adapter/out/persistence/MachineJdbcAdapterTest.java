@@ -53,7 +53,7 @@ class MachineJdbcAdapterTest {
     }
 
     private List<String> ids() {
-        return store.visible().stream().map(Machine::id).toList();
+        return store.all().stream().map(Machine::id).toList();
     }
 
     @Test
@@ -72,7 +72,7 @@ class MachineJdbcAdapterTest {
 
         start();
 
-        assertThat(store.visible()).extracting(Machine::displayName).containsExactly("Eget namn");
+        assertThat(store.all()).extracting(Machine::displayName).containsExactly("Eget namn");
     }
 
     @Test
@@ -82,7 +82,7 @@ class MachineJdbcAdapterTest {
 
         start();
 
-        assertThat(store.visible()).isEmpty();
+        assertThat(store.all()).isEmpty();
     }
 
     @Test
@@ -91,7 +91,7 @@ class MachineJdbcAdapterTest {
                 .isInstanceOf(DuplicateKeyException.class);
 
         assertThat(store.imported()).isFalse();
-        assertThat(store.visible()).isEmpty();
+        assertThat(store.all()).isEmpty();
     }
 
     @Test
@@ -103,16 +103,16 @@ class MachineJdbcAdapterTest {
 
         store.importAll(List.of(laptop, bare), NOW);
 
-        assertThat(store.visible()).containsExactly(laptop, bare);
+        assertThat(store.all()).containsExactly(laptop, bare);
     }
 
     @Test
-    void theOrderIsThePositionAndHiddenOnesAreLeftOut() {
+    void theOrderIsThePositionAndHiddenOnesAreIncluded() {
         store.importAll(List.of(
                 create("last", "Last", "", MachineKind.PI, "192.0.2.10", 61208, false, true, 2),
                 create("hidden", "Hidden", "", MachineKind.PI, "192.0.2.10", 61208, false, false, 1),
                 create("first", "First", "", MachineKind.PI, "192.0.2.10", 61208, false, true, 0)), NOW);
 
-        assertThat(ids()).containsExactly("first", "last");
+        assertThat(ids()).containsExactly("first", "hidden", "last");
     }
 }

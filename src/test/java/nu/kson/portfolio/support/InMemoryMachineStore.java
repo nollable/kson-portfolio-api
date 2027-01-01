@@ -17,8 +17,8 @@ public final class InMemoryMachineStore implements MachineStore {
     }
 
     @Override
-    public List<Machine> visible() {
-        return machines.stream().filter(Machine::visible).toList();
+    public List<Machine> all() {
+        return List.copyOf(machines);
     }
 
     @Override

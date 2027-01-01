@@ -7,6 +7,7 @@ import nu.kson.portfolio.domain.homelab.NodeStatus;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 /** Returns {@link #nodes}, or throws {@link #failure} if it is set. Counts the calls. */
 public final class FakeNodeReader implements NodeStatusReader {
@@ -16,6 +17,8 @@ public final class FakeNodeReader implements NodeStatusReader {
     public volatile int calls;
     public volatile RuntimeException failure;
     public volatile boolean enabled = true;
+    /** Hidden in admin since the nodes were read. */
+    public volatile Set<String> hidden = Set.of();
     public volatile List<NodeStatus> nodes = List.of(onlineNode("homelab-pi5", Instant.parse("2026-01-01T10:00:00Z")));
 
     public static NodeStatus onlineNode(String id, Instant lastSeen) {
@@ -33,6 +36,11 @@ public final class FakeNodeReader implements NodeStatusReader {
             throw failure;
         }
         return nodes;
+    }
+
+    @Override
+    public boolean isVisible(String id) {
+        return !hidden.contains(id);
     }
 
     @Override

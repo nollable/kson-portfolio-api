@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import static nu.kson.portfolio.support.FakeNodeReader.offlineNode;
 import static nu.kson.portfolio.support.FakeNodeReader.onlineNode;
@@ -310,5 +311,97 @@ class HomelabSummaryServiceNodesTest {
         nodes.failure = new SourceUnavailableException("down", null);
 
         assertThat(readAgain().nodes()).isEqualTo(first.nodes());
+    }
+
+    private static NodeStatus hiddenOnline(String id) {
+        return NodeStatus.answering(TestMachines.hidden(id), FakeNodeReader.METRICS, START);
+    }
+
+    private static NodeStatus hiddenOffline(String id) {
+        return NodeStatus.silent(TestMachines.hidden(id));
+    }
+
+    @Test
+    void aHiddenMachineIsInTheReadingsButNotInTheSummary() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), hiddenOnline("hidden"));
+
+        assertThat(service.getSummary().nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5");
+        assertThat(service.getNodeReadings().nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5", "hidden");
+        assertThat(service.getNodeReadings().nodes().getLast().metrics()).isEqualTo(FakeNodeReader.METRICS);
+        assertThat(nodes.calls).isEqualTo(1);
+    }
+
+    @Test
+    void aHiddenMachineThatIsDownDoesNotChangeTheStatus() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), hiddenOffline("hidden"));
+
+        assertThat(service.getSummary().status()).isEqualTo(HomelabStatus.ONLINE);
+    }
+
+    @Test
+    void onlyHiddenMachinesIsTheSameAsNoMachines() {
+        nodes.nodes = List.of(hiddenOffline("hidden"));
+
+        assertThat(service.getSummary().status()).isEqualTo(HomelabStatus.ONLINE);
+        assertThat(service.getSummary().nodes()).isEmpty();
+    }
+
+    @Test
+    void aHiddenMachineThatAnswersDoesNotMakeTheSummaryOnline() {
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(offlineNode("homelab-pi5"), hiddenOnline("hidden"));
+
+        assertThat(service.getSummary()).isEqualTo(HomelabSummary.offline(START));
+        assertThat(service.getNodeReadings().stale()).isFalse();
+    }
+
+    @Test
+    void aHiddenMachineKeepsItsLastKnownMetrics() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), hiddenOnline("hidden"));
+        service.getSummary();
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), hiddenOffline("hidden"));
+        readAgain();
+
+        NodeStatus hidden = service.getNodeReadings().nodes().getLast();
+
+        assertThat(hidden.online()).isFalse();
+        assertThat(hidden.metrics()).isEqualTo(FakeNodeReader.METRICS);
+        assertThat(hidden.lastSeen()).isEqualTo(START);
+    }
+
+    @Test
+    void aMachineThatHasBeenHiddenIsGoneEvenWhenNothingAnswers() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), onlineNode("hidden", START));
+        service.getSummary();
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(offlineNode("homelab-pi5"), hiddenOffline("hidden"));
+
+        assertThat(readAgain().nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5");
+    }
+
+    @Test
+    void aMachineThatHasBeenHiddenIsGoneEvenWhenTheMachinesCannotBeRead() {
+        nodes.nodes = List.of(onlineNode("homelab-pi5", START), onlineNode("hidden", START));
+        service.getSummary();
+        noOtherSourceAnswers();
+        nodes.failure = new SourceUnavailableException("down", null);
+        nodes.hidden = Set.of("hidden");
+
+        assertThat(readAgain().nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5");
+    }
+
+    @Test
+    void readingsAreStaleWhenTheMachinesCannotBeRead() {
+        nodes.failure = new SourceUnavailableException("down", null);
+
+        assertThat(service.getNodeReadings().stale()).isTrue();
+    }
+
+    @Test
+    void readingsAreStaleWhenNothingAnswers() {
+        noOtherSourceAnswers();
+        nodes.nodes = List.of(offlineNode("homelab-pi5"));
+
+        assertThat(service.getNodeReadings().stale()).isTrue();
     }
 }

@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface MachineStore {
 
-    /** The machines visitors see, in display order. */
-    List<Machine> visible();
+    /** Every machine, also the hidden ones, in display order. */
+    List<Machine> all();
 
     /** True once {@link #importAll} has been done, also when every machine has been removed since. */
     boolean imported();

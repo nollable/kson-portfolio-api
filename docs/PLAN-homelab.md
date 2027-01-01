@@ -46,6 +46,7 @@ Maskinerna på startsidan läggs till, ändras och tas bort i admin. Både maski
 - Datakällan är fortfarande Glances, API v4, bakom porten `NodeStatusReader`. Den ska gå att byta till Prometheus senare utan att vyerna ändras.
 - En maskin med "får vara avstängd" som inte svarar heter **vilar**. Den räknas inte som ett avbrott.
 - Högst 12 maskiner.
+- **Dolda maskiner** läses av och sparas i historiken som de andra, men syns aldrig i publika svar. De påverkar inte heller sammanfattningens `status`. Deras läge och mätvärden finns bara i admin-API:t.
 
 ### Säkerhet
 
@@ -79,11 +80,11 @@ Skrivs i H0, i `frontend/src/api/types.ts` och som records i `adapter.in.web`. *
 
 | Anrop | Gör |
 |---|---|
-| `GET /api/homelab/summary` | som idag. Varje nod får även `roleEn`, `kind`, `state` (`ONLINE`, `OFFLINE`, `RESTING`), `tempWarn` och `onMap`. Befintliga fält är kvar |
-| `GET /api/homelab/history` | senaste 24 h per synlig maskin: CPU, temperatur och RAM, högst 96 punkter var |
+| `GET /api/homelab/summary` | som idag, bara synliga maskiner. Varje nod får även `roleEn`, `kind`, `state` (`ONLINE`, `OFFLINE`, `RESTING`), `tempWarn` och `onMap`. Befintliga fält är kvar |
+| `GET /api/homelab/history` | senaste 24 h per synlig maskin: CPU, temperatur och RAM, högst 96 punkter var. Dolda maskiner sparas också, men är aldrig med här |
 | `GET /api/deploys` | som idag. Varje deploy får även `repo`, `testsSeconds` och `buildSeconds` |
 | `GET /api/deploys/calendar` | antal deployer per dag, 140 dagar, i svensk tid |
-| `GET, POST /api/admin/machines` | lista, skapa. Dolda är med |
+| `GET, POST /api/admin/machines` | lista, skapa. Dolda är med. Varje maskin har `status`: `state`, mätvärdena ur sammanfattningen och `lastSeen`, även för dolda. `null` tills den har lästs av |
 | `GET, PUT, DELETE /api/admin/machines/{id}` | `PUT` kräver `version`. Gammal version ger 409 |
 | `PUT /api/admin/machines/order` | hela ordningen på en gång |
 | `POST /api/admin/machines/test` | `{address, port}` in. Ut: mätvärden, diskar och temperaturgivare, eller `UNREACHABLE`, `NOT_GLANCES`, `WRONG_VERSION` |
@@ -132,7 +133,7 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 ### H2. Historik
 **Äger:** `UptimeSampler` med grannar, `application/deploy`, `adapter/out/github`, de nya publika anropen.
 
-- [ ] **H2.1** Mätvärden sparas var femte minut, samtidigt som upptiden och ur samma läsning. Äldre än 7 dagar rensas.
+- [ ] **H2.1** Mätvärden sparas var femte minut, samtidigt som upptiden och ur samma läsning, även för dolda maskiner. Äldre än 7 dagar rensas. De dolda är aldrig med i `GET /api/homelab/history` (test).
 - [ ] **H2.2** Historiken slås ihop till högst 96 punkter. Glapp är `null`, inte noll (test).
 - [ ] **H2.3** Färdiga deployer sparas i `deploy_run`. Samma körning sparas aldrig två gånger.
 - [ ] **H2.4** Första gången hämtas 140 dagar bakåt, sida för sida, och sedan bara det nya. Blir det stopp på vägen fortsätter den nästa gång.

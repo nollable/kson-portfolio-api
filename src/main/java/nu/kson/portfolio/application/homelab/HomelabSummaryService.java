@@ -1,6 +1,7 @@
 package nu.kson.portfolio.application.homelab;
 
 import nu.kson.portfolio.application.homelab.port.in.GetHomelabSummaryUseCase;
+import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
 import nu.kson.portfolio.application.homelab.port.out.ClusterStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.NodeStatusReader;
 import nu.kson.portfolio.application.homelab.port.out.SensorReader;
@@ -8,6 +9,7 @@ import nu.kson.portfolio.application.homelab.port.out.SourceUnavailableException
 import nu.kson.portfolio.domain.homelab.ClusterStatus;
 import nu.kson.portfolio.domain.homelab.HomelabStatus;
 import nu.kson.portfolio.domain.homelab.HomelabSummary;
+import nu.kson.portfolio.domain.homelab.NodeReadings;
 import nu.kson.portfolio.domain.homelab.NodeState;
 import nu.kson.portfolio.domain.homelab.NodeStatus;
 import nu.kson.portfolio.domain.homelab.SensorReading;
@@ -47,11 +49,11 @@ import java.util.stream.Collectors;
  * Logs through {@link System.Logger} so that the application layer stays plain Java;
  * Spring Boot routes it to the normal log.
  */
-public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoCloseable {
+public class HomelabSummaryService implements GetHomelabSummaryUseCase, GetNodeReadingsUseCase, AutoCloseable {
 
     static final Duration DEFAULT_FETCH_TIMEOUT = Duration.ofSeconds(5);
 
-    private record Snapshot(HomelabSummary summary, Instant cachedAt) {
+    private record Snapshot(HomelabSummary summary, NodeReadings readings, Instant cachedAt) {
     }
 
     private final SensorReader sensorReader;
@@ -67,6 +69,7 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
 
     private volatile Snapshot snapshot;
     private HomelabSummary lastSuccessful; // guarded by refreshLock
+    private List<NodeStatus> lastNodes = List.of(); // every machine, guarded by refreshLock
 
     public HomelabSummaryService(SensorReader sensorReader, ClusterStatusReader clusterReader,
                                  NodeStatusReader nodeReader, Clock clock, Duration cacheTtl) {
@@ -92,13 +95,22 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
 
     @Override
     public HomelabSummary getSummary() {
+        return current().summary();
+    }
+
+    @Override
+    public NodeReadings getNodeReadings() {
+        return current().readings();
+    }
+
+    private Snapshot current() {
         Snapshot current = snapshot;
         if (isFresh(current)) {
-            return current.summary();
+            return current;
         }
         if (current != null) {
             if (!refreshLock.tryLock()) {
-                return current.summary(); // another thread is refreshing
+                return current; // another thread is refreshing
             }
         } else {
             refreshLock.lock(); // nothing to serve yet: wait for the first fetch
@@ -106,12 +118,11 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
         try {
             current = snapshot;
             if (isFresh(current)) {
-                return current.summary(); // refreshed while we waited for the lock
+                return current; // refreshed while we waited for the lock
             }
             Instant now = clock.instant();
-            HomelabSummary result = fetch(now);
-            snapshot = new Snapshot(result, now);
-            return result;
+            snapshot = fetch(now);
+            return snapshot;
         } finally {
             refreshLock.unlock();
         }
@@ -126,7 +137,7 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
         return s != null && clock.instant().isBefore(s.cachedAt().plus(cacheTtl));
     }
 
-    private HomelabSummary fetch(Instant now) {
+    private Snapshot fetch(Instant now) {
         long deadline = System.nanoTime() + fetchTimeout.toNanos();
         boolean nodesEnabled = nodeReader.enabled();
         Future<List<SensorReading>> sensorsFuture = submitIf(sensorReader.enabled(), sensorReader::readSensors);
@@ -136,15 +147,25 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
         Optional<List<SensorReading>> sensors = await(sensorsFuture, deadline, "Home Assistant");
         Optional<ClusterStatus> cluster = await(clusterFuture, deadline, "Prometheus");
         Optional<List<NodeStatus>> nodesRead = await(nodesFuture, deadline, "Glances");
-        List<NodeStatus> nodes = nodesRead.map(this::keepLastKnown).orElse(List.of());
-        // A machine that is resting is not a failure. When others are down too, the network may be what failed.
-        boolean allResting = !nodes.isEmpty() && nodes.stream().allMatch(n -> n.state() == NodeState.RESTING);
-        boolean nodesOk = allResting || nodes.stream().anyMatch(NodeStatus::online);
+        nodesRead.ifPresent(read -> lastNodes = keepLastKnown(read));
+        if (!nodesEnabled) {
+            lastNodes = List.of();
+        }
 
-        int enabled = count(sensorReader.enabled(), clusterReader.enabled(), nodesEnabled);
-        int succeeded = count(sensors.isPresent(), cluster.isPresent(), nodesOk);
+        boolean nothingAnswered = sensors.isEmpty() && cluster.isEmpty() && !answered(nodesRead.orElse(List.of()));
+        boolean nodesFailed = nodesEnabled && nodesRead.isEmpty();
+        NodeReadings readings = new NodeReadings(lastNodes, nothingAnswered || nodesFailed);
+        return new Snapshot(summary(now, sensors, cluster, nodesFailed), readings, now);
+    }
+
+    /** From the visible machines only, so that nothing about a hidden one can be told from the status either. */
+    private HomelabSummary summary(Instant now, Optional<List<SensorReading>> sensors, Optional<ClusterStatus> cluster,
+                                   boolean nodesFailed) {
+        List<NodeStatus> nodes = nodesFailed ? List.of() : lastNodes.stream().filter(NodeStatus::visible).toList();
+        int enabled = count(sensorReader.enabled(), clusterReader.enabled(), nodesFailed || !nodes.isEmpty());
+        int succeeded = count(sensors.isPresent(), cluster.isPresent(), answered(nodes));
         if (succeeded == 0) {
-            return lastSuccessful != null ? lastKnown(nodesEnabled, nodesRead) : HomelabSummary.offline(now);
+            return lastSuccessful != null ? lastKnown(nodes, nodesFailed) : HomelabSummary.offline(now);
         }
         boolean noOutage = nodes.stream().noneMatch(n -> n.state() == NodeState.OFFLINE);
         HomelabStatus status = succeeded == enabled && noOutage
@@ -153,6 +174,12 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
         HomelabSummary result = new HomelabSummary(status, sensors.orElse(List.of()), cluster.orElse(null), nodes, now, false);
         lastSuccessful = result;
         return result;
+    }
+
+    /** A machine that is resting is not a failure. When others are down too, the network may be what failed. */
+    private static boolean answered(List<NodeStatus> nodes) {
+        boolean allResting = !nodes.isEmpty() && nodes.stream().allMatch(n -> n.state() == NodeState.RESTING);
+        return allResting || nodes.stream().anyMatch(NodeStatus::online);
     }
 
     private <T> Future<T> submitIf(boolean enabled, Callable<T> read) {
@@ -168,31 +195,28 @@ public class HomelabSummaryService implements GetHomelabSummaryUseCase, AutoClos
     }
 
     /**
-     * The last successful summary, with the machines as they are set up now: one that has been removed in admin is gone
-     * even though nothing answers. When the machines could not be read either, they are as they were.
+     * The last successful summary, with the machines as they are set up now: one that has been removed or hidden in admin
+     * is gone even though nothing answers. When the machines could not be read either, they are as they were.
      */
-    private HomelabSummary lastKnown(boolean nodesEnabled, Optional<List<NodeStatus>> nodesRead) {
-        if (nodesEnabled && nodesRead.isEmpty()) {
-            return lastSuccessful.asStale();
+    private HomelabSummary lastKnown(List<NodeStatus> nodes, boolean nodesFailed) {
+        if (nodesFailed) {
+            List<NodeStatus> stillVisible = lastSuccessful.nodes().stream().filter(n -> nodeReader.isVisible(n.id())).toList();
+            return lastSuccessful.withNodes(stillVisible).asStale();
         }
-        Map<String, NodeStatus> previous = previousNodes();
-        List<NodeStatus> nodes = nodesRead.orElse(List.of()).stream()
+        Map<String, NodeStatus> previous = byId(lastSuccessful.nodes());
+        List<NodeStatus> current = nodes.stream()
                 .map(node -> previous.containsKey(node.id()) ? node.asMeasuredIn(previous.get(node.id())) : node)
                 .toList();
-        return lastSuccessful.withNodes(nodes).asStale();
-    }
-
-    private Map<String, NodeStatus> previousNodes() {
-        return lastSuccessful.nodes().stream()
-                .collect(Collectors.toMap(NodeStatus::id, Function.identity(), (first, second) -> first));
+        return lastSuccessful.withNodes(current).asStale();
     }
 
     private List<NodeStatus> keepLastKnown(List<NodeStatus> nodes) {
-        if (lastSuccessful == null) {
-            return nodes;
-        }
-        Map<String, NodeStatus> previous = previousNodes();
+        Map<String, NodeStatus> previous = byId(lastNodes);
         return nodes.stream().map(node -> node.keepingLastKnown(previous.get(node.id()))).toList();
+    }
+
+    private static Map<String, NodeStatus> byId(List<NodeStatus> nodes) {
+        return nodes.stream().collect(Collectors.toMap(NodeStatus::id, Function.identity(), (first, second) -> first));
     }
 
     /** Waits until the shared deadline. Empty means the source failed; the reason is logged. */

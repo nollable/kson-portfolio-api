@@ -124,7 +124,7 @@ class NodeDomainTest {
 
     @Test
     void onlineNodeWithoutMetricsIsRejected() {
-        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.ONLINE, 65, true,
+        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.ONLINE, 65, true, true,
                 null, SEEN))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("an online node needs metrics and lastSeen");
@@ -132,7 +132,7 @@ class NodeDomainTest {
 
     @Test
     void onlineNodeWithoutLastSeenIsRejected() {
-        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.ONLINE, 65, true,
+        assertThatThrownBy(() -> new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.ONLINE, 65, true, true,
                 metrics(), null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("an online node needs metrics and lastSeen");

@@ -47,7 +47,7 @@ class HomelabWebMapperTest {
 
     @Test
     void offlineNodeWithLastKnownMetricsKeepsThem() {
-        NodeStatus node = new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.OFFLINE, 65, true,
+        NodeStatus node = new NodeStatus("homelab-pi5", "Homelab Pi5", "", null, MachineKind.PI, NodeState.OFFLINE, 65, true, true,
                 new NodeMetrics(3.5, 40.8, null, null, 0.09, null, null), SEEN);
 
         HomelabSummaryResponse.Node response = HomelabWebMapper.toNode(node);

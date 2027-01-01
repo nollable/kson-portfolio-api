@@ -127,9 +127,15 @@ export interface NodeHistory {
   points: HistoryPoint[]
 }
 
+/** Bara synliga maskiner. De dolda sparas också, men är aldrig med här. */
 export interface HomelabHistory {
   nodes: NodeHistory[]
 }
+
+// Speglar MachineResponse.Status. Samma värden som i HomelabNode, även för en dold maskin. Svarar den inte är det de senast kända.
+export type MachineStatus = Pick<HomelabNode,
+  | 'state' | 'cpuPercent' | 'memPercent' | 'diskPercent' | 'tempC' | 'load1' | 'uptime' | 'containersRunning' | 'lastSeen'
+>
 
 // Speglar MachineResponse.java, /api/admin/machines. Listan har även de dolda, i ordning.
 export interface AdminMachine {
@@ -153,10 +159,12 @@ export interface AdminMachine {
   tempWarn: number
   position: number
   version: number
+  /** null tills maskinen har lästs av första gången. */
+  status: MachineStatus | null
 }
 
 // Speglar MachineRequest.java. Id skapas ur namnet och ordningen har en egen adress. version krävs vid PUT.
-export type MachineInput = Omit<AdminMachine, 'id' | 'position' | 'version'> & { version?: number }
+export type MachineInput = Omit<AdminMachine, 'id' | 'position' | 'version' | 'status'> & { version?: number }
 
 // Speglar MachineOrderRequest.java, PUT /api/admin/machines/order. Alla maskiner exakt en gång, även de dolda.
 export interface MachineOrder {

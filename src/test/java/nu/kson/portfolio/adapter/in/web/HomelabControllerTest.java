@@ -100,7 +100,7 @@ class HomelabControllerTest {
     @Test
     void returnsHowTheMachineIsSetUp() throws Exception {
         NodeStatus laptop = new NodeStatus("laptop", "Laptop", "Utveckling", "Development", MachineKind.LAPTOP,
-                NodeState.RESTING, 80, false, null, null);
+                NodeState.RESTING, 80, false, true, null, null);
 
         mockMvcReturning(online().withNodes(List.of(laptop))).perform(get("/api/homelab/summary"))
                 .andExpect(jsonPath("$.nodes[0].role").value("Utveckling"))

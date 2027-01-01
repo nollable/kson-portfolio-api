@@ -1,6 +1,9 @@
 package nu.kson.portfolio;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import nu.kson.portfolio.application.homelab.port.in.GetNodeReadingsUseCase;
+import nu.kson.portfolio.application.homelab.port.in.RecordUptimeUseCase;
+import nu.kson.portfolio.domain.homelab.NodeStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,12 +49,16 @@ class HomelabEndToEndTest {
     private final MockMvc mockMvc;
     private final JdbcClient jdbc;
     private final RequestMappingHandlerMapping endpoints;
+    private final GetNodeReadingsUseCase readings;
+    private final RecordUptimeUseCase uptime;
     private WireMockServer glances;
 
     @Autowired
-    HomelabEndToEndTest(WebApplicationContext context, JdbcClient jdbc) {
+    HomelabEndToEndTest(WebApplicationContext context, JdbcClient jdbc, GetNodeReadingsUseCase readings, RecordUptimeUseCase uptime) {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         this.jdbc = jdbc;
+        this.readings = readings;
+        this.uptime = uptime;
         this.endpoints = context.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
     }
 
@@ -76,6 +83,10 @@ class HomelabEndToEndTest {
 
     private void stub(String path, String json) {
         glances.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlPathEqualTo("/api/4/" + path)).willReturn(okJson(json)));
+    }
+
+    private void hide(String id) {
+        jdbc.sql("update machine set visible = false where id = :id").param("id", id).update();
     }
 
     private void add(String id, int port, boolean maySleep, int position) {
@@ -119,6 +130,34 @@ class HomelabEndToEndTest {
     /** Every public GET there is, so an endpoint that is added later is covered too. */
     @Test
     void noPublicAnswerHasTheAddressPortDiskOrSensor() throws Exception {
+        for (String path : publicPaths()) {
+            assertThat(body(path)).as(path).doesNotContain("127.0.0.1", String.valueOf(glances.port()), MOUNT, SENSOR);
+        }
+    }
+
+    @Test
+    void noPublicAnswerHasAHiddenMachine() throws Exception {
+        add("hemlig-maskin", glances.port(), false, 1);
+        hide("hemlig-maskin");
+        uptime.recordSample();
+        assertThat(readings.getNodeReadings().nodes()).extracting(NodeStatus::id).containsExactly("homelab-pi5", "hemlig-maskin");
+        assertThat(readings.getNodeReadings().nodes().getLast().metrics().cpuPercent()).isEqualTo(3.5);
+        assertThat(jdbc.sql("select count(*) from uptime_sample where node_id = 'hemlig-maskin'").query(Integer.class).single())
+                .isPositive();
+
+        for (String path : publicPaths()) {
+            assertThat(body(path)).as(path).doesNotContain("hemlig-maskin");
+        }
+    }
+
+    @Test
+    void aMachineIsGoneFromThePublicAnswersWhenItIsHidden() throws Exception {
+        summary().andExpect(jsonPath("$.nodes.length()").value(1));
+        hide("homelab-pi5");
+        summary().andExpect(jsonPath("$.nodes").isEmpty());
+    }
+
+    private List<String> publicPaths() {
         List<String> paths = endpoints.getHandlerMethods().keySet().stream()
                 .filter(mapping -> mapping.getMethodsCondition().getMethods().contains(RequestMethod.GET))
                 .flatMap(mapping -> mapping.getPatternValues().stream())
@@ -126,10 +165,10 @@ class HomelabEndToEndTest {
                 .sorted().toList();
         assertThat(paths).contains("/api/homelab/summary", "/api/homelab/uptime", "/api/deploys", "/api/site");
 
-        for (String path : paths) {
-            String body = mockMvc.perform(request(HttpMethod.GET, path)).andReturn().getResponse()
-                    .getContentAsString(StandardCharsets.UTF_8);
-            assertThat(body).as(path).doesNotContain("127.0.0.1", String.valueOf(glances.port()), MOUNT, SENSOR);
-        }
+        return paths;
+    }
+
+    private String body(String path) throws Exception {
+        return mockMvc.perform(request(HttpMethod.GET, path)).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 }
