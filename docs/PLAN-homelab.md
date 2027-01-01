@@ -151,18 +151,18 @@ Inställningarna i startsidans JSON, med standardvärden när de saknas:
 
 Ramen väljer vy. Varje vy är en egen fil i `components/homelab/views/` och laddas först när den behövs. Gemensamma regler för färger och statustext ligger på ett ställe.
 
-- [ ] **H3.1** `GAUGES` är dagens kort. Enda ändringen är att temperaturens färg följer maskinens egen gräns: orange från `tempWarn`, rött från `tempWarn` + 15.
-- [ ] **H3.2** `RACK`: en rad per maskin. Lampan blinkar efter CPU, högst tre gånger i sekunden.
-- [ ] **H3.3** `TERMINAL`: staplar i text. En skärmläsare får en vanlig lista i stället.
-- [ ] **H3.4** `CURVES`: 24 timmar ur historiken. Glapp ritas som glapp. Peka eller tryck visar klockslag och värde.
-- [ ] **H3.5** `PIXEL`: en figur per sort, med eget utseende för lugn, varm, vilar och svarar inte.
-- [ ] **H3.6** `TILES`: tätast. 12 maskiner får plats på en datorskärm utan att rulla.
-- [ ] **H3.7** `TACHO`: CPU som varvtal, temperatur som kylvätska och RAM som tank.
-- [ ] **H3.8** `ORBIT`: planeter runt routern. Alla värden finns också som text under.
-- [ ] **H3.9** Varje vy klarar 1, 2, 6 och 12 maskiner, alla tre lägena, saknad temperatur och ett långt namn. Skärmbilder på dator och 390 px. Inget rullar i sidled.
-- [ ] **H3.10** Färg är aldrig enda skillnaden. Rörelse stannar vid `prefers-reduced-motion` och när delen inte syns.
-- [ ] **H3.11** När besökare får byta finns en knapp för maskinerna och en för deployerna. Valet sparas i webbläsaren, och går det inte fungerar sajten ändå.
-- [ ] **H3.12** Simulerade avbrott och överklockningen fungerar i alla vyer.
+- [x] **H3.1** `GAUGES` är dagens kort. Enda ändringen är att temperaturens färg följer maskinens egen gräns: orange från `tempWarn`, rött från `tempWarn` + 15.
+- [x] **H3.2** `RACK`: en rad per maskin. Lampan blinkar efter CPU, högst tre gånger i sekunden.
+- [x] **H3.3** `TERMINAL`: staplar i text. En skärmläsare får en vanlig lista i stället.
+- [x] **H3.4** `CURVES`: 24 timmar ur historiken. Glapp ritas som glapp. Peka eller tryck visar klockslag och värde.
+- [x] **H3.5** `PIXEL`: en figur per sort, med eget utseende för lugn, varm, vilar och svarar inte.
+- [x] **H3.6** `TILES`: tätast. 12 maskiner får plats på en datorskärm utan att rulla.
+- [x] **H3.7** `TACHO`: CPU som varvtal, temperatur som kylvätska och RAM som tank.
+- [x] **H3.8** `ORBIT`: planeter runt routern. Alla värden finns också som text under.
+- [x] **H3.9** Varje vy klarar 1, 2, 6 och 12 maskiner, alla tre lägena, saknad temperatur och ett långt namn. Skärmbilder på dator och 390 px. Inget rullar i sidled.
+- [x] **H3.10** Färg är aldrig enda skillnaden. Rörelse stannar vid `prefers-reduced-motion` och när delen inte syns.
+- [x] **H3.11** När besökare får byta finns en knapp för maskinerna och en för deployerna. Valet sparas i webbläsaren, och går det inte fungerar sajten ändå.
+- [x] **H3.12** Simulerade avbrott och överklockningen fungerar i alla vyer.
 
 ### H4. Deployvyer
 **Äger:** `components/deploys/`.
