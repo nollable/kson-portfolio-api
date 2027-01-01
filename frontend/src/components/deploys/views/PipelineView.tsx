@@ -51,6 +51,7 @@ const STEP_MARKS: Record<PipelineStep['state'], string> = {
   failed: MARKS.FAILED,
   running: MARKS.RUNNING,
   cancelled: MARKS.CANCELLED,
+  waiting: '○',
   skipped: '–',
   unknown: '?',
 }

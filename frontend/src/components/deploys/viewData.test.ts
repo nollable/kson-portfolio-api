@@ -42,8 +42,8 @@ describe('pipelineSteps', () => {
       .toEqual(['done', 'unknown', 'unknown', 'skipped'])
   })
 
-  it('shows tests and build as running for a running deploy', () => {
-    expect(states({ outcome: 'RUNNING', testsSeconds: null, buildSeconds: null })).toEqual(['done', 'running', 'running', 'skipped'])
+  it('shows tests and build as running and publishing as waiting for a running deploy', () => {
+    expect(states({ outcome: 'RUNNING', testsSeconds: null, buildSeconds: null })).toEqual(['done', 'running', 'running', 'waiting'])
   })
 
   it('shows tests and build as cancelled for a cancelled deploy', () => {

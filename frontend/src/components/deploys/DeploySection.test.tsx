@@ -65,6 +65,17 @@ describe('DeploySection', () => {
     await unmount()
   })
 
+  it.each([['sv', 'väntar'], ['en', 'waiting']])('says in %s that a running deploy is still to be published', async (language, word) => {
+    const i18n = (await import('../../i18n')).default
+    await i18n.changeLanguage(language)
+    deploys = [deploy(1, { outcome: 'RUNNING' })]
+    const { page, unmount } = await show('PIPELINE', 'Change 1')
+
+    expect(page.find((element) => element.getAttribute('class') === 'dv-step waiting').textContent).toContain(word)
+    await unmount()
+    await i18n.changeLanguage('sv')
+  })
+
   it('lists the newest deploy first in the log', async () => {
     const { page, unmount } = await show('LOG', 'Change 3')
 

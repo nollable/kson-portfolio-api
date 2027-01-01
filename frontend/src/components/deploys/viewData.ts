@@ -26,7 +26,7 @@ export function tookText(deploy: TimelineDeploy): string | null {
   return i18n.t('deploys.took', { duration })
 }
 
-export type StepState = 'done' | 'failed' | 'running' | 'cancelled' | 'skipped' | 'unknown'
+export type StepState = 'done' | 'failed' | 'running' | 'cancelled' | 'waiting' | 'skipped' | 'unknown'
 
 export interface PipelineStep {
   name: 'commit' | 'tests' | 'build' | 'published'
@@ -65,7 +65,8 @@ export function pipelineSteps(deploy: TimelineDeploy): PipelineStep[] {
         return name === 'tests' ? 'done' : 'skipped'
     }
   }
-  const published: StepState = deploy.outcome === 'SUCCEEDED' ? 'done' : 'skipped'
+  // Den som pågår har inte stannat, publiceringen har bara inte börjat.
+  const published: StepState = deploy.outcome === 'SUCCEEDED' ? 'done' : deploy.outcome === 'RUNNING' ? 'waiting' : 'skipped'
   const step = (name: 'tests' | 'build', seconds: number | null): PipelineStep => {
     const state = middle(name)
     return { name, state, seconds: state === 'done' || state === 'failed' ? seconds : null }

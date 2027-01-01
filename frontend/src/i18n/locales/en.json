@@ -316,6 +316,7 @@
       "running": "running",
       "cancelled": "cancelled",
       "skipped": "not reached",
+      "waiting": "waiting",
       "unknown": "unknown"
     },
     "slow": "unusually slow",

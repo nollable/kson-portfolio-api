@@ -316,6 +316,7 @@
       "running": "pågår",
       "cancelled": "avbröts",
       "skipped": "nåddes inte",
+      "waiting": "väntar",
       "unknown": "okänt"
     },
     "slow": "ovanligt långsamt",
