@@ -7,6 +7,7 @@ const PATHS = {
   site: 'M4 20h4L19 9l-4-4L4 16ZM13 7l4 4',
   projects: 'M3 6h7l2 3h9v11H3Z',
   mc: 'M6 20a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18 20a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM6 16.5 9 10h6l3 6.5M9 10H5M15 10l-1-4h3',
+  homelab: 'M4 4h16v6H4ZM4 14h16v6H4ZM8 7h.01M8 17h.01',
   visit: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   language: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
   more: 'M4 7h16M4 12h16M4 17h16',

@@ -6,13 +6,14 @@ import { listContactMessages } from '../../api/admin'
 import { getAdminStats } from '../../api/stats'
 import '../../i18n/admin'
 import NavIcon from './NavIcon'
+import { LOOK_PATH } from './homelab/paths'
 import './admin.css'
 import './AdminLayout.css'
 
 /** Det man tittar på varje dag. Ligger i listen längst ner på mobil. */
 const DAILY = ['home', 'stats', 'jobs', 'inbox'] as const
 /** Det som ändrar sajten. Ligger under Mer på mobil. */
-const SITE = ['site', 'projects', 'mc'] as const
+const SITE = ['site', 'projects', 'mc', 'homelab'] as const
 type Page = (typeof DAILY)[number] | (typeof SITE)[number]
 
 const PATHS: Record<Page, string> = {
@@ -23,6 +24,7 @@ const PATHS: Record<Page, string> = {
   site: '/admin/site',
   projects: '/admin/projects',
   mc: '/admin/mc',
+  homelab: '/admin/homelab',
 }
 
 /** Ramen runt adminsidorna: en meny till vänster på stora skärmar, och en list längst ner på små. */
@@ -43,7 +45,7 @@ export default function AdminLayout() {
       import('../../pages/AdminHomePage'), import('../../pages/AdminStatsPage'), import('../../pages/AdminProjectsPage'),
       import('../../pages/AdminJobsPage'), import('../../pages/AdminJobPage'), import('../../pages/AdminInboxPage'),
       import('../../pages/AdminSitePage'), import('../../pages/AdminMcPage'), import('../../pages/AdminMcEditPage'),
-      import('../../pages/AdminMcSoundsPage'),
+      import('../../pages/AdminMcSoundsPage'), import('../../pages/AdminHomelabPage'), import('../../pages/AdminHomelabEditPage'),
     ])
   }, [])
 
@@ -94,7 +96,12 @@ export default function AdminLayout() {
       <div className="adm-page"><Outlet /></div>
       <nav className="adm-bottom" aria-label={t('nav.label')}>
         {DAILY.map(link)}
-        <More>{SITE.map(link)}{visit}{language}</More>
+        <More>
+          {SITE.map(link)}
+          {/* Direkt till utseendet, så att ett byte av vy går på få tryck på mobilen. */}
+          <Link viewTransition to={LOOK_PATH} className="adm-link adm-sub">{t('nav.homelabLook')}</Link>
+          {visit}{language}
+        </More>
       </nav>
     </div>
   )

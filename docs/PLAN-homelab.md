@@ -190,24 +190,24 @@ Samma upplägg, i `components/deploys/views/`. Raden med meddelande, sha och byg
 Ny sida "Homelab" i menyn, med flikarna Maskiner och Utseende. Återanvänd det som finns: `DragHandle`, `useDragSort`, `RowMenu`, `AskDialog` och `af-field`.
 
 **Maskiner**
-- [ ] **H5.1** Listan visar figur, namn, läge, temperatur och CPU. Hela raden öppnar maskinen på mobil.
-- [ ] **H5.2** Ordningen ändras genom att dra, med finger, mus och tangentbord.
-- [ ] **H5.3** Dölj och ta bort ligger i radens meny. Ta bort frågar först och säger att historiken försvinner.
-- [ ] **H5.4** Formuläret har tre steg på samma sida, som i skissen. Efter ett lyckat test är disk och temperaturgivare listor med det maskinen faktiskt har.
-- [ ] **H5.5** Det går att spara utan lyckat test, eftersom en laptop kan vara avstängd. Då står det tydligt att den inte är testad.
-- [ ] **H5.6** Varje fel från testet har en egen text som säger vad man ska göra, till exempel att Glances 4 behövs.
-- [ ] **H5.7** "Laptop" bockar i "får vara avstängd" och föreslår 80 grader, men bara när maskinen är ny.
-- [ ] **H5.8** Lämnar man sidan med osparade ändringar kommer en fråga. Vid 409 finns det man skrev kvar.
+- [x] **H5.1** Listan visar figur, namn, läge, temperatur och CPU. Hela raden öppnar maskinen på mobil.
+- [x] **H5.2** Ordningen ändras genom att dra, med finger, mus och tangentbord.
+- [x] **H5.3** Dölj och ta bort ligger i radens meny. Ta bort frågar först och säger att historiken försvinner.
+- [x] **H5.4** Formuläret har tre steg på samma sida, som i skissen. Efter ett lyckat test är disk och temperaturgivare listor med det maskinen faktiskt har.
+- [x] **H5.5** Det går att spara utan lyckat test, eftersom en laptop kan vara avstängd. Då står det tydligt att den inte är testad.
+- [x] **H5.6** Varje fel från testet har en egen text som säger vad man ska göra, till exempel att Glances 4 behövs.
+- [x] **H5.7** "Laptop" bockar i "får vara avstängd" och föreslår 80 grader, men bara när maskinen är ny.
+- [x] **H5.8** Lämnar man sidan med osparade ändringar kommer en fråga. Vid 409 finns det man skrev kvar.
 
 **Utseende**
-- [ ] **H5.9** Varje vy är ett kort med en liten bild, ritad av den riktiga vyn och de riktiga maskinerna.
-- [ ] **H5.10** Valet hamnar i startsidans utkast. Förhandsvisa och Publicera fungerar som på startsidans admin. Finns andra ändringar i utkastet står det, så att de inte publiceras av misstag.
+- [x] **H5.9** Varje vy är ett kort med en liten bild, ritad av den riktiga vyn och de riktiga maskinerna.
+- [x] **H5.10** Valet hamnar i startsidans utkast. Förhandsvisa och Publicera fungerar som på startsidans admin. Finns andra ändringar i utkastet står det, så att de inte publiceras av misstag.
 
 **Mobil och dator**
-- [ ] **H5.11** På 390 px är allt i en spalt. Knapparna Spara och Publicera syns alltid, ovanför menyn, och skymmer inget fält när tangentbordet är uppe.
-- [ ] **H5.12** Allt man trycker på är minst 44 px. Sifferfält ger siffertangentbord. Textfält är minst 16 px, så att telefonen inte zoomar.
-- [ ] **H5.13** Mätt i webbläsaren: lägga till en maskin kräver högst fyra ifyllda fält, och byta vy högst fyra tryck från adminmenyn till publicerat.
-- [ ] **H5.14** Hela flödet går med bara tangentbord. Fel läses upp och fokus hamnar på första felet.
+- [x] **H5.11** På 390 px är allt i en spalt. Knapparna Spara och Publicera syns alltid, ovanför menyn, och skymmer inget fält när tangentbordet är uppe.
+- [x] **H5.12** Allt man trycker på är minst 44 px. Sifferfält ger siffertangentbord. Textfält är minst 16 px, så att telefonen inte zoomar.
+- [x] **H5.13** Mätt i webbläsaren: lägga till en maskin kräver högst fyra ifyllda fält, och byta vy högst fyra tryck från adminmenyn till publicerat.
+- [x] **H5.14** Hela flödet går med bara tangentbord. Fel läses upp och fokus hamnar på första felet.
 
 ---
 

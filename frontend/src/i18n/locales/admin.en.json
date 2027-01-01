@@ -1,5 +1,7 @@
 {
   "nav": {
+    "homelab": "Homelab",
+    "homelabLook": "Homelab: appearance",
     "home": "Overview",
     "site": "Content",
     "stats": "Statistics",
@@ -965,6 +967,129 @@
       "replace": "Replace the letter you have written here?",
       "replaceYes": "Replace",
       "missing": "Left to fill in: {{fields}}"
+    }
+  },
+  "homelab": {
+    "add": "Add machine",
+    "editTitle": "Edit machine",
+    "all": "All machines",
+    "tabs": "Parts",
+    "tab": {
+      "machines": "Machines",
+      "look": "Appearance"
+    },
+    "what": {
+      "machines": "load the machines",
+      "machine": "load the machine"
+    },
+    "list": {
+      "loading": "Loading…",
+      "empty": "No machines yet.",
+      "hint": "Drag to change the order. Changes here show on the site at once.",
+      "move": "Move {{name}}",
+      "moved": "{{name}} is now number {{position}}",
+      "more": "More options for {{name}}",
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "hide": "Hide",
+      "show": "Show",
+      "delete": "Delete",
+      "hidden": "Hidden",
+      "resting": "resting",
+      "maySleep": "may be turned off",
+      "lastSeen": "seen {{when}}",
+      "neverSeen": "has not answered yet",
+      "unread": "not read yet",
+      "removed": "{{name}} is deleted",
+      "confirmDelete": "Delete {{name}}? All history for the machine is removed and it cannot be undone.",
+      "orderFailed": "The order was not saved: {{message}}",
+      "hideFailed": "Could not change the visibility: {{message}}",
+      "deleteFailed": "The machine was not deleted: {{message}}"
+    },
+    "kind": {
+      "PI": "Raspberry Pi",
+      "LAPTOP": "Laptop",
+      "SERVER": "Computer"
+    },
+    "form": {
+      "find": "1. Find the machine",
+      "looks": "2. How it is shown",
+      "rules": "3. Rules",
+      "address": "IP address",
+      "port": "Port",
+      "disk": "Disk to show",
+      "sensor": "Temperature sensor",
+      "noDisk": "Show no disk",
+      "noSensor": "Show no temperature",
+      "diskOption": "{{mount}} ({{size}} GB, {{used}}%)",
+      "testFirst": "Test the connection to choose a disk and a temperature sensor.",
+      "keeps": "Saved: disk {{disk}}, sensor {{sensor}}. Test to change.",
+      "kind": "Kind",
+      "name": "Name",
+      "roleSv": "Description, Swedish",
+      "roleEn": "Description, English",
+      "roleEnHint": "Empty = same as Swedish",
+      "maySleep": "May be turned off. Shown as \"resting\" and not counted as an outage.",
+      "visible": "Visible on the site",
+      "onMap": "Show on the network map",
+      "tempWarn": "Warn from temperature (°C)",
+      "preview": "This is how it looks",
+      "unnamed": "New machine",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveFailed": "Could not save: {{message}}",
+      "conflict": "The machine was changed elsewhere after you opened it. What you typed is still here.",
+      "overwrite": "Save mine anyway",
+      "reload": "Load the saved one",
+      "confirmReload": "Load the saved machine? What you typed is lost."
+    },
+    "test": {
+      "run": "Test the connection",
+      "again": "Test again",
+      "running": "Testing…",
+      "contact": "Connected!",
+      "answers": "Glances 4 answers: CPU {{cpu}}%, RAM {{mem}}%.",
+      "containers": "Containers: {{count}}.",
+      "untested": "Not tested.",
+      "untestedHint": "You can save anyway, for example if the machine is off.",
+      "failed": "Could not run the test: {{message}}",
+      "error": {
+        "UNREACHABLE": "No contact. Check that the machine is on, that the address and port are right and that Glances runs its web server (-w).",
+        "NOT_GLANCES": "Something answers, but it is not Glances. Check the port. Glances usually listens on 61208.",
+        "WRONG_VERSION": "Glances answers, but in the wrong version. Glances 4 is needed: update it on the machine and test again."
+      }
+    },
+    "problem": {
+      "address": "Enter an IPv4 address, such as 192.0.2.10.",
+      "network": "The address is not allowed. It must be on the home network or in Tailscale.",
+      "port": "The port must be a number from 1024 to 65535.",
+      "displayName": "Give the machine a name.",
+      "tempWarn": "Enter a number from 40 to 100.",
+      "machines": "There can be at most 12 machines. Delete one first.",
+      "other": "The value was not accepted: {{message}}"
+    },
+    "look": {
+      "which": "What you choose a view for",
+      "machines": "Machines",
+      "deploys": "Deploys",
+      "visitors": "Visitors may switch view themselves",
+      "draft": "Draft",
+      "saving": "Saving…",
+      "others": "The draft has other changes too: {{parts}}. They are published as well.",
+      "unknown": "Could not compare the draft with the site. It may have other changes.",
+      "hidden": "The draft may have texts in hidden parts that cannot be compared. Those are published too.",
+      "confirm": "Publish the whole draft?",
+      "part": {
+        "texts": "texts",
+        "lists": "lists",
+        "sections": "sections",
+        "situation": "situation",
+        "theme": "theme",
+        "figure": "figure",
+        "weather": "weather",
+        "features": "features",
+        "garage": "garage"
+      }
     }
   }
 }
