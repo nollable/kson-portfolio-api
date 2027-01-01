@@ -122,6 +122,9 @@
     left: calc(50% + 4px);
     margin: 0;
   }
+  .adm-sheet .adm-sub {
+    padding-left: 44px;
+  }
   .adm-sheet {
     position: absolute;
     right: max(8px, calc(50vw - 300px));

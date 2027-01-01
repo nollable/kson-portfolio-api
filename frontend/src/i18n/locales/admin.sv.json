@@ -1,5 +1,7 @@
 {
   "nav": {
+    "homelab": "Homelab",
+    "homelabLook": "Homelab: utseende",
     "home": "Översikt",
     "site": "Innehåll",
     "stats": "Statistik",
@@ -965,6 +967,129 @@
       "replace": "Byta ut brevet du har skrivit här?",
       "replaceYes": "Byt ut",
       "missing": "Kvar att fylla i: {{fields}}"
+    }
+  },
+  "homelab": {
+    "add": "Lägg till maskin",
+    "editTitle": "Ändra maskin",
+    "all": "Alla maskiner",
+    "tabs": "Delar",
+    "tab": {
+      "machines": "Maskiner",
+      "look": "Utseende"
+    },
+    "what": {
+      "machines": "hämta maskinerna",
+      "machine": "hämta maskinen"
+    },
+    "list": {
+      "loading": "Hämtar…",
+      "empty": "Inga maskiner än.",
+      "hint": "Dra för att ändra ordningen. Ändringar här syns direkt på sajten.",
+      "move": "Flytta {{name}}",
+      "moved": "{{name}} ligger nu på plats {{position}}",
+      "more": "Fler val för {{name}}",
+      "edit": "Ändra",
+      "editLabel": "Ändra {{name}}",
+      "hide": "Dölj",
+      "show": "Visa",
+      "delete": "Ta bort",
+      "hidden": "Dold",
+      "resting": "vilar",
+      "maySleep": "får vara avstängd",
+      "lastSeen": "sågs {{when}}",
+      "neverSeen": "har inte svarat än",
+      "unread": "inte avläst än",
+      "removed": "{{name}} är borttagen",
+      "confirmDelete": "Ta bort {{name}}? All historik för maskinen försvinner och det går inte att ångra.",
+      "orderFailed": "Ordningen sparades inte: {{message}}",
+      "hideFailed": "Det gick inte att ändra synligheten: {{message}}",
+      "deleteFailed": "Maskinen togs inte bort: {{message}}"
+    },
+    "kind": {
+      "PI": "Raspberry Pi",
+      "LAPTOP": "Laptop",
+      "SERVER": "Dator"
+    },
+    "form": {
+      "find": "1. Hitta maskinen",
+      "looks": "2. Hur den visas",
+      "rules": "3. Regler",
+      "address": "IP-adress",
+      "port": "Port",
+      "disk": "Disk att visa",
+      "sensor": "Temperaturgivare",
+      "noDisk": "Visa ingen disk",
+      "noSensor": "Visa ingen temperatur",
+      "diskOption": "{{mount}} ({{size}} GB, {{used}}%)",
+      "testFirst": "Testa anslutningen för att välja disk och temperaturgivare.",
+      "keeps": "Sparat: disk {{disk}}, givare {{sensor}}. Testa för att byta.",
+      "kind": "Sort",
+      "name": "Namn",
+      "roleSv": "Beskrivning, svenska",
+      "roleEn": "Beskrivning, engelska",
+      "roleEnHint": "Tom = samma som svenska",
+      "maySleep": "Får vara avstängd. Visas som \"vilar\" och räknas inte som avbrott.",
+      "visible": "Synlig på sajten",
+      "onMap": "Visa på nätverkskartan",
+      "tempWarn": "Varna från temperatur (°C)",
+      "preview": "Så här ser den ut",
+      "unnamed": "Ny maskin",
+      "save": "Spara",
+      "saving": "Sparar…",
+      "saveFailed": "Det gick inte att spara: {{message}}",
+      "conflict": "Maskinen har ändrats någon annanstans sedan du öppnade den. Det du skrev finns kvar.",
+      "overwrite": "Spara mitt ändå",
+      "reload": "Hämta den sparade",
+      "confirmReload": "Hämta den sparade maskinen? Det du har skrivit försvinner."
+    },
+    "test": {
+      "run": "Testa anslutningen",
+      "again": "Testa igen",
+      "running": "Testar…",
+      "contact": "Kontakt!",
+      "answers": "Glances 4 svarar: CPU {{cpu}}%, RAM {{mem}}%.",
+      "containers": "Containrar: {{count}}.",
+      "untested": "Inte testad.",
+      "untestedHint": "Du kan spara ändå, till exempel om maskinen är avstängd.",
+      "failed": "Testet gick inte att köra: {{message}}",
+      "error": {
+        "UNREACHABLE": "Ingen kontakt. Se till att maskinen är igång, att adress och port stämmer och att Glances körs med webbservern (-w).",
+        "NOT_GLANCES": "Något svarar, men det är inte Glances. Kontrollera porten. Glances brukar lyssna på 61208.",
+        "WRONG_VERSION": "Glances svarar, men i fel version. Glances 4 behövs: uppdatera på maskinen och testa igen."
+      }
+    },
+    "problem": {
+      "address": "Skriv en IPv4-adress, till exempel 192.168.0.10.",
+      "network": "Adressen är inte tillåten. Den måste ligga i hemmanätet eller i Tailscale.",
+      "port": "Porten ska vara ett tal från 1024 till 65535.",
+      "displayName": "Ge maskinen ett namn.",
+      "tempWarn": "Skriv ett tal från 40 till 100.",
+      "machines": "Det får finnas högst 12 maskiner. Ta bort en först.",
+      "other": "Värdet godtogs inte: {{message}}"
+    },
+    "look": {
+      "which": "Vad du väljer vy för",
+      "machines": "Maskiner",
+      "deploys": "Deployer",
+      "visitors": "Besökare får byta vy själva",
+      "draft": "Utkast",
+      "saving": "Sparar…",
+      "others": "Utkastet har även andra ändringar: {{parts}}. De publiceras också.",
+      "unknown": "Det gick inte att jämföra utkastet med sajten. Det kan ha andra ändringar.",
+      "confirmOthers": "Publicera även de andra ändringarna ({{parts}})?",
+      "confirmUnknown": "Publicera hela utkastet? Det gick inte att se vad det innehåller.",
+      "part": {
+        "texts": "texter",
+        "lists": "listor",
+        "sections": "sektioner",
+        "situation": "läget",
+        "theme": "tema",
+        "figure": "figuren",
+        "weather": "väder",
+        "features": "funktioner",
+        "garage": "garaget"
+      }
     }
   }
 }
