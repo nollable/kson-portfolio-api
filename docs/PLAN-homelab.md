@@ -171,14 +171,14 @@ Ramen väljer vy. Varje vy är en egen fil i `components/homelab/views/` och lad
 
 Samma upplägg, i `components/deploys/views/`. Raden med meddelande, sha och byggtid är gemensam.
 
-- [ ] **H4.1** `ROCKETS` är dagens tidslinje, oförändrad.
-- [ ] **H4.2** `PIPELINE`: Commit, Tester, Bygge, Publicerad. Ett fel visas i rätt steg. Saknas tiderna visas stegen utan tid. Skriv "Publicerad", inte "Live", eftersom GitHub inte vet när Pi:n har hämtat den.
-- [ ] **H4.3** `LAUNCH`: höjden är byggtiden, jämfört med den längsta som visas. Orange är mer än 25 % över medianen.
-- [ ] **H4.4** `CALENDAR`: 20 veckor. Peka eller tryck visar datum och antal.
-- [ ] **H4.5** `LOG`: nyast först, med repo när det finns fler än ett.
-- [ ] **H4.6** `CONTAINERS`: en container per deploy. En som föll har även ett tecken, inte bara röd färg.
-- [ ] **H4.7** En pågående och en avbruten deploy ser rätt ut i alla vyer.
-- [ ] **H4.8** Skärmbilder av alla vyer på dator och 390 px. Inget rullar i sidled, och allt går att välja med tangentbord.
+- [x] **H4.1** `ROCKETS` är dagens tidslinje, oförändrad.
+- [x] **H4.2** `PIPELINE`: Commit, Tester, Bygge, Publicerad. Ett fel visas i rätt steg. Saknas tiderna visas stegen utan tid. Skriv "Publicerad", inte "Live", eftersom GitHub inte vet när Pi:n har hämtat den.
+- [x] **H4.3** `LAUNCH`: höjden är byggtiden, jämfört med den längsta som visas. Orange är mer än 25 % över medianen.
+- [x] **H4.4** `CALENDAR`: 20 veckor. Peka eller tryck visar datum och antal.
+- [x] **H4.5** `LOG`: nyast först, med repo när det finns fler än ett.
+- [x] **H4.6** `CONTAINERS`: en container per deploy. En som föll har även ett tecken, inte bara röd färg.
+- [x] **H4.7** En pågående och en avbruten deploy ser rätt ut i alla vyer.
+- [x] **H4.8** Skärmbilder av alla vyer på dator och 390 px. Inget rullar i sidled, och allt går att välja med tangentbord.
 
 ---
 
