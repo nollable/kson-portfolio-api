@@ -70,6 +70,8 @@ Nästa lediga nummer är `V31` när planen skrivs. Kontrollera innan. **Alla tab
 | `node_metric_sample` | `node_id`, `sampled_at`, `cpu`, `mem`, `temp` (valfri). Index på `node_id, sampled_at` |
 | `deploy_run` | GitHubs körnings-id som nyckel, `repo`, `sha`, `message`, `started_at`, `duration_s`, `outcome`, `failed_step`, `url`, `tests_s`, `build_s` (valfria) |
 
+`V32` lägger till `uid` i `machine`: ett löpnummer från databasen som aldrig återanvänds och aldrig visas i något svar. Avläsningar hör till den maskin som har det numret, eftersom en ny maskin kan få samma `id` som en borttagen.
+
 `uptime_sample` ändras inte. Maskinernas id är desamma som idag (`homelab-pi5` och `ha-pi4`), så historiken följer med.
 
 **Flytten:** vid första starten läses maskinerna från konfigurationen in i `machine`, en enda gång. Det görs i kod, inte i en migrering, eftersom migreringar är publika. Tar man sedan bort alla maskiner i admin kommer de inte tillbaka vid nästa start.

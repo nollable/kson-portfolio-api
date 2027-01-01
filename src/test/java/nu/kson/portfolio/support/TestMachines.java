@@ -38,6 +38,13 @@ public final class TestMachines {
                 maySleep, visible, true, 65, position, 0);
     }
 
+    /** As the database gives it back. */
+    public static Machine saved(Machine machine, long uid) {
+        return new Machine(machine.id(), machine.displayName(), machine.role(), machine.roleEn(), machine.kind(), machine.address(),
+                machine.diskMount(), machine.tempSensor(), machine.maySleep(), machine.visible(), machine.onMap(),
+                machine.tempWarn(), machine.position(), machine.version(), uid);
+    }
+
     public static NodeStatus online(String id, String name, String role, NodeMetrics metrics, Instant lastSeen) {
         return new NodeStatus(id, name, role, null, MachineKind.PI, NodeState.ONLINE,
                 65, true, true, metrics, lastSeen);

@@ -72,6 +72,18 @@ class AdminMachineControllerTest {
                 """, JsonCompareMode.STRICT));
     }
 
+    /** The readings are cached, so for a moment they are from the removed one. */
+    @Test
+    void aNewMachineDoesNotGetTheStatusOfARemovedOneWithTheSameId() throws Exception {
+        store.machines.add(TestMachines.saved(TestMachines.machine("pi"), 2));
+        readings = new NodeReadings(List.of(NodeStatus.answering(TestMachines.saved(TestMachines.hidden("pi"), 1),
+                FakeNodeReader.METRICS, Instant.parse("2026-01-01T10:00:00Z"))), false);
+
+        mockMvc.perform(get("/api/admin/machines")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("pi"))
+                .andExpect(jsonPath("$[0].status").value((Object) null));
+    }
+
     @Test
     void theStatusIsNullUntilTheMachineHasBeenRead() throws Exception {
         store.machines.add(TestMachines.machine("pi"));

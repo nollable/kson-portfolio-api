@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.function.Function;
 
-/** Tables {@code machine} and {@code machine_import} from Flyway V31, and the history of a machine that is removed. */
+/** Tables {@code machine} and {@code machine_import} from Flyway V31 and V32, and the history of a machine that is removed. */
 @Component
 public class MachineJdbcAdapter implements MachineStore, MachineWriter {
 
@@ -135,6 +135,7 @@ public class MachineJdbcAdapter implements MachineStore, MachineWriter {
         return new Machine(rs.getString("id"), rs.getString("display_name"), rs.getString("role_sv"), rs.getString("role_en"),
                 MachineKind.valueOf(rs.getString("kind")), new MachineAddress(rs.getString("address"), rs.getInt("port")),
                 rs.getString("disk_mount"), rs.getString("temp_sensor"), rs.getBoolean("may_sleep"), rs.getBoolean("visible"),
-                rs.getBoolean("on_map"), rs.getInt("temp_warn"), rs.getInt("position"), rs.getLong("version"));
+                rs.getBoolean("on_map"), rs.getInt("temp_warn"), rs.getInt("position"), rs.getLong("version"),
+                rs.getLong("uid"));
     }
 }

@@ -44,11 +44,16 @@ class MetricJdbcAdapterTest {
         }
     }
 
+    private long uid(String id) {
+        return jdbc.sql("select uid from machine where id = :id").param("id", id).query(Long.class).single();
+    }
+
     @Test
     void savesAndReadsSamplesWithAndWithoutTemperature() {
         MetricSample warm = new MetricSample("metric-save", NOON, 10.5, 20, 45.5);
         MetricSample noSensor = new MetricSample("metric-save", NOON.plusSeconds(300), 11, 21, null);
-        adapter.record(List.of(noSensor, warm));
+        adapter.record(uid("metric-save"), noSensor);
+        adapter.record(uid("metric-save"), warm);
 
         assertThat(adapter.since(List.of("metric-save"), NOON)).containsExactly(warm, noSensor);
         assertThat(adapter.since(List.of("metric-save"), NOON.plusSeconds(1))).containsExactly(noSensor);
@@ -56,8 +61,8 @@ class MetricJdbcAdapterTest {
 
     @Test
     void deletesOldSamples() {
-        adapter.record(List.of(new MetricSample("metric-old", NOON, 1, 1, null),
-                new MetricSample("metric-old", NOON.plusSeconds(600), 2, 2, null)));
+        adapter.record(uid("metric-old"), new MetricSample("metric-old", NOON, 1, 1, null));
+        adapter.record(uid("metric-old"), new MetricSample("metric-old", NOON.plusSeconds(600), 2, 2, null));
 
         adapter.deleteBefore(NOON.plusSeconds(1));
 
@@ -67,8 +72,12 @@ class MetricJdbcAdapterTest {
     /** A reading may be half a minute old, and must not bring back what a removal has just deleted. */
     @Test
     void nothingIsSavedForAMachineThatHasBeenRemoved() {
-        adapter.record(List.of(new MetricSample("metric-removed", NOON, 1, 1, null)));
-        uptime.record(List.of(new UptimeSample("metric-removed", NOON, true)));
+        jdbc.sql("insert into machine (id, display_name, kind, address) values ('metric-removed', 'x', 'PI', '192.0.2.20')").update();
+        long removed = uid("metric-removed");
+        jdbc.sql("delete from machine where id = 'metric-removed'").update();
+
+        adapter.record(removed, new MetricSample("metric-removed", NOON, 1, 1, null));
+        uptime.record(removed, new UptimeSample("metric-removed", NOON, true));
 
         assertThat(adapter.since(List.of("metric-removed"), NOON)).isEmpty();
         LocalDate day = LocalDate.of(2003, 5, 1);

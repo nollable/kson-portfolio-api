@@ -22,23 +22,22 @@ public class MetricJdbcAdapter implements MetricStore {
     }
 
     /**
-     * Only for a machine that still exists: a reading may be half a minute old, and must not bring back the history
-     * of one that was just removed. The lock makes a removal that is going on finish first.
+     * Only for the very machine that was read: a reading may be half a minute old, and must neither bring back the history
+     * of one that was just removed nor give it to a new one with the same id. The lock makes a removal that is going on finish first.
      */
     @Override
-    public void record(List<MetricSample> samples) {
-        for (MetricSample sample : samples) {
-            jdbc.sql("""
-                            insert into node_metric_sample (node_id, sampled_at, cpu, mem, temp)
-                            select id, :at, :cpu, :mem, cast(:temp as double precision) from machine
-                            where id = :node for key share""")
-                    .param("node", sample.nodeId())
-                    .param("at", Timestamp.from(sample.at()))
-                    .param("cpu", sample.cpuPercent())
-                    .param("mem", sample.memPercent())
-                    .param("temp", sample.tempC())
-                    .update();
-        }
+    public void record(long machineUid, MetricSample sample) {
+        jdbc.sql("""
+                        insert into node_metric_sample (node_id, sampled_at, cpu, mem, temp)
+                        select id, :at, :cpu, :mem, cast(:temp as double precision) from machine
+                        where id = :node and uid = :uid for key share""")
+                .param("node", sample.nodeId())
+                .param("uid", machineUid)
+                .param("at", Timestamp.from(sample.at()))
+                .param("cpu", sample.cpuPercent())
+                .param("mem", sample.memPercent())
+                .param("temp", sample.tempC())
+                .update();
     }
 
     @Override

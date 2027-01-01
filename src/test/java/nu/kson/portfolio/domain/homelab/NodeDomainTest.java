@@ -1,6 +1,7 @@
 package nu.kson.portfolio.domain.homelab;
 
 import nu.kson.portfolio.support.TestMachines;
+import nu.kson.portfolio.support.FakeNodeReader;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -196,5 +197,16 @@ class NodeDomainTest {
         assertThat(now.state()).isEqualTo(NodeState.RESTING);
         assertThat(now.metrics()).isEqualTo(metrics());
         assertThat(now.lastSeen()).isEqualTo(SEEN);
+    }
+
+    /** A machine that was removed, and a new one that has been given its id. */
+    @Test
+    void nothingIsCarriedOverFromAnotherMachineWithTheSameId() {
+        NodeStatus removed = NodeStatus.answering(TestMachines.saved(TestMachines.machine("nas"), 1), FakeNodeReader.METRICS,
+                Instant.parse("2026-01-01T10:00:00Z"));
+        NodeStatus added = NodeStatus.silent(TestMachines.saved(TestMachines.machine("nas"), 2));
+
+        assertThat(added.keepingLastKnown(removed)).isEqualTo(added);
+        assertThat(added.asMeasuredIn(removed)).isEqualTo(added);
     }
 }

@@ -13,8 +13,8 @@ public class InMemoryMetricStore implements MetricStore {
     public final List<MetricSample> samples = new ArrayList<>();
 
     @Override
-    public void record(List<MetricSample> added) {
-        samples.addAll(added);
+    public void record(long machineUid, MetricSample sample) {
+        samples.add(sample);
     }
 
     @Override

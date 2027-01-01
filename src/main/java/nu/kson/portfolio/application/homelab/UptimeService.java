@@ -65,14 +65,12 @@ public class UptimeService implements RecordUptimeUseCase, GetUptimeUseCase {
         NodeReadings current = readings.getNodeReadings();
         Instant now = clock.instant();
         if (!current.stale()) {
-            store.record(current.nodes().stream()
+            current.nodes().stream()
                     .filter(n -> n.state() != NodeState.RESTING)
-                    .map(n -> new UptimeSample(n.id(), now, n.online()))
-                    .toList());
-            metrics.record(current.nodes().stream()
+                    .forEach(n -> store.record(n.machineUid(), new UptimeSample(n.id(), now, n.online())));
+            current.nodes().stream()
                     .filter(NodeStatus::online) // a silent machine may still carry its last known values
-                    .map(n -> sample(n.id(), now, n.metrics()))
-                    .toList());
+                    .forEach(n -> metrics.record(n.machineUid(), sample(n.id(), now, n.metrics())));
         }
         store.deleteBefore(now.minus(retention));
         metrics.deleteBefore(now.minus(metricRetention));
