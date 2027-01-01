@@ -1,8 +1,11 @@
 package nu.kson.portfolio.config;
 
 import nu.kson.portfolio.adapter.out.glances.GlancesProperties;
+import nu.kson.portfolio.application.homelab.MachineAdminService;
 import nu.kson.portfolio.application.homelab.MachineImport;
 import nu.kson.portfolio.application.homelab.port.out.MachineStore;
+import nu.kson.portfolio.application.homelab.port.out.MachineTester;
+import nu.kson.portfolio.application.homelab.port.out.MachineWriter;
 import nu.kson.portfolio.domain.homelab.AllowedNetworks;
 import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.MachineAddress;
@@ -27,6 +30,12 @@ public class MachineConfig {
     @Bean
     public AllowedNetworks allowedNetworks(MachineProperties properties) {
         return AllowedNetworks.parse(properties.allowedNetworks());
+    }
+
+    @Bean
+    public MachineAdminService machineAdminService(MachineStore store, MachineWriter writer, MachineTester tester,
+                                                   AllowedNetworks networks) {
+        return new MachineAdminService(store, writer, tester, networks);
     }
 
     @Bean

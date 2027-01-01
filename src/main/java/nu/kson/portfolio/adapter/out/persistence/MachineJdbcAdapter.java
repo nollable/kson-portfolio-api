@@ -1,6 +1,9 @@
 package nu.kson.portfolio.adapter.out.persistence;
 
+import nu.kson.portfolio.application.homelab.MachineVersionConflictException;
 import nu.kson.portfolio.application.homelab.port.out.MachineStore;
+import nu.kson.portfolio.application.homelab.port.out.MachineWriter;
+import nu.kson.portfolio.domain.DomainValidationException;
 import nu.kson.portfolio.domain.homelab.Machine;
 import nu.kson.portfolio.domain.homelab.MachineAddress;
 import nu.kson.portfolio.domain.homelab.MachineKind;
@@ -14,10 +17,11 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.function.Function;
 
-/** Tables {@code machine} and {@code machine_import} from Flyway V31. */
+/** Tables {@code machine} and {@code machine_import} from Flyway V31, and the history of a machine that is removed. */
 @Component
-public class MachineJdbcAdapter implements MachineStore {
+public class MachineJdbcAdapter implements MachineStore, MachineWriter {
 
     private final JdbcClient jdbc;
 
@@ -46,12 +50,71 @@ public class MachineJdbcAdapter implements MachineStore {
         }
     }
 
+    /** The lock lets everyone read, but of two that add a machine at the same time the second one waits. */
+    @Override
+    @Transactional
+    public Machine insert(Function<List<Machine>, Machine> newMachine) {
+        jdbc.sql("lock table machine in share row exclusive mode").update();
+        Machine machine = newMachine.apply(all());
+        insert(machine);
+        return machine;
+    }
+
+    @Override
+    @Transactional
+    public void update(Machine machine) {
+        int updated = withSettings("""
+                        update machine set display_name = :displayName, role_sv = :role, role_en = :roleEn, kind = :kind,
+                            address = :address, port = :port, disk_mount = :diskMount, temp_sensor = :tempSensor,
+                            may_sleep = :maySleep, visible = :visible, on_map = :onMap, temp_warn = :tempWarn,
+                            version = version + 1
+                        where id = :id and version = :version""", machine)
+                .update();
+        if (updated == 0) {
+            throw new MachineVersionConflictException(machine.id(), machine.version(), null);
+        }
+    }
+
+    @Override
+    @Transactional
+    public boolean delete(String id) {
+        int deleted = jdbc.sql("delete from machine where id = :id").param("id", id).update();
+        if (deleted == 0) {
+            return false;
+        }
+        jdbc.sql("delete from uptime_sample where node_id = :id").param("id", id).update();
+        jdbc.sql("delete from node_metric_sample where node_id = :id").param("id", id).update();
+        return true;
+    }
+
+    /** One statement for all of them. A machine that was added or removed in the meantime undoes the whole change. */
+    @Override
+    @Transactional
+    public void saveOrder(List<String> ids) {
+        int updated = jdbc.sql("""
+                        update machine m set position = o.position - 1
+                        from unnest(cast(:ids as text[])) with ordinality as o(id, position)
+                        where m.id = o.id""")
+                .param("ids", ids.toArray(String[]::new))
+                .update();
+        int total = jdbc.sql("select count(*) from machine").query(Integer.class).single();
+        if (updated != ids.size() || total != ids.size()) {
+            throw new DomainValidationException("ids", "The machines have changed. Load the list again");
+        }
+    }
+
     private void insert(Machine machine) {
-        jdbc.sql("""
+        withSettings("""
                         insert into machine (id, display_name, role_sv, role_en, kind, address, port, disk_mount, temp_sensor,
                                              may_sleep, visible, on_map, temp_warn, position, version)
                         values (:id, :displayName, :role, :roleEn, :kind, :address, :port, :diskMount, :tempSensor,
-                                :maySleep, :visible, :onMap, :tempWarn, :position, :version)""")
+                                :maySleep, :visible, :onMap, :tempWarn, :position, :version)""", machine)
+                .param("position", machine.position())
+                .update();
+    }
+
+    private JdbcClient.StatementSpec withSettings(String sql, Machine machine) {
+        return jdbc.sql(sql)
                 .param("id", machine.id())
                 .param("displayName", machine.displayName())
                 .param("role", machine.role())
@@ -65,9 +128,7 @@ public class MachineJdbcAdapter implements MachineStore {
                 .param("visible", machine.visible())
                 .param("onMap", machine.onMap())
                 .param("tempWarn", machine.tempWarn())
-                .param("position", machine.position())
-                .param("version", machine.version())
-                .update();
+                .param("version", machine.version());
     }
 
     private static Machine toMachine(ResultSet rs, int row) throws SQLException {
