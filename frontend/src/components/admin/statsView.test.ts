@@ -23,7 +23,7 @@ describe('the names of the clicks', () => {
     ['fun:bike-photo:gs-550', 'Bilder: Suzuki GS 550, 1978'],
     ['fun:secret-2', 'Hittade hemlighet 2'],
     ['nav:projekt', 'Menyn: Projekt'],
-    ['nav:mc', 'Menyn: MC'],
+    ['nav:mc', 'Menyn: Garaget'],
     ['nav:lang:en', 'Bytte till engelska'],
     ['terminal:whoami', 'Terminalen: whoami'],
     ['project:rental:open', 'RENTAL (öppnad)'],

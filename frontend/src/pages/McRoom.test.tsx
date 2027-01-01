@@ -201,6 +201,33 @@ describe('the panel', () => {
     expect(address().textContent).toBe('/mc')
   })
 
+  it('closes with a click beside it, but not with one in it, on a button or the second in a double click', async () => {
+    const { page, hotspot, panel, button, isOpen, address, withClass } = await open([parked], room)
+    const beside = () => withClass('room-view')[0]
+    await click(hotspot('gs'))
+    await click(beside())
+    expect(address().textContent).toBe('/mc#gs')
+    await wait(ROLLED)
+    await click(panel())
+    await click(button('Lampa'))
+    await send('click', beside(), { detail: 2 })
+    // Man markerar text i panelen och släpper utanför.
+    await send('pointerdown', panel())
+    await click(beside())
+    expect(isOpen()).toBe(true)
+    await send('pointerdown', page)
+    await click(page)
+    expect(isOpen()).toBe(false)
+    expect(address().textContent).toBe('/mc')
+  })
+
+  it('does not close a game with a click beside it', async () => {
+    const { withClass, isOpen } = await open([parked], room, 'sv', '/mc#luftslangen')
+    await wait(20)
+    await click(withClass('room-view')[0])
+    expect(isOpen()).toBe(true)
+  })
+
   it('opens from the address, and an unknown one only shows the garage', async () => {
     const known = await open([parked], room, 'sv', '/mc#gs')
     await wait(ROLLED)

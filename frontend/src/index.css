@@ -1448,15 +1448,6 @@ body {
 }
 
 /* ---------- Robotarmen (F14) ---------- */
-/* Under 1200 px når menyn in till mitten: roboten följer med i flödet i stället, så att den inte täcker länkarna */
-@media (max-width: 1200px) {
-  .site-header .kbot {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
-  }
-}
 /* Konamipilarna i footern */
 .konami {
   font-family: var(--font-pixel);
@@ -1473,12 +1464,10 @@ body {
 }
 /* Pixelroboten i headern: påskäggets ingång */
 .kbot {
-  position: absolute;
+  /* I flödet mellan namnet och länkarna, så att den aldrig täcker dem. */
+  position: relative;
   /* Bubblan hänger ner under menyn, och ska ligga framför temats pynt där. */
   z-index: 1;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
   min-width: 44px;
