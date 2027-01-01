@@ -33,7 +33,7 @@ nu.kson.portfolio
 - The web adapter only uses inbound ports.
 - Application services are plain classes. They become beans in `config/`.
 - `@RestController` only in `adapter.in.web`. `@Entity` only in `adapter.out.persistence`.
-- Admin endpoints live under `/api/admin`, which Cloudflare Access protects in production.
+- Admin endpoints live under `/api/admin`, which Cloudflare Access protects in production. The backend checks the Access token too (`AdminSecurityConfig`).
 
 ## Backend style
 

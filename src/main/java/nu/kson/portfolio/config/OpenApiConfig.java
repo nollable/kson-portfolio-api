@@ -17,6 +17,6 @@ public class OpenApiConfig {
                 .description("""
                         Backend for the kson portfolio: projects and a live homelab summary. \
                         Errors are ProblemDetail (RFC 9457). \
-                        Admin endpoints are unprotected in v1, authentication comes in a later phase."""));
+                        Admin endpoints require a Cloudflare Access login."""));
     }
 }

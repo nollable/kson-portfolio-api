@@ -109,6 +109,9 @@ Allt ligger i [`application.yaml`](src/main/resources/application.yaml):
 
 | Nyckel | Standard | Vad det är |
 |---|---|---|
+| `admin.access.team-url` | tom | Adressen till Cloudflare Access-teamet (`CF_ACCESS_TEAM_URL`). Tom = `/api/admin/**` nekas |
+| `admin.access.audiences` | tom | AUD-taggen från Access-appen (`CF_ACCESS_AUD`), flera skiljs med komma |
+| `admin.access.enabled` | `true` | `ADMIN_ACCESS_ENABLED=false` stänger av kontrollen, bara för lokal utveckling. Redan av med `spring-boot:test-run` |
 | `app.cors.allowed-origins` | `http://localhost:5173` | Frontends som får anropa `/api/**` |
 | `homelab.cache-ttl` | `30s` | Hur länge homelab-sammanfattningen cachas |
 | `homelab.home-assistant.base-url` | `http://homeassistant.local:8123` | Home Assistant |

@@ -60,6 +60,15 @@ app:
     dir: ${CV_DIR:data/cv}
     max-upload-size: 5MB
 
+# Inloggningen till /api/admin. Backend kontrollerar själv den token som Cloudflare Access skickar med.
+# Utan team-url och audiences nekas alla anrop dit, resten av sajten fungerar som vanligt.
+# ADMIN_ACCESS_ENABLED=false stänger av kontrollen. Bara för lokal utveckling.
+admin:
+  access:
+    enabled: ${ADMIN_ACCESS_ENABLED:true}
+    team-url: ${CF_ACCESS_TEAM_URL:}
+    audiences: ${CF_ACCESS_AUD:}
+
 # Knappen "Hämta från GitHub" i adminformuläret. Samma token som deployerna, om den finns.
 projects:
   github:

@@ -28,6 +28,9 @@ services:
       APP_CORS_ALLOWEDORIGINS: https://kson.nu
       IMAGES_DIR: /data/images
       CV_DIR: /data/cv
+      # Cloudflare Access. Tomt = alla anrop till /api/admin nekas.
+      CF_ACCESS_TEAM_URL: ${CF_ACCESS_TEAM_URL:-}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       HA_TOKEN: ${HA_TOKEN:-}
       HOMELAB_HOMEASSISTANT_BASEURL: ${HA_URL:-http://192.168.0.227:8123}
