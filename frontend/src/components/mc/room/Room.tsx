@@ -17,6 +17,7 @@ import HotspotLinks from './HotspotLinks'
 import type { Zone } from './measures'
 import Panel from './panel/Panel'
 import { GOLD, isGame } from './panel/selection'
+import { useClickOutside } from './panel/useClickOutside'
 import { useSelection } from './panel/useSelection'
 import { rideSeconds } from './ride/path'
 import { useZoom } from './ride/zoom'
@@ -86,6 +87,8 @@ export default function Room({ bikes, heading }: RoomProps) {
   const zoom = useZoom(scroller, chosen !== null, phone)
   useFocusReturn(stage, selection?.key ?? null)
   const inGame = isGame(selection)
+  // Ett spel ska inte försvinna för att man klickar fel.
+  useClickOutside(open && !inGame, close)
   /** På mobil ligger spelet under rummet, och då går det att välja något annat i rummet utan att stänga spelet först. */
   const blocked = selection !== null && !(phone && inGame)
   useEffect(() => {

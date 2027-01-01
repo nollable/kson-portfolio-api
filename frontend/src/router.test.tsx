@@ -116,7 +116,7 @@ describe('the title of the tab and the canonical address', () => {
 describe('the feature mc', () => {
   it('is in the header, marked on its pages', async () => {
     const [link] = (await open('/mc/gs-550')).headerLinks()
-    expect(link.textContent).toBe('MC')
+    expect(link.textContent).toBe('Garaget')
     expect(link.getAttribute('aria-current')).toBe('page')
   })
 
