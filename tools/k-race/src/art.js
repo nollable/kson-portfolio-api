@@ -2,6 +2,8 @@
 import { min, max, abs, sin, cos, PI, floor, ceil, round, sqrt, atan2, hypot, clamp, mix, rng, hex, rgb, mixc, BAY } from './util.js'
 import { SPRITES } from './sprites.js'
 import { pose } from './physics.js'
+import { PRESETS } from './looks.js'
+import { rider } from './rider.js'
 
 export const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g] }
 
@@ -141,23 +143,9 @@ export function loadBikes() {
     const [full, g] = mk(120, 64); S.wheels.forEach((q, i) => g.drawImage(w[i].c, q.x - 20, q.y - 20)); g.drawImage(body, 0, 0); IMG[k] = { body: epx(epx(body)), w, full } }
 }
 
-export const GEAR = {
-  you: { a: '#ff4a2a', d: '#b52a1c', j: '#fff3dc', j2: '#ff4a2a', t: '#2c3350', h: '#ff4a2a', v: '#fff3dc' },
-  riv: { a: '#2f7fe0', d: '#1b4f9c', j: '#ffd23e', j2: '#2f7fe0', t: '#e8ecf5', h: '#2f7fe0', v: '#ffd23e' } }
+/** Vad du och rivalen har på er. Byts ut från menyn. */
+export const GEAR = { you: PRESETS[0].look, riv: PRESETS[1].look }
 const BS = 232, [bc, bg] = mk(BS, BS), [oc, og] = mk(BS, BS)
-function rider(g, J, p, back) {
-  const [hd, sl, hip, kn, ft, el, ha] = J
-  if (back) { const o = q => [q[0] + 3, q[1] - 1]; limb(g, o(hip), o(kn), 7, '#1d2136', 6); limb(g, o(kn), o(ft), 5.5, '#1a1822'); limb(g, o(sl), o(el), 5, p.d); limb(g, o(el), o(ha), 4.2, p.d); return }
-  const off = (q, x, y) => [q[0] + x, q[1] + y]
-  limb(g, hip, kn, 9, p.t, 7); limb(g, off(hip, -1, -2), off(kn, 0, -2), 2, '#47507a', 1.4)
-  const fx = ft[0] - kn[0], fy = ft[1] - kn[1], fd = hypot(fx, fy) || 1, nx = fy / fd, ny = -fx / fd
-  limb(g, kn, ft, 7, '#ece8e2', 6); limb(g, off(kn, 1.5, 2), off(ft, 1.5, -2), 1.6, p.a); limb(g, ft, [ft[0] + max(.5, nx) * 7, ft[1] + ny * 7 + 1], 4.6, '#2a2630'); disc(g, kn, 3.4, p.a)
-  limb(g, hip, sl, 10.5, p.j, 14); const m = [(hip[0] + sl[0]) / 2, (hip[1] + sl[1]) / 2]; limb(g, m, hip, 9, p.j2, 9); limb(g, off(m, -2, 1), off(hip, -2, 0), 1.6, p.d)
-  const ux = hd[0] - sl[0], uy = hd[1] - sl[1], u = hypot(ux, uy) || 1, X = -uy / u, Y = ux / u, T = (a, b) => [hd[0] + a * X - b * Y, hd[1] + a * Y + b * X]
-  disc(g, hd, 8.3, p.h); poly(g, [T(0, 1), T(10, 1.6), T(10, 6.6), T(2, 8)], p.h); poly(g, [T(2.6, -3.4), T(8.8, -3.2), T(9, 2), T(2.6, 2)], '#25203a'); poly(g, [T(5, -2.8), T(8, -2.8), T(7.4, -.6), T(5, -.6)], '#8fd8ff')
-  poly(g, [T(-2, -8.6), T(12.5, -7.6), T(12.5, -5.8), T(0, -5)], p.v); poly(g, [T(-7.4, -1.6), T(0, -1.6), T(0, .9), T(-7.4, .9)], p.v); poly(g, [T(6, 4), T(10, 3.8), T(10, 5), T(6, 5.2)], '#2a2630')
-  limb(g, sl, el, 6.4, p.j, 5.4); limb(g, el, ha, 5, p.j2, 4.2); disc(g, ha, 2.4, '#2a2630')
-}
 function outline(g, x0, y0, tint) {
   if (tint) { og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, BS, BS); og.drawImage(bc, 0, 0); bg.setTransform(1, 0, 0, 1, 0, 0); bg.globalCompositeOperation = 'multiply'; bg.fillStyle = rgb(light.L.amb); bg.fillRect(0, 0, BS, BS); bg.globalCompositeOperation = 'destination-in'; bg.drawImage(oc, 0, 0); bg.globalCompositeOperation = 'source-over' }
   og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, BS, BS); og.drawImage(bc, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = rgb(mixc(light.L.near, [10, 6, 20], .6)); og.fillRect(0, 0, BS, BS)

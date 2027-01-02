@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
-<title>Hojdhopp</title>
+<title>K-race</title>
 <meta name="claude:search" content="Ett motorcykelspel i pixelgrafik, sett från sidan. Spelaren väljer mellan nio hojar, gasar, bromsar och lutar över hopp på åtta banor, bland annat skog, neonstad, månen, en voltarena och en hoppbacke på längd. Man kör mot en rival och sitt eget spöke och tar medaljer. Fysikbaserat, i samma anda som klassiska crosspel.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -47,8 +47,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;box-shadow
 h1{font-size:64px;line-height:.8;margin:4px 0 0;font-weight:400}
 h2{font-size:30px;line-height:1;margin:0;font-weight:400}
 p{margin:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tabs button{background:var(--sand);font-size:22px}
+.tabs{display:grid;grid-template-columns:repeat(5,auto);gap:5px}
+.tabs button{background:var(--sand);font-size:22px;padding:0 2px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .grid button{background:var(--sand);padding:4px;line-height:1;display:grid;place-items:center;gap:2px;font-size:18px}
@@ -68,6 +68,15 @@ button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
 .opts button{background:var(--sand);padding:0 2px;min-height:38px}
 .set small{grid-column:2;font-size:17px;line-height:1}
 @media(pointer:coarse){.opts button{min-height:44px}}
+#forare:not([hidden]),#colors{display:grid;gap:8px}
+#wear{grid-template-columns:repeat(4,1fr)}
+#wear button{font-size:16px;align-content:start;padding:2px 1px 5px}
+#wear canvas{width:auto;height:78px}
+.farg{display:grid;grid-template-columns:74px minmax(0,1fr);gap:6px;align-items:center;line-height:1}
+.farg div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.farg button{min-height:28px;background:var(--c)!important;box-shadow:inset 0 0 0 2px #21152f40}
+.farg button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px var(--paper)}
+@media(pointer:coarse){.farg button{min-height:40px}}
 #rivals{grid-template-columns:repeat(4,1fr)}
 #rivals button{font-size:16px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -91,14 +100,15 @@ button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
 <div id="pad" hidden><div><button id="back">Luta bak</button><button id="fwd">Luta fram</button></div><div><button id="tur">Turbo</button><button id="brk">Broms</button><button id="gas">Gas</button></div></div>
 
 <section id="menu" class="panel"><div class="body">
- <h1>Hojdhopp</h1>
+ <h1>K-race</h1>
  <p id="fel">Laddar spelet. Står det här kvar tillåter visningen inga skript. Ladda ner filen och öppna den i webbläsaren.</p>
- <div class="tabs" role="tablist" hidden><button role="tab" data-tab="hoj">Hoj</button><button role="tab" data-tab="trimma">Trim</button><button role="tab" data-tab="bana">Bana</button><button role="tab" data-tab="rival">Rival</button></div>
+ <div class="tabs" role="tablist" hidden><button role="tab" data-tab="hoj">Hoj</button><button role="tab" data-tab="trimma">Trim</button><button role="tab" data-tab="forare">Förare</button><button role="tab" data-tab="bana">Bana</button><button role="tab" data-tab="rival">Rival</button></div>
  <div id="hoj"><div id="bikes" class="grid"></div></div>
  <div id="bana"><div id="tracks" class="grid"></div></div>
  <div id="trimma" hidden><div id="sets"></div><div class="row"><p id="tname"></p><button id="nolla">Nollställ</button></div></div>
  <div id="rival" hidden><div id="rivals" class="grid"></div><div class="set" style="margin-top:10px"><span>Nivå</span><div id="lvls" class="opts"></div><small id="ltext"></small></div><p>I Hoppbacken möter du i stället alla på resultattavlan.</p></div>
- <div id="info" style="display:grid;gap:6px"><h2 id="bname"></h2><p id="btext"></p><div class="bars" id="bars"></div><p id="keys">Pil upp är gas och pil ned broms. Vänster och höger lutar. Mellanslag är turbo, R börjar om och P pausar. Handkontroll fungerar också. Volter kyler motorn. Version 7.</p></div>
+ <div id="forare" hidden><div id="who" class="opts"><button data-w="you">Du</button><button data-w="riv">Rivalen</button><button id="slumpa">Slumpa</button></div><div id="parts" class="opts"></div><div id="wear" class="grid"></div><div id="colors"></div></div>
+ <div id="info" style="display:grid;gap:6px"><h2 id="bname"></h2><p id="btext"></p><div class="bars" id="bars"></div><p id="keys">Pil upp är gas och pil ned broms. Vänster och höger lutar. Mellanslag är turbo, R börjar om och P pausar. Handkontroll fungerar också. Volter kyler motorn. Version 11.</p></div>
 </div><div class="foot"><button id="start" class="main">Kör</button><button id="msnd">Ljud av</button></div></section>
 
 <section id="result" class="panel" hidden><div class="body"><h1 id="rttl"></h1><div id="medal"><canvas width="20" height="24"></canvas><span></span></div><div class="score" id="score"></div></div>
@@ -107,7 +117,7 @@ button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
 <section id="pause" class="panel" hidden><div class="body"><h1>Paus</h1><p id="ptext"></p></div>
  <div class="foot"><button id="go" class="main">Fortsätt</button><button id="quit">Menyn</button><button id="re" style="grid-column:1/-1">Börja om</button></div></section>
 <script>
-function visaFel(e){var b=document.getElementById('fel');b.hidden=false;b.textContent='Spelet kunde inte starta (version 7). Felet: '+(e&&(e.message||e.reason&&e.reason.message)||e)}
+function visaFel(e){var b=document.getElementById('fel');b.hidden=false;b.textContent='Spelet kunde inte starta (version 11). Felet: '+(e&&(e.message||e.reason&&e.reason.message)||e)}
 addEventListener('error',visaFel);addEventListener('unhandledrejection',visaFel)
 </script>
 <script>

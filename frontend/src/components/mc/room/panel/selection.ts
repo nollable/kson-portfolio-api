@@ -6,14 +6,14 @@ export const BENCH = 'mekbanken'
 /** Spelens namn i adressen. */
 export const CONES = 'kontrollforlust'
 export const SNAKE = 'luftslangen'
-export const HOJDHOPP = 'hojdhopp'
+export const K_RACE = 'k-race'
 /** Konsolens meny, där man väljer spel. */
 export const CONSOLE = 'konsolen'
 
 /** Hojen som bara finns i besökarens webbläsare, se extras/. Den har ingen egen sida. */
 export const GOLD = 'guldhojen'
 
-const KINDS = { [BENCH]: 'bench', [CONES]: 'cones', [SNAKE]: 'snake', [HOJDHOPP]: 'hojdhopp', [CONSOLE]: 'console' } as const
+const KINDS = { [BENCH]: 'bench', [CONES]: 'cones', [SNAKE]: 'snake', [K_RACE]: 'k-race', [CONSOLE]: 'console' } as const
 
 export type Selection =
   | { kind: 'bike'; key: string; bike: MotorcycleCard }
@@ -22,8 +22,8 @@ export type Selection =
 const isPlace = (key: string): key is keyof typeof KINDS => Object.hasOwn(KINDS, key)
 
 /** Det som visas i konsolens egen ruta i stället för i panelen. null för allt annat. */
-export const onConsole = (selection: Selection | null): 'console' | 'hojdhopp' | null =>
-  selection?.kind === 'console' || selection?.kind === 'hojdhopp' ? selection.kind : null
+export const onConsole = (selection: Selection | null): 'console' | 'k-race' | null =>
+  selection?.kind === 'console' || selection?.kind === 'k-race' ? selection.kind : null
 
 export const isGame = (selection: Selection | null): boolean =>
   selection?.kind === 'cones' || selection?.kind === 'snake' || onConsole(selection) !== null

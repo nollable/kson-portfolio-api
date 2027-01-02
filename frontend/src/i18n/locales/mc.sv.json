@@ -88,8 +88,8 @@
     "choose": "Välj spel",
     "back": "Till konsolen",
     "games": {
-      "hojdhopp": {
-        "title": "Hojdhopp",
+      "kRace": {
+        "title": "K-race",
         "text": "Nio hojar ur garaget, åtta banor. Gasa, luta och slå volter."
       },
       "cones": {

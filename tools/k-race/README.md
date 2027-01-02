@@ -1,10 +1,10 @@
-# Hojdhopp
+# K-race
 
-Spelet på tv:n i mancaven. Det byggs till en enda fil, `frontend/public/spel/hojdhopp.html`, som checkas in. Ändra aldrig den filen för hand.
+Spelet på tv:n i mancaven. Det byggs till en enda fil, `frontend/public/spel/k-race.html`, som checkas in. Ändra aldrig den filen för hand.
 
 ```
 cd frontend && npm ci && cd ..
-node tools/hojdhopp/bygg.mjs
+node tools/k-race/bygg.mjs
 ```
 
 | Fil | Vad |
@@ -12,6 +12,8 @@ node tools/hojdhopp/bygg.mjs
 | `src/bikes.js` | Hojarna, trimmen och däcken. Här finjusterar man känslan. |
 | `src/tracks.js` | Banorna |
 | `src/physics.js` | Fysiken och datorföraren. Går att köra utan webbläsare. |
+| `src/looks.js` | Förarnas garderob: plagg, färger och färdiga förare |
+| `src/rider.js` | Ritar föraren plagg för plagg |
 | `src/art.js`, `src/scene.js` | Allt som ritas |
 | `src/game.js` | Menyer, kontroller, tid och rekord |
 | `src/mall.txt` | Sidan och stilarna |
