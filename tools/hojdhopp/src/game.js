@@ -4,13 +4,16 @@ import { BIKES, RIVAL, TUNE } from './bikes.js'
 import { TRACKS, METER, build } from './tracks.js'
 import { TIMES, HOPP } from './times.js'
 import { world, specOf, newBike, phys, rag, respawn, ai, aiHopp, ht, STEP, on } from './physics.js'
-import { loadBikes, IMG, relight, forceLight, mk, disc, poly } from './art.js'
+import { PARTS, PRESETS, COLORS, SKIN, HAIR, itemOf, copy, same, valid, randomLook } from './looks.js'
+import { portrait } from './rider.js'
+import { loadBikes, IMG, GEAR, relight, forceLight, mk, disc, poly } from './art.js'
 import { calm, view, cam, fx, resize, draw, dirt, puff, spark, dust, emit, stepParts, clearParts, clearChunks } from './scene.js'
 import { sound } from './sound.js'
 
 const $ = i => document.getElementById(i), cv = $('c'), scr = cv.getContext('2d')
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('hojdhopp:' + k)) } catch { return null } }, set(k, v) { try { localStorage.setItem('hojdhopp:' + k, JSON.stringify(v)) } catch { /* fullt eller avstängt */ } } }
-const saved = store.get('val') || {}, cfg = { bike: BIKES.some(b => b.id === saved.bike) ? saved.bike : 'exc', track: TRACKS.some(t => t.id === saved.track) ? saved.track : 'skogen', tunes: { ...saved.tunes }, riv: saved.riv || 'auto', lvl: saved.lvl ?? 1 }
+const saved = store.get('val') || {}, cfg = { bike: BIKES.some(b => b.id === saved.bike) ? saved.bike : 'exc', track: TRACKS.some(t => t.id === saved.track) ? saved.track : 'skogen', tunes: { ...saved.tunes }, riv: saved.riv || 'auto', lvl: saved.lvl ?? 1, looks: { you: valid(saved.looks?.you, PRESETS[0].look), riv: valid(saved.looks?.riv, PRESETS[1].look) } }
+Object.assign(GEAR, cfg.looks)
 const STD = Object.fromEntries(TUNE.map(t => [t.key, 0])), tune = () => cfg.tunes[cfg.bike] ||= { ...STD }
 if (saved.tune) cfg.tunes[cfg.bike] = { ...STD, ...saved.tune }
 let T, deco, P, V, state = 'menu', back = 'run', raceT = 0, acc = 0, prev = 0, cd = 0, msgT = 0, slow = 0, rainAt = 9, rec = [], ghost = null, best = null, u = {}, stats = {}, lake = {}, jump = {}
@@ -93,7 +96,7 @@ function adv(dt) {
   for (const d of deco) if (d.t === 'moose') { if (!d.run && P.x > d.x - 150 && P.x < d.x + 40) d.run = 1; if (d.run && d.dx < 900) d.dx += dt * 135 }
   const { VW, VH } = view, air = max(0, ht(P.x) - P.y - 22), port = VH > VW, tz = calm || state === 'menu' ? 1 : clamp(1 + air * .0035 + max(0, abs(P.vx) - 150) * .0006, 1, 1.34); cam.z += (tz - cam.z) * min(1, dt * 2.2)
   const el = ['menu', 'result'].includes(state) ? $(state) : null, wide = el && el.offsetWidth < innerWidth * .9, mw = wide ? el.offsetWidth / innerWidth : 0, mh = el && !wide ? el.offsetHeight / innerHeight : 0
-  const tx = P.x + (el ? -VW * mw * .5 - (wide ? 12 : 10) : VW * (port ? .14 : .16) + P.vx * .12), ty = mix(P.y, ht(P.x) - 18, .45) - 10 + (mh ? VH * mh * .5 : port ? VH * .05 : VH * -.13)
+  const X = state === 'menu' && tab === 'forare' && who === 'riv' ? V : P, tx = X.x + (el ? -VW * mw * .5 - (wide ? 12 : 10) : VW * (port ? .14 : .16) + P.vx * .12), ty = mix(X.y, ht(X.x) - 18, .45) - 10 + (mh ? VH * mh * .5 : port ? VH * .05 : VH * -.13)
   const q = el ? 9 : 5; cam.x += (tx - cam.x) * min(1, dt * q); cam.y += (ty - cam.y) * min(1, dt * (q + 1))
   sound.engine(P.s.bike.snd, P.ws, u.gas, P.tb, P.dead > 0 || state === 'menu' || document.hidden)
 }
@@ -111,7 +114,7 @@ function size() { const d = min(2, devicePixelRatio || 1), w = max(320, innerWid
 for (const [i, k] of [['gas', 'gas'], ['brk', 'brake'], ['back', 'back'], ['fwd', 'fwd'], ['tur', 'turbo']]) { const b = $(i), s = v => e => { e.preventDefault(); key[k] = v; b.classList.toggle('on', v) }; b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId) } catch { /* gammal webbläsare */ } s(true)(e) }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, s(false)); b.addEventListener('contextmenu', e => e.preventDefault()) }
 const KM = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'back', KeyA: 'back', ArrowRight: 'fwd', KeyD: 'fwd', Space: 'turbo', ShiftLeft: 'turbo' }
 const nudge = (list, id, n) => list[(list.findIndex(q => q.id === id) + n + list.length) % list.length].id
-function menuKey(c) { const t = tab; if (c === 'left' || c === 'right') { const n = c === 'left' ? -1 : 1; t === 'rival' ? pickRival(nudge([{ id: 'auto' }, ...BIKES], cfg.riv, n)) : t === 'bana' ? pickTrack(nudge(TRACKS, cfg.track, n)) : pickBike(nudge(BIKES, cfg.bike, n)) } else if (c === 'up' || c === 'down') { const k = ['hoj', 'trimma', 'bana', 'rival']; setTab(k[(k.indexOf(t) + (c === 'up' ? 3 : 1)) % 4]) } }
+function menuKey(c) { const t = tab; if (c === 'left' || c === 'right') { const n = c === 'left' ? -1 : 1; t === 'forare' ? stepLook(n) : t === 'rival' ? pickRival(nudge([{ id: 'auto' }, ...BIKES], cfg.riv, n)) : t === 'bana' ? pickTrack(nudge(TRACKS, cfg.track, n)) : pickBike(nudge(BIKES, cfg.bike, n)) } else if (c === 'up' || c === 'down') { const k = ['hoj', 'trimma', 'forare', 'bana', 'rival']; setTab(k[(k.indexOf(t) + (c === 'up' ? 4 : 1)) % 5]) } }
 addEventListener('keydown', e => {
   if (['run', 'count', 'end'].includes(state)) { if (KM[e.code]) { key[KM[e.code]] = true; e.preventDefault() } else if (e.repeat) return; else if (e.code === 'KeyR') go(); else if (e.code === 'KeyP' || e.code === 'Escape') pause() }
   else if (state === 'pause') { if (e.code === 'KeyP' || e.code === 'Escape') resume(); else if (e.code === 'KeyR') go() }
@@ -146,7 +149,32 @@ function thumb(t) {
 }
 const short = b => b.id === 'cafe' ? 'Café racer' : b.id === 'moped' ? 'Crescent' : b.name.replace(/^(KTM|Honda|Suzuki|Harley) /, '').replace(/^c/, 'C')
 const LEVELS = [['Snäll', 'Rivalen håller igen lite.'], ['Jämn', 'Rivalen anpassas efter din hoj, så att det blir jämnt oavsett val.'], ['Tuff', 'Rivalen är lite snabbare än du borde vara.'], ['Äkta', 'Ingen hjälp åt något håll. Hojarna går så fort de går.']]
+
+/* ---------- Föraren ---------- */
+let who = 'you', part = 'hel'
+const setLook = l => { GEAR[who] = cfg.looks[who] = l; store.set('val', cfg); render() }
+const wear = (k, i, v) => { const l = copy(cfg.looks[who]); if (k === 'hud' || k === 'har') l[k] = v; else l[k][i] = v; setLook(l) }
+/** Pilarna bläddrar bland det som visas: färdiga förare eller plagg. */
+function stepLook(n) {
+  const l = cfg.looks[who], go = (list, i) => list[i < 0 ? (n > 0 ? 0 : list.length - 1) : (i + n + list.length) % list.length]
+  if (part === 'hel') setLook(copy(go(PRESETS, PRESETS.findIndex(p => same(p.look, l))).look)); else { const a = PARTS[part].items; wear(part, 0, go(a, a.findIndex(q => q.id === l[part][0])).id) }
+}
+const pick = (on, label, f, ...inner) => { const e = document.createElement('button'); e.setAttribute('aria-pressed', on); if (label) e.setAttribute('aria-label', label); e.onclick = f; e.append(...inner); return e }
+function swatches(name, list, now, f) { const d = document.createElement('div'), s = document.createElement('span'); s.textContent = name; d.className = 'farg'; d.append(s); const w = document.createElement('div'); list.forEach((q, i) => { const e = pick(i === now, `${name}: ${q.name}`, () => f(i)); e.style.setProperty('--c', q.c); e.title = q.name; w.append(e) }); d.append(w); return d }
+function renderLook() {
+  // Knapparna byggs om vid varje val, så fokus flyttas till samma plats efteråt.
+  const box = $('forare'), all = () => [...box.querySelectorAll('button')], at = all().indexOf(document.activeElement), l = cfg.looks[who]
+  for (const e of $('who').children) e.setAttribute('aria-pressed', e.dataset.w === who)
+  for (const e of $('parts').children) e.setAttribute('aria-pressed', e.dataset.p === part)
+  $('wear').replaceChildren(...(part === 'hel'
+    ? PRESETS.map(p => pick(same(p.look, l), '', () => setLook(copy(p.look)), portrait(p.look), p.name))
+    : PARTS[part].items.map(q => { const t = copy(l); t[part][0] = q.id; return pick(q.id === l[part][0], '', () => wear(part, 0, q.id), portrait(t, part), q.name) })))
+  const rows = []; if (part !== 'hel') { const q = itemOf(part, l[part][0]); q.col.forEach((n, i) => n && rows.push(swatches(n, COLORS, l[part][i + 1], v => wear(part, i + 1, v)))); if (q.har) rows.push(swatches('Hår', HAIR.map((c, i) => ({ c, name: ['brunt', 'blont', 'svart', 'rött', 'grått'][i] })), l.har, v => wear('har', 0, v))); if (q.hud) rows.push(swatches('Hud', SKIN.map((c, i) => ({ c, name: `ton ${i + 1}` })), l.hud, v => wear('hud', 0, v))) }
+  $('colors').replaceChildren(...rows); if (at >= 0) all()[at]?.focus({ preventScroll: true })
+}
 function buildMenu() {
+  $('who').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.w) { who = b.dataset.w; render() } else if (b) setLook(randomLook()) }
+  $('parts').innerHTML = [['hel', 'Färdiga'], ...Object.entries(PARTS).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button data-p="${k}">${n}</button>`).join(''); $('parts').onclick = e => { const b = e.target.closest('button'); if (b) { part = b.dataset.p; render() } }
   for (const b of BIKES) { const e = document.createElement('button'); e.dataset.id = b.id; const [c, g] = mk(120, 64); g.drawImage(IMG[b.id].full, 0, 0); e.append(c, short(b)); e.setAttribute('aria-label', b.name); e.onclick = () => pickBike(b.id); $('bikes').append(e) }
   for (const b of [{ id: 'auto', name: 'Passande' }, ...BIKES]) { const e = document.createElement('button'), [c, g] = mk(120, 64); e.dataset.id = b.id; if (IMG[b.id]) g.drawImage(IMG[b.id].full, 0, 0); else { g.font = '44px "Jersey 15"'; g.fillStyle = '#21152f'; g.fillText('?', 51, 48) } e.append(c, short(b)); e.setAttribute('aria-label', b.name); e.onclick = () => pickRival(b.id); $('rivals').append(e) }
   $('lvls').innerHTML = LEVELS.map((l, i) => `<button data-l="${i}">${l[0]}</button>`).join(''); $('lvls').onclick = e => { const b = e.target.closest('button'); if (b) { cfg.lvl = +b.dataset.l; pickRival(cfg.riv) } }
@@ -164,7 +192,7 @@ function render() {
   TUNE.forEach((s, i) => { $('sets').children[i].querySelector('small').textContent = s.options.find(o => o[2] === tune()[s.key])[1] }); $('tname').textContent = `${bike().name} minns sin egen trim.`
   for (const e of $('rivals').children) e.setAttribute('aria-pressed', e.dataset.id === cfg.riv)
   for (const e of $('lvls').querySelectorAll('button')) e.setAttribute('aria-pressed', cfg.lvl === +e.dataset.l); $('ltext').textContent = LEVELS[cfg.lvl][1]
-  const b = bike(); $('info').hidden = tab === 'trimma' || tab === 'rival'; $('bars').hidden = tab !== 'hoj'; $('bname').textContent = tab === 'bana' ? T.name : b.name; $('btext').textContent = tab === 'bana' ? T.text : b.text
+  const b = bike(); if (tab === 'forare') renderLook(); $('info').hidden = tab === 'trimma' || tab === 'forare' || tab === 'rival'; $('bars').hidden = tab !== 'hoj'; $('bname').textContent = tab === 'bana' ? T.name : b.name; $('btext').textContent = tab === 'bana' ? T.text : b.text
   $('bars').innerHTML = BARS.map(([n, f]) => { const k = range(f, f(b)); return `<span>${n}</span><i role="img" aria-label="${k} av 10">${Array.from({ length: 10 }, (_, i) => `<b${i < k ? ' class="f"' : ''}></b>`).join('')}</i>` }).join('')
 }
 function mute() { sound.toggle(); for (const i of ['snd', 'msnd']) $(i).textContent = sound.on ? 'Ljud på' : 'Ljud av'; $('snd').setAttribute('aria-pressed', sound.on); if (state !== 'menu') document.activeElement?.blur() }
@@ -174,4 +202,4 @@ $('snd').onclick = $('msnd').onclick = mute; $('stop').onclick = pause; $('go').
 async function loadFont() { try { const f = new FontFace('Jersey 15', Uint8Array.from(atob(FONT), c => c.charCodeAt(0))); document.fonts.add(await f.load()) } catch { /* reservtypsnittet duger */ } }
 await Promise.race([loadFont(), new Promise(r => setTimeout(r, 1500))]); loadBikes()
 size(); buildMenu(); $('fel').hidden = true; document.querySelector('.tabs').hidden = false; setTrack(cfg.track); show('menu'); render(); requestAnimationFrame(frame)
-if (location.protocol === 'file:') self.__t = { get P() { return P }, get V() { return V }, get s() { return state }, get T() { return raceT }, get deco() { return deco }, get ghost() { return ghostNow() }, adv, go, light, pickBike, pickTrack, setTab, draw: () => { light(1); draw(T, deco, P, V, ghostNow(), scr, cv); hud() }, at(x) { P = newBike(x, P.s); V.x = x - 70; V.y = ht(V.x) - 20; cam.x = x; cam.y = P.y; light(1) }, rain(v) { world.rain = v } }
+if (location.protocol === 'file:') self.__t = { get P() { return P }, get V() { return V }, get s() { return state }, get T() { return raceT }, get deco() { return deco }, get ghost() { return ghostNow() }, adv, go, light, pickBike, pickTrack, setTab, cfg, GEAR, draw: () => { light(1); draw(T, deco, P, V, ghostNow(), scr, cv); hud() }, at(x) { P = newBike(x, P.s); V.x = x - 70; V.y = ht(V.x) - 20; cam.x = x; cam.y = P.y; light(1) }, rain(v) { world.rain = v } }

@@ -12,6 +12,8 @@ node tools/hojdhopp/bygg.mjs
 | `src/bikes.js` | Hojarna, trimmen och däcken. Här finjusterar man känslan. |
 | `src/tracks.js` | Banorna |
 | `src/physics.js` | Fysiken och datorföraren. Går att köra utan webbläsare. |
+| `src/looks.js` | Förarnas garderob: plagg, färger och färdiga förare |
+| `src/rider.js` | Ritar föraren plagg för plagg |
 | `src/art.js`, `src/scene.js` | Allt som ritas |
 | `src/game.js` | Menyer, kontroller, tid och rekord |
 | `src/mall.txt` | Sidan och stilarna |
