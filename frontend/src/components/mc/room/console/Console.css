@@ -1,0 +1,162 @@
+/* Konsolen på tv:n. Hela skärmen, så att spelet får plats. */
+.cf-dialog.console {
+  box-sizing: border-box;
+  width: min(1600px, calc(100vw - 32px));
+  height: calc(100dvh - 32px);
+  overflow: hidden;
+  color: #eef3fb;
+  background: #0b1020;
+}
+.cf-dialog.console[open] {
+  display: flex;
+  flex-direction: column;
+}
+.console > .cf-dialog-bar {
+  flex: none;
+}
+.room .console-back {
+  min-height: 44px;
+  padding: 0 8px 0 0;
+  border: 0;
+  color: var(--text);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.room .console-back:hover {
+  color: var(--accent);
+}
+.console-boot {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  font: 400 24px/1 var(--font-pixel);
+  animation: console-name 1.7s both;
+}
+.console-boot i {
+  width: min(420px, 60vw);
+  height: 4px;
+  background: #4f9fff;
+  box-shadow: 0 0 40px 12px #2f6fe0;
+  animation: console-light 1.7s both;
+}
+@keyframes console-light {
+  from { transform: scaleX(0); }
+  45% { transform: scaleX(1); }
+  to { transform: scaleX(1); opacity: 0.4; }
+}
+@keyframes console-name {
+  from, 20% { opacity: 0; }
+  55%, 85% { opacity: 1; }
+  to { opacity: 0; }
+}
+.console-menu {
+  flex: 1;
+  overflow: auto;
+  display: grid;
+  align-content: center;
+  gap: 24px;
+  padding: 24px clamp(16px, 5vw, 72px);
+  background: linear-gradient(#16264f, #0b1020 70%);
+}
+.console-menu h2 {
+  margin: 0;
+  font: 400 clamp(18px, 2.4vw, 28px) / 1.2 var(--font-pixel);
+}
+.console-menu > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+}
+.room .console-menu button {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  height: auto;
+  padding: 0 0 16px;
+  border: 0;
+  color: inherit;
+  background: #1a2748;
+  font: 400 15px/1.4 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  cursor: pointer;
+  outline: 4px solid transparent;
+  transition: transform var(--smooth), outline-color var(--smooth);
+}
+.room .console-menu button:hover,
+.room .console-menu button:focus {
+  outline-color: #fff;
+  transform: scale(1.03);
+}
+.console-menu img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+}
+.console-menu strong,
+.console-menu span {
+  padding: 0 14px;
+}
+.console-menu strong {
+  font: 400 clamp(14px, 1.5vw, 20px) / 1.2 var(--font-pixel);
+}
+.console-menu span {
+  color: #c3cee4;
+}
+.console-game {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #21152f;
+}
+@media (max-width: 700px), (max-height: 520px) {
+  .cf-dialog.console {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+@media (max-width: 700px) {
+  .console-menu {
+    align-content: start;
+  }
+  .console-menu > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room .console-menu button {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 4px 0;
+    padding: 0;
+  }
+  .console-menu img {
+    grid-row: span 2;
+    height: 100%;
+    object-fit: cover;
+  }
+  .console-menu strong {
+    padding-top: 12px;
+  }
+  .console-menu span {
+    padding-bottom: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-boot,
+  .console-boot i {
+    animation: none;
+  }
+  .room .console-menu button {
+    transition: none;
+  }
+}

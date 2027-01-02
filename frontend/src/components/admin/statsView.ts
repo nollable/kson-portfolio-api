@@ -48,6 +48,8 @@ const CLICK_NAMES = {
   'fun:garage-engine': 'click.garageEngine',
   'fun:garage-cones': 'click.garageCones',
   'fun:garage-snake': 'click.garageSnake',
+  'fun:garage-console': 'click.garageConsole',
+  'fun:garage-hojdhopp': 'click.garageHojdhopp',
   'fun:garage-music': 'click.garageMusic',
   'fun:garage-ambience': 'click.garageAmbience',
   'fun:garage-rev': 'click.garageRev',

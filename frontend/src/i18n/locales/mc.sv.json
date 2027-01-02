@@ -81,10 +81,30 @@
     "rev": "Gasa",
     "sound": "Motorljud:"
   },
+  "console": {
+    "tv": "Spelkonsolen på tv:n",
+    "label": "Spelkonsolen",
+    "name": "KSON Station",
+    "choose": "Välj spel",
+    "back": "Till konsolen",
+    "games": {
+      "hojdhopp": {
+        "title": "Hojdhopp",
+        "text": "Nio hojar ur garaget, åtta banor. Gasa, luta och slå volter."
+      },
+      "cones": {
+        "title": "KONtrollförlust",
+        "text": "Hoppa över konerna så länge du kan."
+      },
+      "snake": {
+        "title": "Luftslangen",
+        "text": "Plocka muttrar utan att köra in i dig själv."
+      }
+    }
+  },
   "game": {
     "cones": {
       "title": "KONtrollförlust",
-      "tv": "KONtrollförlust på tv:n",
       "text": "Konerna har rymt från vägarbetet. Hoppa med mellanslag eller tryck på skärmen.",
       "screen": "Spel: hoppa över konerna",
       "start": "Tryck på spelet för att börja",

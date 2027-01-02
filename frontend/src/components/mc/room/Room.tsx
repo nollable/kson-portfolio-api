@@ -13,10 +13,11 @@ import StageButton from './extras/StageButton'
 import { useExtras } from './extras/useExtras'
 import { useRider } from './games/useRider'
 import { BENCH_HOTSPOT, bikeHotspots, mancaveHotspots, type RoomAction } from './hotspots'
+import ConsoleDialog from './console/ConsoleDialog'
 import HotspotLinks from './HotspotLinks'
 import type { Zone } from './measures'
 import Panel from './panel/Panel'
-import { GOLD, isGame } from './panel/selection'
+import { GOLD, isGame, onConsole } from './panel/selection'
 import { useClickOutside } from './panel/useClickOutside'
 import { useSelection } from './panel/useSelection'
 import { rideSeconds } from './ride/path'
@@ -152,7 +153,7 @@ export default function Room({ bikes, heading }: RoomProps) {
             {chosen && <StageButton key={chosen} onTrick={() => { if (extras.liftFront(chosen)) engine.rev() }} />}
           </div>
         </div>
-        <Panel shown={shown} open={open} onClose={close} bikes={everyBike} rider={rider} onRider={setRider}
+        <Panel shown={onConsole(shown) ? null : shown} open={open && !onConsole(shown)} onClose={close} bikes={everyBike} rider={rider} onRider={setRider}
           engine={{ ...engine, toggle: toggleEngine, rev }} />
         <p className="room-note" role="status">{extras.note}</p>
       </div>
@@ -163,6 +164,7 @@ export default function Room({ bikes, heading }: RoomProps) {
         {zoneButton('right', 'phone-only')}
         {zoneButton('mancave')}
       </div>
+      <ConsoleDialog shown={onConsole(selection)} onChoose={choose} onClose={() => { if (onConsole(selection)) close() }} />
       <BikeList floor={standing} sold={sold} onChoose={(slug) => {
         choose(slug)
         // Listan ligger under rummet, så på mobil syns inte hojen annars.

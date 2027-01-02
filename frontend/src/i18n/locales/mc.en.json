@@ -81,10 +81,30 @@
     "rev": "Rev",
     "sound": "Engine sound:"
   },
+  "console": {
+    "tv": "The game console on the TV",
+    "label": "The game console",
+    "name": "KSON Station",
+    "choose": "Choose a game",
+    "back": "To the console",
+    "games": {
+      "hojdhopp": {
+        "title": "Hojdhopp",
+        "text": "Nine bikes from the garage, eight tracks. Ride, lean and do flips. In Swedish."
+      },
+      "cones": {
+        "title": "Cone Rage",
+        "text": "Jump over the cones for as long as you can."
+      },
+      "snake": {
+        "title": "The air hose",
+        "text": "Pick up nuts without running into yourself."
+      }
+    }
+  },
   "game": {
     "cones": {
       "title": "Cone Rage",
-      "tv": "Cone Rage on the TV",
       "text": "The cones have escaped from the roadworks. Jump with space or tap the screen.",
       "screen": "Game: jump over the cones",
       "start": "Tap the game to start",
