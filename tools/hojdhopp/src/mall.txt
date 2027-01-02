@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Hojdhopp</title>
+<meta name="claude:search" content="Ett motorcykelspel i pixelgrafik, sett från sidan. Spelaren väljer mellan nio hojar, gasar, bromsar och lutar över hopp på åtta banor, bland annat skog, neonstad, månen, en voltarena och en hoppbacke på längd. Man kör mot en rival och sitt eget spöke och tar medaljer. Fysikbaserat, i samma anda som klassiska crosspel.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--ink:#21152f;--paper:#fff1d6;--sand:#ecd7b2;--hot:#ff5a36;--ok:#23766c;--gold:#ffd23e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink)}
+body{color-scheme:light;color:var(--paper);font:400 20px/1.15 "Jersey 15",ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;border-radius:0;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:0 0 0 3px #fff}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* Mätare */
+#hud{position:fixed;inset:0 0 auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none}
+#time{font-size:52px;line-height:.9}
+#gap{font-size:22px}
+#hud nav{display:flex;gap:6px;pointer-events:auto;grid-row:span 2;align-items:start}
+#hud nav button{background:#21152fd9;padding:0 12px;color:var(--paper)}
+#way{grid-column:1/-1;height:8px;background:#21152fb0;position:relative;margin-top:4px}
+#way i{position:absolute;top:-4px;width:8px;height:16px;margin-left:-4px;background:var(--hot)}
+#way #wr{background:#58b7ff}
+#dash{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:end;gap:14px;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none}
+#spd{font-size:44px;line-height:.85;min-width:72px;text-align:right}
+#heat{width:150px;height:16px;background:#21152fd0;padding:3px;margin-top:3px}
+#heat i{display:block;height:100%;width:0;background:var(--gold)}
+#heat.air i{background:#5fd0c0}
+#heat.hot i{background:var(--hot)}
+#msg{position:fixed;top:25%;left:12px;right:12px;text-align:center;font-size:clamp(32px,6vw,60px);line-height:1;text-shadow:0 4px 0 var(--ink),0 0 10px var(--ink);pointer-events:none}
+#pad{position:fixed;inset:auto 0 0;padding:0 max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+#pad div{display:grid;grid-template-columns:repeat(2,minmax(0,82px));gap:8px;pointer-events:auto}
+#pad button{height:74px;background:#21152fa6;box-shadow:inset 0 0 0 3px #fff1d655;padding:0;touch-action:none}
+#pad button.on{background:var(--paper);color:var(--ink)}
+#pad #gas{box-shadow:inset 0 0 0 3px var(--hot)}
+#pad #tur{grid-column:1/-1;height:50px}
+@media(hover:hover) and (pointer:fine){#pad{display:none!important}}
+@media(pointer:coarse){#dash{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 92px);left:max(14px,env(safe-area-inset-left));transform:none}#spd{font-size:34px;text-align:left}}
+/* Meny */
+.panel{position:fixed;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;inset:auto 0 0;max-height:72%;border-top:6px solid var(--hot)}
+.body{overflow:auto;padding:14px 16px 12px;touch-action:pan-y;display:grid;gap:10px}
+.foot{display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:0 16px max(16px,env(safe-area-inset-bottom))}
+.foot button{min-height:52px;background:var(--ink);color:var(--paper);font-size:22px}
+.foot .main{background:var(--hot);color:var(--ink);font-size:32px}
+.foot button:hover{filter:brightness(1.12)}
+h1{font-size:64px;line-height:.8;margin:4px 0 0;font-weight:400}
+h2{font-size:30px;line-height:1;margin:0;font-weight:400}
+p{margin:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{background:var(--sand);font-size:22px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{background:var(--sand);padding:4px;line-height:1;display:grid;place-items:center;gap:2px;font-size:18px}
+.grid canvas{width:100%;max-width:120px;image-rendering:pixelated;display:block}
+.grid button:hover{background:#f6e6c8}
+button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
+#tracks{grid-template-columns:repeat(2,1fr)}
+#tracks button{padding:0 0 5px;align-content:start;text-align:center}
+#tracks canvas{max-width:none}
+#tracks small{font-size:16px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;font-size:18px}
+.bars i{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:11px}
+.bars b{background:var(--sand)}
+.bars b.f{background:var(--hot)}
+.set{display:grid;grid-template-columns:74px minmax(0,1fr);gap:2px 6px;align-items:center;margin-bottom:7px}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.opts button{background:var(--sand);padding:0 2px;min-height:38px}
+.set small{grid-column:2;font-size:17px;line-height:1}
+@media(pointer:coarse){.opts button{min-height:44px}}
+#rivals{grid-template-columns:repeat(4,1fr)}
+#rivals button{font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row button{background:var(--sand);padding:0 14px}
+#keys{font-size:18px}
+@media(pointer:coarse){#keys{display:none}}
+.score{display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:24px}
+.score span:nth-child(even){text-align:right}
+#medal{display:flex;align-items:center;gap:12px;font-size:24px}
+#medal canvas{width:60px;height:72px;image-rendering:pixelated}
+@media(min-width:700px){.panel{inset:0 auto 0 0;width:400px;max-height:none;border-top:0;border-right:8px solid var(--hot)}.body{flex:1;align-content:start;padding:20px 20px 12px}.foot{padding:8px 20px 20px}}
+@media(max-height:620px){h1{font-size:44px}.body{gap:8px;padding-top:12px}.foot button{min-height:44px}.foot .main{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" role="img" aria-label="Spelplanen"></canvas>
+<div id="hud" hidden><div id="time">0,0</div>
+ <nav><button id="snd" aria-pressed="false">Ljud av</button><button id="stop">Paus</button></nav>
+ <div id="gap"></div><div id="way"><i id="wr"></i><i id="wp"></i></div></div>
+<div id="dash" hidden><div><span id="spd">0</span> km/h</div><div><span id="hlbl">Turbo</span><div id="heat"><i></i></div></div></div>
+<div id="msg" aria-live="polite"></div>
+<div id="pad" hidden><div><button id="back">Luta bak</button><button id="fwd">Luta fram</button></div><div><button id="tur">Turbo</button><button id="brk">Broms</button><button id="gas">Gas</button></div></div>
+
+<section id="menu" class="panel"><div class="body">
+ <h1>Hojdhopp</h1>
+ <p id="fel">Laddar spelet. Står det här kvar tillåter visningen inga skript. Ladda ner filen och öppna den i webbläsaren.</p>
+ <div class="tabs" role="tablist" hidden><button role="tab" data-tab="hoj">Hoj</button><button role="tab" data-tab="trimma">Trim</button><button role="tab" data-tab="bana">Bana</button><button role="tab" data-tab="rival">Rival</button></div>
+ <div id="hoj"><div id="bikes" class="grid"></div></div>
+ <div id="bana"><div id="tracks" class="grid"></div></div>
+ <div id="trimma" hidden><div id="sets"></div><div class="row"><p id="tname"></p><button id="nolla">Nollställ</button></div></div>
+ <div id="rival" hidden><div id="rivals" class="grid"></div><div class="set" style="margin-top:10px"><span>Nivå</span><div id="lvls" class="opts"></div><small id="ltext"></small></div><p>I Hoppbacken möter du i stället alla på resultattavlan.</p></div>
+ <div id="info" style="display:grid;gap:6px"><h2 id="bname"></h2><p id="btext"></p><div class="bars" id="bars"></div><p id="keys">Pil upp är gas och pil ned broms. Vänster och höger lutar. Mellanslag är turbo, R börjar om och P pausar. Handkontroll fungerar också. Volter kyler motorn. Version 7.</p></div>
+</div><div class="foot"><button id="start" class="main">Kör</button><button id="msnd">Ljud av</button></div></section>
+
+<section id="result" class="panel" hidden><div class="body"><h1 id="rttl"></h1><div id="medal"><canvas width="20" height="24"></canvas><span></span></div><div class="score" id="score"></div></div>
+ <div class="foot"><button id="again" class="main">Igen</button><button id="tomenu">Menyn</button></div></section>
+
+<section id="pause" class="panel" hidden><div class="body"><h1>Paus</h1><p id="ptext"></p></div>
+ <div class="foot"><button id="go" class="main">Fortsätt</button><button id="quit">Menyn</button><button id="re" style="grid-column:1/-1">Börja om</button></div></section>
+<script>
+function visaFel(e){var b=document.getElementById('fel');b.hidden=false;b.textContent='Spelet kunde inte starta (version 7). Felet: '+(e&&(e.message||e.reason&&e.reason.message)||e)}
+addEventListener('error',visaFel);addEventListener('unhandledrejection',visaFel)
+</script>
+<script>
+%JS%
+</script></body></html>

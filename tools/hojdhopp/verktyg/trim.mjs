@@ -1,0 +1,6 @@
+// Vilket val ar snabbast pa varje bana? Anvands for att kolla att trimmen gor skillnad.
+import { BIKES, TUNE } from '../src/bikes.js'; import { TRACKS, build } from '../src/tracks.js'
+import { world, specOf, newBike, phys, ai, rag, respawn, STEP } from '../src/physics.js'
+const T = TRACKS.filter(t => !t.mode && t.id !== 'slump').map(build)
+const lap = (B, k, tune) => { const r = []; for (let q = 0; q < 3; q++) { B.H.set(B.H0); Object.assign(world, B, { rain: 0 }); const b = newBike(110 + q * 4, specOf(k, tune, B.G)); let t = 0; while (b.x < B.LEN && t < 120) { phys(b, STEP, b.dead ? {} : ai(b, 1)); if (b.rag) rag(b, STEP); if (!b.dead) b.best = Math.max(b.best, b.x); if (b.dead && (b.dead -= STEP) <= 0) respawn(b); t += STEP } r.push(t) } return r.sort((a, b) => a - b)[1] }
+for (const key of ['tyr', 'gear', 'sus', 'bal']) { const o = TUNE.find(t => t.key === key).options; console.log('\n' + key); for (const id of ['crf', 'smc', 'gsxr', 'chopper', 'moped']) console.log(id.padEnd(8), T.map(B => { const a = o.map(q => [q[0], lap(B, BIKES.find(b => b.id === id), { [key]: q[2] })]), m = a.reduce((x, y) => y[1] < x[1] ? y : x); return `${B.t.id}:${m[0]}(${a.map(q => q[1].toFixed(0)).join('/')})` }).join('  ')) }

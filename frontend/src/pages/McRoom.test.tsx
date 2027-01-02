@@ -88,12 +88,12 @@ async function open(
 
 /** Det som går att klicka på i mancaven när alla prylar är på. */
 const mancave = (tv: string, snake: string, cones: string, speaker: string, rack: string, pool: string, computer: string) => [
-  [speaker, null], [tv, '/mc#kontrollforlust'], [speaker, null], [snake, '/mc#luftslangen'], [cones, '/mc#kontrollforlust'],
+  [speaker, null], [tv, '/mc#konsolen'], [speaker, null], [snake, '/mc#luftslangen'], [cones, '/mc#kontrollforlust'],
   [rack, '/#homelab'], [pool, null], [computer, null],
 ]
-const SWEDISH = mancave('KONtrollförlust på tv:n', 'Luftslangen', 'KONtrollförlust', 'Högtalare', 'Serverracket, till homelab', 'Biljard',
+const SWEDISH = mancave('Spelkonsolen på tv:n', 'Luftslangen', 'KONtrollförlust', 'Högtalare', 'Serverracket, till homelab', 'Biljard',
   'Datorn, öppnar terminalen')
-const ENGLISH = mancave('Cone Rage on the TV', 'The air hose', 'Cone Rage', 'Speaker', 'The server rack, to the homelab', 'Pool table',
+const ENGLISH = mancave('The game console on the TV', 'The air hose', 'Cone Rage', 'Speaker', 'The server rack, to the homelab', 'Pool table',
   'The computer, opens the terminal')
 /** Småsakerna på golvet, som finns i varje rum med en ledig plats. De provas i extras.test.tsx. */
 const SWEDISH_FLOOR = [['Ledig plats', null], ['Katten', null]]

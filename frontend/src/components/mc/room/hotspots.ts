@@ -1,12 +1,12 @@
 import type { GarageItem, MotorcycleCard, SectionId } from '../../../api/types'
-import { BENCH, CONES, SNAKE } from './panel/selection'
+import { BENCH, CONES, CONSOLE, SNAKE } from './panel/selection'
 import type { StandingBike } from './spots'
 
 /** Det som händer direkt i rummet, utan att något öppnas. */
 export type RoomAction = 'music' | 'pool' | 'terminal' | 'cat' | 'cone'
 /** Namnet på en yta som inte är en hoj. */
 export type HotspotText =
-  | 'panel.bench' | 'game.cones.tv' | 'game.cones.title' | 'game.snake.title' | 'room.speaker' | 'room.pool' | 'room.computer' | 'room.rack'
+  | 'panel.bench' | 'console.tv' | 'game.cones.title' | 'game.snake.title' | 'room.speaker' | 'room.pool' | 'room.computer' | 'room.rack'
   | 'extras.cat' | 'garage.free.status'
 
 /** En yta i rummet som går att välja, i rummets pixlar. */
@@ -44,7 +44,7 @@ const HOMELAB = 'homelab' satisfies SectionId
 
 const MANCAVE_SPOTS: { item: GarageItem; spot: Hotspot }[] = [
   { item: 'speakers', spot: { key: 'speaker-left', action: 'music', name: 'room.speaker', x: 812, y: 96, width: 26, height: 58 } },
-  { item: 'sofa', spot: { key: 'tv', target: CONES, name: 'game.cones.tv', x: 860, y: 36, width: 120, height: 72 } },
+  { item: 'sofa', spot: { key: 'tv', target: CONSOLE, name: 'console.tv', x: 860, y: 36, width: 120, height: 72 } },
   { item: 'speakers', spot: { key: 'speaker-right', action: 'music', name: 'room.speaker', x: 1002, y: 96, width: 26, height: 58 } },
   { item: 'arcade', spot: { key: 'arcade-red', target: SNAKE, name: 'game.snake.title', x: 1042, y: 96, width: 42, height: 66 } },
   { item: 'arcade', spot: { key: 'arcade-blue', target: CONES, name: 'game.cones.title', x: 1086, y: 96, width: 42, height: 66 } },

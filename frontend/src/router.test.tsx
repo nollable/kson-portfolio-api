@@ -164,8 +164,8 @@ describe('the statistics', () => {
     expect(pageName('page:mc:gs-550', String)).toBe('MC: gs-550')
     expect(clickName('fun:garage-lamp', String)).toBe('Tände eller släckte garagelampan')
     expect(clickName('fun:fuse-box', String)).toBe('Provade säkringsleken')
-    expect(['bike', 'engine', 'cones', 'snake', 'music'].map((what) => clickName(`fun:garage-${what}`, String))).toEqual([
-      'Rullade ut en hoj', 'Startade en motor i garaget', 'Körde KONtrollförlust', 'Spelade Luftslangen', 'Satte på musiken i garaget',
+    expect(['bike', 'engine', 'cones', 'snake', 'console', 'hojdhopp', 'music'].map((what) => clickName(`fun:garage-${what}`, String))).toEqual([
+      'Rullade ut en hoj', 'Startade en motor i garaget', 'Körde KONtrollförlust', 'Spelade Luftslangen', 'Startade spelkonsolen', 'Körde Hojdhopp', 'Satte på musiken i garaget',
     ])
   })
 })
