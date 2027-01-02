@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
-<title>Hojdhopp</title>
+<title>K-race</title>
 <meta name="claude:search" content="Ett motorcykelspel i pixelgrafik, sett från sidan. Spelaren väljer mellan nio hojar, gasar, bromsar och lutar över hopp på åtta banor, bland annat skog, neonstad, månen, en voltarena och en hoppbacke på längd. Man kör mot en rival och sitt eget spöke och tar medaljer. Fysikbaserat, i samma anda som klassiska crosspel.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -100,7 +100,7 @@ button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
 <div id="pad" hidden><div><button id="back">Luta bak</button><button id="fwd">Luta fram</button></div><div><button id="tur">Turbo</button><button id="brk">Broms</button><button id="gas">Gas</button></div></div>
 
 <section id="menu" class="panel"><div class="body">
- <h1>Hojdhopp</h1>
+ <h1>K-race</h1>
  <p id="fel">Laddar spelet. Står det här kvar tillåter visningen inga skript. Ladda ner filen och öppna den i webbläsaren.</p>
  <div class="tabs" role="tablist" hidden><button role="tab" data-tab="hoj">Hoj</button><button role="tab" data-tab="trimma">Trim</button><button role="tab" data-tab="forare">Förare</button><button role="tab" data-tab="bana">Bana</button><button role="tab" data-tab="rival">Rival</button></div>
  <div id="hoj"><div id="bikes" class="grid"></div></div>
@@ -108,7 +108,7 @@ button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
  <div id="trimma" hidden><div id="sets"></div><div class="row"><p id="tname"></p><button id="nolla">Nollställ</button></div></div>
  <div id="rival" hidden><div id="rivals" class="grid"></div><div class="set" style="margin-top:10px"><span>Nivå</span><div id="lvls" class="opts"></div><small id="ltext"></small></div><p>I Hoppbacken möter du i stället alla på resultattavlan.</p></div>
  <div id="forare" hidden><div id="who" class="opts"><button data-w="you">Du</button><button data-w="riv">Rivalen</button><button id="slumpa">Slumpa</button></div><div id="parts" class="opts"></div><div id="wear" class="grid"></div><div id="colors"></div></div>
- <div id="info" style="display:grid;gap:6px"><h2 id="bname"></h2><p id="btext"></p><div class="bars" id="bars"></div><p id="keys">Pil upp är gas och pil ned broms. Vänster och höger lutar. Mellanslag är turbo, R börjar om och P pausar. Handkontroll fungerar också. Volter kyler motorn. Version 9.</p></div>
+ <div id="info" style="display:grid;gap:6px"><h2 id="bname"></h2><p id="btext"></p><div class="bars" id="bars"></div><p id="keys">Pil upp är gas och pil ned broms. Vänster och höger lutar. Mellanslag är turbo, R börjar om och P pausar. Handkontroll fungerar också. Volter kyler motorn. Version 10.</p></div>
 </div><div class="foot"><button id="start" class="main">Kör</button><button id="msnd">Ljud av</button></div></section>
 
 <section id="result" class="panel" hidden><div class="body"><h1 id="rttl"></h1><div id="medal"><canvas width="20" height="24"></canvas><span></span></div><div class="score" id="score"></div></div>
@@ -117,11 +117,11 @@ button[aria-pressed=true]{background:var(--ok)!important;color:#fff}
 <section id="pause" class="panel" hidden><div class="body"><h1>Paus</h1><p id="ptext"></p></div>
  <div class="foot"><button id="go" class="main">Fortsätt</button><button id="quit">Menyn</button><button id="re" style="grid-column:1/-1">Börja om</button></div></section>
 <script>
-function visaFel(e){var b=document.getElementById('fel');b.hidden=false;b.textContent='Spelet kunde inte starta (version 9). Felet: '+(e&&(e.message||e.reason&&e.reason.message)||e)}
+function visaFel(e){var b=document.getElementById('fel');b.hidden=false;b.textContent='Spelet kunde inte starta (version 10). Felet: '+(e&&(e.message||e.reason&&e.reason.message)||e)}
 addEventListener('error',visaFel);addEventListener('unhandledrejection',visaFel)
 </script>
 <script>
-(async()=>{// src/util.js
+(async()=>{// tools/hojdhopp/src/util.js
 var { min: e, max: t, abs: n, sin: r, cos: i, PI: a, floor: o, ceil: s, round: c, random: l, sqrt: u, atan: d, atan2: f, hypot: p } = Math, m = (e, t, n) => e < t ? t : e > n ? n : e, h = (e, t, n) => e + (t - e) * n, g = (e) => f(r(e), i(e)), _ = (e) => e * e * (3 - 2 * e), v = (e) => () => {
 	e |= 0, e = e + 0x6d2b79f5 | 0;
 	let t = Math.imul(e ^ e >>> 15, 1 | e);
@@ -1120,7 +1120,7 @@ function he(n) {
 		spin: n.spin || 1
 	};
 }
-// src/times.js
+// tools/hojdhopp/src/times.js
 var ge = {
 	skogen: {
 		exc: 37.8,
@@ -1727,7 +1727,7 @@ function Pe(e, t) {
 	let i = e.on ? e.x + 18 : e.x + e.vx * .3, a = g(e.a - d(xe(i))) + e.w * .24;
 	return e.err > 0 ? r.lean = e.ed : (e.on < 2 || a < -.5) && (r.lean = m(-a * 3.2, -1, 1)), a < -.75 && e.on && (r.gas = 0), r.turbo = e.on === 2 && e.heat < .55 && n(xe(e.x + 60)) < .15, r;
 }
-// src/looks.js
+// tools/hojdhopp/src/looks.js
 var Fe = [
 	["Gräddvit", "#fff3dc"],
 	["Ljusgrå", "#c3c9d6"],
@@ -2174,7 +2174,7 @@ function Ke() {
 	}
 	return t;
 }
-// src/art.js
+// tools/hojdhopp/src/art.js
 var k = (e, t) => {
 	let n = document.createElement("canvas");
 	n.width = e, n.height = t;
@@ -2782,7 +2782,7 @@ function Ft(e, t, n) {
 	for (let e = 3; e < c.data.length; e += 4) c.data[e] = c.data[e] > 110 ? 255 : 0;
 	return i.width = o, a.putImageData(c, 0, 0), Pt[r] = i;
 }
-// src/rider.js
+// tools/hojdhopp/src/rider.js
 var It = "#2a2630", Lt = {}, Rt = (e, t, n) => Lt[e + t + n] ||= "#" + x(y(e), y(t), n).map((e) => Math.round(e).toString(16).padStart(2, "0")).join(""), z = (e, t = .32) => Rt(e, "#1a1030", t), B = (e, t = .3) => Rt(e, "#ffffff", t), V = (e, t, n) => [e[0] + t, e[1] + n], zt = (e, t, n) => [h(e[0], t[0], n), h(e[1], t[1], n)], Bt = (e, t, n, r, i) => Lt[t] ||= (() => {
 	let [t, a] = k(n, r);
 	return i((e, t, n, r = 1, i = 1) => {
@@ -3006,7 +3006,7 @@ function Zt(e, t = "hel") {
 	]) c.drawImage(l, e, t);
 	return s;
 }
-// src/scene.js
+// tools/hojdhopp/src/scene.js
 var Qt = matchMedia("(prefers-reduced-motion:reduce)").matches, $t = {
 	VW: 0,
 	VH: 0,
@@ -3653,7 +3653,7 @@ function Pn(e, a, o) {
 		H.drawImage(l.im[e % 3], c(n - 75), d - 62 + e * 7 % 20);
 	}
 }
-// src/sound.js
+// tools/hojdhopp/src/sound.js
 var K = null, Fn = {
 	single: {
 		f: [0],
@@ -3764,7 +3764,7 @@ function Un(e) {
 function Wn() {
 	Hn(.55, 1500, .5), Hn(.25, 300, .8);
 }
-// src/game.js
+// tools/hojdhopp/src/game.js
 var q = (e) => document.getElementById(e), Gn = q("c"), Kn = Gn.getContext("2d"), qn = {
 	get(e) {
 		try {

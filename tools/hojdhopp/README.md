@@ -1,4 +1,6 @@
-# Hojdhopp
+# K-race
+
+Spelet hette först Hojdhopp. Mappar, adresser, statistiknyckeln och sparade rekord heter fortfarande `hojdhopp`, så att inget tappas bort.
 
 Spelet på tv:n i mancaven. Det byggs till en enda fil, `frontend/public/spel/hojdhopp.html`, som checkas in. Ändra aldrig den filen för hand.
 

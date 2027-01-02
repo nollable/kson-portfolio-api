@@ -31,7 +31,7 @@ function gadgets(pen: Pen) {
   pen.rect(872, 125, 12, 6, '#c93a32')
 }
 
-/** Markens höjd i Hojdhopp: en ramp, en lucka och en landning. */
+/** Markens höjd i K-race: en ramp, en lucka och en landning. */
 function ground(x: number): number {
   const at = wrap(x, LAP)
   if (at < 30) return 15 * (at / 30) ** 2
@@ -49,7 +49,7 @@ function jump(x: number): { height: number; lean: number } {
   return { height: 11 * (1 - t) + 8 * t + Math.sin(Math.PI * t) * 17, lean: -0.5 * (1 - t) + 0.25 * t + flip }
 }
 
-/** Hojdhopp rullar när ingen spelar. */
+/** K-race rullar när ingen spelar. */
 function game(pen: Pen, time: number, rider: BikeSprite | null) {
   const { x, y, width, height } = SCREEN
   const road = time * 46

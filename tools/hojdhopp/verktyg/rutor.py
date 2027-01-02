@@ -1,6 +1,6 @@
 """Ritar bilderna till KONtrollförlust och Luftslangen i konsolens meny. Kör: python3 verktyg/rutor.py (kräver Pillow).
 
-Bilden till Hojdhopp är en skärmdump av spelet.
+Bilden till K-race är en skärmdump av spelet.
 """
 import math
 from pathlib import Path

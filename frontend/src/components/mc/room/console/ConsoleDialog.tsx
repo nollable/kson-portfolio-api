@@ -17,14 +17,14 @@ const GAMES = [
 ] as const
 
 interface ConsoleDialogProps {
-  /** Menyn, eller Hojdhopp. null: konsolen är avstängd. */
+  /** Menyn, eller K-race. null: konsolen är avstängd. */
   shown: 'console' | 'hojdhopp' | null
   /** Välj något annat i garaget. De andra två spelen ligger i panelen bredvid rummet. */
   onChoose: (target: string) => void
   onClose: () => void
 }
 
-/** Spelkonsolen på tv:n: den startar, visar sina spel och kör Hojdhopp. Webbläsaren sköter Esc och håller fokus i rutan. */
+/** Spelkonsolen på tv:n: den startar, visar sina spel och kör K-race. Webbläsaren sköter Esc och håller fokus i rutan. */
 export default function ConsoleDialog({ shown, onChoose, onClose }: ConsoleDialogProps) {
   const { t } = useTranslation('mc')
   const { t: common } = useTranslation()

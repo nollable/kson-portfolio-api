@@ -165,7 +165,7 @@ describe('the statistics', () => {
     expect(clickName('fun:garage-lamp', String)).toBe('Tände eller släckte garagelampan')
     expect(clickName('fun:fuse-box', String)).toBe('Provade säkringsleken')
     expect(['bike', 'engine', 'cones', 'snake', 'console', 'hojdhopp', 'music'].map((what) => clickName(`fun:garage-${what}`, String))).toEqual([
-      'Rullade ut en hoj', 'Startade en motor i garaget', 'Körde KONtrollförlust', 'Spelade Luftslangen', 'Startade spelkonsolen', 'Körde Hojdhopp', 'Satte på musiken i garaget',
+      'Rullade ut en hoj', 'Startade en motor i garaget', 'Körde KONtrollförlust', 'Spelade Luftslangen', 'Startade spelkonsolen', 'Körde K-race', 'Satte på musiken i garaget',
     ])
   })
 })
