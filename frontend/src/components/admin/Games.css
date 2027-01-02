@@ -1,0 +1,32 @@
+.games-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.games-time {
+  margin: 0 0 12px;
+  color: var(--text-2);
+}
+.games-time strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.5rem;
+}
+.games-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+.games-facts dt {
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.games-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.games-hint {
+  margin-top: 16px;
+  font-size: 0.85rem;
+}

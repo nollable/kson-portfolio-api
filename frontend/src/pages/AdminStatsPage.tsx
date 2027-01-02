@@ -13,6 +13,8 @@ import type {
 } from '../api/types'
 import Activity from '../components/admin/Activity'
 import AdminError from '../components/admin/AdminError'
+import CountCard from '../components/admin/CountCard'
+import Games from '../components/admin/Games'
 import Heatmap from '../components/admin/Heatmap'
 import Kpi from '../components/admin/Kpi'
 import TrackedLinks from '../components/admin/TrackedLinks'
@@ -52,7 +54,7 @@ const RANGES = [7, 30, 90] as const
 const MAX_DAYS = 90
 const RECENT_LIMIT = 30
 
-const TABS = ['overview', 'visitors', 'clicks', 'links'] as const
+const TABS = ['overview', 'visitors', 'clicks', 'games', 'links'] as const
 type Tab = (typeof TABS)[number]
 
 const isTab = (value: string | null): value is Tab => TABS.some(tab => tab === value)
@@ -66,6 +68,8 @@ export default function AdminStatsPage() {
   const [params, setParams] = useSearchParams()
   const wanted = params.get('tab')
   const tab: Tab = isTab(wanted) ? wanted : 'overview'
+  /** Länkarna och spelen hämtar sitt eget. */
+  const usesStats = tab !== 'links' && tab !== 'games'
 
   const stats = useQuery({
     queryKey: ['admin-stats', days],
@@ -160,12 +164,14 @@ export default function AdminStatsPage() {
 
       {tab === 'links' && <TrackedLinks titleOf={titleOf} now={now} />}
 
-      {tab !== 'links' && stats.error && (
+      {usesStats && stats.error && (
         <AdminError error={stats.error} what={t('errors.what.stats')} />
       )}
-      {tab !== 'links' && stats.isPending && !stats.error && (
+      {usesStats && stats.isPending && !stats.error && (
         <p className="muted">{t('stats.loading')}</p>
       )}
+
+      {tab === 'games' && <Games days={days} bikeOf={bikeOf} now={now} />}
 
       {data && tab === 'overview' && (
         <>
@@ -521,43 +527,6 @@ function ScrollDepth({
               </li>
             )
           })}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-function CountCard({
-  title,
-  counts,
-  label,
-  empty,
-  limit = 8,
-}: {
-  title: string
-  counts: StatsCount[]
-  label: (l: string) => string
-  empty: string
-  limit?: number
-}) {
-  const shown = counts.slice(0, limit)
-  const max = Math.max(1, ...shown.map(c => c.count))
-  return (
-    <section className="admin-card">
-      <h2>{title}</h2>
-      {shown.length === 0 ? (
-        <p className="muted">{empty}</p>
-      ) : (
-        <ul className="admin-list">
-          {shown.map(c => (
-            <li key={c.label} className="admin-row">
-              <span className="label">{label(c.label)}</span>
-              <span className="count">{c.count}</span>
-              <span className="admin-meter" aria-hidden="true">
-                <span style={{ width: `${(c.count / max) * 100}%` }} />
-              </span>
-            </li>
-          ))}
         </ul>
       )}
     </section>

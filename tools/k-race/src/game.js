@@ -20,6 +20,8 @@ const STD = Object.fromEntries(TUNE.map(t => [t.key, 0])), tune = () => cfg.tune
 if (saved.tune) cfg.tunes[cfg.bike] = { ...STD, ...saved.tune }
 let T, deco, P, V, state = 'menu', back = 'run', raceT = 0, acc = 0, prev = 0, cd = 0, msgT = 0, slow = 0, rainAt = 9, rec = [], ghost = null, best = null, u = {}, stats = {}, lake = {}, jump = {}
 const bike = () => BIKES.find(b => b.id === cfg.bike), key = {}, pad = {}
+/** Berättar för sidan runt spelet hur loppet går, till statistiken. Tas emot i useKRaceRounds.ts. */
+const report = (event, more) => { if (parent !== self && !self.__auto) parent.postMessage({ game: 'k-race', event, ...more }, location.origin) }
 const say = (t, d = 1) => { $('msg').textContent = t; msgT = d }
 
 /* ---------- Bana och start ---------- */
@@ -35,7 +37,7 @@ function reset() {
   loadRecord(); cam.x = P.x + 40; cam.y = P.y
 }
 function show(s) { state = s; $('menu').hidden = s !== 'menu'; $('result').hidden = s !== 'result'; $('pause').hidden = s !== 'pause'; $('hud').hidden = $('dash').hidden = $('pad').hidden = !['run', 'count', 'end'].includes(s) }
-function go() { store.set('val', cfg); reset(); light(1); show('count'); cd = 2.1; document.activeElement?.blur() }
+function go() { store.set('val', cfg); reset(); light(1); show('count'); cd = 2.1; report('start', { track: cfg.track, bike: cfg.bike }); document.activeElement?.blur() }
 function pause() { if (state === 'run' || state === 'count') { back = state; for (const k in key) key[k] = false; $('ptext').textContent = `${bike().name} på ${T.name}. ${sv(raceT)} s in i loppet.`; show('pause'); $('go').focus({ preventScroll: true }) } }
 function resume() { show(back); document.activeElement?.blur() }
 
@@ -53,6 +55,7 @@ function finishJump() {
   setTimeout(() => { if (state === 'end') { show('result'); $('again').focus({ preventScroll: true }) } }, 900)
 }
 function finish() {
+  report('finish', { seconds: raceT })
   if (T.mode) return finishJump()
   state = 'end'; if (T.bonus) raceT = max(1, raceT - stats.flips); const t = raceT, won = !V.fin || t < V.fin, old = best, isRec = old === null || t < old, ref = TIMES[cfg.track]?.[cfg.bike]
   if (isRec) { const r = { t, g: rec.map(a => a.map((v, i) => +v.toFixed(i < 2 ? 1 : 2))) }; cfg.track === 'slump' ? lake[recKey()] = r : store.set('rekord:' + recKey(), r) }
@@ -63,7 +66,7 @@ function finish() {
   $('score').innerHTML = rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join(''); if (won) { sound.beep(660, .12); setTimeout(() => sound.beep(880, .3), 130) }
   setTimeout(() => { if (state === 'end') { show('result'); $('again').focus({ preventScroll: true }) } }, 1500)
 }
-function toMenu() { reset(); light(1); show('menu'); $('msg').textContent = ''; render() }
+function toMenu() { report('quit', { seconds: raceT }); reset(); light(1); show('menu'); $('msg').textContent = ''; render() }
 
 /* ---------- Ett steg i taget ---------- */
 on.spark = spark
@@ -83,7 +86,7 @@ function tick(dt) {
     if (b.hot) { b.hot = 0; if (b === P) say('Motorn kokade!', 1.4) }
     if (!T.mode && !b.fin && b.x > world.LEN) b.fin = raceT || 1
   }
-  if (state === 'run') { raceT += dt; stats.top = max(stats.top, P.vx * KMH); if (rec.length < raceT * 30) rec.push([P.x, P.y, P.a, P.lean]); if (T.mode) { if (P.rag && P.dead <= .02) finish(); else if (!jump.done && P.x > world.lip) { jump.m = (P.x - world.lip) / METER; if (P.on && P.x > world.lip + 90 || P.dead) { jump.done = STEP; if (!P.dead) { sound.beep(660, .15); say(`${sv(jump.m)} m!`, 1.5) } } } else if (jump.done && ((jump.done += STEP) > 2.4 && (!P.wl || P.vx < 30) || P.x > world.LEN)) finish() } else if (P.fin) finish() }
+  if (state === 'run') { raceT += dt; if (floor(raceT) > floor(raceT - dt)) report('time', { seconds: raceT }); stats.top = max(stats.top, P.vx * KMH); if (rec.length < raceT * 30) rec.push([P.x, P.y, P.a, P.lean]); if (T.mode) { if (P.rag && P.dead <= .02) finish(); else if (!jump.done && P.x > world.lip) { jump.m = (P.x - world.lip) / METER; if (P.on && P.x > world.lip + 90 || P.dead) { jump.done = STEP; if (!P.dead) { sound.beep(660, .15); say(`${sv(jump.m)} m!`, 1.5) } } } else if (jump.done && ((jump.done += STEP) > 2.4 && (!P.wl || P.vx < 30) || P.x > world.LEN)) finish() } else if (P.fin) finish() }
 }
 let last = ''
 function ghostNow() { if (!ghost || state !== 'run') return null; const f = raceT * 30, i = floor(f), a = ghost[i], b = ghost[i + 1]; if (!b) return null; const q = a.map((v, k) => abs(b[k] - v) > 40 ? b[k] : mix(v, b[k], f - i)), s = P.s; return { s, x: q[0], y: q[1], a: q[2], lean: q[3], comp: [s.sag, s.sag], cr: 0, wa: q[0] / s.rr, ws: 9, on: 1, dead: 0 } }

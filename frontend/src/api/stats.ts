@@ -1,35 +1,14 @@
 import i18n from '../i18n'
 import { ApiError } from './client'
-import { ignoresOwnVisits } from './ownVisits'
-import type { AdminStats, RecentVisit } from './types'
+import { sendStats } from './beacon'
+import type { AdminStats, GameStats, RecentVisit } from './types'
 import { sessionId } from './session'
-import { isPreview } from '../site/site'
 
 type EventKind = 'click' | 'pageview' | 'section'
 
-/** Adminsidorna och förhandsvisningen skickar aldrig något. */
-function isAdminPage(): boolean {
-  return window.location.pathname.startsWith('/admin')
-}
-
-/**
- * Skickar en händelse till /api/events. sendBeacon hinner iväg även när en länk lämnar sidan.
- * Fel sväljs: statistik får aldrig störa sidan.
- */
+/** Skickar en händelse till /api/events. */
 function sendEvent(type: EventKind, target: string): void {
-  if (isAdminPage() || isPreview() || ignoresOwnVisits()) return
-  const body = JSON.stringify({ type, target, session: sessionId() })
-  try {
-    if (navigator.sendBeacon?.('/api/events', new Blob([body], { type: 'application/json' }))) return
-  } catch {
-    // Faller tillbaka på fetch nedan.
-  }
-  void fetch('/api/events', {
-    method: 'POST',
-    body,
-    headers: { 'Content-Type': 'application/json' },
-    keepalive: true,
-  }).catch(() => {})
+  sendStats('/api/events', { type, target, session: sessionId() })
 }
 
 // Sidvisningar och sektioner skickas en gång per sidladdning. Backend räknar ändå bara en gång per flik och dag,
@@ -81,3 +60,6 @@ export const getAdminStats = (days: number) => adminGet<AdminStats>(`/api/admin/
 
 /** De senaste besöken, ett per flik och dag (utan flik-id: per IP och dag), nyast först. */
 export const getRecentVisits = (limit: number) => adminGet<RecentVisit[]>(`/api/admin/stats/recent?limit=${limit}`)
+
+/** Hur spelen har spelats de senaste days dagarna, i dag inräknad. */
+export const getGameStats = (days: number) => adminGet<GameStats>(`/api/admin/stats/games?days=${days}`)

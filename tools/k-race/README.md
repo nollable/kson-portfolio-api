@@ -27,3 +27,7 @@ Verktyg, körs från den här mappen:
 - `node verktyg/volt.mjs` kollar att volterna går att landa.
 
 Typsnittet är Jersey 15, se `font/LICENSE.txt`.
+
+## Statistik
+
+Spelet berättar för sidan runt det när ett lopp startar, går i mål eller avbryts (`report` i `src/game.js`). `useKRaceRounds.ts` tar emot det, och admin visar det under Statistik, Spel. En ny bana eller hoj ska också få sitt namn i `frontend/src/components/admin/gameNames.ts`, annars blir testet där rött.

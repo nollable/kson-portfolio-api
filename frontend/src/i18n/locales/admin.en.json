@@ -643,6 +643,7 @@
       "overview": "Overview",
       "visitors": "Visitors",
       "clicks": "Activity",
+      "games": "Games",
       "links": "Links"
     },
     "thisPeriod": "This period",
@@ -670,6 +671,29 @@
         "HOMELAB": "Homelab and map",
         "START": "Start page and menu"
       }
+    },
+    "games": {
+      "none": "Nobody played in this period.",
+      "name": {
+        "k-race": "K-race",
+        "cones": "Cone Rage",
+        "snake": "The air hose",
+        "router": "Defend the router"
+      },
+      "played": "played",
+      "players": "Players",
+      "rounds": "Rounds",
+      "finished": "Played to the end",
+      "perRound": "Average round",
+      "recent": "Latest rounds",
+      "tracks": "Tracks in K-race",
+      "bikes": "Bikes in K-race",
+      "done": "finished in {{time}}",
+      "quit": "quit after {{time}}",
+      "seconds": "{{s}} s",
+      "minutes": "{{m}} min {{s}} s",
+      "hours": "{{h}} h {{m}} min",
+      "hint": "A round counts when it starts. Players are counted once per tab and day, and pauses are not part of the time."
     }
   },
   "weekdays": {
