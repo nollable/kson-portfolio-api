@@ -688,3 +688,36 @@ export interface AdminMotorcycle extends MotorcycleDetail {
   createdAt: string
   updatedAt: string
 }
+
+/** Spelen på sajten, med samma namn som backendens Game. */
+export type GameId = 'k-race' | 'cones' | 'snake' | 'router'
+
+/** players är en gång per flik och dag. finished är rundor som spelades klart. */
+export interface GameTotals {
+  game: GameId
+  players: number
+  rounds: number
+  finished: number
+  seconds: number
+}
+
+export interface GameRound {
+  id: string
+  game: GameId
+  track: string | null
+  bike: string | null
+  seconds: number
+  finished: boolean
+  startedAt: string
+  country: string | null
+  city: string | null
+  device: string
+}
+
+/** tracks och bikes är rundor i K-race. recent är de senaste rundorna, nyast först. */
+export interface GameStats {
+  games: GameTotals[]
+  tracks: StatsCount[]
+  bikes: StatsCount[]
+  recent: GameRound[]
+}

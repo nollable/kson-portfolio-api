@@ -203,6 +203,33 @@ class EndToEndTest {
                 .andExpect(status().isBadRequest());
     }
 
+    private void reportRound(String json, int expectedStatus) throws Exception {
+        mockMvc.perform(post("/api/game-rounds").contentType(MediaType.APPLICATION_JSON).content(json)
+                        .header("CF-Connecting-IP", randomIp()).header("User-Agent", TestUserAgents.FIREFOX_LINUX))
+                .andExpect(status().is(expectedStatus));
+    }
+
+    @Test
+    void aPlayedRoundShowsUpInTheGameStatistics() throws Exception {
+        String start = """
+                {"round":"7a1c1c52-0c55-4a53-9a55-3f1f6f0f2f11","game":"k-race","track":"e2e-banan","bike":"exc","seconds":0,"finished":false}""";
+        reportRound(start, 204);
+        reportRound(start.replace("\"seconds\":0,\"finished\":false", "\"seconds\":42,\"finished\":true"), 204);
+        mockMvc.perform(get("/api/admin/stats/games").param("days", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.games[?(@.game == 'k-race')]").exists())
+                .andExpect(jsonPath("$.tracks[?(@.label == 'e2e-banan')].count").value(1))
+                .andExpect(jsonPath("$.recent[?(@.track == 'e2e-banan')].seconds").value(42))
+                .andExpect(jsonPath("$.recent[?(@.track == 'e2e-banan')].finished").value(true));
+    }
+
+    @Test
+    void aMalformedRoundGives400() throws Exception {
+        reportRound("{\"round\":\"7a1c1c52-0c55-4a53-9a55-3f1f6f0f2f12\",\"game\":\"tetris\",\"seconds\":0,\"finished\":false}", 400);
+        reportRound("{\"game\":\"k-race\",\"seconds\":0,\"finished\":false}", 400);
+        reportRound("{\"round\":\"nej\",\"game\":\"k-race\",\"seconds\":0,\"finished\":false}", 400);
+    }
+
     @Test
     void aPageViewWithALocationShowsUpInTheDetailsAndRecentVisits() throws Exception {
         String ip = randomIp();

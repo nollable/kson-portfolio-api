@@ -643,6 +643,7 @@
       "overview": "Översikt",
       "visitors": "Besökare",
       "clicks": "Aktivitet",
+      "games": "Spel",
       "links": "Länkar"
     },
     "thisPeriod": "Den här perioden",
@@ -670,6 +671,29 @@
         "HOMELAB": "Homelab och kartan",
         "START": "Startsidan och menyn"
       }
+    },
+    "games": {
+      "none": "Ingen har spelat under perioden.",
+      "name": {
+        "k-race": "K-race",
+        "cones": "KONtrollförlust",
+        "snake": "Luftslangen",
+        "router": "Skydda routern"
+      },
+      "played": "spelad tid",
+      "players": "Spelare",
+      "rounds": "Rundor",
+      "finished": "Spelade klart",
+      "perRound": "Snitt per runda",
+      "recent": "Senaste rundorna",
+      "tracks": "Banor i K-race",
+      "bikes": "Hojar i K-race",
+      "done": "klar på {{time}}",
+      "quit": "avbröt efter {{time}}",
+      "seconds": "{{s}} s",
+      "minutes": "{{m}} min {{s}} s",
+      "hours": "{{h}} h {{m}} min",
+      "hint": "En runda räknas när den startar. Spelare räknas en gång per flik och dag, och pauser är inte med i tiden."
     }
   },
   "weekdays": {

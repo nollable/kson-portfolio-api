@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackClick } from '../../../../api/stats'
+import { useRoundLog } from '../../../../hooks/useRoundLog'
 import type { Pen } from '../pen'
 import './Game.css'
 import GameScreen from './GameScreen'
@@ -34,6 +35,7 @@ export default function SnakeGame({ open }: SnakeGameProps) {
   const { t } = useTranslation('mc')
   const [first] = useState(() => newSnake())
   const run = useRef(first)
+  const rounds = useRoundLog('snake')
   /** Det av omgången som syns i texten. */
   const [{ phase, score }, setShown] = useState(first)
   const [best, setBest] = useState(0)
@@ -41,16 +43,21 @@ export default function SnakeGame({ open }: SnakeGameProps) {
   const change = useCallback((next: SnakeRun) => {
     const before = run.current
     run.current = next
-    if (next.phase === 'running' && before.phase !== 'running') trackClick('fun:garage-snake')
+    if (next.phase === 'running' && before.phase !== 'running') {
+      trackClick('fun:garage-snake')
+      rounds.start()
+    }
+    if (next.phase !== 'running') rounds.end(next.phase === 'over')
     if (next.phase === before.phase && next.score === before.score) return
     setShown(next)
     setBest((most) => Math.max(most, next.score))
-  }, [])
+  }, [rounds])
   const turn = useCallback((direction: Direction) => change(turnSnake(run.current, direction)), [change])
   const frame = useCallback((pen: Pen, seconds: number) => {
+    rounds.play(seconds)
     change(stepSnake(run.current, seconds))
     drawSnake(pen, run.current)
-  }, [change])
+  }, [change, rounds])
 
   useGameKeys(open, useCallback((key, inGame) => {
     const running = run.current.phase === 'running'

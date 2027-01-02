@@ -2,6 +2,7 @@ import { useMapLayout } from '../map/layout'
 import { useEffect } from 'react'
 import { trackClick } from '../../api/stats'
 import type { GameState } from '../../fx/game'
+import { useRoundLog } from '../../hooks/useRoundLog'
 import { useTranslation } from 'react-i18next'
 
 interface DefendGameProps {
@@ -22,6 +23,16 @@ export default function DefendGame({ game, onHit, onRestart, onClose }: DefendGa
   useEffect(() => {
     if (game.over) trackClick('fun:game:over')
   }, [game.over])
+  const rounds = useRoundLog('router')
+  useEffect(() => {
+    if (!game.on) {
+      rounds.end(game.over)
+      return
+    }
+    rounds.start()
+    const second = window.setInterval(() => rounds.play(1), 1000)
+    return () => window.clearInterval(second)
+  }, [game.on, game.over, rounds])
   return (
     <>
       {game.on && (

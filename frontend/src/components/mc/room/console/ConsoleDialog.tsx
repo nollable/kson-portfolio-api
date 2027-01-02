@@ -4,6 +4,7 @@ import { trackClick } from '../../../../api/stats'
 import { useMediaQuery } from '../../../../hooks/useMediaQuery'
 import { CONES, CONSOLE, K_RACE, SNAKE } from '../panel/selection'
 import './Console.css'
+import { useKRaceRounds } from './useKRaceRounds'
 
 /** Så länge startar konsolen innan menyn visas. */
 const BOOT_MS = 1700
@@ -35,6 +36,7 @@ export default function ConsoleDialog({ shown, onChoose, onClose }: ConsoleDialo
   /** Konsolen startar bara en gång varje gång den slås på, inte när man kommer tillbaka från ett spel. */
   const [booted, setBooted] = useState(false)
   const open = shown !== null
+  useKRaceRounds(game, shown === 'k-race')
 
   useEffect(() => {
     const element = dialog.current

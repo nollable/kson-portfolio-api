@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackClick } from '../../../../api/stats'
 import type { MotorcycleCard } from '../../../../api/types'
+import { useRoundLog } from '../../../../hooks/useRoundLog'
 import { nameWithYear, spriteUrl } from '../../garage/garageText'
 import type { Pen } from '../pen'
 import { type ConeRun, hop, NEW_RUN, SCREEN, stepCones } from './cones'
@@ -38,6 +39,7 @@ export default function ConeGame({ bikes, rider, onRider, open }: ConeGameProps)
   const feel = feelOf(rider.slug)
   const image = useImage(spriteUrl(rider))
   const run = useRef(NEW_RUN)
+  const rounds = useRoundLog('cones')
   /** Det av omgången som syns i texten. */
   const [{ phase, score }, setShown] = useState(NEW_RUN)
   const [records, setRecords] = useState(savedRecords)
@@ -47,9 +49,13 @@ export default function ConeGame({ bikes, rider, onRider, open }: ConeGameProps)
   const change = useCallback((next: ConeRun) => {
     const before = run.current
     run.current = next
-    if (next.phase === 'running' && before.phase !== 'running') trackClick('fun:garage-cones')
+    if (next.phase === 'running' && before.phase !== 'running') {
+      trackClick('fun:garage-cones')
+      rounds.start({ bike: rider.slug })
+    }
+    if (next.phase !== 'running') rounds.end(next.phase === 'over')
     if (next.phase !== before.phase || next.score !== before.score) setShown(next)
-  }, [])
+  }, [rider.slug, rounds])
 
   const press = useCallback(() => {
     change(hop(run.current, feel))
@@ -58,6 +64,7 @@ export default function ConeGame({ bikes, rider, onRider, open }: ConeGameProps)
   const frame = useCallback((pen: Pen, seconds: number) => {
     const before = run.current
     const next = stepCones(before, seconds, feel)
+    rounds.play(seconds)
     change(next)
     if (before.phase === 'running' && next.phase === 'over') {
       const best = next.score > record
@@ -69,7 +76,7 @@ export default function ConeGame({ bikes, rider, onRider, open }: ConeGameProps)
       }
     }
     drawCones(pen, next, image)
-  }, [change, feel, image, record, records, rider.slug])
+  }, [change, feel, image, record, records, rider.slug, rounds])
 
   useGameKeys(open, useCallback((key, inGame) => {
     const running = run.current.phase === 'running'
