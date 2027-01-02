@@ -1,12 +1,10 @@
 # K-race
 
-Spelet hette först Hojdhopp. Mappar, adresser, statistiknyckeln och sparade rekord heter fortfarande `hojdhopp`, så att inget tappas bort.
-
-Spelet på tv:n i mancaven. Det byggs till en enda fil, `frontend/public/spel/hojdhopp.html`, som checkas in. Ändra aldrig den filen för hand.
+Spelet på tv:n i mancaven. Det byggs till en enda fil, `frontend/public/spel/k-race.html`, som checkas in. Ändra aldrig den filen för hand.
 
 ```
 cd frontend && npm ci && cd ..
-node tools/hojdhopp/bygg.mjs
+node tools/k-race/bygg.mjs
 ```
 
 | Fil | Vad |

@@ -15,7 +15,7 @@ afterEach(() => {
 
 const frames = (page: FakeElement) => page.all().filter(({ tagName }) => tagName === 'IFRAME').map((frame) => frame.getAttribute('src'))
 
-async function show(shown: 'console' | 'hojdhopp' | null) {
+async function show(shown: 'console' | 'k-race' | null) {
   await import('../../../../i18n/mc')
   const ConsoleDialog = (await import('./ConsoleDialog')).default
   const onChoose = vi.fn()
@@ -28,17 +28,17 @@ describe('the console', () => {
     const games = () => page.all().map((element) => element.getAttribute('data-target')).filter(Boolean)
     expect(games()).toEqual([])
     await act(async () => { vi.advanceTimersByTime(2000) })
-    expect(games()).toEqual(['hojdhopp', 'kontrollforlust', 'luftslangen'])
+    expect(games()).toEqual(['k-race', 'kontrollforlust', 'luftslangen'])
     await unmount()
   })
 
-  it('loads Hojdhopp only when it is chosen', async () => {
+  it('loads K-race only when it is chosen', async () => {
     const menu = await show('console')
     await act(async () => { vi.advanceTimersByTime(2000) })
     expect(frames(menu.page)).toEqual([])
     await menu.unmount()
-    const game = await show('hojdhopp')
-    expect(frames(game.page)).toEqual(['/spel/hojdhopp.html'])
+    const game = await show('k-race')
+    expect(frames(game.page)).toEqual(['/spel/k-race.html'])
     await game.unmount()
   })
 })

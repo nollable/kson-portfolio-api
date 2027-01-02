@@ -1,4 +1,4 @@
-// Bygger spelet till en enda fil: node tools/hojdhopp/bygg.mjs
+// Bygger spelet till en enda fil: node tools/k-race/bygg.mjs
 // Använder Vite från frontend/, så kör npm ci där först.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -15,11 +15,11 @@ const [{ output }] = [await build({
   logLevel: 'warn',
   publicDir: false,
   define: { FONT: JSON.stringify(font) },
-  build: { write: false, target: 'es2022', lib: { entry: path('src/game.js'), formats: ['es'], fileName: 'hojdhopp' } },
+  build: { write: false, target: 'es2022', lib: { entry: path('src/game.js'), formats: ['es'], fileName: 'k-race' } },
 })].flat()
 const code = output[0].code.replaceAll('</script', '<\\/script')
 // Ett vanligt skript, så att spelet startar var det än laddas in.
 const page = readFileSync(path('src/mall.txt'), 'utf8').replace('%JS%', () => `(async()=>{${code}})().catch(visaFel)`)
 mkdirSync(path('../../frontend/public/spel'), { recursive: true })
-writeFileSync(path('../../frontend/public/spel/hojdhopp.html'), page)
-console.log(`frontend/public/spel/hojdhopp.html, ${Math.round(page.length / 1024)} kB`)
+writeFileSync(path('../../frontend/public/spel/k-race.html'), page)
+console.log(`frontend/public/spel/k-race.html, ${Math.round(page.length / 1024)} kB`)

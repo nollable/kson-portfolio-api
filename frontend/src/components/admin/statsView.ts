@@ -49,7 +49,7 @@ const CLICK_NAMES = {
   'fun:garage-cones': 'click.garageCones',
   'fun:garage-snake': 'click.garageSnake',
   'fun:garage-console': 'click.garageConsole',
-  'fun:garage-hojdhopp': 'click.garageHojdhopp',
+  'fun:garage-k-race': 'click.garageKRace',
   'fun:garage-music': 'click.garageMusic',
   'fun:garage-ambience': 'click.garageAmbience',
   'fun:garage-rev': 'click.garageRev',

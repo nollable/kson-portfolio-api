@@ -2,23 +2,23 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackClick } from '../../../../api/stats'
 import { useMediaQuery } from '../../../../hooks/useMediaQuery'
-import { CONES, CONSOLE, HOJDHOPP, SNAKE } from '../panel/selection'
+import { CONES, CONSOLE, K_RACE, SNAKE } from '../panel/selection'
 import './Console.css'
 
 /** Så länge startar konsolen innan menyn visas. */
 const BOOT_MS = 1700
-/** Byggs av tools/hojdhopp. */
-const HOJDHOPP_URL = '/spel/hojdhopp.html'
+/** Byggs av tools/k-race. */
+const K_RACE_URL = '/spel/k-race.html'
 
 const GAMES = [
-  { target: HOJDHOPP, name: 'console.games.hojdhopp' },
+  { target: K_RACE, name: 'console.games.kRace' },
   { target: CONES, name: 'console.games.cones' },
   { target: SNAKE, name: 'console.games.snake' },
 ] as const
 
 interface ConsoleDialogProps {
   /** Menyn, eller K-race. null: konsolen är avstängd. */
-  shown: 'console' | 'hojdhopp' | null
+  shown: 'console' | 'k-race' | null
   /** Välj något annat i garaget. De andra två spelen ligger i panelen bredvid rummet. */
   onChoose: (target: string) => void
   onClose: () => void
@@ -54,7 +54,7 @@ export default function ConsoleDialog({ shown, onChoose, onClose }: ConsoleDialo
   }, [open, still])
 
   useEffect(() => {
-    if (shown === 'hojdhopp') trackClick('fun:garage-hojdhopp')
+    if (shown === 'k-race') trackClick('fun:garage-k-race')
   }, [shown])
 
   const inMenu = shown === 'console' && booted
@@ -75,7 +75,7 @@ export default function ConsoleDialog({ shown, onChoose, onClose }: ConsoleDialo
   return (
     <dialog ref={dialog} className="cf-dialog console" aria-label={t('console.label')} onClose={onClose} onKeyDown={onKeyDown}>
       <div className="cf-dialog-bar">
-        {shown === 'hojdhopp'
+        {shown === 'k-race'
           ? <button type="button" className="console-back" onClick={() => onChoose(CONSOLE)}>{'\u2190'} {t('console.back')}</button>
           : <span>{t('console.name')}</span>}
         <button type="button" className="cf-dialog-close" aria-label={common('common.close')} onClick={() => dialog.current?.close()}>
@@ -102,8 +102,8 @@ export default function ConsoleDialog({ shown, onChoose, onClose }: ConsoleDialo
           </div>
         </div>
       )}
-      {shown === 'hojdhopp' && (
-        <iframe ref={game} className="console-game" src={HOJDHOPP_URL} title={t('console.games.hojdhopp.title')} allow="autoplay; gamepad; fullscreen"
+      {shown === 'k-race' && (
+        <iframe ref={game} className="console-game" src={K_RACE_URL} title={t('console.games.kRace.title')} allow="autoplay; gamepad; fullscreen"
           onLoad={() => game.current?.contentWindow?.focus()} />
       )}
     </dialog>

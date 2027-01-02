@@ -11,7 +11,9 @@ import { calm, view, cam, fx, resize, draw, dirt, puff, spark, dust, emit, stepP
 import { sound } from './sound.js'
 
 const $ = i => document.getElementById(i), cv = $('c'), scr = cv.getContext('2d')
-const store = { get(k) { try { return JSON.parse(localStorage.getItem('hojdhopp:' + k)) } catch { return null } }, set(k, v) { try { localStorage.setItem('hojdhopp:' + k, JSON.stringify(v)) } catch { /* fullt eller avstängt */ } } }
+// Spelet hette Hojdhopp först. Det som sparades då flyttas med till det nya namnet.
+try { for (const k of Object.keys(localStorage)) if (k.startsWith('hojdhopp:')) { const n = k.replace('hojdhopp:', 'k-race:'); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k) } } catch { /* lagringen är avstängd */ }
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('k-race:' + k)) } catch { return null } }, set(k, v) { try { localStorage.setItem('k-race:' + k, JSON.stringify(v)) } catch { /* fullt eller avstängt */ } } }
 const saved = store.get('val') || {}, cfg = { bike: BIKES.some(b => b.id === saved.bike) ? saved.bike : 'exc', track: TRACKS.some(t => t.id === saved.track) ? saved.track : 'skogen', tunes: { ...saved.tunes }, riv: saved.riv || 'auto', lvl: saved.lvl ?? 1, looks: { you: valid(saved.looks?.you, PRESETS[0].look), riv: valid(saved.looks?.riv, PRESETS[1].look) } }
 Object.assign(GEAR, cfg.looks)
 const STD = Object.fromEntries(TUNE.map(t => [t.key, 0])), tune = () => cfg.tunes[cfg.bike] ||= { ...STD }
